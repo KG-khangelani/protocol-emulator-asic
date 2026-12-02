@@ -6,6 +6,7 @@
 An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). One 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`) implements **eight distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, plus triggered fault-injection waveforms — with zero dedicated protocol controllers in RTL.
 
 **Start here (reviewers & judges):**
+- **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) · [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/)
 - [Submission packet](docs/submission.md) · [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md)
 - [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough (`od128-sram-v1`)](docs/learning/od128-sram-defense.md)
 - **Releases:** [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) (frozen physical chip + standalone assembler/examples) · [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1) (G5 triggered waveform-replay bundle)
@@ -123,9 +124,9 @@ npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 | [`test/`](test/) & [`formal/`](formal/) | cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
 | [`docs/`](docs/) | Specs, [submission packet](docs/submission.md), [architecture](docs/architecture.md), [ISA](docs/isa.md), [decisions](docs/decisions/), [state](docs/state.md), [backlog](docs/backlog.md), [research ledger](docs/research-ledger.md) |
 | [`experiments/`](experiments/) | Historical architecture comparisons, SRAM physical staging, FabricFox & local FPGA harnesses |
-| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0067`, `UI0001`–`UI0002`) and retained CI archives |
-| [`web/`](web/) | Source-backed interactive Protocol Atlas (local viewer, not device control) |
-| [`.github/workflows/`](.github/workflows/) | Locked fast CI (`test.yaml`), CMOS5L hardening/precheck/GL (`gds.yaml`), docs, atlas, releases |
+| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0068`, `UI0001`–`UI0002`) and retained CI archives |
+| [`site/`](site/) & [`web/`](web/) | Static GitHub Pages project overview (`site/`) and source-backed interactive Protocol Atlas (`web/`, published at `/atlas/`) |
+| [`.github/workflows/`](.github/workflows/) | Locked fast CI (`test.yaml`), CMOS5L hardening/precheck/GL (`gds.yaml`), docs, atlas, GitHub Pages (`pages.yaml`), releases |
 
 ## Provenance and license
 
