@@ -60,6 +60,18 @@ timeout, readback and cleanup controls. No RTL changes were needed. The
 failed attempts and verified distribution. This is digital simulation evidence,
 with no physical fixture or analog-fault claim.
 
+Building on the same frozen `v0.1.0` RTL and submitted gate-level netlist,
+[D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md) and
+[E0068](../evidence/E0068-protocol-versatility-pack/README.md) qualify three
+additional protocol and modulation families in firmware alone: **WS2812B / NeoPixel**
+pulse-width NZR (18 words, 800 kHz for arbitrary `TX0`/`TX1` bytes), **IEEE 1149.1
+JTAG TAP** 4-wire scan (60 words, 1 MHz `IR`+`DR` scan against a 16-state TAP
+model), and externally clocked open-drain **PS/2 RX** (24 words, verified at
+real-time 12.5 kHz with parity reporting and clock-stall timeout recovery). All
+24 positive and negative cases produce byte-for-byte identical public-pin traces
+across Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level
+netlist. See the [protocol versatility pack guide](protocol-pack.md).
+
 The design process retained losing alternatives. G1's timed-GPIO P candidate
 reduced routed standard-cell area but failed its fanout limit. G2's larger
 register-backed stores failed placement or routing; the SRAM approach passed

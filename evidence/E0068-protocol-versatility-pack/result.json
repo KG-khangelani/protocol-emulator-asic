@@ -1,0 +1,2050 @@
+{
+  "backends": {
+    "icarus": {
+      "case_count": 24,
+      "elapsed_seconds": 14.8213,
+      "groups": 3,
+      "junit_sha256": "06d89c8eebb7336a4ad0c178b7bc618d1f7314111cdbe607c5c4439f68936fac",
+      "kind": "rtl",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 255,
+          "loader_steps": 506,
+          "name": "jtag-bypass-zero",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "trace_sha256": "db68eb0a38755cc1faa48e8b2bc6cfd0793adeb8c638a17c9ed9ef057de94b71"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-idcode-read",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "32c38623d1ef8a973dd70a3e20c33fe2174d79782a839c5163d54a56abd082f9"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "721a121d7e26733b5e8c57f8b601692048cfe7cddb9b09fba438a951cb317352",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "kind": "missing_tap_transition",
+              "missing": [
+                "UPDATE_DR",
+                "RUN_TEST_IDLE"
+              ],
+              "reached": [
+                "TEST_LOGIC_RESET",
+                "RUN_TEST_IDLE",
+                "CAPTURE_IR",
+                "SHIFT_IR",
+                "EXIT1_IR",
+                "UPDATE_IR",
+                "CAPTURE_DR",
+                "SHIFT_DR",
+                "EXIT1_DR"
+              ]
+            },
+            {
+              "actual": [],
+              "expected": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "kind": "dr_write_mismatch"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "PAUSE_DR",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-missing-exit-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "f5db91655afeb0e2197e349a6579cf0c8387667f2c5b21b2c937887899435f8b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 71,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-readback",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 158,
+          "rx_valid": 1,
+          "trace_sha256": "d7e12cd26d203d655e363fb4756b6eb2533f9ba175c8a0b4a20625b413650adb"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 158,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-write",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 195,
+          "rx_valid": 1,
+          "trace_sha256": "648426050f9d85148af94534269a476b6aca5db60d57fd2a2fcc2ebde924121a"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "194547e6e0be4892bd5efcf3c9c19f60d79a3e7c5bc1ddc8c8104628f7cf1ffe",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "edge": 1484,
+              "kind": "tdi_tms_changed_on_rising_tck"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-tms-setup-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "628d4e2c75ab4d7c67639d5fc383af7efb0f4de60b2f8615a65b2447f730d76f"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-1c",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "211c31d76b79ec90be6eee51b2c26a79fff2dc9c88d92d3f4389ad338fdcb1a8"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-f0",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "2daa23a99acc3e6382de973ef48413b514ddd705f78929d49be06fc94c745bcd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-parity",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "9bf17ebc3eee7ec3ea76942fdb4e67fd24d7b72f2645c9c2cd27ca44d25b42f3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-start",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 69,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 28,
+          "trace_sha256": "bbddda7cee1c909263d10361a74d4870dcca05bb8f90ba8997d323cc48be95bd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-stop",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1669,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "f019af79b827da9204b21969b6c1b4acccf3850dddf13ef72bae79c2e096a20b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-clock-stall",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 4789,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 90,
+          "trace_sha256": "6b5dc6a718f9c0c2afa60f74b54e4a42f9020dd7288430976631fa64428d7701"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 115
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 115,
+          "name": "ps2-loader-corrupt-readback",
+          "protocol": "ps2",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-00",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "scancode": 0,
+          "trace_sha256": "0d1db8ba0369f2d0ffbc71cff1f9147ac630d721dd7c4701a25adf6340ae0cdc"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-29",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 41,
+          "rx_valid": 1,
+          "scancode": 41,
+          "trace_sha256": "77aa7a8c81fc2046b479e42825e5745363b2388fbf2f7853dd14b8a836e71d96"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-5a",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "scancode": 90,
+          "trace_sha256": "12258ead1d19f952d477bc1a163779e4dd793cd47b25cdd521fca5716909fa00"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-ff",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "scancode": 255,
+          "trace_sha256": "d20c7cd05feb9c08f612443ad5f26fdd2db66546fbeef3d51d8143343e0f0844"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            0,
+            0
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-00-00",
+          "payloads": [
+            0,
+            0
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "eb9b1fc1dade9102fb013ecfbd60a9772f2ec4ae5c4838d030c15dc11caa727a"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            85,
+            170
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-55-aa",
+          "payloads": [
+            85,
+            170
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "6b6231ba8c94856b7079d0d6d35689d27944691a50152f1d2c1e8602ac31bde0"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            129,
+            1
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-81-01",
+          "payloads": [
+            129,
+            1
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "51029dff048b858d5f5e03c1c5ca3f5b583a8687bbcc13d04de7b82052900890"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-a5-3c",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "4311f79d807693a5d7e9a703fbb246e7f4901e22b33c142965125144577f86f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            255,
+            255
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-ff-ff",
+          "payloads": [
+            255,
+            255
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "bbb6ad5c6590b7b9922fc1d77179d2bb2b1d8b059a7c9f6ef41832dbe8eaa654"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "4e0552dcfc2f8c1537445bf29fa4b3c5d4e20cbbac6a619213433769333f34aa",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [
+            {
+              "clocks": 143,
+              "kind": "reset_latch_too_short",
+              "min_clocks": 2500
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-reset-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 143,
+          "runtime_edges": 1102,
+          "trace_sha256": "243a792d1cb1ea98868da0cf88eb495c5f3bf9ffbfd94b159f60ebb6b9aa134c"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "74e1e16cdd0599361be149980b4c318932a20d1c28296b2fa350936f53dd98f1",
+          "decoded_bytes": [],
+          "errors": [
+            {
+              "bit": 0,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 3
+            },
+            {
+              "bit": 0,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 1,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 53
+            },
+            {
+              "bit": 1,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 2,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 103
+            },
+            {
+              "bit": 2,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 3,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 153
+            },
+            {
+              "bit": 3,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 4,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 203
+            },
+            {
+              "bit": 4,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 5,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 253
+            },
+            {
+              "bit": 5,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 6,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 303
+            },
+            {
+              "bit": 6,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 7,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 353
+            },
+            {
+              "bit": 7,
+              "clocks": 51,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 8,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 404
+            },
+            {
+              "bit": 8,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 9,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 454
+            },
+            {
+              "bit": 9,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 10,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 504
+            },
+            {
+              "bit": 10,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 11,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 554
+            },
+            {
+              "bit": 11,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 12,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 604
+            },
+            {
+              "bit": 12,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 13,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 654
+            },
+            {
+              "bit": 13,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 14,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 704
+            },
+            {
+              "bit": 14,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 15,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 754
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-t0h-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3409,
+          "trace_sha256": "2427cbc7ce7ae8eddb5669befa2eccfe690f4312dd830f68ee7be0fda8650762"
+        }
+      ],
+      "simulator": "icarus"
+    },
+    "icarus_netlist": {
+      "case_count": 24,
+      "elapsed_seconds": 26.0779,
+      "groups": 3,
+      "junit_sha256": "161019f5e5ca9b1e839ed7891939cd3a083e1bddc000bcd2eb443e380cdbd501",
+      "kind": "submitted_netlist",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 255,
+          "loader_steps": 506,
+          "name": "jtag-bypass-zero",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "trace_sha256": "db68eb0a38755cc1faa48e8b2bc6cfd0793adeb8c638a17c9ed9ef057de94b71"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-idcode-read",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "32c38623d1ef8a973dd70a3e20c33fe2174d79782a839c5163d54a56abd082f9"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "721a121d7e26733b5e8c57f8b601692048cfe7cddb9b09fba438a951cb317352",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "kind": "missing_tap_transition",
+              "missing": [
+                "UPDATE_DR",
+                "RUN_TEST_IDLE"
+              ],
+              "reached": [
+                "TEST_LOGIC_RESET",
+                "RUN_TEST_IDLE",
+                "CAPTURE_IR",
+                "SHIFT_IR",
+                "EXIT1_IR",
+                "UPDATE_IR",
+                "CAPTURE_DR",
+                "SHIFT_DR",
+                "EXIT1_DR"
+              ]
+            },
+            {
+              "actual": [],
+              "expected": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "kind": "dr_write_mismatch"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "PAUSE_DR",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-missing-exit-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "f5db91655afeb0e2197e349a6579cf0c8387667f2c5b21b2c937887899435f8b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 71,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-readback",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 158,
+          "rx_valid": 1,
+          "trace_sha256": "d7e12cd26d203d655e363fb4756b6eb2533f9ba175c8a0b4a20625b413650adb"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 158,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-write",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 195,
+          "rx_valid": 1,
+          "trace_sha256": "648426050f9d85148af94534269a476b6aca5db60d57fd2a2fcc2ebde924121a"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "194547e6e0be4892bd5efcf3c9c19f60d79a3e7c5bc1ddc8c8104628f7cf1ffe",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "edge": 1484,
+              "kind": "tdi_tms_changed_on_rising_tck"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-tms-setup-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "628d4e2c75ab4d7c67639d5fc383af7efb0f4de60b2f8615a65b2447f730d76f"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-1c",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "211c31d76b79ec90be6eee51b2c26a79fff2dc9c88d92d3f4389ad338fdcb1a8"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-f0",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "2daa23a99acc3e6382de973ef48413b514ddd705f78929d49be06fc94c745bcd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-parity",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "9bf17ebc3eee7ec3ea76942fdb4e67fd24d7b72f2645c9c2cd27ca44d25b42f3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-start",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 69,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 28,
+          "trace_sha256": "bbddda7cee1c909263d10361a74d4870dcca05bb8f90ba8997d323cc48be95bd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-stop",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1669,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "f019af79b827da9204b21969b6c1b4acccf3850dddf13ef72bae79c2e096a20b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-clock-stall",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 4789,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 90,
+          "trace_sha256": "6b5dc6a718f9c0c2afa60f74b54e4a42f9020dd7288430976631fa64428d7701"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 115
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 115,
+          "name": "ps2-loader-corrupt-readback",
+          "protocol": "ps2",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-00",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "scancode": 0,
+          "trace_sha256": "0d1db8ba0369f2d0ffbc71cff1f9147ac630d721dd7c4701a25adf6340ae0cdc"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-29",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 41,
+          "rx_valid": 1,
+          "scancode": 41,
+          "trace_sha256": "77aa7a8c81fc2046b479e42825e5745363b2388fbf2f7853dd14b8a836e71d96"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-5a",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "scancode": 90,
+          "trace_sha256": "12258ead1d19f952d477bc1a163779e4dd793cd47b25cdd521fca5716909fa00"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-ff",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "scancode": 255,
+          "trace_sha256": "d20c7cd05feb9c08f612443ad5f26fdd2db66546fbeef3d51d8143343e0f0844"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            0,
+            0
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-00-00",
+          "payloads": [
+            0,
+            0
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "eb9b1fc1dade9102fb013ecfbd60a9772f2ec4ae5c4838d030c15dc11caa727a"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            85,
+            170
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-55-aa",
+          "payloads": [
+            85,
+            170
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "6b6231ba8c94856b7079d0d6d35689d27944691a50152f1d2c1e8602ac31bde0"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            129,
+            1
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-81-01",
+          "payloads": [
+            129,
+            1
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "51029dff048b858d5f5e03c1c5ca3f5b583a8687bbcc13d04de7b82052900890"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-a5-3c",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "4311f79d807693a5d7e9a703fbb246e7f4901e22b33c142965125144577f86f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            255,
+            255
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-ff-ff",
+          "payloads": [
+            255,
+            255
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "bbb6ad5c6590b7b9922fc1d77179d2bb2b1d8b059a7c9f6ef41832dbe8eaa654"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "4e0552dcfc2f8c1537445bf29fa4b3c5d4e20cbbac6a619213433769333f34aa",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [
+            {
+              "clocks": 143,
+              "kind": "reset_latch_too_short",
+              "min_clocks": 2500
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-reset-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 143,
+          "runtime_edges": 1102,
+          "trace_sha256": "243a792d1cb1ea98868da0cf88eb495c5f3bf9ffbfd94b159f60ebb6b9aa134c"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "74e1e16cdd0599361be149980b4c318932a20d1c28296b2fa350936f53dd98f1",
+          "decoded_bytes": [],
+          "errors": [
+            {
+              "bit": 0,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 3
+            },
+            {
+              "bit": 0,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 1,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 53
+            },
+            {
+              "bit": 1,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 2,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 103
+            },
+            {
+              "bit": 2,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 3,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 153
+            },
+            {
+              "bit": 3,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 4,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 203
+            },
+            {
+              "bit": 4,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 5,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 253
+            },
+            {
+              "bit": 5,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 6,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 303
+            },
+            {
+              "bit": 6,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 7,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 353
+            },
+            {
+              "bit": 7,
+              "clocks": 51,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 8,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 404
+            },
+            {
+              "bit": 8,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 9,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 454
+            },
+            {
+              "bit": 9,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 10,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 504
+            },
+            {
+              "bit": 10,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 11,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 554
+            },
+            {
+              "bit": 11,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 12,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 604
+            },
+            {
+              "bit": 12,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 13,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 654
+            },
+            {
+              "bit": 13,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 14,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 704
+            },
+            {
+              "bit": 14,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 15,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 754
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-t0h-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3409,
+          "trace_sha256": "2427cbc7ce7ae8eddb5669befa2eccfe690f4312dd830f68ee7be0fda8650762"
+        }
+      ],
+      "simulator": "icarus"
+    },
+    "verilator": {
+      "case_count": 24,
+      "elapsed_seconds": 28.0294,
+      "groups": 3,
+      "junit_sha256": "3a04c3adaf1506ba9a21f2e3b213969eb27117a4c8037a1eaca0cd2200d156e4",
+      "kind": "rtl",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 255,
+          "loader_steps": 506,
+          "name": "jtag-bypass-zero",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "trace_sha256": "db68eb0a38755cc1faa48e8b2bc6cfd0793adeb8c638a17c9ed9ef057de94b71"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-idcode-read",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "32c38623d1ef8a973dd70a3e20c33fe2174d79782a839c5163d54a56abd082f9"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "721a121d7e26733b5e8c57f8b601692048cfe7cddb9b09fba438a951cb317352",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "kind": "missing_tap_transition",
+              "missing": [
+                "UPDATE_DR",
+                "RUN_TEST_IDLE"
+              ],
+              "reached": [
+                "TEST_LOGIC_RESET",
+                "RUN_TEST_IDLE",
+                "CAPTURE_IR",
+                "SHIFT_IR",
+                "EXIT1_IR",
+                "UPDATE_IR",
+                "CAPTURE_DR",
+                "SHIFT_DR",
+                "EXIT1_DR"
+              ]
+            },
+            {
+              "actual": [],
+              "expected": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "kind": "dr_write_mismatch"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "PAUSE_DR",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-missing-exit-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "f5db91655afeb0e2197e349a6579cf0c8387667f2c5b21b2c937887899435f8b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 71,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-readback",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 158,
+          "rx_valid": 1,
+          "trace_sha256": "d7e12cd26d203d655e363fb4756b6eb2533f9ba175c8a0b4a20625b413650adb"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "dr_tx": 158,
+          "errors": [],
+          "expected_acceptance": true,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 2,
+          "loader_steps": 506,
+          "name": "jtag-scratch-write",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 195,
+          "rx_valid": 1,
+          "trace_sha256": "648426050f9d85148af94534269a476b6aca5db60d57fd2a2fcc2ebde924121a"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "194547e6e0be4892bd5efcf3c9c19f60d79a3e7c5bc1ddc8c8104628f7cf1ffe",
+          "dr_tx": 0,
+          "errors": [
+            {
+              "edge": 1484,
+              "kind": "tdi_tms_changed_on_rising_tck"
+            }
+          ],
+          "expected_acceptance": false,
+          "final_tap_state": "RUN_TEST_IDLE",
+          "ir": 1,
+          "loader_steps": 506,
+          "name": "jtag-tms-setup-fault",
+          "protocol": "jtag",
+          "runtime_edges": 1639,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "trace_sha256": "628d4e2c75ab4d7c67639d5fc383af7efb0f4de60b2f8615a65b2447f730d76f"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-1c",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "211c31d76b79ec90be6eee51b2c26a79fff2dc9c88d92d3f4389ad338fdcb1a8"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-12k5-scancode-f0",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 42388,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "2daa23a99acc3e6382de973ef48413b514ddd705f78929d49be06fc94c745bcd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-parity",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 28,
+          "rx_valid": 1,
+          "scancode": 28,
+          "trace_sha256": "9bf17ebc3eee7ec3ea76942fdb4e67fd24d7b72f2645c9c2cd27ca44d25b42f3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-start",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 69,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 28,
+          "trace_sha256": "bbddda7cee1c909263d10361a74d4870dcca05bb8f90ba8997d323cc48be95bd"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-bad-stop",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1669,
+          "rx_byte": 240,
+          "rx_valid": 1,
+          "scancode": 240,
+          "trace_sha256": "f019af79b827da9204b21969b6c1b4acccf3850dddf13ef72bae79c2e096a20b"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": false,
+          "expect_host_valid": false,
+          "expected_acceptance": true,
+          "host_valid": false,
+          "loader_steps": 208,
+          "name": "ps2-clock-stall",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 4789,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "scancode": 90,
+          "trace_sha256": "6b5dc6a718f9c0c2afa60f74b54e4a42f9020dd7288430976631fa64428d7701"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 115
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 115,
+          "name": "ps2-loader-corrupt-readback",
+          "protocol": "ps2",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-00",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "scancode": 0,
+          "trace_sha256": "0d1db8ba0369f2d0ffbc71cff1f9147ac630d721dd7c4701a25adf6340ae0cdc"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-29",
+          "parity_pin": 0,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 41,
+          "rx_valid": 1,
+          "scancode": 41,
+          "trace_sha256": "77aa7a8c81fc2046b479e42825e5745363b2388fbf2f7853dd14b8a836e71d96"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-5a",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "scancode": 90,
+          "trace_sha256": "12258ead1d19f952d477bc1a163779e4dd793cd47b25cdd521fca5716909fa00"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "errors": [],
+          "expect_chip_ok": true,
+          "expect_host_valid": true,
+          "expected_acceptance": true,
+          "host_valid": true,
+          "loader_steps": 208,
+          "name": "ps2-scancode-ff",
+          "parity_pin": 1,
+          "protocol": "ps2",
+          "runtime_edges": 1748,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "scancode": 255,
+          "trace_sha256": "d20c7cd05feb9c08f612443ad5f26fdd2db66546fbeef3d51d8143343e0f0844"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            0,
+            0
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-00-00",
+          "payloads": [
+            0,
+            0
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "eb9b1fc1dade9102fb013ecfbd60a9772f2ec4ae5c4838d030c15dc11caa727a"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            85,
+            170
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-55-aa",
+          "payloads": [
+            85,
+            170
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "6b6231ba8c94856b7079d0d6d35689d27944691a50152f1d2c1e8602ac31bde0"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            129,
+            1
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-81-01",
+          "payloads": [
+            129,
+            1
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "51029dff048b858d5f5e03c1c5ca3f5b583a8687bbcc13d04de7b82052900890"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-a5-3c",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3601,
+          "trace_sha256": "4311f79d807693a5d7e9a703fbb246e7f4901e22b33c142965125144577f86f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "decoded_bytes": [
+            255,
+            255
+          ],
+          "errors": [],
+          "expected_acceptance": true,
+          "loader_steps": 160,
+          "name": "ws2812b-ff-ff",
+          "payloads": [
+            255,
+            255
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2622,
+          "runtime_edges": 3601,
+          "trace_sha256": "bbb6ad5c6590b7b9922fc1d77179d2bb2b1d8b059a7c9f6ef41832dbe8eaa654"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "4e0552dcfc2f8c1537445bf29fa4b3c5d4e20cbbac6a619213433769333f34aa",
+          "decoded_bytes": [
+            165,
+            60
+          ],
+          "errors": [
+            {
+              "clocks": 143,
+              "kind": "reset_latch_too_short",
+              "min_clocks": 2500
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-reset-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 143,
+          "runtime_edges": 1102,
+          "trace_sha256": "243a792d1cb1ea98868da0cf88eb495c5f3bf9ffbfd94b159f60ebb6b9aa134c"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "74e1e16cdd0599361be149980b4c318932a20d1c28296b2fa350936f53dd98f1",
+          "decoded_bytes": [],
+          "errors": [
+            {
+              "bit": 0,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 3
+            },
+            {
+              "bit": 0,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 1,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 53
+            },
+            {
+              "bit": 1,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 2,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 103
+            },
+            {
+              "bit": 2,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 3,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 153
+            },
+            {
+              "bit": 3,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 4,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 203
+            },
+            {
+              "bit": 4,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 5,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 253
+            },
+            {
+              "bit": 5,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 6,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 303
+            },
+            {
+              "bit": 6,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 7,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 353
+            },
+            {
+              "bit": 7,
+              "clocks": 51,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 8,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 404
+            },
+            {
+              "bit": 8,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 9,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 454
+            },
+            {
+              "bit": 9,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 10,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 504
+            },
+            {
+              "bit": 10,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 11,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 554
+            },
+            {
+              "bit": 11,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 12,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 604
+            },
+            {
+              "bit": 12,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 13,
+              "clocks": 28,
+              "kind": "high_width_out_of_spec",
+              "start": 654
+            },
+            {
+              "bit": 13,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 14,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 704
+            },
+            {
+              "bit": 14,
+              "clocks": 50,
+              "kind": "bit_period_out_of_spec"
+            },
+            {
+              "bit": 15,
+              "clocks": 8,
+              "kind": "high_width_out_of_spec",
+              "start": 754
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 160,
+          "name": "ws2812b-short-t0h-fault",
+          "payloads": [
+            165,
+            60
+          ],
+          "protocol": "ws2812b",
+          "reset_low_clocks": 2642,
+          "runtime_edges": 3409,
+          "trace_sha256": "2427cbc7ce7ae8eddb5669befa2eccfe690f4312dd830f68ee7be0fda8650762"
+        }
+      ],
+      "simulator": "verilator"
+    }
+  },
+  "build": {
+    "programs": {
+      "jtag_tap_scan": {
+        "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+        "bytes": 240,
+        "halt_edge": 1635,
+        "schedule_status": "FIXED_DISPATCH",
+        "source_sha256": "8da85ccf5d1fc1f446e03e24d20e1107f38217d4cc013172df257f0d484d8302",
+        "words": 60
+      },
+      "ps2_rx": {
+        "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+        "bytes": 96,
+        "halt_edge": null,
+        "schedule_status": "INPUT_DEPENDENT",
+        "source_sha256": "4830024d892546e130b5d747299de4c23225ecc72059a8b4021d9374b1e3018b",
+        "words": 24
+      },
+      "ws2812b_tx": {
+        "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+        "bytes": 72,
+        "halt_edge": 3597,
+        "schedule_status": "FIXED_DISPATCH",
+        "source_sha256": "8be1011cea5014ea1aeac396526b7c580f230cabcf5fdc6e05a77b7e979e455a",
+        "words": 18
+      }
+    },
+    "schema": "protocol-emulator-path1-build-v1"
+  },
+  "cross_backend_trace_match": [
+    "icarus",
+    "verilator",
+    "icarus_netlist"
+  ],
+  "doctor": {
+    "command": [
+      "/usr/local/bin/python3",
+      "tools/doctor.py"
+    ],
+    "elapsed_seconds": 0.5958,
+    "log_sha256": "ecedccecb0a899c3d20476d2127f15204fcf65c4ca1f3a528e58cb92722b903c",
+    "returncode": 0,
+    "started_utc": "2026-12-02T18:47:16.795738+00:00",
+    "status": "PASS_COMMAND"
+  },
+  "finished_utc": "2026-12-02T18:48:23.210843+00:00",
+  "oracle_tests": {
+    "command": [
+      "/usr/local/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "test",
+      "-p",
+      "test_protocol_pack_oracles.py"
+    ],
+    "elapsed_seconds": 0.3833,
+    "log_sha256": "7a559f5f3b288fe7710f7d08453f712cd2e9ce60025f248acc51ca1c2ff5db00",
+    "returncode": 0,
+    "started_utc": "2026-12-02T18:47:17.398100+00:00",
+    "status": "PASS_COMMAND"
+  },
+  "production": {
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    }
+  },
+  "runtime": {
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.16 (main, Sep 19 2026, 01:05:51) [GCC 12.2.0]"
+  },
+  "schema": "protocol-emulator-path1-verification-v1",
+  "scope": "Firmware-only WS2812B, JTAG TAP, and PS/2 RX qualification on unchanged v0.1.0 (od128-sram-v1) RTL/netlist; zero RTL or physical-lock edits; no fabricated-silicon claim.",
+  "source_commit": "fb41eff9b5a4690d51ceb1d12c8c1649eb3b6ba4",
+  "started_utc": "2026-12-02T18:47:16.511151+00:00",
+  "status": "PASS_PATH1_RTL_AND_SUBMITTED_NETLIST",
+  "submitted_netlist": {
+    "archive": "evidence/E0047-g4-submission-candidate/ci-43543626249/14094673928.zip",
+    "member": "tt_submission/tt_um_khangelani_protocol_emulator.v",
+    "sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e"
+  }
+}

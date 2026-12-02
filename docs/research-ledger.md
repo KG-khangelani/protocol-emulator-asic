@@ -1,5 +1,11 @@
 # Research ledger
 
+## 2 December Path 1 firmware versatility pack (WS2812B, JTAG TAP, PS/2 RX)
+
+**Demonstrated on unchanged `v0.1.0` RTL and submitted CMOS5L gate-level netlist.** Three new firmware programs — `ws2812b_tx.asm` (18 words, 800 kHz pulse-width NZR for arbitrary `TX0`/`TX1` bytes), `jtag_tap_scan.asm` (60 words, 1 MHz IEEE 1149.1 4-wire TAP `IR`+`DR` scan), and `ps2_rx.asm` (24 words, real-time 12.5 kHz externally clocked open-drain scancode receiver with parity-pin reporting and `CLK_TIMEOUT=4,000` abort) — passed all 24 positive and negative public-pin cases against independent wire-level oracles. Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level netlist (`2a0304ae...`) produced byte-for-byte identical public-pin traces for every case with zero changes to RTL or the twenty locked physical inputs. [D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md) · [E0068](../evidence/E0068-protocol-versatility-pack/README.md) · [Protocol pack guide](protocol-pack.md)
+
+**Boundaries.** Digital RTL and zero-delay functional gate-level netlist evidence only (50 MHz flow target). Single-run payloads remain bounded by `v0.1.0`'s two TX bytes and one RX byte; dynamic bit-stuffing/CRC (CAN, low-speed USB) and 2.5-clock Manchester recovery (10BASE-T) remain outside `v0.1.0`'s ISA.
+
 ## 2 December shuttle-policy audit, rule recheck, and D69 bench cap
 
 **Observed.** Upstream `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc856` uses root-level LibreLane plugins (`librelane_plugin_*.py`), custom `src/pdn_cfg.tcl`, full-height Metal4 power-port trimming, and `"RUN_MAGIC_DRC": 0` / `"ERROR_ON_ILLEGAL_OVERLAPS": 0`, relying on `KLayout SG13CMOS5L DRC` in precheck. Upstream `TinyTapeout/tt-gds-action@ttihp27a` (`df73a1e7b5`) changed only `docs`, `custom_gds`, and `viewer` actions since our qualified pin (`5e7361fdc4`), leaving GDS hardening, precheck, `gl_test`, and `ihp-sg13cmos5l` PDK (`89d42ee6d2`) unchanged. Upstream `TinyTapeout/tt-support-tools@01145c35bd` added `Magic LEF read` on 2026-11-30 only for `sky130A`/`gf180mcuD`. The Jane Street announcement HTML fetched 2026-12-02 matches the November 14 and November 24 digest byte for byte (`293db5d6...5fa686`), with the final submission form still forthcoming. [Shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md) · [2026-12-02 rule recheck](research/rule-reviews/2026-12-02.json)
@@ -483,6 +489,7 @@ successful remote physical runs and Linux replays.
 | D50 | Demonstrate a triggered digital waveform and controlled edge fault in firmware | [G5 scope](decisions/0050-bounded-firmware-waveform-replay.md) and E0048 |
 | D51 | Retain G4/G5, start with a usable powered cold loader and condition architecture work on a measurable requirement | [Council disposition](decisions/0051-review-council-next-steps.md) and [E0049](../evidence/E0049-review-council/README.md) |
 | D69 | Cap iCE40 pad-turnoff characterization; focus remaining pre-deadline effort on shuttle confirmation, front-door clarity, owner fluency, and optional low-cost live demo | [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md), [Shuttle audit](research/shuttle-policy-audit-2026-12-02.md) |
+| D70 | Qualify firmware-only Path 1 protocol versatility pack (WS2812B, IEEE 1149.1 JTAG TAP, PS/2 RX) on unchanged `v0.1.0` RTL and submitted gate-level netlist | [D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md), [E0068](../evidence/E0068-protocol-versatility-pack/README.md) |
 
 ## Experimental results
 
