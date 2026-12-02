@@ -91,3 +91,22 @@ test('Landing page links all four Atlas views, shares theme storage key, and pre
   assert.match(html, /JTAG TAP/);
   assert.match(html, /PS\/2 RX/);
 });
+
+test('Material Symbols sprite definitions match every icon reference across site HTML and JS', () => {
+  const js = readFileSync(resolve(outDir, 'app.js'), 'utf8');
+  for (const file of ['index.html', '404.html']) {
+    const html = readFileSync(resolve(outDir, file), 'utf8');
+    const defined = new Set([...html.matchAll(/<symbol\s+id="(ms-[a-z0-9-]+)"/g)].map((m) => m[1]));
+    const referenced = new Set([...html.matchAll(/<use\s+href="#(ms-[a-z0-9-]+)"/g)].map((m) => m[1]));
+    if (file === 'index.html') {
+      for (const match of js.matchAll(/#(ms-[a-z0-9-]+)/g)) referenced.add(match[1]);
+    }
+    assert.ok(defined.size > 0, `${file} missing Material Symbols definitions`);
+    for (const id of referenced) {
+      assert.ok(defined.has(id), `${file} references undefined Material Symbol #${id}`);
+    }
+    for (const id of defined) {
+      assert.ok(referenced.has(id), `${file} defines unused Material Symbol #${id}`);
+    }
+  }
+});

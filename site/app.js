@@ -3,6 +3,13 @@
   const THEME_KEY = 'protocol-atlas-theme';
   const root = document.documentElement;
   const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const themeIconUse = document.querySelector('#theme-icon use');
+
+  const themeSymbols = {
+    system: '#ms-contrast',
+    light: '#ms-light-mode',
+    dark: '#ms-dark-mode',
+  };
 
   function readTheme() {
     try {
@@ -17,6 +24,9 @@
     const resolved = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
     root.dataset.theme = resolved;
     root.style.colorScheme = resolved;
+    if (themeIconUse) {
+      themeIconUse.setAttribute('href', themeSymbols[choice] || '#ms-contrast');
+    }
   }
 
   const select = document.getElementById('theme-select');
@@ -102,17 +112,24 @@
       const panel = document.getElementById(button.dataset.copyTarget);
       const code = panel?.querySelector('code')?.textContent ?? '';
       if (!code) return;
-      const original = button.textContent;
+      const label = button.querySelector('.copy-label');
+      const icon = button.querySelector('svg');
+      const use = button.querySelector('use');
+      const originalText = label ? label.textContent : button.textContent;
       try {
         await navigator.clipboard.writeText(code.trim());
-        button.textContent = 'Copied';
+        if (label) label.textContent = 'Copied';
+        if (use) use.setAttribute('href', '#ms-check');
+        if (icon) icon.classList.add('ms-pass');
         if (copyStatus) copyStatus.textContent = 'Commands copied to clipboard.';
       } catch {
-        button.textContent = 'Copy unavailable';
+        if (label) label.textContent = 'Copy unavailable';
         if (copyStatus) copyStatus.textContent = 'Clipboard unavailable; select commands manually.';
       }
       window.setTimeout(() => {
-        button.textContent = original;
+        if (label) label.textContent = originalText;
+        if (use) use.setAttribute('href', '#ms-content-copy');
+        if (icon) icon.classList.remove('ms-pass');
       }, 1800);
     });
   }

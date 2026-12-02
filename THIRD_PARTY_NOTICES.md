@@ -15,6 +15,7 @@ relicensed by this repository.
 | Verilator | Lint and secondary simulation | [Artistic-2.0 or LGPL-3.0](https://github.com/verilator/verilator/blob/master/LICENSE) |
 | Verible | Verilog parsing and style checks | [Apache-2.0](https://github.com/chipsalliance/verible/blob/master/LICENSE) |
 | cocotb | Python-driven verification | [BSD-3-Clause](https://github.com/cocotb/cocotb/blob/master/LICENSE) |
+| Google Material Symbols | Static site UI iconography (`site/`) | [Apache-2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) |
 
 Before publishing a development container, generate an SBOM and retain the
 exact notices/source references required by the versions actually distributed.

@@ -179,15 +179,62 @@ small {
   top: 8px;
 }
 
-.pass-glyph {
-  color: var(--pass);
-  font-weight: 700;
-  margin-right: 4px;
+/* Material Symbols Outlined (inline SVG sprite, Apache-2.0) */
+.ms-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.pending-glyph {
+.ms-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  vertical-align: -0.22em;
+  fill: currentColor;
+}
+
+.ms-icon-xs {
+  width: 13px;
+  height: 13px;
+  vertical-align: -0.16em;
+}
+
+.ms-icon-sm {
+  width: 15px;
+  height: 15px;
+  vertical-align: -0.2em;
+}
+
+.ms-icon-md {
+  width: 18px;
+  height: 18px;
+}
+
+.ms-icon-lg {
+  width: 22px;
+  height: 22px;
+}
+
+.ms-pass {
+  color: var(--pass);
+}
+
+.ms-accent {
+  color: var(--selection);
+}
+
+.ms-muted {
   color: var(--muted);
-  margin-right: 4px;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 /* Header & context strip */
@@ -208,6 +255,9 @@ small {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: 17px;
   font-weight: 600;
   text-decoration: none;
@@ -215,7 +265,7 @@ small {
   line-height: 1.25;
 }
 
-.brand span {
+.brand-text span {
   display: block;
   font-size: 11px;
   font-weight: 400;
@@ -255,7 +305,7 @@ small {
 .theme-choice {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -265,6 +315,9 @@ small {
 }
 
 .atlas-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -292,6 +345,13 @@ small {
   gap: 4px 20px;
   font-size: 12px;
   color: var(--muted);
+  align-items: center;
+}
+
+.context-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .context-inner code {
@@ -384,7 +444,7 @@ main {
 .action-primary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 8px 12px;
   background: var(--region);
   box-shadow: inset 2px 0 var(--selection);
@@ -401,6 +461,7 @@ main {
 .action-secondary {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   padding: 6px 4px;
   font-size: 13px;
 }
@@ -436,16 +497,25 @@ main {
 }
 
 .atlas-views a {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 9px 6px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 6px;
   text-decoration: none;
 }
 
 .atlas-views a:hover {
   background: var(--incident);
+}
+
+.atlas-views .view-icon {
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.atlas-views a:hover .view-icon {
+  color: var(--ink);
 }
 
 .atlas-views strong {
@@ -462,8 +532,7 @@ main {
 
 .atlas-views .arrow-cue {
   color: var(--selection);
-  font-size: 13px;
-  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Key metrics strip */
@@ -482,8 +551,14 @@ main {
 .metric-top {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
+}
+
+.metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .metric-value {
@@ -491,7 +566,7 @@ main {
   font-weight: 600;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
-  margin: 4px 0 4px;
+  margin: 5px 0 4px;
 }
 
 .metric-item p {
@@ -590,7 +665,11 @@ main {
 }
 
 .bullet-list li {
-  padding: 10px 0;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 0;
   border-top: 1px solid var(--rule);
   font-size: 13px;
 }
@@ -598,6 +677,11 @@ main {
 .bullet-list li:first-child {
   border-top: 0;
   padding-top: 0;
+}
+
+.bullet-list .takeaway-icon {
+  margin-top: 2px;
+  color: var(--muted);
 }
 
 .bullet-list strong {
@@ -617,6 +701,13 @@ main {
 .panel-surface {
   background: var(--surface);
   padding: 14px 16px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
 }
 
 .tabs {
@@ -718,6 +809,9 @@ tbody tr:last-child > * {
 }
 
 .filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -776,6 +870,14 @@ tbody tr:last-child > * {
   margin: 8px 0;
 }
 
+.inline-status {
+  display: inline;
+}
+
+.inline-status .ms-icon {
+  margin-right: 4px;
+}
+
 /* Reviewer docs & Releases */
 .docs-grid {
   display: grid;
@@ -788,13 +890,22 @@ tbody tr:last-child > * {
   padding: 12px 14px;
 }
 
-.doc-item a {
+.doc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.doc-head > a {
   font-weight: 600;
   font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .doc-item p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 12px;
   color: var(--muted);
 }
@@ -815,6 +926,9 @@ tbody tr:last-child > * {
 }
 
 .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   padding: 4px 10px;
   background: var(--region);
@@ -851,6 +965,13 @@ tbody tr:last-child > * {
   margin: 48px auto;
   padding: 24px;
   background: var(--surface);
+}
+
+.not-found-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

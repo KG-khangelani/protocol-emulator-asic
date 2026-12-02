@@ -23,13 +23,54 @@
     </script>
   </head>
   <body>
+    <!-- Google Material Symbols Outlined (wght=400, 24x24, Apache-2.0) -->
+    <svg class="ms-sprite" aria-hidden="true" focusable="false">
+      <symbol id="ms-memory" viewBox="0 0 24 24"><path d="M9 15V9h6v6zm0 6v-2H7q-.825 0-1.412-.587T5 17v-2H3v-2h2v-2H3V9h2V7q0-.825.588-1.412T7 5h2V3h2v2h2V3h2v2h2q.825 0 1.413.588T19 7v2h2v2h-2v2h2v2h-2v2q0 .825-.587 1.413T17 19h-2v2h-2v-2h-2v2zm8-4V7H7v10z"/></symbol>
+      <symbol id="ms-contrast" viewBox="0 0 24 24"><path d="M8.1 21.213q-1.825-.788-3.175-2.138T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22t-3.9-.788m4.9-1.287q2.975-.375 4.988-2.613T20 12t-2.013-5.312T13 4.075z"/></symbol>
+      <symbol id="ms-light-mode" viewBox="0 0 24 24"><path d="M14.125 14.125Q15 13.25 15 12t-.875-2.125T12 9t-2.125.875T9 12t.875 2.125T12 15t2.125-.875m-5.663 1.413Q7 14.075 7 12t1.463-3.537T12 7t3.538 1.463T17 12t-1.463 3.538T12 17t-3.537-1.463M5 13H1v-2h4zm18 0h-4v-2h4zM11 5V1h2v4zm0 18v-4h2v4zM6.4 7.75L3.875 5.325L5.3 3.85l2.4 2.5zm12.3 12.4l-2.425-2.525L17.6 16.25l2.525 2.425zM16.25 6.4l2.425-2.525L20.15 5.3l-2.5 2.4zM3.85 18.7l2.525-2.425L7.75 17.6l-2.425 2.525zM12 12"/></symbol>
+      <symbol id="ms-dark-mode" viewBox="0 0 24 24"><path d="M12 21q-3.75 0-6.375-2.625T3 12t2.625-6.375T12 3q.35 0 .688.025t.662.075q-1.025.725-1.638 1.888T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q1.375 0 2.525-.613T20.9 10.65q.05.325.075.662T21 12q0 3.75-2.625 6.375T12 21m0-2q2.2 0 3.95-1.213t2.55-3.162q-.5.125-1 .2t-1 .075q-3.075 0-5.238-2.163T9.1 7.5q0-.5.075-1t.2-1q-1.95.8-3.163 2.55T5 12q0 2.9 2.05 4.95T12 19m-.25-6.75"/></symbol>
+      <symbol id="ms-arrow-forward" viewBox="0 0 24 24"><path d="M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z"/></symbol>
+      <symbol id="ms-open-in-new" viewBox="0 0 24 24"><path d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h14v-7h2v7q0 .825-.587 1.413T19 21zm4.7-5.3l-1.4-1.4L17.6 5H14V3h7v7h-2V6.4z"/></symbol>
+      <symbol id="ms-verified" viewBox="0 0 24 24"><path d="m8.6 22.5l-1.9-3.2l-3.6-.8l.35-3.7L1 12l2.45-2.8l-.35-3.7l3.6-.8l1.9-3.2L12 2.95l3.4-1.45l1.9 3.2l3.6.8l-.35 3.7L23 12l-2.45 2.8l.35 3.7l-3.6.8l-1.9 3.2l-3.4-1.45zm.85-2.55l2.55-1.1l2.6 1.1l1.4-2.4l2.75-.65l-.25-2.8l1.85-2.1l-1.85-2.15l.25-2.8l-2.75-.6l-1.45-2.4L12 5.15l-2.6-1.1L8 6.45l-2.75.6l.25 2.8L3.65 12l1.85 2.1l-.25 2.85l2.75.6zm1.5-4.4L16.6 9.9l-1.4-1.45l-4.25 4.25l-2.15-2.1L7.4 12z"/></symbol>
+      <symbol id="ms-check-circle" viewBox="0 0 24 24"><path d="m10.6 16.6l7.05-7.05l-1.4-1.4l-5.65 5.65l-2.85-2.85l-1.4 1.4zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8"/></symbol>
+      <symbol id="ms-pending" viewBox="0 0 24 24"><path d="M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20"/></symbol>
+      <symbol id="ms-info" viewBox="0 0 24 24"><path d="M11 17h2v-6h-2zm1.713-8.287Q13 8.425 13 8t-.288-.712T12 7t-.712.288T11 8t.288.713T12 9t.713-.288M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8"/></symbol>
+      <symbol id="ms-deployed-code" viewBox="0 0 24 24"><path d="M11 19.425v-6.85L5 9.1v6.85zm2 0l6-3.475V9.1l-6 3.475zm-1-8.575l5.925-3.425L12 4L6.075 7.425zM4 17.7q-.475-.275-.737-.725t-.263-1v-7.95q0-.55.263-1T4 6.3l7-4.025Q11.475 2 12 2t1 .275L20 6.3q.475.275.738.725t.262 1v7.95q0 .55-.262 1T20 17.7l-7 4.025Q12.525 22 12 22t-1-.275zm8-5.7"/></symbol>
+      <symbol id="ms-hub" viewBox="0 0 24 24"><path d="M3.875 22.125Q3 21.25 3 20t.875-2.125T6 17q.35 0 .65.075t.575.2L8.65 15.5q-.7-.775-.975-1.75T7.55 11.8l-2.025-.675q-.425.625-1.075 1T3 12.5q-1.25 0-2.125-.875T0 9.5t.875-2.125T3 6.5t2.125.875T6 9.5v.2l2.025.7q.5-.9 1.338-1.525t1.887-.8V5.9q-.975-.275-1.612-1.063T9 3q0-1.25.875-2.125T12 0t2.125.875T15 3q0 1.05-.65 1.838T12.75 5.9v2.175q1.05.175 1.888.8t1.337 1.525L18 9.7v-.2q0-1.25.875-2.125T21 6.5t2.125.875T24 9.5t-.875 2.125T21 12.5q-.8 0-1.463-.375t-1.062-1l-2.025.675q.15.975-.125 1.938T15.35 15.5l1.425 1.75q.275-.125.575-.187T18 17q1.25 0 2.125.875T21 20t-.875 2.125T18 23t-2.125-.875T15 20q0-.5.163-.962t.437-.838l-1.425-1.775Q13.15 17 11.988 17T9.8 16.425L8.4 18.2q.275.375.438.838T9 20q0 1.25-.875 2.125T6 23t-2.125-.875M3 10.5q.425 0 .713-.288T4 9.5t-.288-.712T3 8.5t-.712.288T2 9.5t.288.713T3 10.5m3.713 10.213Q7 20.425 7 20t-.288-.712T6 19t-.712.288T5 20t.288.713T6 21t.713-.288m6-17Q13 3.425 13 3t-.288-.712T12 2t-.712.288T11 3t.288.713T12 4t.713-.288M12 15q1.05 0 1.775-.725T14.5 12.5t-.725-1.775T12 10t-1.775.725T9.5 12.5t.725 1.775T12 15m6.713 5.713Q19 20.425 19 20t-.288-.712T18 19t-.712.288T17 20t.288.713T18 21t.713-.288m3-10.5Q22 9.925 22 9.5t-.288-.712T21 8.5t-.712.288T20 9.5t.288.713t.712.287t.713-.288M18 20"/></symbol>
+      <symbol id="ms-schema" viewBox="0 0 24 24"><path d="M4 23v-6h2.5v-2H4V9h2.5V7H4V1h7v6H8.5v2H11v2h3V9h7v6h-7v-2h-3v2H8.5v2H11v6zm2-2h3v-2H6zm0-8h3v-2H6zm10 0h3v-2h-3zM6 5h3V3H6zm1.5 15"/></symbol>
+      <symbol id="ms-timeline" viewBox="0 0 24 24"><path d="M3 18q-.825 0-1.412-.587T1 16t.588-1.412T3 14h.263q.112 0 .237.05L8.05 9.5Q8 9.375 8 9.262V9q0-.825.588-1.412T10 7t1.413.588T12 9q0 .05-.05.5l2.55 2.55q.125-.05.238-.05h.525q.112 0 .237.05l3.55-3.55Q19 8.375 19 8.262V8q0-.825.588-1.412T21 6t1.413.588T23 8t-.587 1.413T21 10h-.262q-.113 0-.238-.05l-3.55 3.55q.05.125.05.238V14q0 .825-.587 1.413T15 16t-1.412-.587T13 14v-.262q0-.113.05-.238l-2.55-2.55q-.125.05-.238.05H10q-.05 0-.5-.05L4.95 15.5q.05.125.05.238V16q0 .825-.587 1.413T3 18"/></symbol>
+      <symbol id="ms-fact-check" viewBox="0 0 24 24"><path d="M4 21q-.825 0-1.412-.587T2 19V5q0-.825.588-1.412T4 3h16q.825 0 1.413.588T22 5v14q0 .825-.587 1.413T20 21zm0-2h16V5H4zm1-2h5v-2H5zm9.55-2l4.95-4.95l-1.425-1.425l-3.525 3.55l-1.425-1.425l-1.4 1.425zM5 13h5v-2H5zm0-4h5V7H5zM4 19V5z"/></symbol>
+      <symbol id="ms-table-chart" viewBox="0 0 24 24"><path d="M19 21H5q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21M5 8h14V5H5zm2.5 2H5v9h2.5zm9 0v9H19v-9zm-2 0h-5v9h5z"/></symbol>
+      <symbol id="ms-code" viewBox="0 0 24 24"><path d="m8 18l-6-6l6-6l1.425 1.425l-4.6 4.6L9.4 16.6zm8 0l-1.425-1.425l4.6-4.6L14.6 7.4L16 6l6 6z"/></symbol>
+      <symbol id="ms-developer-board" viewBox="0 0 24 24"><path d="M4 21q-.825 0-1.412-.587T2 19V5q0-.825.588-1.412T4 3h14q.825 0 1.413.588T20 5v2h2v2h-2v2h2v2h-2v2h2v2h-2v2q0 .825-.587 1.413T18 21zm0-2h14V5H4zm2-2h5v-4H6zm6-7h4V7h-4zm-6 2h5V7H6zm6 5h4v-6h-4zM4 5v14z"/></symbol>
+      <symbol id="ms-timer" viewBox="0 0 24 24"><path d="M9 3V1h6v2zm2 11h2V8h-2zm-2.488 7.288q-1.637-.713-2.862-1.938t-1.937-2.863T3 13t.713-3.488T5.65 6.65t2.863-1.937T12 4q1.55 0 2.975.5t2.675 1.45l1.4-1.4l1.4 1.4l-1.4 1.4Q20 8.6 20.5 10.025T21 13q0 1.85-.713 3.488T18.35 19.35t-2.863 1.938T12 22t-3.488-.712m8.438-3.338Q19 15.9 19 13t-2.05-4.95T12 6T7.05 8.05T5 13t2.05 4.95T12 20t4.95-2.05M12 13"/></symbol>
+      <symbol id="ms-memory-alt" viewBox="0 0 24 24"><path d="M6 15h2V9H6zm5 0h2V9h-2zm5 0h2V9h-2zM5 21v-2H4q-.825 0-1.412-.587T2 17V7q0-.825.588-1.412T4 5h1V3h2v2h4V3h2v2h4V3h2v2h1q.825 0 1.413.588T22 7v10q0 .825-.587 1.413T20 19h-1v2h-2v-2h-4v2h-2v-2H7v2z"/></symbol>
+      <symbol id="ms-layers" viewBox="0 0 24 24"><path d="m12 21.05l-9-7l1.65-1.25L12 18.5l7.35-5.7L21 14.05zM12 16L3 9l9-7l9 7zm0-2.55L17.75 9L12 4.55L6.25 9z"/></symbol>
+      <symbol id="ms-bolt" viewBox="0 0 24 24"><path d="m10.55 18.2l5.175-6.2h-4l.725-5.675L7.825 13H11.3zM8 22l1-7H4l9-13h2l-1 8h6L10 22zm3.775-9.75"/></symbol>
+      <symbol id="ms-tune" viewBox="0 0 24 24"><path d="M11 21v-6h2v2h8v2h-8v2zm-8-2v-2h6v2zm4-4v-2H3v-2h4V9h2v6zm4-2v-2h10v2zm4-4V3h2v2h4v2h-4v2zM3 7V5h10v2z"/></symbol>
+      <symbol id="ms-swap-horiz" viewBox="0 0 24 24"><path d="m7 20l-5-5l5-5l1.4 1.425L5.825 14H13v2H5.825L8.4 18.575zm10-6l-1.4-1.425L18.175 10H11V8h7.175L15.6 5.425L17 4l5 5z"/></symbol>
+      <symbol id="ms-filter-list" viewBox="0 0 24 24"><path d="M10 18v-2h4v2zm-4-5v-2h12v2zM3 8V6h18v2z"/></symbol>
+      <symbol id="ms-science" viewBox="0 0 24 24"><path d="M5 21q-1.275 0-1.812-1.137t.262-2.113L9 11V5H8q-.425 0-.712-.288T7 4t.288-.712T8 3h8q.425 0 .713.288T17 4t-.288.713T16 5h-1v6l5.55 6.75q.8.975.263 2.113T19 21zm0-2h14l-6-7.3V5h-2v6.7zm7-7"/></symbol>
+      <symbol id="ms-rule" viewBox="0 0 24 24"><path d="M14.4 20L13 18.6l2.6-2.6l-2.6-2.6l1.4-1.4l2.6 2.6l2.6-2.6l1.4 1.4l-2.6 2.6l2.6 2.6l-1.4 1.4l-2.6-2.6zm1.975-9l-3.55-3.55l1.4-1.4l2.125 2.125l4.25-4.25L22 5.35zM2 17v-2h9v2zm0-8V7h9v2z"/></symbol>
+      <symbol id="ms-description" viewBox="0 0 24 24"><path d="M8 18h8v-2H8zm0-4h8v-2H8zm-2 8q-.825 0-1.412-.587T4 20V4q0-.825.588-1.412T6 2h8l6 6v12q0 .825-.587 1.413T18 22zm7-13V4H6v16h12V9zM6 4v5zv16z"/></symbol>
+      <symbol id="ms-integration-instructions" viewBox="0 0 24 24"><path d="m9.6 15.6l1.4-1.45L8.85 12L11 9.85L9.6 8.4L6 12zm4.8 0L18 12l-3.6-3.6L13 9.85L15.15 12L13 14.15zM5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h4.2q.325-.9 1.088-1.45T12 1t1.713.55T14.8 3H19q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm0-2h14V5H5zm7.538-14.962q.212-.213.212-.538t-.213-.537T12 2.75t-.537.213t-.213.537t.213.538t.537.212t.538-.213M5 19V5z"/></symbol>
+      <symbol id="ms-extension" viewBox="0 0 24 24"><path d="M5 19h13v-4.6l1.125-.55q.4-.2.638-.55t.237-.8q0-.425-.238-.788t-.637-.562L18 10.625V6h-4.8l-.25-1.7q-.075-.55-.487-.925T11.5 3q-.575 0-.987.375t-.488.925L9.775 6H5v2.15q1.4.525 2.2 1.7T8 12.5q0 1.5-.8 2.675t-2.2 1.7zm0 2q-.85 0-1.425-.575T3 19v-3.8q1.2 0 2.1-.762T6 12.5q0-1.15-.9-1.9T3 9.8V6q0-.825.588-1.412T5 4h3.05q.175-1.275 1.15-2.137T11.5 1q1.3 0 2.275.863T14.95 4H18q.825 0 1.413.588T20 6v3.35q.9.45 1.45 1.3T22 12.5q0 1.025-.55 1.875T20 15.65V19q0 .85-.587 1.425T18 21zm7.5-8.5"/></symbol>
+      <symbol id="ms-inventory" viewBox="0 0 24 24"><path d="M5 22q-.825 0-1.412-.587T3 20V8.725q-.45-.275-.725-.712T2 7V4q0-.825.588-1.412T4 2h16q.825 0 1.413.588T22 4v3q0 .575-.275 1.013T21 8.724V20q0 .825-.587 1.413T19 22zM5 9v11h14V9zM4 7h16V4H4zm5 7h6v-2H9zm3 .5"/></symbol>
+      <symbol id="ms-terminal" viewBox="0 0 24 24"><path d="M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .825-.587 1.413T20 20zm0-2h16V8H4zm3.5-1l-1.4-1.4L8.675 13l-2.6-2.6L7.5 9l4 4zm4.5 0v-2h6v2z"/></symbol>
+      <symbol id="ms-content-copy" viewBox="0 0 24 24"><path d="M9 18q-.825 0-1.412-.587T7 16V4q0-.825.588-1.412T9 2h9q.825 0 1.413.588T20 4v12q0 .825-.587 1.413T18 18zm0-2h9V4H9zm-4 6q-.825 0-1.412-.587T3 20V6h2v14h11v2zm4-6V4z"/></symbol>
+      <symbol id="ms-check" viewBox="0 0 24 24"><path d="m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"/></symbol>
+    </svg>
+
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="./">
-          Protocol Emulator ASIC
-          <span>od128-sram-v1 · interface 0x22</span>
+          <svg class="ms-icon ms-icon-lg ms-muted" aria-hidden="true"><use href="#ms-memory"/></svg>
+          <div class="brand-text">
+            Protocol Emulator ASIC
+            <span>od128-sram-v1 · interface 0x22</span>
+          </div>
         </a>
         <nav class="site-nav" aria-label="Sections">
           <a href="#overview">Overview</a>
@@ -40,6 +81,7 @@
         </nav>
         <div class="header-tools">
           <label class="theme-choice">
+            <svg id="theme-icon" class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-contrast"/></svg>
             <span>Theme</span>
             <select id="theme-select" aria-label="Theme">
               <option value="system">System</option>
@@ -47,17 +89,20 @@
               <option value="dark">Dark</option>
             </select>
           </label>
-          <a class="atlas-link" href="./atlas/">Protocol Atlas →</a>
+          <a class="atlas-link" href="./atlas/">
+            <span>Protocol Atlas</span>
+            <svg class="ms-icon ms-icon-sm ms-accent" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
+          </a>
         </div>
       </div>
     </header>
 
     <div class="context-bar">
       <div class="context-inner">
-        <span><span class="pass-glyph" aria-hidden="true">✓</span>5/5 production RTL hashes match E0045</span>
-        <span>Frozen physical candidate <code>45c55f7</code> · Release <code>v0.1.0</code> / <code>v0.1.1</code></span>
-        <span>IHP CMOS5L 8×4 · 20 ns STA target</span>
-        <span class="context-limit">Static evidence &amp; reference site — no live hardware control</span>
+        <span class="context-item"><svg class="ms-icon ms-icon-sm ms-pass" aria-hidden="true"><use href="#ms-verified"/></svg><span>5/5 production RTL hashes match E0045</span></span>
+        <span class="context-item"><svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-deployed-code"/></svg><span>Frozen physical candidate <code>45c55f7</code> · Release <code>v0.1.0</code> / <code>v0.1.1</code></span></span>
+        <span class="context-item"><svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-timer"/></svg><span>IHP CMOS5L 8×4 · 20 ns STA target</span></span>
+        <span class="context-item context-limit"><svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-info"/></svg><span>Static evidence &amp; reference site — no live hardware control</span></span>
       </div>
     </div>
 
@@ -83,10 +128,23 @@
             </blockquote>
 
             <div class="hero-actions">
-              <a class="action-primary" href="./atlas/">Open Interactive Protocol Atlas →</a>
-              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">Submission packet ↗</a>
-              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">Release v0.1.0 ↗</a>
-              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+              <a class="action-primary" href="./atlas/">
+                <svg class="ms-icon ms-accent" aria-hidden="true"><use href="#ms-hub"/></svg>
+                <span>Open Interactive Protocol Atlas</span>
+                <svg class="ms-icon ms-icon-sm ms-accent" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
+              </a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">
+                <span>Submission packet</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">
+                <span>Release v0.1.0</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">
+                <span>GitHub repository</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
             </div>
           </div>
 
@@ -100,38 +158,42 @@
             <ul class="atlas-views">
               <li>
                 <a href="./atlas/#view=architecture">
+                  <svg class="ms-icon ms-icon-md view-icon" aria-hidden="true"><use href="#ms-schema"/></svg>
                   <div>
                     <strong>Architecture schematic</strong>
                     <span>Trace 5 modules, 7 named port relations, 353 register bits &amp; SHA-256 source hashes</span>
                   </div>
-                  <span class="arrow-cue" aria-hidden="true">→</span>
+                  <svg class="ms-icon ms-icon-sm arrow-cue" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
                 </a>
               </li>
               <li>
                 <a href="./atlas/#view=cycles">
+                  <svg class="ms-icon ms-icon-md view-icon" aria-hidden="true"><use href="#ms-timeline"/></svg>
                   <div>
                     <strong>Cycle reference model</strong>
                     <span>Step SET / WAIT / HALT clock edges, reset priority, enable freeze &amp; pin drive/OE state</span>
                   </div>
-                  <span class="arrow-cue" aria-hidden="true">→</span>
+                  <svg class="ms-icon ms-icon-sm arrow-cue" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
                 </a>
               </li>
               <li>
                 <a href="./atlas/#view=evidence">
+                  <svg class="ms-icon ms-icon-md view-icon" aria-hidden="true"><use href="#ms-fact-check"/></svg>
                   <div>
                     <strong>Recorded evidence index</strong>
                     <span>Inspect E0010, E0016, E0018 &amp; E0045 revisions, toolchains &amp; scope boundaries</span>
                   </div>
-                  <span class="arrow-cue" aria-hidden="true">→</span>
+                  <svg class="ms-icon ms-icon-sm arrow-cue" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
                 </a>
               </li>
               <li>
                 <a href="./atlas/#view=progress">
+                  <svg class="ms-icon ms-icon-md view-icon" aria-hidden="true"><use href="#ms-table-chart"/></svg>
                   <div>
                     <strong>Progress matrix</strong>
                     <span>Workload × gate separation across digital, physical closure &amp; owner fluency</span>
                   </div>
-                  <span class="arrow-cue" aria-hidden="true">→</span>
+                  <svg class="ms-icon ms-icon-sm arrow-cue" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
                 </a>
               </li>
             </ul>
@@ -141,7 +203,10 @@
         <div class="metrics-grid" aria-label="Key verified v0.1.0 metrics">
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">Production RTL</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-code"/></svg>
+                <span class="eyebrow">Production RTL</span>
+              </span>
               <span class="provenance-tag">MEASURED</span>
             </div>
             <div class="metric-value">817 lines</div>
@@ -149,7 +214,10 @@
           </div>
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">CMOS5L 8×4 footprint</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-developer-board"/></svg>
+                <span class="eyebrow">CMOS5L 8×4 footprint</span>
+              </span>
               <span class="provenance-tag">ROUTED · E0047</span>
             </div>
             <div class="metric-value">110,782.6 µm²</div>
@@ -157,7 +225,10 @@
           </div>
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">Static timing @ 20 ns</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-timer"/></svg>
+                <span class="eyebrow">Static timing @ 20 ns</span>
+              </span>
               <span class="provenance-tag">STA TARGET</span>
             </div>
             <div class="metric-value">+5.596 / +0.121 ns</div>
@@ -165,7 +236,10 @@
           </div>
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">Program &amp; state storage</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-memory-alt"/></svg>
+                <span class="eyebrow">Program &amp; state storage</span>
+              </span>
               <span class="provenance-tag">DERIVED · E0045</span>
             </div>
             <div class="metric-value">128×32 + 353 FFs</div>
@@ -173,7 +247,10 @@
           </div>
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">Physical reproduction</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-pass" aria-hidden="true"><use href="#ms-verified"/></svg>
+                <span class="eyebrow">Physical reproduction</span>
+              </span>
               <span class="provenance-tag">VERIFIED · E0047</span>
             </div>
             <div class="metric-value">2× identical GDS</div>
@@ -181,7 +258,10 @@
           </div>
           <div class="metric-item">
             <div class="metric-top">
-              <span class="eyebrow">Demonstrated versatility</span>
+              <span class="metric-label">
+                <svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-layers"/></svg>
+                <span class="eyebrow">Demonstrated versatility</span>
+              </span>
               <span class="provenance-tag">0 RTL EDITS</span>
             </div>
             <div class="metric-value">9 workloads</div>
@@ -198,7 +278,10 @@
             <h2 id="arch-title">Architecture and instruction set</h2>
             <p>Logical data paths across the five Verilog modules; all sequential blocks share the single external clock.</p>
           </div>
-          <a href="./atlas/#view=architecture">Inspect interactive wiring in Protocol Atlas →</a>
+          <a class="icon-link" href="./atlas/#view=architecture">
+            <span>Inspect interactive wiring in Protocol Atlas</span>
+            <svg class="ms-icon ms-icon-sm ms-accent" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
+          </a>
         </div>
 
         <div class="arch-layout">
@@ -247,19 +330,16 @@
               <text x="346" y="318" class="svg-sub">m1_input_sync.v · 16 FFs (2-FF)</text>
 
               <!-- Wires: zero crossings -->
-              <!-- Program <-> Engine -->
               <path d="M 262 164 L 334 164" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="298" y="156" text-anchor="middle" class="svg-label">inst[31:0]</text>
               <path d="M 334 208 L 262 208" class="svg-wire-key" marker-end="url(#arch-arrow)" />
               <text x="298" y="200" text-anchor="middle" class="svg-label">prefetch_pc</text>
 
-              <!-- Data <-> Engine -->
               <path d="M 598 164 L 538 164" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="568" y="156" text-anchor="middle" class="svg-label">TX0/TX1</text>
               <path d="M 538 208 L 598 208" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="568" y="200" text-anchor="middle" class="svg-label">raw RX</text>
 
-              <!-- Top <-> Program / Data / Engine -->
               <path d="M 160 80 L 160 122" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="168" y="105" class="svg-label">16-bank load</text>
               <path d="M 436 122 L 436 80" class="svg-wire-key" marker-end="url(#arch-arrow)" />
@@ -267,7 +347,6 @@
               <path d="M 682 80 L 682 122" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="690" y="105" class="svg-label">TX write</text>
 
-              <!-- Raw input -> Sync -> Engine (clean left margin gutter) -->
               <path d="M 28 80 L 28 305 L 334 305" class="svg-wire" marker-end="url(#arch-arrow)" />
               <text x="176" y="297" text-anchor="middle" class="svg-label">uio_in[7:0] · raw input (shared with loader)</text>
               <path d="M 436 278 L 436 244" class="svg-wire-key" marker-end="url(#arch-arrow)" />
@@ -281,24 +360,33 @@
 
           <ul class="bullet-list">
             <li>
-              <strong>Zero-bubble synchronous SRAM fetch</strong>
-              Combinational <code>prefetch_pc</code> clocks the single-port 256×32 IHP SRAM a cycle ahead, a fetch-address
-              tag checks returned words, a 32-bit <code>word_zero</code> shadow removes startup/PC-0 bubbles, and a
-              128-bit <code>word_valid</code> mask supplies deterministic reset semantics for the non-resettable macro.
+              <svg class="ms-icon ms-icon-md takeaway-icon" aria-hidden="true"><use href="#ms-bolt"/></svg>
+              <div>
+                <strong>Zero-bubble synchronous SRAM fetch</strong>
+                Combinational <code>prefetch_pc</code> clocks the single-port 256×32 IHP SRAM a cycle ahead, a fetch-address
+                tag checks returned words, a 32-bit <code>word_zero</code> shadow removes startup/PC-0 bubbles, and a
+                128-bit <code>word_valid</code> mask supplies deterministic reset semantics for the non-resettable macro.
+              </div>
             </li>
             <li>
-              <strong>Cycle-exact, deterministic pin semantics</strong>
-              Instructions execute on accepted rising edges (<code>rst_n=1</code>, <code>ready=1</code>,
-              <code>!load_mode</code>, <code>ena=1</code>). Input waits observe two-stage synchronized levels
-              (two-cycle digital transport latency) with exact final-edge priority and bounded timeout skip or absolute
-              cleanup branches.
+              <svg class="ms-icon ms-icon-md takeaway-icon" aria-hidden="true"><use href="#ms-tune"/></svg>
+              <div>
+                <strong>Cycle-exact, deterministic pin semantics</strong>
+                Instructions execute on accepted rising edges (<code>rst_n=1</code>, <code>ready=1</code>,
+                <code>!load_mode</code>, <code>ena=1</code>). Input waits observe two-stage synchronized levels
+                (two-cycle digital transport latency) with exact final-edge priority and bounded timeout skip or absolute
+                cleanup branches.
+              </div>
             </li>
             <li>
-              <strong>Public load, readback &amp; runtime inspection</strong>
-              Hosts select 16 eight-word banks over <code>ui_in</code> + <code>uio_in</code>, verify every byte by
-              clocked readback before committing length (1..128), and inspect status, <code>TX0</code>, <code>TX1</code>,
-              <code>RX</code>, <code>raw_valid</code>, full <code>PC</code>, and identity <code>0x22</code> on
-              <code>uo_out</code> without disturbing runtime GPIO ownership.
+              <svg class="ms-icon ms-icon-md takeaway-icon" aria-hidden="true"><use href="#ms-swap-horiz"/></svg>
+              <div>
+                <strong>Public load, readback &amp; runtime inspection</strong>
+                Hosts select 16 eight-word banks over <code>ui_in</code> + <code>uio_in</code>, verify every byte by
+                clocked readback before committing length (1..128), and inspect status, <code>TX0</code>, <code>TX1</code>,
+                <code>RX</code>, <code>raw_valid</code>, full <code>PC</code>, and identity <code>0x22</code> on
+                <code>uo_out</code> without disturbing runtime GPIO ownership.
+              </div>
             </li>
           </ul>
         </div>
@@ -331,7 +419,10 @@
             </div>
             <p class="code-meta">
               <span>No arithmetic registers, stack, interrupts, or unconditional jumps.</span>
-              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">Full encoding &amp; ISA guide ↗</a>
+              <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">
+                <span>Full encoding &amp; ISA guide</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
             </p>
           </div>
 
@@ -362,7 +453,10 @@ loop_end_1:
     HALT                                    ; exact HALT edge 8683</code></pre>
               <p class="code-meta">
                 <span><code>programs/od128-sram-v1/uart_tx.asm</code> · 2 frames, alternating TX0/TX1</span>
-                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/uart_tx.asm" target="_blank" rel="noreferrer">Source ↗</a>
+                <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/uart_tx.asm" target="_blank" rel="noreferrer">
+                  <span>Source</span>
+                  <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+                </a>
               </p>
             </div>
 
@@ -383,7 +477,10 @@ loop_end_1:
     HALT</code></pre>
               <p class="code-meta">
                 <span><code>programs/od128-sram-v1/spi_mode0_msb.asm</code> · 4 modes &amp; both bit orders</span>
-                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/spi_mode0_msb.asm" target="_blank" rel="noreferrer">Source ↗</a>
+                <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/spi_mode0_msb.asm" target="_blank" rel="noreferrer">
+                  <span>Source</span>
+                  <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+                </a>
               </p>
             </div>
 
@@ -407,7 +504,10 @@ byte0_end:
     ; ... second 8-bit loop for TX1, then WAIT RESET_WAIT + release + HALT</code></pre>
               <p class="code-meta">
                 <span><code>experiments/protocol_pack/ws2812b_tx.asm</code> · verified on v0.1.0 GL netlist</span>
-                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/protocol_pack/ws2812b_tx.asm" target="_blank" rel="noreferrer">Source ↗</a>
+                <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/protocol_pack/ws2812b_tx.asm" target="_blank" rel="noreferrer">
+                  <span>Source</span>
+                  <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+                </a>
               </p>
             </div>
           </div>
@@ -450,9 +550,18 @@ byte0_end:
             <p>Every entry loads over public pins into the same frozen circuit; digital simulation, gate-level netlist, and physical FPGA surrogate evidence stay distinct.</p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter workloads by evidence type">
-            <button class="filter-btn" type="button" data-workload-filter="all" aria-pressed="true">All (9)</button>
-            <button class="filter-btn" type="button" data-workload-filter="fpga" aria-pressed="false">Physical FPGA + netlist (4)</button>
-            <button class="filter-btn" type="button" data-workload-filter="digital" aria-pressed="false">Submitted netlist / digital only (5)</button>
+            <button class="filter-btn" type="button" data-workload-filter="all" aria-pressed="true">
+              <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-filter-list"/></svg>
+              <span>All (9)</span>
+            </button>
+            <button class="filter-btn" type="button" data-workload-filter="fpga" aria-pressed="false">
+              <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-developer-board"/></svg>
+              <span>Physical FPGA + netlist (4)</span>
+            </button>
+            <button class="filter-btn" type="button" data-workload-filter="digital" aria-pressed="false">
+              <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-science"/></svg>
+              <span>Submitted netlist / digital only (5)</span>
+            </button>
           </div>
         </div>
         <p id="workload-filter-status" class="sr-only" role="status" aria-live="polite"></p>
@@ -472,63 +581,63 @@ byte0_end:
               <tr data-workload-group="fpga">
                 <th scope="row">UART TX &amp; bounded RX (8N1)</th>
                 <td class="num">8w each</td>
-                <td>115.2 kbaud (434 edges/bit); 2-frame TX &amp; RX, framing-fault controls, powered cold-load (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0050-powered-cold-loader/README.md" target="_blank" rel="noreferrer">E0050 ↗</a>)</td>
-                <td>Passed on 2 boards at exact rate, ±2% baud offsets &amp; independent HFOSC/crystal clocks (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0052-remote-uart/README.md" target="_blank" rel="noreferrer">E0052</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0054-separate-oscillators/README.md" target="_blank" rel="noreferrer">E0054 ↗</a>)</td>
+                <td>115.2 kbaud (434 edges/bit); 2-frame TX &amp; RX, framing-fault controls, powered cold-load (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0050-powered-cold-loader/README.md" target="_blank" rel="noreferrer">E0050</a>)</td>
+                <td>Passed on 2 boards at exact rate, ±2% baud offsets &amp; independent HFOSC/crystal clocks (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0052-remote-uart/README.md" target="_blank" rel="noreferrer">E0052</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0054-separate-oscillators/README.md" target="_blank" rel="noreferrer">E0054</a>)</td>
                 <td>Bounded 2-frame RX batch; requires external host polling (<code>H + L &lt;= 10P</code>), no FIFO</td>
               </tr>
               <tr data-workload-group="digital">
                 <th scope="row">SPI host (modes 0–3, MSB &amp; LSB)</th>
                 <td class="num">8–10w</td>
-                <td>1 MHz (25-edge half-period); 1,052 scored transfers across all 4 modes &amp; both orders (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0046-program-toolchain/README.md" target="_blank" rel="noreferrer">E0046 ↗</a>)</td>
-                <td>Mode-0/header bench rehearsal passed in decoded-pin simulation (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0063-local-breakout/README.md" target="_blank" rel="noreferrer">E0063 ↗</a>)</td>
+                <td>1 MHz (25-edge half-period); 1,052 scored transfers across all 4 modes &amp; both orders (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0046-program-toolchain/README.md" target="_blank" rel="noreferrer">E0046</a>)</td>
+                <td>Mode-0/header bench rehearsal passed in decoded-pin simulation (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0063-local-breakout/README.md" target="_blank" rel="noreferrer">E0063</a>)</td>
                 <td>Requires declared MISO hold envelope; edge-only responses are expected negative controls</td>
               </tr>
               <tr data-workload-group="fpga">
                 <th scope="row">I²C controller (100 kHz Standard)</th>
                 <td class="num">53–96w</td>
-                <td>1,160 cases: write, read, repeated START, ACK/NACK, clock stretching, timeout cleanup (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0058-i2c-guard/README.md" target="_blank" rel="noreferrer">E0058 ↗</a>)</td>
-                <td>Native RP2350B target reads, missing-address NACK, clock stretch &amp; 4.00016 ms timeout HALT (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0060-i2c-receiver/README.md" target="_blank" rel="noreferrer">E0060 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0064-i2c-target-stretch/README.md" target="_blank" rel="noreferrer">E0064 ↗</a>)</td>
+                <td>1,160 cases: write, read, repeated START, ACK/NACK, clock stretching, timeout cleanup (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0058-i2c-guard/README.md" target="_blank" rel="noreferrer">E0058</a>)</td>
+                <td>Native RP2350B target reads, missing-address NACK, clock stretch &amp; 4.00016 ms timeout HALT (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0060-i2c-receiver/README.md" target="_blank" rel="noreferrer">E0060</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0064-i2c-target-stretch/README.md" target="_blank" rel="noreferrer">E0064</a>)</td>
                 <td>Open-drain with external pull-ups; single controller; analog rise/threshold margins stay bench-specific</td>
               </tr>
               <tr data-workload-group="fpga">
                 <th scope="row">SPI target (mode 0, external SCK)</th>
                 <td class="num">126w</td>
-                <td>2,688 schedules: 384/384 abort+reselect (61–140 ns release) &amp; 32/32 stalled-clock timeouts (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0056-spi-target-watchdog/README.md" target="_blank" rel="noreferrer">E0056 ↗</a>)</td>
-                <td>384/384 scaled reselections &amp; 32/32 stalls at 12.5 MHz; missed 50 MHz deadlines as expected (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0057-remote-spi/README.md" target="_blank" rel="noreferrer">E0057 ↗</a>)</td>
+                <td>2,688 schedules: 384/384 abort+reselect (61–140 ns release) &amp; 32/32 stalled-clock timeouts (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0056-spi-target-watchdog/README.md" target="_blank" rel="noreferrer">E0056</a>)</td>
+                <td>384/384 scaled reselections &amp; 32/32 stalls at 12.5 MHz; missed 50 MHz deadlines as expected (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0057-remote-spi/README.md" target="_blank" rel="noreferrer">E0057</a>)</td>
                 <td>Two literal command/reply pairs (<code>A4→3C</code>, <code>A5→A7</code>); physical pad turnoff current uncalibrated</td>
               </tr>
               <tr data-workload-group="fpga">
                 <th scope="row">1-Wire master (DS18B20 query)</th>
                 <td class="num">85w</td>
-                <td>Reset/presence, <code>CC B4</code> + 17th read slot across modeled pull-ups (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061 ↗</a>)</td>
-                <td>12/12 physical 17-slot exchanges with RP2350 PIO peer + 6 absent/stuck controls (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0062-onewire-peer/README.md" target="_blank" rel="noreferrer">E0062 ↗</a>)</td>
-                <td>Real DS18B20 sensor fixture prepared (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0066-pico-sensor-reference/README.md" target="_blank" rel="noreferrer">E0066 ↗</a>), not yet executed on bare sensors</td>
+                <td>Reset/presence, <code>CC B4</code> + 17th read slot across modeled pull-ups (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061</a>)</td>
+                <td>12/12 physical 17-slot exchanges with RP2350 PIO peer + 6 absent/stuck controls (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0062-onewire-peer/README.md" target="_blank" rel="noreferrer">E0062</a>)</td>
+                <td>Real DS18B20 sensor fixture prepared (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0066-pico-sensor-reference/README.md" target="_blank" rel="noreferrer">E0066</a>), not yet executed on bare sensors</td>
               </tr>
               <tr data-workload-group="digital">
                 <th scope="row">WS2812B / NeoPixel TX (800 kHz NZR)</th>
                 <td class="num">18w</td>
-                <td>7 cases (5 arbitrary <code>TX0</code>/<code>TX1</code> pairs + 2 timing faults); identical traces across Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>7 cases (5 arbitrary <code>TX0</code>/<code>TX1</code> pairs + 2 timing faults); identical traces across Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068</a>)</td>
                 <td>Digital RTL + submitted netlist</td>
                 <td>16 bits (<code>TX0</code>/<code>TX1</code>) per run + &gt;50 µs reset latch; no TX FIFO</td>
               </tr>
               <tr data-workload-group="digital">
                 <th scope="row">JTAG TAP master (IEEE 1149.1, 1 MHz)</th>
                 <td class="num">60w</td>
-                <td>6 cases (<code>IDCODE</code>, persistent <code>SCRATCH</code> write+readback, <code>BYPASS</code>, 2 faults) on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>6 cases (<code>IDCODE</code>, persistent <code>SCRATCH</code> write+readback, <code>BYPASS</code>, 2 faults) on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068</a>)</td>
                 <td>Digital RTL + submitted netlist</td>
                 <td>8-bit <code>IR</code> (<code>TX0</code>) + 8-bit <code>DR</code> (<code>TX1</code> → <code>rx_result</code>) per scan</td>
               </tr>
               <tr data-workload-group="digital">
                 <th scope="row">PS/2 RX (open-drain, 12.5 kHz)</th>
                 <td class="num">24w</td>
-                <td>11 cases (real-time 12.5 kHz &amp; fast scancodes + parity/framing/stall/corrupt-load faults) on Icarus, Verilator &amp; netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>11 cases (real-time 12.5 kHz &amp; fast scancodes + parity/framing/stall/corrupt-load faults) on Icarus, Verilator &amp; netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068</a>)</td>
                 <td>Digital RTL + submitted netlist</td>
                 <td>Arbitrary 8-bit scancode; host checks odd parity via <code>PARITY_BIT</code> pin (<code>uio[4]</code>)</td>
               </tr>
               <tr data-workload-group="digital">
                 <th scope="row">Triggered fault-injection waveform (G5)</th>
                 <td class="num">20w</td>
-                <td>Irregular 3-line stimulus with exact 2-clock single-edge shift &amp; compensation; 21 cases/sim (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0048-waveform-replay/README.md" target="_blank" rel="noreferrer">E0048 ↗</a>)</td>
+                <td>Irregular 3-line stimulus with exact 2-clock single-edge shift &amp; compensation; 21 cases/sim (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0048-waveform-replay/README.md" target="_blank" rel="noreferrer">E0048</a>)</td>
                 <td>Digital simulation only</td>
                 <td>Demonstrates non-protocol firmware reuse with zero RTL edits</td>
               </tr>
@@ -545,23 +654,29 @@ byte0_end:
             <h2 id="verify-title">Physical closure, verification, and honest boundaries</h2>
             <p>Every positive claim links to retained original archives; rejected approaches and open boundaries stay explicit.</p>
           </div>
-          <a href="./atlas/#view=evidence">Open Evidence &amp; Progress in Atlas →</a>
+          <a class="icon-link" href="./atlas/#view=evidence">
+            <span>Open Evidence &amp; Progress in Atlas</span>
+            <svg class="ms-icon ms-icon-sm ms-accent" aria-hidden="true"><use href="#ms-arrow-forward"/></svg>
+          </a>
         </div>
 
         <div class="two-col">
           <div class="panel-surface">
             <span class="eyebrow">Verified physical &amp; software provenance</span>
-            <h3>Twice-reproduced CMOS5L closure (G1–G5 complete)</h3>
+            <div class="panel-head">
+              <svg class="ms-icon ms-icon-md ms-pass" aria-hidden="true"><use href="#ms-verified"/></svg>
+              <h3>Twice-reproduced CMOS5L closure (G1–G5 complete)</h3>
+            </div>
             <dl class="facts-dl">
               <div>
                 <dt>Frozen physical source</dt>
-                <dd><a href="https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601" target="_blank" rel="noreferrer"><code>45c55f7cd95db2a883b0ffb5e864decd62d53601</code> ↗</a> (20 SHA-locked inputs in <code>tools/production-profile.json</code>)</dd>
+                <dd><a href="https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601" target="_blank" rel="noreferrer"><code>45c55f7cd95db2a883b0ffb5e864decd62d53601</code></a> (20 SHA-locked inputs in <code>tools/production-profile.json</code>)</dd>
               </div>
               <div>
                 <dt>Official GDS runs</dt>
                 <dd>
-                  Candidate <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249" target="_blank" rel="noreferrer"><code>43543626249</code> ↗</a> &amp; Reproduction
-                  <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839" target="_blank" rel="noreferrer"><code>43543629839</code> ↗</a> — 995,697 identical geometry records (only 764 timestamp bytes differ)
+                  Candidate <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249" target="_blank" rel="noreferrer"><code>43543626249</code></a> &amp; Reproduction
+                  <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839" target="_blank" rel="noreferrer"><code>43543629839</code></a> — 995,697 identical geometry records (only 764 timestamp bytes differ)
                 </dd>
               </div>
               <div>
@@ -570,18 +685,21 @@ byte0_end:
               </div>
               <div>
                 <dt>Shuttle-policy audit</dt>
-                <dd>Rechecked 2026-12-02 against <code>TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc</code> and <code>tt-gds-action@ttihp27a</code> (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/research/shuttle-policy-audit-2026-12-02.md" target="_blank" rel="noreferrer">audit report ↗</a>)</dd>
+                <dd>Rechecked 2026-12-02 against <code>TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc</code> and <code>tt-gds-action@ttihp27a</code> (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/research/shuttle-policy-audit-2026-12-02.md" target="_blank" rel="noreferrer">audit report</a>)</dd>
               </div>
               <div>
                 <dt>Retained rejections</dt>
-                <dd>G1 timed-GPIO <code>P</code> (fanout violation, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0035-select-compact10-physical-pilot.md" target="_blank" rel="noreferrer">D35 ↗</a>) and G2 flip-flop stores (placement / <code>GRT-0228</code> routing failure, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0036-g2-store-and-ci/README.md" target="_blank" rel="noreferrer">E0036 ↗</a>) remain archived</dd>
+                <dd>G1 timed-GPIO <code>P</code> (fanout violation, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0035-select-compact10-physical-pilot.md" target="_blank" rel="noreferrer">D35</a>) and G2 flip-flop stores (placement / <code>GRT-0228</code> routing failure, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0036-g2-store-and-ci/README.md" target="_blank" rel="noreferrer">E0036</a>) remain archived</dd>
               </div>
             </dl>
           </div>
 
           <div class="panel-surface">
             <span class="eyebrow">Scope &amp; non-claims</span>
-            <h3>Explicit tradeoffs and open boundaries</h3>
+            <div class="panel-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-rule"/></svg>
+              <h3>Explicit tradeoffs and open boundaries</h3>
+            </div>
             <ul class="boundary-list">
               <li>
                 <strong>Single-stream deterministic sequencer, not a general CPU:</strong> No arithmetic registers,
@@ -598,13 +716,13 @@ byte0_end:
                 <strong>FPGA surrogates are not ASIC pad measurements:</strong> FabricFox iCE40UP5K board trials prove
                 live clocked hardware execution across UART, SPI target, I²C, and 1-Wire at 12.5 MHz, not IHP 130 nm
                 pad electricals. Analog turnoff-current instrumentation is deferred under
-                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0069-prioritize-submission-readiness-and-live-demo.md" target="_blank" rel="noreferrer">D69 ↗</a>.
+                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0069-prioritize-submission-readiness-and-live-demo.md" target="_blank" rel="noreferrer">D69</a>.
               </li>
               <li>
-                <strong>Engineering vs. owner fluency:</strong> <span class="pass-glyph" aria-hidden="true">✓</span>G1–G5
-                engineering milestones are complete; <span class="pending-glyph" aria-hidden="true">○</span><strong>G6
-                (independent owner teach-back fluency) remains PENDING</strong> — green CI never promotes human
-                understanding.
+                <strong>Engineering vs. owner fluency:</strong>
+                <span class="inline-status"><svg class="ms-icon ms-icon-sm ms-pass" aria-hidden="true"><use href="#ms-check-circle"/></svg><span>G1–G5 engineering milestones complete;</span></span>
+                <span class="inline-status"><svg class="ms-icon ms-icon-sm ms-muted" aria-hidden="true"><use href="#ms-pending"/></svg><strong>G6 (independent owner teach-back fluency) remains PENDING</strong></span>
+                — green CI never promotes human understanding.
               </li>
             </ul>
           </div>
@@ -626,30 +744,66 @@ byte0_end:
 
         <div class="docs-grid">
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">Submission packet ↗</a>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-description"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">
+                <span>Submission packet</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
             <p>Complete competition summary, frozen revisions, official run IDs, and external hardware requirements.</p>
           </div>
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md" target="_blank" rel="noreferrer">Architecture &amp; SRAM design ↗</a>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-schema"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md" target="_blank" rel="noreferrer">
+                <span>Architecture &amp; SRAM design</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
             <p>Zero-bubble prefetch, validity mask reset semantics, pin ownership, and measured tradeoffs.</p>
           </div>
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">ISA &amp; programming guide ↗</a>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-integration-instructions"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">
+                <span>ISA &amp; programming guide</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
             <p>Exact 32-bit encodings, accepted-edge spacing, and public 16-bank load/readback sequences.</p>
           </div>
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/protocol-pack.md" target="_blank" rel="noreferrer">Protocol versatility pack ↗</a>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-extension"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/protocol-pack.md" target="_blank" rel="noreferrer">
+                <span>Protocol versatility pack</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
             <p>WS2812B 800 kHz NZR, IEEE 1149.1 JTAG TAP, and PS/2 RX on the unchanged v0.1.0 netlist (E0068).</p>
           </div>
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md" target="_blank" rel="noreferrer">Verification &amp; AI-use account ↗</a>
-            <p>Simulation, formal proofs, physical reproduction, and candid <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/ai-use.md" target="_blank" rel="noreferrer">AI-use disclosure ↗</a>.</p>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-fact-check"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md" target="_blank" rel="noreferrer">
+                <span>Verification &amp; AI-use account</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
+            <p>Simulation, formal proofs, physical reproduction, and candid <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/ai-use.md" target="_blank" rel="noreferrer">AI-use disclosure</a>.</p>
           </div>
           <div class="doc-item">
-            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">Verified releases (v0.1.0 &amp; v0.1.1) ↗</a>
+            <div class="doc-head">
+              <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-inventory"/></svg>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">
+                <span>Verified releases (v0.1.0 &amp; v0.1.1)</span>
+                <svg class="ms-icon ms-icon-xs ms-muted" aria-hidden="true"><use href="#ms-open-in-new"/></svg>
+              </a>
+            </div>
             <p>
               <strong>14.9 MB</strong> v0.1.0 standalone submission bundle ·
-              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1" target="_blank" rel="noreferrer"><strong>245 KB</strong> v0.1.1 G5 starter ↗</a>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1" target="_blank" rel="noreferrer"><strong>245 KB</strong> v0.1.1 G5 starter</a>
             </p>
           </div>
         </div>
@@ -658,7 +812,10 @@ byte0_end:
           <div class="quickstart-head">
             <div>
               <span class="eyebrow">Locked Linux/amd64 Docker workbench · ghcr.io/kg-khangelani/protocol-emulator-asic-workbench</span>
-              <h3>Reproduce locally</h3>
+              <div class="panel-head">
+                <svg class="ms-icon ms-icon-md ms-muted" aria-hidden="true"><use href="#ms-terminal"/></svg>
+                <h3>Reproduce locally</h3>
+              </div>
             </div>
             <div class="tabs" role="tablist" aria-label="Reproduction platform">
               <button class="tab-btn" role="tab" id="tab-win" aria-selected="true" aria-controls="panel-win">Windows PowerShell</button>
@@ -674,7 +831,10 @@ byte0_end:
 .\tools\workbench.ps1 All           # checks, lint, 30-group dual-sim RTL, formal, synth</code></pre>
             <div class="code-meta">
               <span>Requires Docker Desktop. Runs Icarus, Verilator, Yosys, SymbiYosys, Verible &amp; cocotb.</span>
-              <button class="copy-btn" type="button" data-copy-target="panel-win">Copy commands</button>
+              <button class="copy-btn" type="button" data-copy-target="panel-win">
+                <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-content-copy"/></svg>
+                <span class="copy-label">Copy commands</span>
+              </button>
             </div>
           </div>
 
@@ -685,7 +845,10 @@ byte0_end:
 ./tools/workbench.sh all            # checks, lint, 30-group dual-sim RTL, formal, synth</code></pre>
             <div class="code-meta">
               <span>Same pinned container digest on Linux/WSL with host UID/GID preservation.</span>
-              <button class="copy-btn" type="button" data-copy-target="panel-linux">Copy commands</button>
+              <button class="copy-btn" type="button" data-copy-target="panel-linux">
+                <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-content-copy"/></svg>
+                <span class="copy-label">Copy commands</span>
+              </button>
             </div>
           </div>
 
@@ -698,7 +861,10 @@ git sparse-checkout set src programs tools test docs web site
 cd web &amp;&amp; npm ci --ignore-scripts &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run dev</code></pre>
             <div class="code-meta">
               <span>Avoids downloading ~918 MB of retained CI archives under <code>evidence/</code>.</span>
-              <button class="copy-btn" type="button" data-copy-target="panel-light">Copy commands</button>
+              <button class="copy-btn" type="button" data-copy-target="panel-light">
+                <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-content-copy"/></svg>
+                <span class="copy-label">Copy commands</span>
+              </button>
             </div>
           </div>
           <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
@@ -714,9 +880,9 @@ cd web &amp;&amp; npm ci --ignore-scripts &amp;&amp; npm test &amp;&amp; npm run
         <span>Apache-2.0 · Tiny Tapeout CMOS5L template</span>
         <div class="footer-links">
           <a href="./atlas/">Protocol Atlas</a>
-          <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/info.md" target="_blank" rel="noreferrer">Datasheet ↗</a>
-          <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/LICENSE" target="_blank" rel="noreferrer">License ↗</a>
-          <a href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">Repository ↗</a>
+          <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/info.md" target="_blank" rel="noreferrer"><span>Datasheet</span><svg class="ms-icon ms-icon-xs" aria-hidden="true"><use href="#ms-open-in-new"/></svg></a>
+          <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/LICENSE" target="_blank" rel="noreferrer"><span>License</span><svg class="ms-icon ms-icon-xs" aria-hidden="true"><use href="#ms-open-in-new"/></svg></a>
+          <a class="icon-link" href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer"><span>Repository</span><svg class="ms-icon ms-icon-xs" aria-hidden="true"><use href="#ms-open-in-new"/></svg></a>
         </div>
       </div>
     </footer>
