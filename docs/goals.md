@@ -1,7 +1,7 @@
 # Goals to submission readiness
 
-Updated 2026-11-26. Decisions include [D32](decisions/0032-goals-to-submission-readiness.md), [D49](decisions/0049-freeze-g4-submission-candidate.md), [D50](decisions/0050-bounded-firmware-waveform-replay.md) and the [D51 council disposition](decisions/0051-review-council-next-steps.md).
-[D52](decisions/0052-engineering-first-powered-loader.md) prioritizes engineering. G6 resumes only on the owner's explicit request.
+Updated 2026-12-02. Decisions include [D32](decisions/0032-goals-to-submission-readiness.md), [D49](decisions/0049-freeze-g4-submission-candidate.md), [D50](decisions/0050-bounded-firmware-waveform-replay.md), the [D51 council disposition](decisions/0051-review-council-next-steps.md), and [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md).
+[D52](decisions/0052-engineering-first-powered-loader.md) prioritized engineering; [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md) now caps FPGA-surrogate analog pad-turnoff instrumentation and focuses remaining pre-deadline effort on shuttle confirmation, clean documentation, owner fluency (`od128-sram-defense.md`), and optional low-cost live demo capture. G6 checkpoints update only upon the owner's demonstrated explanation.
 
 Build a useful, reprogrammable chip with evidence another person can reproduce.
 G1-G5 are complete. The qualified shared-protocol core, assembler, loading

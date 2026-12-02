@@ -1,6 +1,14 @@
 # Current state
 
-Updated 2026-11-26. **Both physical SPI inputs still read the previous bit at all 24 opposite-bias reselections on FabricFox board 4.** The FPGA had commanded MISO off and every fresh transaction decoded correctly. Calibrated receiver measurements and the two real 1-Wire sensor power configurations remain open.
+Updated **2026-12-02**. **Submission readiness, CI health, and shuttle-policy audit refreshed; `v0.1.0` frozen hardware unchanged.**
+- **Atlas CI restored (`baf6cae`):** Fixed hypothesis-summary parsing in `tools/export_atlas.mjs`, regenerated `web/src/data/atlas.json`, and updated data/Playwright tests (23/23 unit tests + 15/15 Chromium checks passing locally; CI had been failing since Nov 25).
+- **Shuttle-policy & rule audit (`335cfe1`):** Rechecked the Jane Street announcement on 2026-12-02 (byte-identical HTML to Nov 14/24; final form still forthcoming in [rule-reviews/2026-12-02.json](research/rule-reviews/2026-12-02.json)) and audited our `SramPortsClassic` / `sram_magicrc.tcl` setup against `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc`, `tt-gds-action@ttihp27a`, and `tt-support-tools@01145c3` ([shuttle-policy-audit-2026-12-02.md](research/shuttle-policy-audit-2026-12-02.md)). Root-level LibreLane plugins, custom `PDN_CFG`, full-height Metal4 port trimming, and KLayout-as-authority DRC align with Tiny Tapeout's official CMOS5L SRAM pattern; `ttihp27a` has zero hardening/precheck/PDK changes since our qualified pin.
+- **Front-door docs & owner defense walkthrough (`004e2d8`, `4e58309`):** Streamlined [README.md](../README.md), refreshed stale status in the Tiny Tapeout datasheet ([docs/info.md](info.md)) and [docs/submission.md](submission.md), and added the end-to-end [`od128-sram-defense.md`](learning/od128-sram-defense.md) guide without altering `docs/learning/progress.json`.
+- **Bench scope capped under [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md):** Calibrated iCE40 FPGA pad-turnoff instrumentation (`SPI-TARGET-T04`, `BENCH-T01` analog branch current, `I2C-BENCH-T01` threshold crossings) is deferred rather than blocking submission readiness or spending on scope gear that characterizes an FPGA surrogate rather than IHP 130 nm silicon. G1–G5 are complete; G6 remains pending owner teach-back. Hard deadline: **2027-01-18** (package check **2027-01-11**).
+
+### Prior 2026-11-26 FabricFox and local-bench checkpoint
+
+**Both physical SPI inputs still read the previous bit at all 24 opposite-bias reselections on FabricFox board 4.** The FPGA had commanded MISO off and every fresh transaction decoded correctly. Calibrated receiver measurements and the two real 1-Wire sensor power configurations remain open (electrical pad-turnoff characterization deferred under D69).
 G1–G5 are complete. G6 is deferred until requested by the owner under
 [D52](decisions/0052-engineering-first-powered-loader.md). Hard deadline: **2027-01-18**.
 

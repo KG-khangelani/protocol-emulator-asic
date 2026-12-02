@@ -1,5 +1,11 @@
 # Research ledger
 
+## 2 December shuttle-policy audit, rule recheck, and D69 bench cap
+
+**Observed.** Upstream `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc856` uses root-level LibreLane plugins (`librelane_plugin_*.py`), custom `src/pdn_cfg.tcl`, full-height Metal4 power-port trimming, and `"RUN_MAGIC_DRC": 0` / `"ERROR_ON_ILLEGAL_OVERLAPS": 0`, relying on `KLayout SG13CMOS5L DRC` in precheck. Upstream `TinyTapeout/tt-gds-action@ttihp27a` (`df73a1e7b5`) changed only `docs`, `custom_gds`, and `viewer` actions since our qualified pin (`5e7361fdc4`), leaving GDS hardening, precheck, `gl_test`, and `ihp-sg13cmos5l` PDK (`89d42ee6d2`) unchanged. Upstream `TinyTapeout/tt-support-tools@01145c35bd` added `Magic LEF read` on 2026-11-30 only for `sky130A`/`gf180mcuD`. The Jane Street announcement HTML fetched 2026-12-02 matches the November 14 and November 24 digest byte for byte (`293db5d6...5fa686`), with the final submission form still forthcoming. [Shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md) · [2026-12-02 rule recheck](research/rule-reviews/2026-12-02.json)
+
+**Decision and boundary.** Under [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md), calibrated iCE40 FPGA pad-turnoff characterization (`SPI-TARGET-T04`, `BENCH-T01` analog branch current, `I2C-BENCH-T01` threshold crossings) is deferred because measuring an FPGA surrogate does not characterize IHP 130 nm CMOS5L silicon pads. Atlas CI was restored (`baf6cae`), front-door docs refreshed (`004e2d8`), and an owner defense walkthrough added (`4e58309`) without altering `v0.1.0` locked physical inputs or `docs/learning/progress.json`.
+
 ## 26 November scope selection for electrical handoff
 
 **Calculated.** With 13–17 pF on each node of the council's 470 Ω / 1 kΩ
@@ -476,6 +482,7 @@ successful remote physical runs and Linux replays.
 | D49 | Freeze and reproduce the G4 submission candidate | [G4 freeze](decisions/0049-freeze-g4-submission-candidate.md) and E0047 |
 | D50 | Demonstrate a triggered digital waveform and controlled edge fault in firmware | [G5 scope](decisions/0050-bounded-firmware-waveform-replay.md) and E0048 |
 | D51 | Retain G4/G5, start with a usable powered cold loader and condition architecture work on a measurable requirement | [Council disposition](decisions/0051-review-council-next-steps.md) and [E0049](../evidence/E0049-review-council/README.md) |
+| D69 | Cap iCE40 pad-turnoff characterization; focus remaining pre-deadline effort on shuttle confirmation, front-door clarity, owner fluency, and optional low-cost live demo | [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md), [Shuttle audit](research/shuttle-policy-audit-2026-12-02.md) |
 
 ## Experimental results
 
