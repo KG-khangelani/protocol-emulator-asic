@@ -1,0 +1,31 @@
+{
+  "comparison": {
+    "changed_response_metadata": [
+      "etag",
+      "last_modified"
+    ],
+    "previous_content_sha256": "293db5d6dac0639e08057052d4cf25fa4df34fc92b42e81072f60f2e755fa686",
+    "previous_etag": "\"6b0548e6-b27a\"",
+    "previous_last_modified": "Tue, 24 Nov 2026 08:20:54 GMT",
+    "previous_observation": "docs/research/rule-reviews/2026-11-24.json",
+    "previous_observation_sha256": "1cdb7564cb78a34d8f0f1c152dd07f212d9cc3e8ed4760666321991c953a25ab",
+    "previous_observed_date": "2026-11-24",
+    "same_content_bytes": true
+  },
+  "final_submission_form": "Still forthcoming on the observed page",
+  "impact": "No changed requirement found on this page. Combined with the 2026-12-02 Tiny Tapeout CMOS5L shuttle-policy audit; qualified v0.1.0 hardware baseline and historical evidence remain unchanged.",
+  "observed_date": "2026-12-02",
+  "observed_utc": "2026-12-02T05:51:41.871254+00:00",
+  "retrieval": {
+    "bytes": 45690,
+    "etag": "\"6b0f8e11-b27a\"",
+    "final_url": "https://blog.janestreet.com/protocol-emulator-asic-competition/",
+    "http_status": 200,
+    "last_modified": "Wed, 02 Dec 2026 03:18:41 GMT",
+    "sha256": "293db5d6dac0639e08057052d4cf25fa4df34fc92b42e81072f60f2e755fa686"
+  },
+  "review": "Article and FAQ fetched with Cache-Control: no-cache. Response timestamps/ETag changed, but HTML bytes match the retained November 14 and November 24 digest exactly.",
+  "schema": "protocol-emulator-rule-recheck-v1",
+  "scope": "Article and FAQ only. No new flow, RTL, physical or silicon qualification; no competition entry sent.",
+  "source": "https://blog.janestreet.com/protocol-emulator-asic-competition/"
+}

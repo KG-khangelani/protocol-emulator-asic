@@ -2,9 +2,10 @@
 
 Checked: 2026-09-25. Recheck changeable rules before a release/submission.
 
-S1 rechecked: **2026-11-24**. The server's modification timestamp changed,
-but the HTML is byte-identical to the November 14 G4 observation; see the
-[dated comparison](research/rule-reviews/2026-11-24.json).
+S1 rechecked: **2026-12-02**. The server's modification timestamp and ETag changed,
+but the HTML is byte-identical to the November 14 G4 and November 24 observations; see the
+[2026-12-02 comparison](research/rule-reviews/2026-12-02.json) and the
+[Tiny Tapeout CMOS5L shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md).
 The November 9 update confirms an **8x4**
 allocation and says the template's main branch targets CMOS5L. The deadline
 remains **18 January 2027**. This supersedes the November 3 observation of 6x4

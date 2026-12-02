@@ -1,0 +1,37 @@
+# Tiny Tapeout CMOS5L shuttle-policy and upstream flow audit
+
+Audited **2026-12-02** against frozen production release `v0.1.0` (`45c55f7cd95db2a883b0ffb5e864decd62d53601`) and live upstream Tiny Tapeout and Jane Street sources. This is a read-only policy and drift check; none of the twenty locked physical inputs in [`tools/production-profile.json`](../../tools/production-profile.json) or [`info.yaml`](../../info.yaml) was changed.
+
+## Summary verdict
+
+1. **Our SRAM plugin architecture matches Tiny Tapeout's own official CMOS5L SRAM pattern.** Tiny Tapeout's official reference repository [`TinyTapeout/ttihp-cmos5l-sram-example`](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example/tree/15ac9bc8560384d1ca7b24e5df0b7b82357d98db) uses root-level LibreLane plugins (`librelane_plugin_*.py`, auto-imported by LibreLane from the repository root), a custom `PDN_CFG` (`src/pdn_cfg.tcl`), and explicit full-height Metal4 power-port trimming to satisfy precheck `Pin check`.
+2. **D46's Magic DRC alignment is stricter than Tiny Tapeout's official SRAM example and aligned with official CMOS5L precheck policy.** Tiny Tapeout's official CMOS5L SRAM example disables LibreLane Magic DRC (`"RUN_MAGIC_DRC": 0`) and illegal-overlap checks (`"ERROR_ON_ILLEGAL_OVERLAPS": 0`), relying on KLayout DRC in precheck. Likewise, `TinyTapeout/tt-support-tools` runs `Magic DRC` only on `sky130A`; for `ihp-sg13cmos5l`, `KLayout SG13CMOS5L DRC` is the authoritative precheck DRC gate. Our `v0.1.0` GDS passed both the full 332-rule KLayout CMOS5L deck with zero violations **and** Magic DRC + LVS with the exact two KLayout-aligned contact rules documented in [D46](../decisions/0046-align-magic-contact-rules-with-pinned-references.md).
+3. **Zero changes to CMOS5L hardening, precheck, or PDK pins in `tt-gds-action@ttihp27a`.** Although the `ttihp27a` tag moved on 2026-11-24, all three commits touched only `docs/`, `custom_gds/`, and `viewer/` actions.
+4. **Jane Street competition rules are byte-identical as of 2026-12-02.** The final submission form is still forthcoming ([`rule-reviews/2026-12-02.json`](rule-reviews/2026-12-02.json)).
+5. **Three concrete items remain to confirm once the organizer submission form opens** (listed below).
+
+## Upstream identities inspected on 2026-12-02
+
+| Upstream source | Qualified pin in this repo | Live ref observed 2026-12-02 | Practical impact |
+|---|---|---|---|
+| [Jane Street announcement & FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/) | SHA-256 `293db5d6...5fa686` (2026-11-14 / 2026-11-24) | Identical HTML SHA-256 `293db5d6...5fa686` (`Last-Modified: Wed, 02 Dec 2026 03:18:41 GMT`) | No rule change; final form still forthcoming. |
+| [`TinyTapeout/ttihp-cmos5l-sram-example`](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example/tree/15ac9bc8560384d1ca7b24e5df0b7b82357d98db) | Reference only (not imported) | `main` @ `15ac9bc8560384d1ca7b24e5df0b7b82357d98db` (2026-11-05) | Confirms root-level `librelane_plugin_*.py`, custom `src/pdn_cfg.tcl`, full-height Metal4 port trimming, and KLayout-as-authority DRC for CMOS5L SRAM. |
+| [`TinyTapeout/tt-gds-action`](https://github.com/TinyTapeout/tt-gds-action) (`tags/ttihp27a`) | Tag `5e7361fdc4` → commit `e7a50f8f46` (2026-10-29) | Tag `aaa160493f` → commit `df73a1e7b5` (2026-11-24) | 3 commits (`d2c294e`, `d4783db`, `df73a1e`) touched only `docs/action.yml`, `custom_gds/action.yml`, `viewer/action.yml`, and `viewer/wait-for-artifact.js`. Zero changes to `action.yml`, `precheck/action.yml`, `gl_test/action.yml`, LibreLane (`3.1.0.dev4`), or `ihp-sg13cmos5l` PDK (`89d42ee6d2`). |
+| [`TinyTapeout/tt-support-tools`](https://github.com/TinyTapeout/tt-support-tools) | `9d13ff3e3e6202090740110438c6a10c1d62ca0f` (2026-11-05) | `main` @ `01145c35bd99e27b4b7499883aca2d238b9b8077` (2026-12-01) | Added `Magic LEF read` check (`79a7f42`, 2026-11-30) scoped to `tech_lef` (`sky130A`, `gf180mcuD`), not `ihp-sg13cmos5l`. `Magic DRC` remains `sky130A`-only; `KLayout SG13CMOS5L DRC` remains the CMOS5L DRC gate. |
+
+## Side-by-side comparison: official SRAM example vs. `od128-sram-v1`
+
+| Aspect | `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc` | This repo (`v0.1.0` / `tools/production-profile.json`) | Assessment |
+|---|---|---|---|
+| SRAM macro | `RM_IHPSG13_1P_256x16_c2_bm_bist` (2×2 tiles) | `RM_IHPSG13_1P_256x32_c2_bm_bist` (8×4 tiles) | Same IHP CMOS5L SRAM family (`libs.ref/sg13cmos5l_sram/`). |
+| LibreLane plugin placement | Root `librelane_plugin_sram_pdn.py` + `odb_stripes.py` | Root `librelane_plugin_sram.py` + step scripts | Same auto-import mechanism from repository root. |
+| Flow customization | `"flow": "Classic"` + `"substituting_steps"` | `"flow": "SramPortsClassic"` subclass asserting all 80 `Classic.Steps` remain intact in order | Functionally equivalent; both insert `Project.*` steps without dropping any `Classic` step. |
+| PDN & power ports | Custom `src/pdn_cfg.tcl` + `Project.ExtendPowerStripes` leaving one full-height box per stripe | Custom `src/sram_pdn.tcl` + `Project.ConnectSramPower` + `Project.CheckSramPower` + `Project.SelectSramPowerPorts` (54 full-height boxes) | Both solve the same single-layer Metal4 PDN and precheck `Pin check` span constraints. |
+| Magic DRC & illegal overlaps | `"RUN_MAGIC_DRC": 0`, `"ERROR_ON_ILLEGAL_OVERLAPS": 0` | Both remain **enabled**; `MAGICRC` points to `sram_magicrc.tcl` aligning 2 contact-enclosure limits to the pinned KLayout deck (D46) | Stricter than the official example; precheck relies on KLayout SG13CMOS5L DRC (0 violations in both G4 runs). |
+| Workflow `gds.yaml` | Direct `TinyTapeout/tt-gds-action@ttihp27a` on push | Pinned `tt-gds-action@5e7361f` + `LIBRELANE_IMAGE_OVERRIDE` + `tools/physical_sram.py prepare` pre-step | Works cleanly in our CI; confirm intake policy below. |
+
+## Concrete items to confirm before final filing (by 11 January 2027)
+
+1. **Shuttle intake mode (artifact vs. re-hardening):** Confirm via the competition submission form or Tiny Tapeout Discord whether shuttle intake pulls the passing `tt_submission` artifact directly from our `gds` workflow run or re-runs `tt_tool.py --harden` independently. All twenty physical inputs are already checked into `src/` and the repository root, so LibreLane's auto-imported `librelane_plugin_sram.py` and `src/config.json` do not depend on `prepare` mutating RTL — only `gl_test` stages the PDK SRAM behavioral model path via `SRAM_MODEL_DIR`.
+2. **Custom `MAGICRC` / `SramPortsClassic` review disclosure:** Disclose explicitly on the submission form (linking [D46](../decisions/0046-align-magic-contact-rules-with-pinned-references.md), [D47](../decisions/0047-export-existing-full-height-supply-ports.md), and the zero-violation 332-rule KLayout CMOS5L precheck in [E0047](../../evidence/E0047-g4-submission-candidate/README.md)) that `sram_magicrc.tcl` aligns only the two Magic contact-enclosure rules to the pinned KLayout deck, while keeping Magic DRC and LVS active.
+3. **`info.yaml` title (`"Protocol Emulator ASIC - G2"`):** `info.yaml` is currently SHA-256 locked in [`tools/production-profile.json`](../../tools/production-profile.json) to preserve byte-identical continuity with the frozen G4 `v0.1.0` qualification. Decide before the 11 January package review whether to keep `info.yaml` frozen as-is or update the project title to `"Protocol Emulator ASIC"` and run one clean final `gds` qualification pass (optionally bumping to `ttihp27a` @ `df73a1e` if requested by the form).
