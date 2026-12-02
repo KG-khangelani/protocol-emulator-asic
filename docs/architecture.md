@@ -148,7 +148,10 @@ isolation during loader reads and suitable external voltage interfacing.
 routed timing and reproduction. G4's new official runs and final release are
 tracked in [E0047](../evidence/E0047-g4-submission-candidate/README.md); their
 results must be read there rather than inferred from the G2 measurements.
-No fabricated-chip, FPGA or owner-fluency completion result is claimed.
+Post-release 12.5 MHz FabricFox FPGA trials ([E0052](../evidence/E0052-remote-uart/README.md)–[E0066](../evidence/E0066-pico-sensor-reference/README.md))
+exercised UART, scaled SPI target recovery, I²C and 1-Wire on real board
+hardware without altering the frozen `v0.1.0` RTL. No fabricated-silicon,
+calibrated ASIC pad-electrical, or owner-fluency completion result is claimed.
 
 ## Fresh G4 physical reproduction
 
