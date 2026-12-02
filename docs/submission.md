@@ -1,6 +1,6 @@
 # Submission packet
 
-Updated 2026-11-24. **G4 is complete: physical reproduction, software distribution, stable release and matching workbench are verified.** G5 adds the qualified firmware example below.
+Updated 2026-12-02. **G4 and G5 are complete: physical reproduction, software distribution, stable releases (`v0.1.0`, `v0.1.1`), matching workbench, and the 2026-12-02 Tiny Tapeout CMOS5L shuttle-policy audit are verified.** Post-release FabricFox FPGA trials (E0052–E0066) add live physical-hardware demonstrations at 12.5 MHz without altering the frozen `v0.1.0` silicon candidate.
 
 <!-- G4 physical qualification from retained E0047 records -->
 This packet collects the design, software and evidence for the Jane Street
@@ -69,15 +69,32 @@ the original physical gates. Those decisions and failures remain in
 [E0042](../evidence/E0042-sram-prefetch-screen/README.md) and
 [E0045](../evidence/E0045-g2-sram-qualification/README.md).
 
+### Architectural tradeoffs and framing
+
+`od128-sram-v1` is deliberately scoped as a **compact, single-stream deterministic temporal sequencer** rather than a general-purpose MCU or multi-engine PIO array:
+
+- **What it optimizes for:** Cycle-exact, deterministic pin timing directly inspectable from an assembly listing; zero protocol-specific RTL blocks; compact silicon footprint (~9.17% of the 8×4 die including the 256×32 SRAM macro); and fully audited, twice-reproduced physical closure.
+- **Explicit tradeoffs left on the table:** No streaming TX/RX FIFOs (two TX payload bytes and one completed RX byte), no subroutines or data-dependent branches (so multi-phase transactions like combined I²C write+read take 96 words and a two-command SPI target takes 126 words), and only 128 of the SRAM macro's 256 physical words are addressed by the 0x22 interface. Compared against FIFO-equipped or multi-engine peer designs reviewed in the [24 November technical review council](reports/2026-11-24-technical-review-council.md), freezing `v0.1.0` traded continuous autonomous streaming and concurrency for deterministic verification and clean tapeout readiness well ahead of the deadline.
+
 ## Material for review
 
 The [official rules and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)
-were rechecked on 2026-11-24. They specify a January 18, 2027 deadline and 8x4
+were rechecked on **2026-12-02**. They specify a January 18, 2027 deadline and 8x4
 CMOS5L allocation. SRAM is permitted if the design fits and passes precheck.
 The final submission form is still forthcoming. A video and FPGA demonstration
 are optional, and no fixed clock or protocol speed is required. The dated
-[rule comparison](research/rule-reviews/2026-11-24.json) confirms identical
-HTML to the November 14 observation despite changed response timestamps.
+[2026-12-02 rule comparison](research/rule-reviews/2026-12-02.json) confirms identical
+HTML to the November 14 and November 24 observations despite changed response timestamps.
+
+The [2026-12-02 Tiny Tapeout CMOS5L shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md)
+additionally checked our frozen physical flow against `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc`,
+`TinyTapeout/tt-gds-action@ttihp27a`, and `TinyTapeout/tt-support-tools@01145c3`.
+Root-level LibreLane plugins, custom `PDN_CFG`, full-height Metal4 power-port trimming, and
+KLayout-as-authority DRC match Tiny Tapeout's own CMOS5L SRAM pattern; upstream `ttihp27a`
+changes since our qualified pin affected only `docs`, `custom_gds`, and `viewer` actions.
+Shuttle intake confirmation (artifact vs. re-hardening, D46 `MAGICRC` disclosure, and whether
+to refresh the locked `info.yaml` title `"Protocol Emulator ASIC - G2"`) is queued for the
+final submission form.
 
 The judging guidance emphasizes reprogrammability, verification and a clear
 write-up. Our review path is the shared engine and its protocol examples,
@@ -136,10 +153,17 @@ available in the post-release checkout at `550065b`. [Command and scope](program
 
 A post-release FabricFox v2 configuration also read the image back and
 delivered both UART bytes in decoded-package simulation at 12.5 MHz. The
-50 MHz FPGA route failed timing. Two Welland public boards then ran the same
-bitstream and received `96 69` and `3C A5` on their physical pins. The largest
-observed host-service bound in the ten 12.5 MHz trials was 109 µs. The
-on-board weak-bias controls left electrical release unresolved. [Offline FPGA evidence](../evidence/E0051-fabricfox-uart/README.md) · [Physical UART records](../evidence/E0052-remote-uart/README.md)
+50 MHz FPGA route failed timing. Subsequent live campaigns on physical Welland
+FabricFox iCE40UP5K + RP2350 boards (12.5 MHz) exercised four protocol families
+on real hardware without changing the frozen `v0.1.0` RTL:
+
+- **UART ([E0052](../evidence/E0052-remote-uart/README.md)–[E0054](../evidence/E0054-separate-oscillators/README.md)):** Two boards delivered valid two-byte pairs and rejected framing faults at exact rate, ±2% programmed baud offsets, and independent physical oscillators (FPGA internal HFOSC vs. RP2350 crystal) within host-service bounds.
+- **SPI target recovery ([E0056](../evidence/E0056-spi-target-watchdog/README.md), [E0057](../evidence/E0057-remote-spi/README.md), [E0065](../evidence/E0065-spi-branch-bias/README.md)):** A 126-word firmware image passed 384/384 scaled abort-and-reselect handoffs and 32/32 stalled-clock timeouts on board 4 (and 2,688 50 MHz digital schedules); unscaled 50 MHz deadlines missed on the 12.5 MHz FPGA as expected.
+- **I²C controller ([E0058](../evidence/E0058-i2c-guard/README.md), [E0060](../evidence/E0060-i2c-receiver/README.md), [E0064](../evidence/E0064-i2c-target-stretch/README.md)):** Native RP2350B target reads on GPIO18/19 gave 12/12 clean raw decodes, 16 stretched-clock reads succeeded, and 8 withheld/late replies halted cleanly at the 4.00016 ms timeout boundary.
+- **1-Wire master ([E0061](../evidence/E0061-onewire-board-controls/README.md), [E0062](../evidence/E0062-onewire-peer/README.md), [E0066](../evidence/E0066-pico-sensor-reference/README.md)):** Passed 6 absent/stuck bus controls and 12 physical 17-slot exchanges (`CC B4` + power-mode slot) with a scripted RP2350 peer; standalone Pico sensor acquisition is prepared for real DS18B20 units.
+
+These board runs validate live physical execution on an iCE40UP5K surrogate;
+analog receiver margins and fabricated IHP 130 nm pad electricals remain separate.
 
 | Workload | Demonstrated digital boundary |
 |---|---|
@@ -174,9 +198,9 @@ reference after those retained audits have run.
 <!-- G4 publication closure from retained evidence -->
 Publication is verified for stable `v0.1.0` at release source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`. All 35 public assets, 435 bundle members and the matching workbench image/source identities pass; all nine tag workflows / 22 jobs pass. Windows and Linux produce 17 byte-identical assets, and the standalone bundle rebuilds all thirteen examples into 52 identical files. See the [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) and [completion audit](../evidence/E0047-g4-submission-candidate/completion-audit.json).
 
-The official page was rechecked on 2026-11-24 with unchanged content and no
-final form. Recheck it again before entry. When the final form appears,
-the repository, final release and this write-up provide the prepared material.
+The official page was rechecked on **2026-12-02** with unchanged content and no
+final form ([2026-12-02 comparison](research/rule-reviews/2026-12-02.json)). Recheck it again before entry. When the final form appears,
+the repository, final release, [shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md) and this write-up provide the prepared material.
 The January 11 package review and January 18, 2027 filing deadline are tracked
 in the [backlog](backlog.md). The original G4 packet and its
 completion record remain preserved at the v0.1.0 release.
