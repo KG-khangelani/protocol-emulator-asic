@@ -163,8 +163,9 @@ export function buildAtlas(root = repoRoot, overrides = {}) {
   const ledger = read('docs/research-ledger.md');
   const hypotheses = ['H1', 'H2', 'H3', 'H4'].map((id) => {
     const row = ledger.split('\n').find((line) => line.startsWith(`| ${id} |`));
-    const status = row?.split('|').at(-2)?.trim().toUpperCase();
-    return { id, status: status || 'NOT_VERIFIED' };
+    const raw = row?.split('|').at(-2)?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim() ?? '';
+    const status = !raw ? 'NOT_VERIFIED' : (raw.length <= 24 && !raw.includes('.') ? raw.toUpperCase() : raw.replace(/\.$/, ''));
+    return { id, status };
   });
   const physical = json(read('evidence/E0010-pinned-cmos5l-run/result.json', false));
   const physicalPass = ['gds', 'precheck', 'gate_level'].every((job) => physical?.jobs?.[job]?.status === 'PASS');

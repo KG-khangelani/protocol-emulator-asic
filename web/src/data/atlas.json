@@ -721,19 +721,19 @@
   "hypotheses": [
     {
       "id": "H1",
-      "status": "UNPROVEN"
+      "status": "E0045–E0047 demonstrate the nine named workloads on one routed core. Comparative compactness is open. E0049 supplies a second programmable implementation for two tasks"
     },
     {
       "id": "H2",
-      "status": "UNPROVEN"
+      "status": "E0046, E0048 and E0049 support trace prediction and mutation detection for named loads. Lower verification effort than a competing architecture has not been measured"
     },
     {
       "id": "H3",
-      "status": "UNPROVEN"
+      "status": "Open. E0049 disabled timed UART burst on a full-top copy, saved 2.261% nominal cell-plus-macro area and broke published bytecode. Manual UART cost 17/18 words. No complete Pareto or minimum result"
     },
     {
       "id": "H4",
-      "status": "UNPROVEN"
+      "status": "Supported for G2's UART, SPI-host and I²C-controller digital envelopes and the G4 20 ns routing constraint. E0049 found host, bus-load and target-abort counterexamples. The 126-word SPI target met both tested deadlines for two literal replies in the 50 MHz models. At 12.5 MHz the FPGA demonstrated a slower requester envelope and missed both original deadlines. Calibrated MISO turnoff remains open. E0056 models · E0057 board"
     }
   ],
   "deferred": {

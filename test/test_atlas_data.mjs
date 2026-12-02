@@ -69,7 +69,8 @@ test('archived physical evidence, owner learning and unvisualized host service r
   assert.equal(data.deferred.reportStatus, 'RETAINED REPORT AVAILABLE');
   assert.match(data.deferred.reportHash, /^[0-9a-f]{64}$/);
   assert.equal(data.evidence.some((item) => item.id === 'E0019'), false);
-  assert.ok(data.hypotheses.every((item) => item.status === 'UNPROVEN'));
+  assert.deepEqual(data.hypotheses.map((item) => item.id), ['H1', 'H2', 'H3', 'H4']);
+  assert.ok(data.hypotheses.every((item) => item.status.length > 0 && item.status !== 'NOT_VERIFIED' && !item.status.includes('](') && !/^(PROVEN|PASS)$/i.test(item.status)));
   assert.equal(JSON.stringify(data).includes('libfile_'), false);
 });
 test('missing host-service report does not imply retained or qualified evidence', () => {

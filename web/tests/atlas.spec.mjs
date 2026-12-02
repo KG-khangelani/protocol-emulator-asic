@@ -185,7 +185,10 @@ test('evidence and progress keep physical, fluency and host-service boundaries s
   await expect(page.getByRole('heading', { name: 'Host service is not visualized' })).toBeVisible();
   await expect(page.getByText('E0019 · RETAINED REPORT AVAILABLE')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Inspect host-service report' })).toHaveAttribute('href', /E0019-uart-rx-host-service\/README\.md$/);
-  await expect(page.getByRole('heading', { name: 'Hypotheses remain UNPROVEN' })).toBeVisible();
+  const expectedHypothesisHeading = buildAtlas().hypotheses.every((item) => item.status === 'UNPROVEN')
+    ? 'Hypotheses remain UNPROVEN'
+    : 'Inspect hypothesis states';
+  await expect(page.getByRole('heading', { name: expectedHypothesisHeading })).toBeVisible();
   await expect(page.getByRole('table')).toContainText('NOT EVALUATED');
   await expect(page.locator('footer')).toContainText('Host service: model not visualized');
   await expect(page.getByText(/draft \/ not merged/i)).toHaveCount(0);
