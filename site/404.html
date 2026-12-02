@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Page not found — Protocol Emulator ASIC</title>
+    <link rel="icon" type="image/svg+xml" href="/protocol-emulator-asic/favicon.svg" />
+    <link rel="stylesheet" href="/protocol-emulator-asic/styles.css" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('protocol-atlas-theme');
+          const resolved = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.style.colorScheme = resolved;
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="not-found">
+      <span class="eyebrow">HTTP 404</span>
+      <h1>Page not found</h1>
+      <p>The requested path does not exist on this static project site.</p>
+      <div class="hero-actions">
+        <a class="action-primary" href="/protocol-emulator-asic/">Project overview →</a>
+        <a class="action-secondary" href="/protocol-emulator-asic/atlas/">Protocol Atlas →</a>
+        <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+      </div>
+    </main>
+  </body>
+</html>

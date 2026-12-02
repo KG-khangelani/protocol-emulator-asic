@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Protocol Emulator ASIC">
+  <style>
+    rect.bg { fill: #fafafa; stroke: #454545; }
+    path.wave { stroke: #005fcc; }
+    path.pin { stroke: #454545; }
+    @media (prefers-color-scheme: dark) {
+      rect.bg { fill: #202020; stroke: #acacac; }
+      path.wave { stroke: #82baff; }
+      path.pin { stroke: #acacac; }
+    }
+  </style>
+  <path class="pin" d="M10 2v4M16 2v4M22 2v4M10 26v4M16 26v4M22 26v4M2 10h4M2 16h4M2 22h4M26 10h4M26 16h4M26 22h4" stroke-width="1.8" stroke-linecap="square" fill="none"/>
+  <rect class="bg" x="6" y="6" width="20" height="20" rx="2" stroke-width="1.8"/>
+  <path class="wave" d="M9 19h3v-6h4v6h3v-6h4" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/>
+</svg>

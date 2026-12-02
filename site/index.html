@@ -1,0 +1,726 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Protocol Emulator ASIC (od128-sram-v1): an 817-line open-source reprogrammable temporal engine on IHP CMOS5L 8x4 implementing eight protocol families and triggered waveforms with zero protocol-specific RTL." />
+    <title>Protocol Emulator ASIC — od128-sram-v1</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('protocol-atlas-theme');
+          const resolved = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.style.colorScheme = resolved;
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./">
+          Protocol Emulator ASIC
+          <span>od128-sram-v1 · interface 0x22</span>
+        </a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#overview">Overview</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#workloads">Workloads</a>
+          <a href="#verification">Verification</a>
+          <a href="#reproduce">Reproduce</a>
+        </nav>
+        <div class="header-tools">
+          <label class="theme-choice">
+            <span>Theme</span>
+            <select id="theme-select" aria-label="Theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <a class="atlas-link" href="./atlas/">Protocol Atlas →</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="context-bar">
+      <div class="context-inner">
+        <span><span class="pass-glyph" aria-hidden="true">✓</span>5/5 production RTL hashes match E0045</span>
+        <span>Frozen physical candidate <code>45c55f7</code> · Release <code>v0.1.0</code> / <code>v0.1.1</code></span>
+        <span>IHP CMOS5L 8×4 · 20 ns STA target</span>
+        <span class="context-limit">Static evidence &amp; reference site — no live hardware control</span>
+      </div>
+    </div>
+
+    <main id="main-content" tabindex="-1">
+      <!-- Overview / Hero -->
+      <section class="section" id="overview" aria-labelledby="hero-title">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">Jane Street Protocol Emulator ASIC Competition · Deadline 18 January 2027</span>
+            <h1 id="hero-title">One 817-line temporal sequencer. Eight protocol families. Zero dedicated protocol RTL.</h1>
+            <p class="hero-lead">
+              <code>od128-sram-v1</code> (runtime identity <code>0x22</code>) is an open-source, publicly reloadable
+              protocol engine targeting Tiny Tapeout IHP CMOS5L (8×4 tiles). UART, four-mode SPI host, an externally
+              clocked SPI target, Standard-mode I²C, 1-Wire, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2
+              open-drain RX, and triggered fault-injection waveforms all execute as programs on the exact same frozen
+              <code>v0.1.0</code> hardware.
+            </p>
+
+            <blockquote class="research-question">
+              <span class="eyebrow">Research question</span>
+              What is the smallest computational substrate that can efficiently express useful digital communication
+              protocols under hard temporal constraints?
+            </blockquote>
+
+            <div class="hero-actions">
+              <a class="action-primary" href="./atlas/">Open Interactive Protocol Atlas →</a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">Submission packet ↗</a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">Release v0.1.0 ↗</a>
+              <a class="action-secondary" href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+            </div>
+          </div>
+
+          <aside class="atlas-launcher" aria-label="Protocol Atlas interactive views">
+            <span class="eyebrow">Interactive viewer · live at /atlas/</span>
+            <h2>Protocol Atlas</h2>
+            <p>
+              Source-backed React/TypeScript inspection app built directly from the verified repository snapshot.
+              Your theme choice syncs automatically between this page and the Atlas.
+            </p>
+            <ul class="atlas-views">
+              <li>
+                <a href="./atlas/#view=architecture">
+                  <div>
+                    <strong>Architecture schematic</strong>
+                    <span>Trace 5 modules, 7 named port relations, 353 register bits &amp; SHA-256 source hashes</span>
+                  </div>
+                  <span class="arrow-cue" aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href="./atlas/#view=cycles">
+                  <div>
+                    <strong>Cycle reference model</strong>
+                    <span>Step SET / WAIT / HALT clock edges, reset priority, enable freeze &amp; pin drive/OE state</span>
+                  </div>
+                  <span class="arrow-cue" aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href="./atlas/#view=evidence">
+                  <div>
+                    <strong>Recorded evidence index</strong>
+                    <span>Inspect E0010, E0016, E0018 &amp; E0045 revisions, toolchains &amp; scope boundaries</span>
+                  </div>
+                  <span class="arrow-cue" aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href="./atlas/#view=progress">
+                  <div>
+                    <strong>Progress matrix</strong>
+                    <span>Workload × gate separation across digital, physical closure &amp; owner fluency</span>
+                  </div>
+                  <span class="arrow-cue" aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="metrics-grid" aria-label="Key verified v0.1.0 metrics">
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">Production RTL</span>
+              <span class="provenance-tag">MEASURED</span>
+            </div>
+            <div class="metric-value">817 lines</div>
+            <p>5 Verilog files (<code>tt_um_khangelani_protocol_emulator</code>); zero UART, SPI, or I²C controllers.</p>
+          </div>
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">CMOS5L 8×4 footprint</span>
+              <span class="provenance-tag">ROUTED · E0047</span>
+            </div>
+            <div class="metric-value">110,782.6 µm²</div>
+            <p>61,294.1 µm² stdcells (4,679 cells) + 49,488.5 µm² IHP SRAM (~9.17% of core).</p>
+          </div>
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">Static timing @ 20 ns</span>
+              <span class="provenance-tag">STA TARGET</span>
+            </div>
+            <div class="metric-value">+5.596 / +0.121 ns</div>
+            <p>Worst slow setup / fast hold slack across 3 corners (50 MHz flow target, not silicon Fmax).</p>
+          </div>
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">Program &amp; state storage</span>
+              <span class="provenance-tag">DERIVED · E0045</span>
+            </div>
+            <div class="metric-value">128×32 + 353 FFs</div>
+            <p>128 logical words in one <code>RM_IHPSG13_1P_256x32</code> SRAM macro + 353 sequential bits.</p>
+          </div>
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">Physical reproduction</span>
+              <span class="provenance-tag">VERIFIED · E0047</span>
+            </div>
+            <div class="metric-value">2× identical GDS</div>
+            <p>995,697 GDS records match (timestamps only); 10/10 prechecks (0 KLayout DRC); 18/18 GL groups.</p>
+          </div>
+          <div class="metric-item">
+            <div class="metric-top">
+              <span class="eyebrow">Demonstrated versatility</span>
+              <span class="provenance-tag">0 RTL EDITS</span>
+            </div>
+            <div class="metric-value">9 workloads</div>
+            <p>8 protocol/modulation families + triggered waveforms; 4 families exercised on 12.5 MHz FabricFox FPGAs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture & ISA -->
+      <section class="section" id="architecture" aria-labelledby="arch-title">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">CHIP_COMPLETE topology · od128-sram-v1</span>
+            <h2 id="arch-title">Architecture and instruction set</h2>
+            <p>Logical data paths across the five Verilog modules; all sequential blocks share the single external clock.</p>
+          </div>
+          <a href="./atlas/#view=architecture">Inspect interactive wiring in Protocol Atlas →</a>
+        </div>
+
+        <div class="arch-layout">
+          <div class="diagram-wrap">
+            <svg class="diagram-svg" viewBox="0 0 780 344" role="img" aria-label="Logical architecture schematic of od128-sram-v1 showing public decoder, SRAM program store, data registers, temporal engine, shared pins, and two-stage input synchronizer">
+              <title>od128-sram-v1 logical architecture schematic</title>
+              <defs>
+                <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9" class="svg-arrow" />
+                </marker>
+              </defs>
+
+              <!-- Top-level public interface -->
+              <rect x="14" y="14" width="752" height="66" rx="3" class="svg-box" />
+              <text x="28" y="36" class="svg-title">Top-level public interface (src/project.v · 0 state bits)</text>
+              <text x="28" y="54" class="svg-sub">ui_in[7:0] loader/readback selector · uio[7:0] shared loader &amp; runtime pins · uo_out[7:0] status &amp; register readback</text>
+              <text x="28" y="70" class="svg-sub">engine_rst_n = rst_n &amp;&amp; program_ready &amp;&amp; !load_mode</text>
+
+              <!-- Program store -->
+              <rect x="58" y="122" width="204" height="122" rx="3" class="svg-box" />
+              <text x="70" y="144" class="svg-title">Program store</text>
+              <text x="70" y="162" class="svg-sub">m1_program_store.v · 184 FFs</text>
+              <text x="70" y="184" class="svg-sub">256×32 IHP SRAM (128 words)</text>
+              <text x="70" y="202" class="svg-sub">128-bit word_valid reset mask</text>
+              <text x="70" y="220" class="svg-sub">32-bit word_zero shadow</text>
+
+              <!-- Temporal engine -->
+              <rect x="334" y="122" width="204" height="122" rx="3" class="svg-box-accent" />
+              <text x="346" y="144" class="svg-title">Temporal engine</text>
+              <text x="346" y="162" class="svg-sub">m1_engine.v · 128 FFs</text>
+              <text x="346" y="184" class="svg-sub">RUN · WAIT · HALT · FAULT</text>
+              <text x="346" y="202" class="svg-sub">16-bit WAIT, LOOP, shifters</text>
+              <text x="346" y="220" class="svg-sub">gpio_value[7:0], gpio_oe[7:0]</text>
+
+              <!-- Data registers -->
+              <rect x="598" y="122" width="168" height="122" rx="3" class="svg-box" />
+              <text x="610" y="144" class="svg-title">Data registers</text>
+              <text x="610" y="162" class="svg-sub">m1_data_store.v · 25 FFs</text>
+              <text x="610" y="184" class="svg-sub">TX0[7:0], TX1[7:0]</text>
+              <text x="610" y="202" class="svg-sub">RX[7:0] + raw_valid</text>
+              <text x="610" y="220" class="svg-sub">Capture ≠ acceptance</text>
+
+              <!-- Input synchronizer -->
+              <rect x="334" y="278" width="204" height="54" rx="3" class="svg-box" />
+              <text x="346" y="300" class="svg-title">Input synchronizer</text>
+              <text x="346" y="318" class="svg-sub">m1_input_sync.v · 16 FFs (2-FF)</text>
+
+              <!-- Wires: zero crossings -->
+              <!-- Program <-> Engine -->
+              <path d="M 262 164 L 334 164" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="298" y="156" text-anchor="middle" class="svg-label">inst[31:0]</text>
+              <path d="M 334 208 L 262 208" class="svg-wire-key" marker-end="url(#arch-arrow)" />
+              <text x="298" y="200" text-anchor="middle" class="svg-label">prefetch_pc</text>
+
+              <!-- Data <-> Engine -->
+              <path d="M 598 164 L 538 164" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="568" y="156" text-anchor="middle" class="svg-label">TX0/TX1</text>
+              <path d="M 538 208 L 598 208" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="568" y="200" text-anchor="middle" class="svg-label">raw RX</text>
+
+              <!-- Top <-> Program / Data / Engine -->
+              <path d="M 160 80 L 160 122" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="168" y="105" class="svg-label">16-bank load</text>
+              <path d="M 436 122 L 436 80" class="svg-wire-key" marker-end="url(#arch-arrow)" />
+              <text x="444" y="105" class="svg-label">gpio_value / oe</text>
+              <path d="M 682 80 L 682 122" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="690" y="105" class="svg-label">TX write</text>
+
+              <!-- Raw input -> Sync -> Engine (clean left margin gutter) -->
+              <path d="M 28 80 L 28 305 L 334 305" class="svg-wire" marker-end="url(#arch-arrow)" />
+              <text x="176" y="297" text-anchor="middle" class="svg-label">uio_in[7:0] · raw input (shared with loader)</text>
+              <path d="M 436 278 L 436 244" class="svg-wire-key" marker-end="url(#arch-arrow)" />
+              <text x="444" y="265" class="svg-label">sampled_inputs[7:0]</text>
+            </svg>
+            <div class="diagram-caption">
+              <span>Schematic logical topology — not a physical floorplan or area proportion.</span>
+              <span>Total outside SRAM: <strong>353 register bits</strong> (DERIVED)</span>
+            </div>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>Zero-bubble synchronous SRAM fetch</strong>
+              Combinational <code>prefetch_pc</code> clocks the single-port 256×32 IHP SRAM a cycle ahead, a fetch-address
+              tag checks returned words, a 32-bit <code>word_zero</code> shadow removes startup/PC-0 bubbles, and a
+              128-bit <code>word_valid</code> mask supplies deterministic reset semantics for the non-resettable macro.
+            </li>
+            <li>
+              <strong>Cycle-exact, deterministic pin semantics</strong>
+              Instructions execute on accepted rising edges (<code>rst_n=1</code>, <code>ready=1</code>,
+              <code>!load_mode</code>, <code>ena=1</code>). Input waits observe two-stage synchronized levels
+              (two-cycle digital transport latency) with exact final-edge priority and bounded timeout skip or absolute
+              cleanup branches.
+            </li>
+            <li>
+              <strong>Public load, readback &amp; runtime inspection</strong>
+              Hosts select 16 eight-word banks over <code>ui_in</code> + <code>uio_in</code>, verify every byte by
+              clocked readback before committing length (1..128), and inspect status, <code>TX0</code>, <code>TX1</code>,
+              <code>RX</code>, <code>raw_valid</code>, full <code>PC</code>, and identity <code>0x22</code> on
+              <code>uo_out</code> without disturbing runtime GPIO ownership.
+            </li>
+          </ul>
+        </div>
+
+        <div class="isa-grid">
+          <div class="panel-surface">
+            <span class="eyebrow">9 instructions · 32-bit little-endian words</span>
+            <h3>Instruction summary</h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Mnemonic</th>
+                    <th scope="col">Operation</th>
+                    <th scope="col" class="num">Spacing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>SET</code></th><td>Masked GPIO value &amp; output-enable update</td><td class="num">1</td></tr>
+                  <tr><th scope="row"><code>WAIT</code></th><td>Hold outputs for <code>N</code> additional edges (0..65535)</td><td class="num">N+1</td></tr>
+                  <tr><th scope="row"><code>WAIT_PIN</code></th><td>Wait on synchronized pin level; fault, skip, or branch on timeout</td><td class="num">1..N+1</td></tr>
+                  <tr><th scope="row"><code>LOOP</code></th><td>Non-nested counted loop (1..31 words, 0..255×; zero loop-back bubble)</td><td class="num">1 + body</td></tr>
+                  <tr><th scope="row"><code>SHIFT_STEP</code></th><td>Single push-pull or open-drain drive + sample bit</td><td class="num">1</td></tr>
+                  <tr><th scope="row"><code>SHIFT_BURST</code></th><td>8-bit push-pull burst spaced <code>P</code> edges apart</td><td class="num">8P</td></tr>
+                  <tr><th scope="row"><code>DRIVE</code></th><td>Drive serial bit + atomic auxiliary GPIO mask; arm sample</td><td class="num">1</td></tr>
+                  <tr><th scope="row"><code>SAMPLE</code></th><td>Capture armed serial bit after <code>N</code> edges; commit on bit 8</td><td class="num">N+1</td></tr>
+                  <tr><th scope="row"><code>HALT</code></th><td>Sticky terminal hold (rejects active loop or partial byte)</td><td class="num">Terminal</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="code-meta">
+              <span>No arithmetic registers, stack, interrupts, or unconditional jumps.</span>
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">Full encoding &amp; ISA guide ↗</a>
+            </p>
+          </div>
+
+          <div class="panel-surface" data-tab-group="asm">
+            <span class="eyebrow">Real programs on unchanged v0.1.0 RTL</span>
+            <h3>Verbatim assembly specimens</h3>
+            <div class="tabs" role="tablist" aria-label="Assembly program specimens">
+              <button class="tab-btn" role="tab" id="tab-uart" aria-selected="true" aria-controls="panel-uart">UART TX (8w)</button>
+              <button class="tab-btn" role="tab" id="tab-spi" aria-selected="false" aria-controls="panel-spi" tabindex="-1">SPI Mode 0 (8w)</button>
+              <button class="tab-btn" role="tab" id="tab-ws" aria-selected="false" aria-controls="panel-ws" tabindex="-1">WS2812B NZR (18w)</button>
+            </div>
+
+            <div id="panel-uart" role="tabpanel" aria-labelledby="tab-uart">
+              <pre class="code-block"><code>.target od128-sram-v1
+.const PERIOD 434        ; 50 MHz / 434 ≈ 115,207 baud
+.data TX0 0x55
+.data TX1 0xaa
+
+entry:
+    SET mask=0x01 value=0x01 oe=0x01
+    LOOP count=2 end=loop_end_1
+    SET mask=0x01 value=0x00 oe=0x01        ; start bit
+    WAIT cycles=PERIOD-2
+    SHIFT_BURST tx=0 rx=1 order=lsb period=PERIOD
+    SET mask=0x01 value=0x01 oe=0x01        ; stop bit
+    WAIT cycles=PERIOD-2
+loop_end_1:
+    HALT                                    ; exact HALT edge 8683</code></pre>
+              <p class="code-meta">
+                <span><code>programs/od128-sram-v1/uart_tx.asm</code> · 2 frames, alternating TX0/TX1</span>
+                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/uart_tx.asm" target="_blank" rel="noreferrer">Source ↗</a>
+              </p>
+            </div>
+
+            <div id="panel-spi" role="tabpanel" aria-labelledby="tab-spi" hidden>
+              <pre class="code-block"><code>.target od128-sram-v1
+.const HALF 25           ; 1 MHz SCK @ 50 MHz
+.data TX0 0x96
+
+entry:
+    SET mask=0x0c value=0x08 oe=0x0c        ; CS=1, SCK=0
+    LOOP count=8 end=loop_end_1
+    DRIVE tx=0 rx=1 order=msb mask=0x0c value=0x00
+    WAIT cycles=HALF-2                      ; assert CS=0, SCK=0, drive MOSI
+    SET mask=0x04 value=0x04 oe=0x04        ; rising SCK
+    SAMPLE tx=0 rx=1 order=msb delay=HALF-2 ; delayed MISO capture
+loop_end_1:
+    SET mask=0x0c value=0x08 oe=0x0c        ; deassert CS=1
+    HALT</code></pre>
+              <p class="code-meta">
+                <span><code>programs/od128-sram-v1/spi_mode0_msb.asm</code> · 4 modes &amp; both bit orders</span>
+                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/programs/od128-sram-v1/spi_mode0_msb.asm" target="_blank" rel="noreferrer">Source ↗</a>
+              </p>
+            </div>
+
+            <div id="panel-ws" role="tabpanel" aria-labelledby="tab-ws" hidden>
+              <pre class="code-block"><code>.target od128-sram-v1    ; 800 kHz pulse-width NZR, no PWM RTL
+.const T0H_WAIT 18       ; 400 ns HIGH unconditional
+.const BIT_WAIT 18       ; +400 ns HIGH if bit=1, LOW if bit=0
+.const LOW_DELAY 20      ; 440 ns LOW tail (1,240 ns/bit total)
+.const RESET_WAIT 2599   ; &gt;52 µs LOW reset latch
+
+entry:
+    SET mask=0x01 value=0x00 oe=0x01
+    LOOP count=8 end=byte0_end
+    SET mask=0x01 value=0x01 oe=0x01
+    WAIT cycles=T0H_WAIT
+    DRIVE tx=0 rx=1 order=msb mask=0x00 value=0x00 payload=TX0
+    WAIT cycles=BIT_WAIT
+    SET mask=0x01 value=0x00 oe=0x01
+    SAMPLE tx=0 rx=1 order=msb delay=LOW_DELAY
+byte0_end:
+    ; ... second 8-bit loop for TX1, then WAIT RESET_WAIT + release + HALT</code></pre>
+              <p class="code-meta">
+                <span><code>experiments/protocol_pack/ws2812b_tx.asm</code> · verified on v0.1.0 GL netlist</span>
+                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/protocol_pack/ws2812b_tx.asm" target="_blank" rel="noreferrer">Source ↗</a>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tradeoff-box">
+          <h3>Why SRAM replaced the flip-flop program store (measured E0042 comparison)</h3>
+          <p class="muted">
+            Register-backed 128-word stores mapped cleanly in synthesis but failed 8×4 global routing with
+            <code>GRT-0228</code> congestion (E0036–E0038). Switching to one synchronous IHP 256×32 SRAM macro with
+            combinational next-PC prefetch cut matched mapped footprint by <strong>78.53%</strong> and unlocked clean
+            routing, LVS, precheck, and timing closure (E0045, E0047).
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Matched mapped metric (E0042)</th>
+                  <th scope="col" class="num">D39 register store (failed routing)</th>
+                  <th scope="col" class="num">SRAM + prefetch candidate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Flip-flops outside SRAM</th><td class="num">4,278</td><td class="num">353</td></tr>
+                <tr><th scope="row">Mapped standard-cell area (µm²)</th><td class="num">477,788.3</td><td class="num">53,089.8</td></tr>
+                <tr><th scope="row">SRAM macro footprint (µm²)</th><td class="num">0.0</td><td class="num">49,488.5</td></tr>
+                <tr><th scope="row">Combined mapped footprint (µm²)</th><td class="num">477,788.3</td><td class="num"><strong>102,578.3</strong> (−78.53%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workloads -->
+      <section class="section" id="workloads" aria-labelledby="workloads-title">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Exact unchanged v0.1.0 RTL · 9 workloads across 8 protocol &amp; modulation paradigms</span>
+            <h2 id="workloads-title">Demonstrated workloads</h2>
+            <p>Every entry loads over public pins into the same frozen circuit; digital simulation, gate-level netlist, and physical FPGA surrogate evidence stay distinct.</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter workloads by evidence type">
+            <button class="filter-btn" type="button" data-workload-filter="all" aria-pressed="true">All (9)</button>
+            <button class="filter-btn" type="button" data-workload-filter="fpga" aria-pressed="false">Physical FPGA + netlist (4)</button>
+            <button class="filter-btn" type="button" data-workload-filter="digital" aria-pressed="false">Submitted netlist / digital only (5)</button>
+          </div>
+        </div>
+        <p id="workload-filter-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <div class="table-scroll">
+          <table class="workload-table">
+            <thead>
+              <tr>
+                <th scope="col">Workload</th>
+                <th scope="col" class="num">Size</th>
+                <th scope="col">50 MHz digital &amp; submitted netlist</th>
+                <th scope="col">12.5 MHz physical FPGA (FabricFox)</th>
+                <th scope="col">Key boundaries</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-workload-group="fpga">
+                <th scope="row">UART TX &amp; bounded RX (8N1)</th>
+                <td class="num">8w each</td>
+                <td>115.2 kbaud (434 edges/bit); 2-frame TX &amp; RX, framing-fault controls, powered cold-load (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0050-powered-cold-loader/README.md" target="_blank" rel="noreferrer">E0050 ↗</a>)</td>
+                <td>Passed on 2 boards at exact rate, ±2% baud offsets &amp; independent HFOSC/crystal clocks (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0052-remote-uart/README.md" target="_blank" rel="noreferrer">E0052</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0054-separate-oscillators/README.md" target="_blank" rel="noreferrer">E0054 ↗</a>)</td>
+                <td>Bounded 2-frame RX batch; requires external host polling (<code>H + L &lt;= 10P</code>), no FIFO</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">SPI host (modes 0–3, MSB &amp; LSB)</th>
+                <td class="num">8–10w</td>
+                <td>1 MHz (25-edge half-period); 1,052 scored transfers across all 4 modes &amp; both orders (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0046-program-toolchain/README.md" target="_blank" rel="noreferrer">E0046 ↗</a>)</td>
+                <td>Mode-0/header bench rehearsal passed in decoded-pin simulation (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0063-local-breakout/README.md" target="_blank" rel="noreferrer">E0063 ↗</a>)</td>
+                <td>Requires declared MISO hold envelope; edge-only responses are expected negative controls</td>
+              </tr>
+              <tr data-workload-group="fpga">
+                <th scope="row">I²C controller (100 kHz Standard)</th>
+                <td class="num">53–96w</td>
+                <td>1,160 cases: write, read, repeated START, ACK/NACK, clock stretching, timeout cleanup (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0045-g2-sram-qualification/README.md" target="_blank" rel="noreferrer">E0045 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0058-i2c-guard/README.md" target="_blank" rel="noreferrer">E0058 ↗</a>)</td>
+                <td>Native RP2350B target reads, missing-address NACK, clock stretch &amp; 4.00016 ms timeout HALT (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0060-i2c-receiver/README.md" target="_blank" rel="noreferrer">E0060 ↗</a>, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0064-i2c-target-stretch/README.md" target="_blank" rel="noreferrer">E0064 ↗</a>)</td>
+                <td>Open-drain with external pull-ups; single controller; analog rise/threshold margins stay bench-specific</td>
+              </tr>
+              <tr data-workload-group="fpga">
+                <th scope="row">SPI target (mode 0, external SCK)</th>
+                <td class="num">126w</td>
+                <td>2,688 schedules: 384/384 abort+reselect (61–140 ns release) &amp; 32/32 stalled-clock timeouts (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0056-spi-target-watchdog/README.md" target="_blank" rel="noreferrer">E0056 ↗</a>)</td>
+                <td>384/384 scaled reselections &amp; 32/32 stalls at 12.5 MHz; missed 50 MHz deadlines as expected (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0057-remote-spi/README.md" target="_blank" rel="noreferrer">E0057 ↗</a>)</td>
+                <td>Two literal command/reply pairs (<code>A4→3C</code>, <code>A5→A7</code>); physical pad turnoff current uncalibrated</td>
+              </tr>
+              <tr data-workload-group="fpga">
+                <th scope="row">1-Wire master (DS18B20 query)</th>
+                <td class="num">85w</td>
+                <td>Reset/presence, <code>CC B4</code> + 17th read slot across modeled pull-ups (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061 ↗</a>)</td>
+                <td>12/12 physical 17-slot exchanges with RP2350 PIO peer + 6 absent/stuck controls (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0061-onewire-board-controls/README.md" target="_blank" rel="noreferrer">E0061</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0062-onewire-peer/README.md" target="_blank" rel="noreferrer">E0062 ↗</a>)</td>
+                <td>Real DS18B20 sensor fixture prepared (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0066-pico-sensor-reference/README.md" target="_blank" rel="noreferrer">E0066 ↗</a>), not yet executed on bare sensors</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">WS2812B / NeoPixel TX (800 kHz NZR)</th>
+                <td class="num">18w</td>
+                <td>7 cases (5 arbitrary <code>TX0</code>/<code>TX1</code> pairs + 2 timing faults); identical traces across Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>16 bits (<code>TX0</code>/<code>TX1</code>) per run + &gt;50 µs reset latch; no TX FIFO</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">JTAG TAP master (IEEE 1149.1, 1 MHz)</th>
+                <td class="num">60w</td>
+                <td>6 cases (<code>IDCODE</code>, persistent <code>SCRATCH</code> write+readback, <code>BYPASS</code>, 2 faults) on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>8-bit <code>IR</code> (<code>TX0</code>) + 8-bit <code>DR</code> (<code>TX1</code> → <code>rx_result</code>) per scan</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">PS/2 RX (open-drain, 12.5 kHz)</th>
+                <td class="num">24w</td>
+                <td>11 cases (real-time 12.5 kHz &amp; fast scancodes + parity/framing/stall/corrupt-load faults) on Icarus, Verilator &amp; netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0068-protocol-versatility-pack/README.md" target="_blank" rel="noreferrer">E0068 ↗</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>Arbitrary 8-bit scancode; host checks odd parity via <code>PARITY_BIT</code> pin (<code>uio[4]</code>)</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">Triggered fault-injection waveform (G5)</th>
+                <td class="num">20w</td>
+                <td>Irregular 3-line stimulus with exact 2-clock single-edge shift &amp; compensation; 21 cases/sim (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0048-waveform-replay/README.md" target="_blank" rel="noreferrer">E0048 ↗</a>)</td>
+                <td>Digital simulation only</td>
+                <td>Demonstrates non-protocol firmware reuse with zero RTL edits</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Verification & Honest Boundaries -->
+      <section class="section" id="verification" aria-labelledby="verify-title">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Falsification-first engineering · E0001–E0068</span>
+            <h2 id="verify-title">Physical closure, verification, and honest boundaries</h2>
+            <p>Every positive claim links to retained original archives; rejected approaches and open boundaries stay explicit.</p>
+          </div>
+          <a href="./atlas/#view=evidence">Open Evidence &amp; Progress in Atlas →</a>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-surface">
+            <span class="eyebrow">Verified physical &amp; software provenance</span>
+            <h3>Twice-reproduced CMOS5L closure (G1–G5 complete)</h3>
+            <dl class="facts-dl">
+              <div>
+                <dt>Frozen physical source</dt>
+                <dd><a href="https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601" target="_blank" rel="noreferrer"><code>45c55f7cd95db2a883b0ffb5e864decd62d53601</code> ↗</a> (20 SHA-locked inputs in <code>tools/production-profile.json</code>)</dd>
+              </div>
+              <div>
+                <dt>Official GDS runs</dt>
+                <dd>
+                  Candidate <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249" target="_blank" rel="noreferrer"><code>43543626249</code> ↗</a> &amp; Reproduction
+                  <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839" target="_blank" rel="noreferrer"><code>43543629839</code> ↗</a> — 995,697 identical geometry records (only 764 timestamp bytes differ)
+                </dd>
+              </div>
+              <div>
+                <dt>Verification ladder</dt>
+                <dd>Icarus Verilog + Verilator dual RTL simulation, SymbiYosys formal proofs with mutation controls, 10/10 Tiny Tapeout prechecks (0 KLayout SG13CMOS5L DRC), and 18/18 public gate-level netlist groups</dd>
+              </div>
+              <div>
+                <dt>Shuttle-policy audit</dt>
+                <dd>Rechecked 2026-12-02 against <code>TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc</code> and <code>tt-gds-action@ttihp27a</code> (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/research/shuttle-policy-audit-2026-12-02.md" target="_blank" rel="noreferrer">audit report ↗</a>)</dd>
+              </div>
+              <div>
+                <dt>Retained rejections</dt>
+                <dd>G1 timed-GPIO <code>P</code> (fanout violation, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0035-select-compact10-physical-pilot.md" target="_blank" rel="noreferrer">D35 ↗</a>) and G2 flip-flop stores (placement / <code>GRT-0228</code> routing failure, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0036-g2-store-and-ci/README.md" target="_blank" rel="noreferrer">E0036 ↗</a>) remain archived</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="panel-surface">
+            <span class="eyebrow">Scope &amp; non-claims</span>
+            <h3>Explicit tradeoffs and open boundaries</h3>
+            <ul class="boundary-list">
+              <li>
+                <strong>Single-stream deterministic sequencer, not a general CPU:</strong> No arithmetic registers,
+                subroutines, data-dependent branches, or streaming FIFOs (<code>TX0</code>/<code>TX1</code> = 2 bytes;
+                <code>RX</code> = 1 byte; 128 of 256 physical SRAM words exposed). Dynamic bit-stuffing/CRC (CAN, USB)
+                and 2.5-clock Manchester recovery (10BASE-T) are outside <code>v0.1.0</code>.
+              </li>
+              <li>
+                <strong>50 MHz is a closed STA flow target, not measured silicon Fmax:</strong> Gate-level netlist tests
+                are zero-delay functional simulations paired with separate three-corner STA. No fabricated IHP 130 nm
+                silicon exists yet.
+              </li>
+              <li>
+                <strong>FPGA surrogates are not ASIC pad measurements:</strong> FabricFox iCE40UP5K board trials prove
+                live clocked hardware execution across UART, SPI target, I²C, and 1-Wire at 12.5 MHz, not IHP 130 nm
+                pad electricals. Analog turnoff-current instrumentation is deferred under
+                <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0069-prioritize-submission-readiness-and-live-demo.md" target="_blank" rel="noreferrer">D69 ↗</a>.
+              </li>
+              <li>
+                <strong>Engineering vs. owner fluency:</strong> <span class="pass-glyph" aria-hidden="true">✓</span>G1–G5
+                engineering milestones are complete; <span class="pending-glyph" aria-hidden="true">○</span><strong>G6
+                (independent owner teach-back fluency) remains PENDING</strong> — green CI never promotes human
+                understanding.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviewer docs, Releases & Reproduce -->
+      <section class="section" id="reproduce" aria-labelledby="reproduce-title">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Documentation, releases &amp; reproducible workbench</span>
+            <h2 id="reproduce-title">Start here for review and reproduction</h2>
+            <p>
+              Full Git history retains ~918 MB of original CI verification archives for offline auditing. Use the standalone
+              release bundles or a partial clone for lightweight inspection.
+            </p>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/submission.md" target="_blank" rel="noreferrer">Submission packet ↗</a>
+            <p>Complete competition summary, frozen revisions, official run IDs, and external hardware requirements.</p>
+          </div>
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md" target="_blank" rel="noreferrer">Architecture &amp; SRAM design ↗</a>
+            <p>Zero-bubble prefetch, validity mask reset semantics, pin ownership, and measured tradeoffs.</p>
+          </div>
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noreferrer">ISA &amp; programming guide ↗</a>
+            <p>Exact 32-bit encodings, accepted-edge spacing, and public 16-bank load/readback sequences.</p>
+          </div>
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/protocol-pack.md" target="_blank" rel="noreferrer">Protocol versatility pack ↗</a>
+            <p>WS2812B 800 kHz NZR, IEEE 1149.1 JTAG TAP, and PS/2 RX on the unchanged v0.1.0 netlist (E0068).</p>
+          </div>
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md" target="_blank" rel="noreferrer">Verification &amp; AI-use account ↗</a>
+            <p>Simulation, formal proofs, physical reproduction, and candid <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/ai-use.md" target="_blank" rel="noreferrer">AI-use disclosure ↗</a>.</p>
+          </div>
+          <div class="doc-item">
+            <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0" target="_blank" rel="noreferrer">Verified releases (v0.1.0 &amp; v0.1.1) ↗</a>
+            <p>
+              <strong>14.9 MB</strong> v0.1.0 standalone submission bundle ·
+              <a href="https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1" target="_blank" rel="noreferrer"><strong>245 KB</strong> v0.1.1 G5 starter ↗</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="quickstart-panel" data-tab-group="quickstart">
+          <div class="quickstart-head">
+            <div>
+              <span class="eyebrow">Locked Linux/amd64 Docker workbench · ghcr.io/kg-khangelani/protocol-emulator-asic-workbench</span>
+              <h3>Reproduce locally</h3>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Reproduction platform">
+              <button class="tab-btn" role="tab" id="tab-win" aria-selected="true" aria-controls="panel-win">Windows PowerShell</button>
+              <button class="tab-btn" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux" tabindex="-1">Linux / WSL</button>
+              <button class="tab-btn" role="tab" id="tab-light" aria-selected="false" aria-controls="panel-light" tabindex="-1">Lightweight clone &amp; Atlas</button>
+            </div>
+          </div>
+
+          <div id="panel-win" role="tabpanel" aria-labelledby="tab-win">
+            <pre class="code-block"><code>.\tools\workbench.ps1 Setup
+.\tools\workbench.ps1 Programs      # assemble all 13 baseline examples
+.\tools\workbench.ps1 ProgramTest   # run 55 public-pin cases in Icarus + Verilator
+.\tools\workbench.ps1 All           # checks, lint, 30-group dual-sim RTL, formal, synth</code></pre>
+            <div class="code-meta">
+              <span>Requires Docker Desktop. Runs Icarus, Verilator, Yosys, SymbiYosys, Verible &amp; cocotb.</span>
+              <button class="copy-btn" type="button" data-copy-target="panel-win">Copy commands</button>
+            </div>
+          </div>
+
+          <div id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
+            <pre class="code-block"><code>./tools/workbench.sh setup
+./tools/workbench.sh programs       # assemble all 13 baseline examples
+./tools/workbench.sh program-test   # run 55 public-pin cases in Icarus + Verilator
+./tools/workbench.sh all            # checks, lint, 30-group dual-sim RTL, formal, synth</code></pre>
+            <div class="code-meta">
+              <span>Same pinned container digest on Linux/WSL with host UID/GID preservation.</span>
+              <button class="copy-btn" type="button" data-copy-target="panel-linux">Copy commands</button>
+            </div>
+          </div>
+
+          <div id="panel-light" role="tabpanel" aria-labelledby="tab-light" hidden>
+            <pre class="code-block"><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/KG-khangelani/protocol-emulator-asic.git
+cd protocol-emulator-asic
+git sparse-checkout set src programs tools test docs web site
+
+# Run Protocol Atlas locally (Node 24, no Docker required):
+cd web &amp;&amp; npm ci --ignore-scripts &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run dev</code></pre>
+            <div class="code-meta">
+              <span>Avoids downloading ~918 MB of retained CI archives under <code>evidence/</code>.</span>
+              <button class="copy-btn" type="button" data-copy-target="panel-light">Copy commands</button>
+            </div>
+          </div>
+          <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>G2/G4 physical: PASS (E0045/E0047)</span>
+        <span>G6 owner fluency: PENDING</span>
+        <span>Fabricated silicon: NOT EVALUATED</span>
+        <span>Apache-2.0 · Tiny Tapeout CMOS5L template</span>
+        <div class="footer-links">
+          <a href="./atlas/">Protocol Atlas</a>
+          <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/info.md" target="_blank" rel="noreferrer">Datasheet ↗</a>
+          <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/LICENSE" target="_blank" rel="noreferrer">License ↗</a>
+          <a href="https://github.com/KG-khangelani/protocol-emulator-asic" target="_blank" rel="noreferrer">Repository ↗</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
