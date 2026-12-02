@@ -7,7 +7,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 
 **Start here (reviewers & judges):**
 - [Submission packet](docs/submission.md) · [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md)
-- [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md)
+- [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough (`od128-sram-v1`)](docs/learning/od128-sram-defense.md)
 - **Releases:** [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) (frozen physical chip + standalone assembler/examples) · [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1) (G5 triggered waveform-replay bundle)
 
 > **Lightweight download note:** This repository commits original CI verification archives under `evidence/` (~918 MB in full Git history) for offline auditability. To inspect or run the assembler and examples without cloning ~1 GB, download the standalone **14.9 MB** [v0.1.0 submission bundle](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) or **245 KB** [v0.1.1 starter](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), or use `git clone --depth 1 --filter=blob:none --sparse`.

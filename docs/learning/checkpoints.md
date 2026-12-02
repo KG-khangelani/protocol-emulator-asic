@@ -27,6 +27,10 @@ and evidence references—not conversation transcripts or personal details.
 | M4 — Compiler | Temporal IR lowers deterministically with diagnostics | Explain the software/hardware timing contract | Not started |
 | M5 — Release | Reproducible submission candidate passes release gates | Independently run, inspect and defend the evidence bundle | Not started |
 
+## Submitted-chip defense walkthrough (`od128-sram-v1`)
+
+For a focused ~2-hour walkthrough covering the actual submitted `v0.1.0` SRAM chip — RTL modules, synchronous SRAM prefetch/`word_zero`/`word_valid`, UART/I²C edge traces, powered cold-load (`E7 -> 67 -> 00`), physical closure (`D42`–`D48`), and judge Q&A — see [`od128-sram-defense.md`](od128-sram-defense.md). Using that guide does not auto-promote any fluency level in [`progress.json`](progress.json).
+
 ## M0 teach-back prompts
 
 Run `.\tools\workbench.ps1 LearnM0` for the evidence-backed guided tour before
