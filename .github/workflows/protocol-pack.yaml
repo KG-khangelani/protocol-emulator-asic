@@ -1,0 +1,61 @@
+name: protocol-pack
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'experiments/protocol_pack/**'
+      - 'test/test_protocol_pack_*.py'
+      - 'src/**'
+      - 'tools/assembler.py'
+      - 'tools/production_sram.py'
+      - 'tools/production-profile.json'
+      - '.github/workflows/protocol-pack.yaml'
+  pull_request:
+    paths:
+      - 'experiments/protocol_pack/**'
+      - 'test/test_protocol_pack_*.py'
+      - 'src/**'
+      - 'tools/assembler.py'
+      - 'tools/production_sram.py'
+      - 'tools/production-profile.json'
+      - '.github/workflows/protocol-pack.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  path1-protocols:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      WORKBENCH_IMAGE: ghcr.io/kg-khangelani/protocol-emulator-asic-workbench@sha256:a22fc6626bc4f61b52cd6a32793cec86f718f0943d078ad03cfbf8dc7932af88
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pull immutable G4 workbench
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker pull "$WORKBENCH_IMAGE"
+      - name: Qualify WS2812B, JTAG TAP, and PS/2 RX on both RTL simulators
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker run --rm --pull=never --network=none --init --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp --mount "type=bind,source=$PWD,target=/workspace" \
+            --workdir /workspace "$WORKBENCH_IMAGE" \
+            python3 experiments/protocol_pack/run.py --out build/protocol-pack-ci
+      - name: Retain qualification records
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: protocol-pack-${{ github.sha }}
+          path: |
+            build/protocol-pack-ci/
+            !build/protocol-pack-ci/**/sim/**
+            !build/protocol-pack-ci/models/**
+          if-no-files-found: error
+          retention-days: 90
