@@ -1,5 +1,11 @@
 # Current state
 
+**2026-12-03 SPI verification.** A depth-three tree missed the worst
+release in both held-out commands at a budget of 20 tests. Three known
+worst-case schedules reproduced on both RTL simulators and the submitted
+netlist. Keep the full sweep and use the three traces for quick engineering
+replays. [Experiment and commands](../evidence/E0069-spi-test-selection/README.md)
+
 Updated **2026-12-02**. **Submission readiness, CI health, and shuttle-policy audit refreshed; `v0.1.0` frozen hardware unchanged.**
 - **GitHub Pages published (`6491dbd`, run [46951263120](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/46951263120)):** Published the static judge-ready showcase at [https://kg-khangelani.github.io/protocol-emulator-asic/](https://kg-khangelani.github.io/protocol-emulator-asic/) paired with the unmodified interactive Protocol Atlas at [`/atlas/`](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) via SHA-pinned `.github/workflows/pages.yaml`, `tools/build_pages.mjs`, and `test/test_pages_site.mjs`. Verified locally (23 Atlas unit tests, 15 Atlas Playwright tests, 3 Pages tests, Chromium light/dark desktop+mobile QA, `check_project.py`) and on the live HTTPS deployment (HTTP 200, theme sync into `/atlas/`, zero console/network errors).
 - **Path 1 firmware versatility pack qualified (`D70` / [E0068](../evidence/E0068-protocol-versatility-pack/README.md)):** Added three new zero-RTL protocols on the unchanged frozen `v0.1.0` core — `ws2812b_tx.asm` (18 words, 800 kHz pulse-width NZR), `jtag_tap_scan.asm` (60 words, 1 MHz IEEE 1149.1 4-wire TAP scan), and `ps2_rx.asm` (24 words, real-time 12.5 kHz externally clocked open-drain RX). All 24 positive and negative public-pin cases passed with byte-for-byte identical trace hashes across Icarus RTL (14.8 s), Verilator RTL (28.0 s), and the submitted `v0.1.0` CMOS5L gate-level netlist (`2a0304ae...`, 26.1 s), with a dedicated CI workflow (`.github/workflows/protocol-pack.yaml`) and guide ([docs/protocol-pack.md](protocol-pack.md)).

@@ -1,5 +1,13 @@
 # Research ledger
 
+## 3 December SPI timing test selection
+
+**Measured.** For the 126-word watchdog, neither a shallow learned ranking
+nor proximity to a core-clock edge consistently beat uniform selection
+across command and backend. The RTL and netlist worst schedules differ for
+A5. An exact replay of the three distinct peak schedules now accompanies
+the full sweep. [Methods, results and scope](../evidence/E0069-spi-test-selection/README.md)
+
 ## 2 December Path 1 firmware versatility pack (WS2812B, JTAG TAP, PS/2 RX)
 
 **Demonstrated on unchanged `v0.1.0` RTL and submitted CMOS5L gate-level netlist.** Three new firmware programs — `ws2812b_tx.asm` (18 words, 800 kHz pulse-width NZR for arbitrary `TX0`/`TX1` bytes), `jtag_tap_scan.asm` (60 words, 1 MHz IEEE 1149.1 4-wire TAP `IR`+`DR` scan), and `ps2_rx.asm` (24 words, real-time 12.5 kHz externally clocked open-drain scancode receiver with parity-pin reporting and `CLK_TIMEOUT=4,000` abort) — passed all 24 positive and negative public-pin cases against independent wire-level oracles. Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level netlist (`2a0304ae...`) produced byte-for-byte identical public-pin traces for every case with zero changes to RTL or the twenty locked physical inputs. [D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md) · [E0068](../evidence/E0068-protocol-versatility-pack/README.md) · [Protocol pack guide](protocol-pack.md)

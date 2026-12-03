@@ -1,0 +1,499 @@
+{
+  "budget": 20,
+  "schedules": 960,
+  "folds": {
+    "A4_to_A5": {
+      "tree": {
+        "feature": "since_sck_ns",
+        "threshold": 19,
+        "left": {
+          "feature": "phase_ns",
+          "threshold": 10,
+          "left": {
+            "feature": "polarity",
+            "threshold": 0,
+            "left": {
+              "mean_ns": 90.51428571428572,
+              "n": 35
+            },
+            "right": {
+              "mean_ns": 99.2,
+              "n": 40
+            }
+          },
+          "right": {
+            "feature": "since_sck_ns",
+            "threshold": 1,
+            "left": {
+              "mean_ns": 83.56521739130434,
+              "n": 23
+            },
+            "right": {
+              "mean_ns": 90.0909090909091,
+              "n": 22
+            }
+          }
+        },
+        "right": {
+          "feature": "phase_ns",
+          "threshold": 12,
+          "left": {
+            "feature": "phase_ns",
+            "threshold": 0,
+            "left": {
+              "mean_ns": 72.57142857142857,
+              "n": 35
+            },
+            "right": {
+              "mean_ns": 84.19383259911895,
+              "n": 227
+            }
+          },
+          "right": {
+            "feature": "since_sck_ns",
+            "threshold": 65,
+            "left": {
+              "mean_ns": 77.6842105263158,
+              "n": 38
+            },
+            "right": {
+              "mean_ns": 73.26666666666667,
+              "n": 60
+            }
+          }
+        }
+      },
+      "results": {
+        "production-rtl": {
+          "worst_cases": [
+            "edge-a5-3-0-19-1"
+          ],
+          "methods": {
+            "tree": {
+              "picks": [
+                "edge-a5-1-1-13-19",
+                "edge-a5-3-1-13-1",
+                "edge-a5-0-1-1-19",
+                "edge-a5-2-1-19-1",
+                "edge-a5-2-1-1-19",
+                "edge-a5-5-1-19-1",
+                "edge-a5-6-1-19-1",
+                "edge-a5-7-1-19-1",
+                "edge-a5-6-1-13-19",
+                "edge-a5-4-1-13-1",
+                "edge-a5-3-1-13-19",
+                "edge-a5-7-1-13-19",
+                "edge-a5-4-1-1-19",
+                "edge-a5-5-1-13-19",
+                "edge-a5-3-1-1-19",
+                "edge-a5-5-1-1-19",
+                "edge-a5-2-1-13-1",
+                "edge-a5-3-1-19-1",
+                "edge-a5-1-1-19-1",
+                "edge-a5-2-1-13-19"
+              ],
+              "worst_in_fold_ns": 140,
+              "picked_worst_ns": 118,
+              "expected_gap_ns": 22.237467,
+              "worst_hit_probability": 0.0
+            },
+            "nearest_edge": {
+              "picks": [
+                "edge-a5-2-0-1-99",
+                "edge-a5-2-0-1-19",
+                "edge-a5-1-0-1-19",
+                "edge-a5-5-0-19-1",
+                "edge-a5-5-0-19-241",
+                "edge-a5-6-0-1-139",
+                "edge-a5-7-0-1-19",
+                "edge-a5-1-0-19-1",
+                "edge-a5-2-0-19-241",
+                "edge-a5-5-0-1-139",
+                "edge-a5-2-0-1-199",
+                "edge-a5-6-0-1-99",
+                "edge-a5-4-0-19-1",
+                "edge-a5-3-0-1-199",
+                "edge-a5-4-0-1-139",
+                "edge-a5-4-0-1-19",
+                "edge-a5-4-0-19-241",
+                "edge-a5-6-0-19-241",
+                "edge-a5-3-0-19-241",
+                "edge-a5-5-0-1-19"
+              ],
+              "worst_in_fold_ns": 140,
+              "picked_worst_ns": 120,
+              "expected_gap_ns": 14.102455,
+              "worst_hit_probability": 0.408163
+            },
+            "uniform": {
+              "picks": [
+                "edge-a5-6-1-13-199",
+                "edge-a5-1-0-1-1",
+                "edge-a5-4-0-7-139",
+                "edge-a5-1-1-13-139",
+                "edge-a5-7-1-19-199",
+                "edge-a5-2-0-13-41",
+                "edge-a5-5-1-13-99",
+                "edge-a5-7-0-13-41",
+                "edge-a5-1-1-13-19",
+                "edge-a5-3-1-13-1",
+                "edge-a5-1-0-1-241",
+                "edge-a5-5-0-13-65",
+                "edge-a5-1-0-19-99",
+                "edge-a5-0-1-1-19",
+                "edge-a5-2-1-7-1",
+                "edge-a5-2-0-1-99",
+                "edge-a5-5-1-19-65",
+                "edge-a5-5-1-7-139",
+                "edge-a5-2-1-1-139",
+                "edge-a5-7-0-7-199"
+              ],
+              "worst_in_fold_ns": 140,
+              "picked_worst_ns": 116,
+              "expected_gap_ns": 19.675231,
+              "worst_hit_probability": 0.041667
+            }
+          }
+        },
+        "submitted-netlist": {
+          "worst_cases": [
+            "edge-a5-5-0-1-41"
+          ],
+          "methods": {
+            "tree": {
+              "picks": [
+                "edge-a5-1-1-13-19",
+                "edge-a5-3-1-13-1",
+                "edge-a5-0-1-1-19",
+                "edge-a5-2-1-19-1",
+                "edge-a5-2-1-1-19",
+                "edge-a5-5-1-19-1",
+                "edge-a5-6-1-19-1",
+                "edge-a5-7-1-19-1",
+                "edge-a5-6-1-13-19",
+                "edge-a5-4-1-13-1",
+                "edge-a5-3-1-13-19",
+                "edge-a5-7-1-13-19",
+                "edge-a5-4-1-1-19",
+                "edge-a5-5-1-13-19",
+                "edge-a5-3-1-1-19",
+                "edge-a5-5-1-1-19",
+                "edge-a5-2-1-13-1",
+                "edge-a5-3-1-19-1",
+                "edge-a5-1-1-19-1",
+                "edge-a5-2-1-13-19"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 118,
+              "expected_gap_ns": 20.237467,
+              "worst_hit_probability": 0.0
+            },
+            "nearest_edge": {
+              "picks": [
+                "edge-a5-2-0-1-99",
+                "edge-a5-2-0-1-19",
+                "edge-a5-1-0-1-19",
+                "edge-a5-5-0-19-1",
+                "edge-a5-5-0-19-241",
+                "edge-a5-6-0-1-139",
+                "edge-a5-7-0-1-19",
+                "edge-a5-1-0-19-1",
+                "edge-a5-2-0-19-241",
+                "edge-a5-5-0-1-139",
+                "edge-a5-2-0-1-199",
+                "edge-a5-6-0-1-99",
+                "edge-a5-4-0-19-1",
+                "edge-a5-3-0-1-199",
+                "edge-a5-4-0-1-139",
+                "edge-a5-4-0-1-19",
+                "edge-a5-4-0-19-241",
+                "edge-a5-6-0-19-241",
+                "edge-a5-3-0-19-241",
+                "edge-a5-5-0-1-19"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 100,
+              "expected_gap_ns": 30.51612,
+              "worst_hit_probability": 0.0
+            },
+            "uniform": {
+              "picks": [
+                "edge-a5-6-1-13-199",
+                "edge-a5-1-0-1-1",
+                "edge-a5-4-0-7-139",
+                "edge-a5-1-1-13-139",
+                "edge-a5-7-1-19-199",
+                "edge-a5-2-0-13-41",
+                "edge-a5-5-1-13-99",
+                "edge-a5-7-0-13-41",
+                "edge-a5-1-1-13-19",
+                "edge-a5-3-1-13-1",
+                "edge-a5-1-0-1-241",
+                "edge-a5-5-0-13-65",
+                "edge-a5-1-0-19-99",
+                "edge-a5-0-1-1-19",
+                "edge-a5-2-1-7-1",
+                "edge-a5-2-0-1-99",
+                "edge-a5-5-1-19-65",
+                "edge-a5-5-1-7-139",
+                "edge-a5-2-1-1-139",
+                "edge-a5-7-0-7-199"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 116,
+              "expected_gap_ns": 18.989308,
+              "worst_hit_probability": 0.041667
+            }
+          }
+        }
+      }
+    },
+    "A5_to_A4": {
+      "tree": {
+        "feature": "since_sck_ns",
+        "threshold": 65,
+        "left": {
+          "feature": "phase_ns",
+          "threshold": 12,
+          "left": {
+            "feature": "since_sck_ns",
+            "threshold": 19,
+            "left": {
+              "mean_ns": 94.4,
+              "n": 90
+            },
+            "right": {
+              "mean_ns": 88.8780487804878,
+              "n": 82
+            }
+          },
+          "right": {
+            "feature": "since_sck_ns",
+            "threshold": 1,
+            "left": {
+              "mean_ns": 75.86666666666666,
+              "n": 15
+            },
+            "right": {
+              "mean_ns": 83.73584905660377,
+              "n": 53
+            }
+          }
+        },
+        "right": {
+          "feature": "phase_ns",
+          "threshold": 12,
+          "left": {
+            "feature": "phase_ns",
+            "threshold": 0,
+            "left": {
+              "mean_ns": 72.14285714285714,
+              "n": 28
+            },
+            "right": {
+              "mean_ns": 82.52631578947368,
+              "n": 152
+            }
+          },
+          "right": {
+            "feature": "since_sck_ns",
+            "threshold": 139,
+            "left": {
+              "mean_ns": 72.4,
+              "n": 30
+            },
+            "right": {
+              "mean_ns": 74.13333333333334,
+              "n": 30
+            }
+          }
+        }
+      },
+      "results": {
+        "production-rtl": {
+          "worst_cases": [
+            "edge-a4-2-0-1-41"
+          ],
+          "methods": {
+            "tree": {
+              "picks": [
+                "edge-a4-6-0-19-1",
+                "edge-a4-7-1-13-1",
+                "edge-a4-5-1-13-1",
+                "edge-a4-6-1-19-19",
+                "edge-a4-5-1-19-1",
+                "edge-a4-6-0-7-19",
+                "edge-a4-2-0-7-19",
+                "edge-a4-4-0-7-19",
+                "edge-a4-3-0-1-19",
+                "edge-a4-6-0-1-1",
+                "edge-a4-7-0-1-19",
+                "edge-a4-3-0-7-19",
+                "edge-a4-3-0-13-19",
+                "edge-a4-3-1-13-19",
+                "edge-a4-2-0-1-1",
+                "edge-a4-1-1-19-19",
+                "edge-a4-0-1-13-1",
+                "edge-a4-5-0-1-1",
+                "edge-a4-3-1-1-1",
+                "edge-a4-0-1-19-19"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 118,
+              "expected_gap_ns": 19.57685,
+              "worst_hit_probability": 0.0
+            },
+            "nearest_edge": {
+              "picks": [
+                "edge-a4-3-0-1-139",
+                "edge-a4-6-0-19-1",
+                "edge-a4-4-0-1-139",
+                "edge-a4-1-0-19-41",
+                "edge-a4-4-0-1-99",
+                "edge-a4-7-0-1-139",
+                "edge-a4-3-0-1-19",
+                "edge-a4-2-0-19-241",
+                "edge-a4-5-0-1-199",
+                "edge-a4-1-0-19-241",
+                "edge-a4-7-0-1-19",
+                "edge-a4-5-0-19-241",
+                "edge-a4-4-0-1-199",
+                "edge-a4-2-0-1-199",
+                "edge-a4-2-0-19-1",
+                "edge-a4-1-0-1-19",
+                "edge-a4-3-0-19-41",
+                "edge-a4-2-0-1-139",
+                "edge-a4-3-0-1-99",
+                "edge-a4-7-0-1-199"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 100,
+              "expected_gap_ns": 22.015313,
+              "worst_hit_probability": 0.0
+            },
+            "uniform": {
+              "picks": [
+                "edge-a4-4-1-7-1",
+                "edge-a4-3-0-1-139",
+                "edge-a4-4-0-19-199",
+                "edge-a4-3-1-7-99",
+                "edge-a4-6-0-19-1",
+                "edge-a4-4-0-1-139",
+                "edge-a4-7-1-13-1",
+                "edge-a4-3-1-1-41",
+                "edge-a4-6-0-1-41",
+                "edge-a4-1-0-19-41",
+                "edge-a4-0-1-19-199",
+                "edge-a4-1-0-19-199",
+                "edge-a4-5-0-7-99",
+                "edge-a4-3-1-19-65",
+                "edge-a4-1-1-7-139",
+                "edge-a4-3-1-7-65",
+                "edge-a4-1-1-19-99",
+                "edge-a4-2-0-13-99",
+                "edge-a4-1-1-13-241",
+                "edge-a4-5-1-13-1"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 116,
+              "expected_gap_ns": 21.449788,
+              "worst_hit_probability": 0.041667
+            }
+          }
+        },
+        "submitted-netlist": {
+          "worst_cases": [
+            "edge-a4-2-0-1-41"
+          ],
+          "methods": {
+            "tree": {
+              "picks": [
+                "edge-a4-6-0-19-1",
+                "edge-a4-7-1-13-1",
+                "edge-a4-5-1-13-1",
+                "edge-a4-6-1-19-19",
+                "edge-a4-5-1-19-1",
+                "edge-a4-6-0-7-19",
+                "edge-a4-2-0-7-19",
+                "edge-a4-4-0-7-19",
+                "edge-a4-3-0-1-19",
+                "edge-a4-6-0-1-1",
+                "edge-a4-7-0-1-19",
+                "edge-a4-3-0-7-19",
+                "edge-a4-3-0-13-19",
+                "edge-a4-3-1-13-19",
+                "edge-a4-2-0-1-1",
+                "edge-a4-1-1-19-19",
+                "edge-a4-0-1-13-1",
+                "edge-a4-5-0-1-1",
+                "edge-a4-3-1-1-1",
+                "edge-a4-0-1-19-19"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 118,
+              "expected_gap_ns": 20.650872,
+              "worst_hit_probability": 0.0
+            },
+            "nearest_edge": {
+              "picks": [
+                "edge-a4-3-0-1-139",
+                "edge-a4-6-0-19-1",
+                "edge-a4-4-0-1-139",
+                "edge-a4-1-0-19-41",
+                "edge-a4-4-0-1-99",
+                "edge-a4-7-0-1-139",
+                "edge-a4-3-0-1-19",
+                "edge-a4-2-0-19-241",
+                "edge-a4-5-0-1-199",
+                "edge-a4-1-0-19-241",
+                "edge-a4-7-0-1-19",
+                "edge-a4-5-0-19-241",
+                "edge-a4-4-0-1-199",
+                "edge-a4-2-0-1-199",
+                "edge-a4-2-0-19-1",
+                "edge-a4-1-0-1-19",
+                "edge-a4-3-0-19-41",
+                "edge-a4-2-0-1-139",
+                "edge-a4-3-0-1-99",
+                "edge-a4-7-0-1-199"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 100,
+              "expected_gap_ns": 30.51612,
+              "worst_hit_probability": 0.0
+            },
+            "uniform": {
+              "picks": [
+                "edge-a4-4-1-7-1",
+                "edge-a4-3-0-1-139",
+                "edge-a4-4-0-19-199",
+                "edge-a4-3-1-7-99",
+                "edge-a4-6-0-19-1",
+                "edge-a4-4-0-1-139",
+                "edge-a4-7-1-13-1",
+                "edge-a4-3-1-1-41",
+                "edge-a4-6-0-1-41",
+                "edge-a4-1-0-19-41",
+                "edge-a4-0-1-19-199",
+                "edge-a4-1-0-19-199",
+                "edge-a4-5-0-7-99",
+                "edge-a4-3-1-19-65",
+                "edge-a4-1-1-7-139",
+                "edge-a4-3-1-7-65",
+                "edge-a4-1-1-19-99",
+                "edge-a4-2-0-13-99",
+                "edge-a4-1-1-13-241",
+                "edge-a4-5-1-13-1"
+              ],
+              "worst_in_fold_ns": 138,
+              "picked_worst_ns": 116,
+              "expected_gap_ns": 22.00939,
+              "worst_hit_probability": 0.041667
+            }
+          }
+        }
+      }
+    }
+  },
+  "tree_wins_all_comparisons": false
+}
