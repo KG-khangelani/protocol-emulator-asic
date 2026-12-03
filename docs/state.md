@@ -1,5 +1,7 @@
 # Current state
 
+**2026-12-03 CI monitoring.** TeamCity has separate jobs for firmware tests, frozen inputs, firmware examples, event compiler tests, event bundles and SPI evidence. [Run graph and artifact guide](teamcity.md)
+
 **2026-12-03 programmability.** Bounded event profiles now compile to loadable firmware. A detector fixture and a redundant feed fixture matched independent pin expectations across three digital backends. They use 14 and 13 of 128 words respectively. [Program guide](../experiments/event_program/README.md) · [E0070](../evidence/E0070-event-program/README.md)
 
 **2026-12-03 SPI verification.** A depth-three tree missed the worst

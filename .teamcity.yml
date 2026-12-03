@@ -1,7 +1,7 @@
 version: 1
 jobs:
   FirmwareTests:
-    name: Test ASIC firmware
+    name: Test firmware and protocol models
     allow-reuse: true
     parallelism: 2
     runs-on:
@@ -16,49 +16,134 @@ jobs:
           value: '^(amd64|x86_64)$'
     steps:
       - type: script
-        name: Prepare Python 3.11
+        name: Prepare pinned Python
         script-content: |
-          set -eu
-          mkdir -p "$TMPDIR/asic"
-          cd "$TMPDIR/asic"
-          archive=cpython-3.11.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/$archive" -o python.tar.gz
-          echo '7fd4150a294393de06f419a5b4f4b76ade73ca6f8e976efc3363e7fe5a2044b2  python.tar.gz' | sha256sum -c -
-          tar -xzf python.tar.gz
+          sh tools/ci/teamcity-python.sh
       - type: script
-        name: Run the assigned firmware tests
+        name: Run assigned firmware suites
         script-content: |
           set -eu
-          python="$TMPDIR/asic/python/bin/python3"
-          echo 'teamcity-messages==1.33 --hash=sha256:74ab9cdf8f86acd42b15fae7f8eaf6c8d7b65f694c232ca209943c288fe5daad' |
-            "$python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: --no-deps -r /dev/stdin
-
-          # A build without batch metadata collects the first full test history.
-          batch_file=$(sed -n 's/^teamcity\.build\.parallelTests\.excludesFile=//p' "$TEAMCITY_BUILD_PROPERTIES_FILE")
-          batch=1
-          total=1
-          if [ -n "$batch_file" ]; then
-            grep -qx '#version=1' "$batch_file"
-            batch=$(sed -n 's/^#current_batch=//p' "$batch_file")
-            total=$(sed -n 's/^#total_batches=//p' "$batch_file")
-          fi
-
-          group_a='test_production_sram test_program_tools test_spi_four_mode'
-          group_b='test_m1_contract_model test_uart_rx_oracle test_i2c_oracle test_event_program'
-          case "$batch/$total" in
-            1/1) suites="$group_a $group_b" ;;
-            1/2) suites="$group_a" ;;
-            2/2) suites="$group_b" ;;
-            *) echo "Unexpected TeamCity test batch $batch/$total" >&2; exit 1 ;;
+          group_a='test_program_tools test_spi_four_mode'
+          group_b='test_m1_contract_model test_uart_rx_oracle test_i2c_oracle'
+          file=$(sed -n 's/^teamcity\.build\.parallelTests\.excludesFile=//p' "$TEAMCITY_BUILD_PROPERTIES_FILE")
+          case "$file" in
+            '') suites="$group_a $group_b" ;;
+            *) grep -qx '#version=1' "$file"
+               batch=$(sed -n 's/^#current_batch=//p' "$file")
+               total=$(sed -n 's/^#total_batches=//p' "$file")
+               case "$batch/$total" in
+                 1/1) suites="$group_a $group_b" ;;
+                 1/2) suites="$group_a" ;;
+                 2/2) suites="$group_b" ;;
+                 *) echo "Unknown test batch $batch/$total" >&2; exit 1 ;;
+               esac ;;
           esac
-          PYTHONPATH="$PWD/test" "$python" -m teamcity.unittestpy -v $suites
+          sh tools/ci/teamcity-tests.sh $suites
 
-  VerifyFirmware:
-    name: Verify ASIC production inputs and firmware
+  ProductionInputs:
+    name: Verify frozen SRAM inputs
+    allow-reuse: true
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
+      - type: script
+        name: Clear previous outputs
+        script-content: |
+          rm -f production.json
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Test the qualification checks
+        script-content: |
+          sh tools/ci/teamcity-tests.sh test_production_sram
+      - type: script
+        name: Verify 20 locked inputs
+        script-content: |
+          "$TMPDIR/asic/python/bin/python3" tools/production_sram.py --output production.json
+    files-publication:
+      - path: production.json
+        publish-artifact: true
+        share-with-jobs: true
+
+  FirmwareExamples:
+    name: Package firmware examples
     allow-reuse: true
     dependencies:
       - FirmwareTests:
+          run-job-if-upstream-fails: false
+      - ProductionInputs:
+          run-job-if-upstream-fails: false
+          files:
+            - production.json
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
+      - type: script
+        name: Clear previous outputs
+        script-content: |
+          rm -f build/teamcity/firmware-checks.tar.gz
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Assemble examples and include upstream qualification
+        script-content: |
+          set -eu
+          test -s production.json
+          "$TMPDIR/asic/python/bin/python3" tools/program_examples.py --out "$TMPDIR/asic/programs"
+          mkdir -p build/teamcity
+          tar -czf build/teamcity/firmware-checks.tar.gz production.json -C "$TMPDIR/asic" programs
+    files-publication:
+      - path: build/teamcity/firmware-checks.tar.gz
+        publish-artifact: true
+
+  EventCompilerTests:
+    name: Test event compiler
+    allow-reuse: true
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Check event compiler and loader contracts
+        script-content: |
+          sh tools/ci/teamcity-tests.sh test_event_program
+
+  EventPackages:
+    name: Package event programs
+    allow-reuse: true
+    dependencies:
+      - EventCompilerTests:
           run-job-if-upstream-fails: false
     runs-on:
       self-hosted:
@@ -72,55 +157,62 @@ jobs:
           value: '^(amd64|x86_64)$'
     steps:
       - type: script
-        name: Clear previous artifacts
-        script-content: rm -f build/teamcity/firmware-checks.tar.gz build/teamcity/spi-selection.json build/teamcity/event-programs.tar.gz
-      - type: script
-        name: Prepare Python 3.11
+        name: Clear previous outputs
         script-content: |
-          set -eu
-          mkdir -p "$TMPDIR/asic"
-          cd "$TMPDIR/asic"
-          archive=cpython-3.11.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/$archive" -o python.tar.gz
-          echo '7fd4150a294393de06f419a5b4f4b76ade73ca6f8e976efc3363e7fe5a2044b2  python.tar.gz' | sha256sum -c -
-          tar -xzf python.tar.gz
+          rm -f build/teamcity/event-programs.tar.gz
       - type: script
-        name: Verify qualified SRAM inputs
+        name: Prepare pinned Python
         script-content: |
-          "$TMPDIR/asic/python/bin/python3" tools/production_sram.py --output "$TMPDIR/asic/results/production.json"
+          sh tools/ci/teamcity-python.sh
       - type: script
-        name: Assemble and package firmware examples
-        script-content: |
-          set -eu
-          "$TMPDIR/asic/python/bin/python3" tools/program_examples.py --out "$TMPDIR/asic/results/programs"
-          tar -czf "$TMPDIR/asic/firmware-checks.tar.gz" -C "$TMPDIR/asic/results" production.json programs
-          mkdir -p build/teamcity
-          mv "$TMPDIR/asic/firmware-checks.tar.gz" build/teamcity/
-      - type: script
-        name: Compile and package the event programs
+        name: Build detector and feed images
         script-content: |
           set -eu
           bundle="$TMPDIR/asic/event-programs"
-          mkdir -p "$bundle"
+          mkdir -p "$bundle" build/teamcity
           for profile in detector feed_fixture; do
             "$TMPDIR/asic/python/bin/python3" -B tools/event_program.py "experiments/event_program/$profile.json" --out "$bundle/$profile"
             cp "experiments/event_program/$profile.json" "$bundle/$profile/source.json"
           done
           tar -czf build/teamcity/event-programs.tar.gz -C "$bundle" detector feed_fixture
+    files-publication:
+      - path: build/teamcity/event-programs.tar.gz
+        publish-artifact: true
+
+  SpiSelection:
+    name: Reproduce SPI timing experiment
+    allow-reuse: true
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
       - type: script
-        name: Reproduce the SPI test-selection experiment
+        name: Clear previous outputs
+        script-content: |
+          rm -f build/teamcity/spi-selection.json
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Test schedule ranking
+        script-content: |
+          sh tools/ci/teamcity-tests.sh test_rank_schedules
+      - type: script
+        name: Compare against the retained result
         script-content: |
           set -eu
-          python="$TMPDIR/asic/python/bin/python3"
-          "$python" -B -m unittest discover -s experiments/spi_target/watchdog -p test_rank_schedules.py -v
-          "$python" -B experiments/spi_target/watchdog/rank_schedules.py --output "$TMPDIR/asic/spi-selection.json"
+          "$TMPDIR/asic/python/bin/python3" -B experiments/spi_target/watchdog/rank_schedules.py --output "$TMPDIR/asic/spi-selection.json"
           cmp evidence/E0069-spi-test-selection/result.json "$TMPDIR/asic/spi-selection.json"
+          mkdir -p build/teamcity
           mv "$TMPDIR/asic/spi-selection.json" build/teamcity/
     files-publication:
-      - path: build/teamcity/firmware-checks.tar.gz
-        publish-artifact: true
       - path: build/teamcity/spi-selection.json
-        publish-artifact: true
-      - path: build/teamcity/event-programs.tar.gz
         publish-artifact: true

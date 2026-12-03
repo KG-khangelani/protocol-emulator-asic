@@ -4,6 +4,7 @@
 
 | ID | Task | Acceptance | Status |
 | --- | --- | --- | --- |
+| CI-T01 | Separate verification and packaging in TeamCity | Each result has a named job and downstream firmware consumes the published SRAM report | [Job graph, responsibilities and handoff](teamcity.md) |
 | EVENT-T01 | Compile bounded input-dependent GPIO programs | Distinct deployments, finite deadlines, byte readback and independent edge checks | **Done, digital.** Ten cases on each of three backends. [E0070](../evidence/E0070-event-program/README.md) |
 | SPI-SELECT-T01 | Evaluate a 20-test SPI timing shortlist | Hold out each command, compare against random and nearest-edge selection, and reproduce the observed peaks | **Done.** The tree missed the worst case in all four held-out comparisons. Three peak schedules reproduced in Icarus RTL, Verilator RTL and the submitted gate-level netlist. [E0069](../evidence/E0069-spi-test-selection/README.md) |
 | REV-T01 | Three-hour multidisciplinary review of the released chip | Preserve original inputs, independently assess nine disciplines, exchange challenges, test alternatives and commit a source-backed disposition with follow-up experiments | **DONE.** Findings, debate, validation and follow-up trials are filed in [E0049](../evidence/E0049-review-council/README.md) and the [council report](reports/2026-11-24-technical-review-council.md). |
