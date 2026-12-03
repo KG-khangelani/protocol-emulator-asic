@@ -57,6 +57,16 @@ class EventPrograms(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "128 words"):
             compile_program(s)
 
+    def test_measured_role_switch_cost(self):
+        from tools.assembler import load_plan
+        for name, size, edges in [("detector", 56, 126), ("feed_fixture", 52, 118)]:
+            with self.subTest(name=name):
+                _, image, _ = compile_program(example(name))
+                steps = load_plan(image)["steps"]
+                self.assertEqual(len(steps), edges)
+                for action in ("write_byte", "read_byte_after_edge"):
+                    self.assertEqual(sum(s["action"] == action for s in steps), size)
+
     def test_loader_bundle_and_duplicate_keys(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "image"

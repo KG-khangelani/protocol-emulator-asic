@@ -15,9 +15,15 @@ python3 tools/event_program.py experiments/event_program/detector.json --out bui
 
 The bundle contains the generated assembly, binary, listing, decoded instructions, load/readback plan and cost report. The cost is a conservative bound in **accepted execution edges from the first instruction through HALT**. Reset, loading and disabled cycles are outside that bound. A clock frequency is not needed to compile the file.
 
+## Cost of changing roles
+
+The generated detector image is 56 bytes. Its complete cold load and readback plan takes 126 rising clock edges. The feed image is 52 bytes and takes 118. These counts include reset, identification, bank selection, byte-by-byte verification, payload initialization and the two input synchronizer flush edges. They are separate from the subsequent 28-edge and 15-edge execution bounds. Host-side transfer overhead and pin settling can increase elapsed time.
+
+Loading an image for every incoming event would spend more clocks on setup than either of these fixtures spends executing. A high-rate acquisition or feed adapter should keep its role resident. Continuous rearming without a fresh load is an open requirement for this profile format.
+
 ## Write a profile
 
-A profile declares schema `event-program-v1`, named `inputs` and `outputs` mapped to distinct UIO pins 0–7, and a `body`. Each body executes its optional `pulses` in order, then its optional `await`. An empty body halts.
+A profile declares schema `event-program-v1`, named `inputs` and `outputs` mapped to distinct UIO pins 0â€“7, and a `body`. Each body executes its optional `pulses` in order, then its optional `await`. An empty body halts.
 
 * Each pulse specifies `drive`, a map of output names to 0 or 1, and `ticks` from 1 through 65,537. Named pins drive their levels together for exactly that many accepted-edge intervals. The next instruction releases them. Consecutive pulses have a released interval between them. Unnamed pins remain released. External bias determines the physical level after release.
 * An await specifies an input, a level, a timeout from 0 through 65,535, and two complete child bodies called `match` and `miss`. It observes the synchronized **level** on the instruction edge and at most `timeout` subsequent accepted edges. A match on the final edge wins. A timeout of zero samples once. A transient between input samples can be missed. Two loader flush edges establish default-low inputs before execution. An already asserted input can match immediately.
