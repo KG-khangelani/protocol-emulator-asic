@@ -1,0 +1,56 @@
+{
+  "schema": "event-program-v1",
+  "inputs": {
+    "primary_valid": 2,
+    "backup_valid": 3
+  },
+  "outputs": {
+    "primary_mark": 4,
+    "backup_mark": 5,
+    "loss_mark": 6
+  },
+  "body": {
+    "await": {
+      "input": "primary_valid",
+      "level": 1,
+      "timeout": 4,
+      "match": {
+        "pulses": [
+          {
+            "drive": {
+              "primary_mark": 1
+            },
+            "ticks": 1
+          }
+        ]
+      },
+      "miss": {
+        "await": {
+          "input": "backup_valid",
+          "level": 1,
+          "timeout": 3,
+          "match": {
+            "pulses": [
+              {
+                "drive": {
+                  "backup_mark": 1
+                },
+                "ticks": 2
+              }
+            ]
+          },
+          "miss": {
+            "pulses": [
+              {
+                "drive": {
+                  "loss_mark": 1
+                },
+                "ticks": 4
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

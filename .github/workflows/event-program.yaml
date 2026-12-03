@@ -1,0 +1,63 @@
+name: event-program
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/event_program/**'
+      - 'tools/event_program.py'
+      - 'test/test_event_program*.py'
+      - 'tools/assembler.py'
+      - 'tools/production*'
+      - 'src/**'
+      - 'test/test.py'
+      - 'test/Makefile'
+      - 'test/tb.v'
+      - 'experiments/protocol_pack/run.py'
+      - 'evidence/E0049-review-council/panel-c/**'
+      - 'evidence/E0070-event-program/**'
+      - '.github/workflows/event-program.yaml'
+  pull_request:
+    paths:
+      - 'experiments/event_program/**'
+      - 'tools/event_program.py'
+      - 'test/test_event_program*.py'
+      - 'tools/assembler.py'
+      - 'tools/production*'
+      - 'src/**'
+      - 'test/test.py'
+      - 'test/Makefile'
+      - 'test/tb.v'
+      - 'experiments/protocol_pack/run.py'
+      - 'evidence/E0049-review-council/panel-c/**'
+      - 'evidence/E0070-event-program/**'
+      - '.github/workflows/event-program.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/kg-khangelani/protocol-emulator-asic-workbench@sha256:a22fc6626bc4f61b52cd6a32793cec86f718f0943d078ad03cfbf8dc7932af88
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reproduce the public-pin qualification
+        run: |
+          mkdir -p build/event-ci
+          docker run --rm --init --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD:/workspace:ro" -v "$PWD/build/event-ci:/proof" -w /workspace "$IMAGE" \
+            python3 -B experiments/event_program/verify.py --out /proof/run
+          cmp evidence/E0070-event-program/report.json build/event-ci/run/report.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: event-program-pins-${{ github.sha }}
+          path: |
+            build/event-ci/run/report.json
+            build/event-ci/run/*/trace.json
+            build/event-ci/run/*/results.xml
+            build/event-ci/run/*/pins.log
+          if-no-files-found: warn

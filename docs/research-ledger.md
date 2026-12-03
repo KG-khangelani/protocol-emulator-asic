@@ -1,5 +1,9 @@
 # Research ledger
 
+## 3 December bounded event programs
+
+Two synthetic profiles compiled to 14 and 13 words on unchanged hardware. Both reached their computed longest path under a measured input schedule, with matching traces across two RTL simulators and the submitted netlist. [E0070 methods, cases and limits](../evidence/E0070-event-program/README.md)
+
 ## 3 December SPI timing test selection
 
 **Measured.** For the 126-word watchdog, neither a shallow learned ranking

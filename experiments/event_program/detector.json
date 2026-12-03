@@ -1,0 +1,55 @@
+{
+  "schema": "event-program-v1",
+  "inputs": {
+    "ready": 0,
+    "readout_done": 1
+  },
+  "outputs": {
+    "expose": 4,
+    "latch": 5,
+    "alarm": 6
+  },
+  "body": {
+    "await": {
+      "input": "ready",
+      "level": 1,
+      "timeout": 8,
+      "match": {
+        "pulses": [
+          {
+            "drive": {
+              "expose": 1
+            },
+            "ticks": 7
+          }
+        ],
+        "await": {
+          "input": "readout_done",
+          "level": 1,
+          "timeout": 5,
+          "match": {
+            "pulses": [
+              {
+                "drive": {
+                  "latch": 1
+                },
+                "ticks": 2
+              }
+            ]
+          },
+          "miss": {
+            "pulses": [
+              {
+                "drive": {
+                  "alarm": 1
+                },
+                "ticks": 3
+              }
+            ]
+          }
+        }
+      },
+      "miss": {}
+    }
+  }
+}

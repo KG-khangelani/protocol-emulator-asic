@@ -15,6 +15,8 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 
 ---
 
+Build your own input-dependent firmware with the [event program compiler and examples](experiments/event_program/README.md). The detector and redundant-feed fixtures exercise deadlines, pulse generation and recovery on the same chip.
+
 ## Key verified metrics (`v0.1.0`)
 
 | Property | Measured value | Source |

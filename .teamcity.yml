@@ -45,7 +45,7 @@ jobs:
           fi
 
           group_a='test_production_sram test_program_tools test_spi_four_mode'
-          group_b='test_m1_contract_model test_uart_rx_oracle test_i2c_oracle'
+          group_b='test_m1_contract_model test_uart_rx_oracle test_i2c_oracle test_event_program'
           case "$batch/$total" in
             1/1) suites="$group_a $group_b" ;;
             1/2) suites="$group_a" ;;
@@ -73,7 +73,7 @@ jobs:
     steps:
       - type: script
         name: Clear previous artifacts
-        script-content: rm -f build/teamcity/firmware-checks.tar.gz build/teamcity/spi-selection.json
+        script-content: rm -f build/teamcity/firmware-checks.tar.gz build/teamcity/spi-selection.json build/teamcity/event-programs.tar.gz
       - type: script
         name: Prepare Python 3.11
         script-content: |
@@ -98,6 +98,17 @@ jobs:
           mkdir -p build/teamcity
           mv "$TMPDIR/asic/firmware-checks.tar.gz" build/teamcity/
       - type: script
+        name: Compile and package the event programs
+        script-content: |
+          set -eu
+          bundle="$TMPDIR/asic/event-programs"
+          mkdir -p "$bundle"
+          for profile in detector feed_fixture; do
+            "$TMPDIR/asic/python/bin/python3" -B tools/event_program.py "experiments/event_program/$profile.json" --out "$bundle/$profile"
+            cp "experiments/event_program/$profile.json" "$bundle/$profile/source.json"
+          done
+          tar -czf build/teamcity/event-programs.tar.gz -C "$bundle" detector feed_fixture
+      - type: script
         name: Reproduce the SPI test-selection experiment
         script-content: |
           set -eu
@@ -110,4 +121,6 @@ jobs:
       - path: build/teamcity/firmware-checks.tar.gz
         publish-artifact: true
       - path: build/teamcity/spi-selection.json
+        publish-artifact: true
+      - path: build/teamcity/event-programs.tar.gz
         publish-artifact: true

@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "case": "complete",
+      "halt": 16,
+      "program": "detector"
+    },
+    {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "case": "no-ready",
+      "halt": 10,
+      "program": "detector"
+    },
+    {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "case": "ready-too-late",
+      "halt": 10,
+      "program": "detector"
+    },
+    {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "case": "last-ready-last-done",
+      "halt": 27,
+      "program": "detector"
+    },
+    {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "case": "last-ready-late-done",
+      "halt": 28,
+      "program": "detector"
+    },
+    {
+      "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+      "case": "simultaneous-primary-wins",
+      "halt": 6,
+      "program": "feed_fixture"
+    },
+    {
+      "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+      "case": "last-primary",
+      "halt": 8,
+      "program": "feed_fixture"
+    },
+    {
+      "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+      "case": "late-primary-last-backup",
+      "halt": 13,
+      "program": "feed_fixture"
+    },
+    {
+      "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+      "case": "both-late",
+      "halt": 15,
+      "program": "feed_fixture"
+    },
+    {
+      "binary_sha256": "9c250d9f571e5b1518aceedbdfe1460225990117ef8df7010524621aa46ead01",
+      "case": "active-low-mixed-outputs",
+      "halt": 8,
+      "program": "remap"
+    }
+  ],
+  "netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+  "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+  "programs": {
+    "detector": {
+      "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+      "free_words": 114,
+      "max_accepted_edges_to_halt": 28,
+      "schema": "event-program-cost-v1",
+      "target": "od128-sram-v1",
+      "words": 14
+    },
+    "feed_fixture": {
+      "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+      "free_words": 115,
+      "max_accepted_edges_to_halt": 15,
+      "schema": "event-program-cost-v1",
+      "target": "od128-sram-v1",
+      "words": 13
+    }
+  },
+  "public_trace_sha256": {
+    "icarus_rtl": "76383b51c2af1dba300dac7c999b84813151dba8e52dc68f8ea8f4ab091c3474",
+    "submitted_netlist": "76383b51c2af1dba300dac7c999b84813151dba8e52dc68f8ea8f4ab091c3474",
+    "verilator_rtl": "76383b51c2af1dba300dac7c999b84813151dba8e52dc68f8ea8f4ab091c3474"
+  }
+}
