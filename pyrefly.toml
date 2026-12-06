@@ -1,0 +1,11 @@
+project-includes = [
+    "*.py",
+    "tools/**/*.py",
+    "test/**/*.py",
+    "experiments/**/*.py",
+]
+project-excludes = [
+    "build/**",
+    "evidence/**",
+]
+python-version = "3.11"

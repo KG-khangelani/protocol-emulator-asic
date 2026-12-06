@@ -30,5 +30,17 @@ structural command is:
 Use `.\tools\workbench.ps1 Evidence` for the full locked fast gate.
 Report missing tools as `BLOCKED`; do not reinterpret them as a pass.
 
+For the optional Python type check, install Pyrefly and run it from the
+repository root:
+
+```powershell
+python -m pip install -r requirements-pyrefly.txt
+python -m pyrefly check
+```
+
+Pyrefly covers root-level Python files, `tools/`, `test/`, and `experiments/`;
+archived evidence and generated output are excluded. It is a developer check,
+not part of the locked RTL/physical qualification workbench.
+
 Update `docs/state.md`, the backlog, affected decisions and the research ledger
 when a result changes project truth.
