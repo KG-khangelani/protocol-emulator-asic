@@ -556,5 +556,97 @@ function decodePeerSummary(mode, trace, chip, clockMhz, ctx) {
     };
   }
 
+  if (mode === 'i2s') {
+    const rising = [];
+    const spans = [];
+    let prevB = null;
+    let lastE = null;
+    for (let i = 0; i < trace.length; i++) {
+      const r = trace[i];
+      if ((r.uioOe & 0x0d) !== 0x0d) { prevB = null; lastE = null; continue; }
+      const sd = (r.uioOut >>> 0) & 1;
+      const bclk = (r.uioOut >>> 2) & 1;
+      const ws = (r.uioOut >>> 3) & 1;
+      if (prevB !== null && bclk !== prevB) {
+        if (lastE !== null) spans.push(i - lastE);
+        lastE = i;
+        if (prevB === 0 && bclk === 1) rising.push({ sd, ws, cycle: r.cycle });
+      }
+      prevB = bclk;
+    }
+    let startIdx = -1;
+    for (let i = 1; i < rising.length; i++) {
+      if (rising[i - 1].ws === 1 && rising[i].ws === 0) { startIdx = i; break; }
+    }
+    let left = 0, right = 0, ok = startIdx >= 0 && rising.length - startIdx >= 17 && rising[startIdx].sd === 0;
+    if (ok) {
+      for (let k = 0; k < 8; k++) {
+        const ev = rising[startIdx + 1 + k];
+        if (ev.ws !== (k === 7 ? 1 : 0)) ok = false;
+        left = ((left << 1) | ev.sd) & 0xff;
+      }
+      for (let k = 0; k < 8; k++) {
+        const ev = rising[startIdx + 9 + k];
+        if (ev.ws !== (k === 7 ? 0 : 1)) ok = false;
+        right = ((right << 1) | ev.sd) & 0xff;
+      }
+    }
+    const minSpan = spans.length ? Math.min(...spans) : 0;
+    const maxSpan = spans.length ? Math.max(...spans) : 0;
+    const bclkMhz = minSpan > 0 ? +(clockMhz / (2 * minSpan)).toFixed(3) : 0;
+    return {
+      kind: 'i2s',
+      valid: ok && minSpan > 0 && (maxSpan - minSpan) <= 1,
+      leftByte: left,
+      rightByte: right,
+      bclkMhz,
+      halfMin: minSpan,
+      halfMax: maxSpan,
+      risingEdges: rising.length,
+    };
+  }
+
+  if (mode === 'dmx512') {
+    const tx = trace.map(r => (r.uioOe & 1) ? (r.uioOut & 1) : 1);
+    const drv = trace.map(r => Boolean(r.uioOe & 1));
+    let i = 0;
+    while (i < tx.length && !(drv[i] && tx[i] === 1)) i++;
+    while (i < tx.length && tx[i] === 1) i++;
+    const brkStart = i;
+    while (i < tx.length && tx[i] === 0) i++;
+    const brkClks = i - brkStart;
+    const mabStart = i;
+    while (i < tx.length && tx[i] === 1) i++;
+    const mabClks = i - mabStart;
+    const bitClks = 200;
+    const slots = [];
+    let cur = i;
+    let stopOk = true;
+    for (let s = 0; s < 3; s++) {
+      while (cur < tx.length && tx[cur] === 1) cur++;
+      if (cur + 11 * bitClks > tx.length) { stopOk = false; break; }
+      let v = 0;
+      for (let b = 0; b < 8; b++) {
+        if (tx[cur + (1 + b) * bitClks + 100]) v |= (1 << b);
+      }
+      if (tx[cur + 9 * bitClks + 100] !== 1 || tx[cur + 10 * bitClks + 100] !== 1) stopOk = false;
+      slots.push(v);
+      cur += 11 * bitClks;
+    }
+    const brkUs = +(brkClks / clockMhz).toFixed(2);
+    const mabUs = +(mabClks / clockMhz).toFixed(2);
+    const baudKhz = +(clockMhz * 1000 / bitClks).toFixed(2);
+    return {
+      kind: 'dmx512',
+      valid: stopOk && slots.length === 3 && slots[0] === 0 && brkUs >= 92.0 && mabUs >= 12.0,
+      breakUs: brkUs,
+      mabUs,
+      baudKhz,
+      startCode: slots[0] ?? -1,
+      ch1: slots[1] ?? 0,
+      ch2: slots[2] ?? 0,
+    };
+  }
+
   return { kind: 'generic', rx: chip.rxResult, rxValid: chip.rxValid === 1 };
 }

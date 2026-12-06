@@ -1,5 +1,13 @@
 # Research ledger
 
+## 7 December `v1.0.0` release readiness: Philips I²S stereo audio & ANSI DMX512-A (`E0082`) and one-command judge verifier (`E0083`)
+
+**Demonstrated on unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) across Icarus RTL, Verilator RTL, and submitted CMOS5L gate-level netlist (`2a0304ae...`).**
+- **12-Family Zero-RTL Protocol Proof (`D84` / [E0082](../evidence/E0082-v1-audio-lighting-protocols/README.md)):** Retained frozen `v0.1.0` as the `v1.0.0` tape-out hardware (`20/20` locked physical inputs unchanged, keeping `od128-min` & `council 2'b11` as routed 130 nm CMOS5L ablations) and qualified **Philips I²S Stereo Digital Audio** (`30` words, `1.000 MHz` zero-jitter `25/25`-clk `BCLK`, exact Philips 1-BCLK WS-to-MSB delay, arbitrary Left `TX0` / Right `TX1` 8-bit PCM) and **ANSI E1.11 DMX512-A Stage Lighting** (`18` words, exact `92.00 µs` BREAK, `12.00 µs` MAB, `250.000 kbaud` `8N2`, Null Start Code `0x00` + arbitrary Dimmer Slots `TX0` / `TX1`). All `16` positive and negative public-pin cases produced byte-for-byte identical trace SHA-256 hashes across Icarus RTL (`9.83 s`), Verilator RTL (`23.93 s`), and the submitted `v0.1.0` CMOS5L gate-level netlist (`22.76 s`), and were integrated as interactive wire-level peers in the React 19 Silicon Studio.
+- **One-Command Judge Verifier & `v1.0.0` Release Sync (`D85` / [E0083](../evidence/E0083-v1-release-readiness-audit/README.md)):** [`tools/verify_v1_release.py`](../tools/verify_v1_release.py) passed all `11/11` automated gates and `16/16` cryptographically hashed evidence manifests (`E0045`–`E0082`) plus Studio/Atlas parity (`PASS_V1_RELEASE_READINESS_AUDIT` in `15 s`), accompanied by [`docs/releases/v1.0.0.md`](releases/v1.0.0.md) and synchronized front-door docs / GitHub Pages showcase (`site/index.html`).
+
+**Boundaries.** Digital RTL and zero-delay functional gate-level netlist evidence on the frozen 50 MHz flow target (`Fabricated silicon: NOT EVALUATED`); single-run audio/DMX payloads remain bounded by `TX0`/`TX1`, and owner teach-back `G6` remains tracked independently in `docs/learning/progress.json`.
+
 ## 6 December tape-out signoff suite: PDN/IR/EM (`E0079`), physical CTS/OCV/SI/antenna (`E0080`), and local CMP / 3-chip KLayout DRC / adversarial critpath SDF (`E0081`)
 
 **Measured directly on the locked `v0.1.0` final post-route/post-fill ODB (`27.48 MB`), `6.28 MB` SPEF, `10.04 MB` GDS files, and 3-corner SDFs via OpenROAD `PDNSim`, OpenSTA `2.7.0`, KLayout `0.30.12`, and Icarus `-gspecify`.**

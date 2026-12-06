@@ -161,6 +161,36 @@ def build_presets() -> list[dict[str, Any]]:
             ],
             "asm": load_text("programs/od128-sram-v1/uart_rx.asm"),
         },
+        {
+            "id": "i2s_stereo_audio",
+            "label": "Philips I²S Stereo Digital Audio (1 MHz BCLK · 30w · E0082)",
+            "peerMode": "i2s",
+            "defaultClockMhz": 50.0,
+            "defaultIsa": "v0.1.0",
+            "tx0": 0xA5,
+            "tx1": 0x3C,
+            "maxCycles": 1100,
+            "channels": [
+                {"bit": 2, "name": "BCLK (uio2)"},
+                {"bit": 3, "name": "WS/LRCLK (3)"},
+                {"bit": 0, "name": "SD (uio0)"},
+            ],
+            "asm": load_text("experiments/v1_protocols/i2s_stereo_tx.asm"),
+        },
+        {
+            "id": "dmx512_stage_lighting",
+            "label": "ANSI E1.11 DMX512-A 250 kbaud Lighting (18w · E0082)",
+            "peerMode": "dmx512",
+            "defaultClockMhz": 50.0,
+            "defaultIsa": "v0.1.0",
+            "tx0": 0xC8,
+            "tx1": 0x40,
+            "maxCycles": 12500,
+            "channels": [
+                {"bit": 0, "name": "DMX_TX (uio0)"},
+            ],
+            "asm": load_text("experiments/v1_protocols/dmx512_tx.asm"),
+        },
     ]
 
     # Append Z3-synthesized programs from build/z3_compiler/ if generated (E0076)

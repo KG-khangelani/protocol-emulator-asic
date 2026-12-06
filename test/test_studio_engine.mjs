@@ -27,6 +27,8 @@ const REAL_PROGRAMS = [
   'experiments/protocol_pack/ps2_rx.asm',
   'experiments/manchester/manchester_tx.asm',
   'experiments/manchester/manchester_rx.asm',
+  'experiments/v1_protocols/i2s_stereo_tx.asm',
+  'experiments/v1_protocols/dmx512_tx.asm',
 ];
 
 function pyOracle(script, inputObj) {
@@ -39,7 +41,7 @@ function pyOracle(script, inputObj) {
   return JSON.parse(out);
 }
 
-test('JS assembler produces byte-identical 32-bit machine words to tools/assembler.py across all 11 repo programs', () => {
+test('JS assembler produces byte-identical 32-bit machine words to tools/assembler.py across all 13 repo programs', () => {
   const pyOut = pyOracle(
     `import json, sys
 sys.path.insert(0, '.')

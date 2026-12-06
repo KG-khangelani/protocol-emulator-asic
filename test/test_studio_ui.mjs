@@ -103,6 +103,12 @@ async function main() {
     await page.getByRole('button', { name: /SPACE \(0x29\)/ }).click();
     await page.getByText(/KEY SPACE \(0x29\)/).waitFor();
 
+    // 4b. E0082 Philips I2S Stereo Audio & ANSI E1.11 DMX512-A Stage Lighting live peers
+    await page.selectOption('#preset-select', 'i2s_stereo_audio');
+    await page.getByText(/I²S LOCKED · L=0xA5 · R=0x3C/).waitFor();
+    await page.selectOption('#preset-select', 'dmx512_stage_lighting');
+    await page.getByText(/DMX512 VALID · SC=0x00 · CH1=200 · CH2=64/).waitFor();
+
     // 5. 130 nm CMOS5L Die X-Ray & Real Metal2-4 Routing + PDN/CTS/CMP Overlays tab
     await page.getByRole('tab', { name: /130 nm Die X-Ray/ }).click();
     await page.waitForTimeout(250);

@@ -1,0 +1,309 @@
+{
+  "status": "PASS_E0082_I2S_AND_DMX512_QUALIFIED",
+  "production_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+  "programs": {
+    "i2s_stereo_tx": {
+      "words": 30,
+      "bytes": 120,
+      "source_sha256": "3ce27240f04484fb5385689fc883e050bc7561a363e75acf80bcbed937908b68",
+      "binary_sha256": "f2c9f9c4f7c1e4a86069d20968b261a30d65c7b4a85e6fad068fc2e542ad1c06",
+      "schedule_status": "FIXED_DISPATCH",
+      "halt_edge": 927
+    },
+    "dmx512_tx": {
+      "words": 18,
+      "bytes": 72,
+      "source_sha256": "744d9dd02e429294342f36b4b9c8cc0359d44755d53ef283f28bb5f56af9e9b9",
+      "binary_sha256": "c3ba6cd267adedbd97f25f1266cce5f598236ab720d9fed2c933cc99f78860e8",
+      "schedule_status": "FIXED_DISPATCH",
+      "halt_edge": 12002
+    }
+  },
+  "backends": {
+    "icarus_rtl": {
+      "simulator": "icarus",
+      "kind": "rtl",
+      "case_count": 16,
+      "elapsed_seconds": 9.83,
+      "all_traces_match_icarus_rtl": true
+    },
+    "verilator_rtl": {
+      "simulator": "verilator",
+      "kind": "rtl",
+      "case_count": 16,
+      "elapsed_seconds": 23.93,
+      "all_traces_match_icarus_rtl": true
+    },
+    "submitted_v010_netlist": {
+      "simulator": "icarus",
+      "kind": "submitted_netlist",
+      "case_count": 16,
+      "elapsed_seconds": 22.76,
+      "all_traces_match_icarus_rtl": true
+    }
+  },
+  "cases": [
+    {
+      "name": "dmx_00_ff",
+      "protocol": "dmx512",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 12002,
+      "trace_sha256": "dc93ffb91489974632b6fdd7170953f99b5265015bade3086bc9a3263fb21e26",
+      "assessment": {
+        "baud_hz": 250000.0,
+        "break_clks": 4600,
+        "break_us": 92.0,
+        "dimmer_slots": [
+          0,
+          255
+        ],
+        "mab_clks": 600,
+        "mab_us": 12.0,
+        "ok": true,
+        "start_code": 0
+      }
+    },
+    {
+      "name": "dmx_12_ed",
+      "protocol": "dmx512",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 12002,
+      "trace_sha256": "862c92f5109eaf8e53a389e2c614d6ac9092dfe456f849aacc8aac0da32b16f1",
+      "assessment": {
+        "baud_hz": 250000.0,
+        "break_clks": 4600,
+        "break_us": 92.0,
+        "dimmer_slots": [
+          18,
+          237
+        ],
+        "mab_clks": 600,
+        "mab_us": 12.0,
+        "ok": true,
+        "start_code": 0
+      }
+    },
+    {
+      "name": "dmx_55_aa",
+      "protocol": "dmx512",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 12002,
+      "trace_sha256": "d8c2b5caf506bd35be3f724fddce78666174ace6d73c3ed6a3cffc1667b6cc68",
+      "assessment": {
+        "baud_hz": 250000.0,
+        "break_clks": 4600,
+        "break_us": 92.0,
+        "dimmer_slots": [
+          85,
+          170
+        ],
+        "mab_clks": 600,
+        "mab_us": 12.0,
+        "ok": true,
+        "start_code": 0
+      }
+    },
+    {
+      "name": "dmx_c8_40",
+      "protocol": "dmx512",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 12002,
+      "trace_sha256": "8032279416d3c4d0ca1a68f8bb97484635d33f3e258b09f5a46270adeebc46c9",
+      "assessment": {
+        "baud_hz": 250000.0,
+        "break_clks": 4600,
+        "break_us": 92.0,
+        "dimmer_slots": [
+          200,
+          64
+        ],
+        "mab_clks": 600,
+        "mab_us": 12.0,
+        "ok": true,
+        "start_code": 0
+      }
+    },
+    {
+      "name": "dmx_ff_00",
+      "protocol": "dmx512",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 12002,
+      "trace_sha256": "e424ab64eb53ede5dd26032af0169eaa83bc70cb6843dcaae9c5aff87a382d6b",
+      "assessment": {
+        "baud_hz": 250000.0,
+        "break_clks": 4600,
+        "break_us": 92.0,
+        "dimmer_slots": [
+          255,
+          0
+        ],
+        "mab_clks": 600,
+        "mab_us": 12.0,
+        "ok": true,
+        "start_code": 0
+      }
+    },
+    {
+      "name": "dmx_neg_8n1_stop",
+      "protocol": "dmx512",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 11402,
+      "trace_sha256": "a3b89bb452b7dbae87e49f4f7098ef407c53b35e8a38c72eac3d34a335493e04",
+      "assessment": {
+        "error": "slot 0 bad 8N2 stop bits (stop1=1, stop2=0)",
+        "ok": false
+      }
+    },
+    {
+      "name": "dmx_neg_corrupt_load",
+      "protocol": "dmx512",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 0,
+      "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680",
+      "assessment": {
+        "error": "readback mismatch at step 83",
+        "ok": false
+      }
+    },
+    {
+      "name": "dmx_neg_short_break",
+      "protocol": "dmx512",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 10402,
+      "trace_sha256": "f2246b69ac450fb9255f12aa49a74c1f64ea5295f29efc56f896c2fc4771308c",
+      "assessment": {
+        "error": "DMX BREAK too short: 60.00 us < 92.0 us (3000 clks)",
+        "ok": false
+      }
+    },
+    {
+      "name": "i2s_00_ff",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 927,
+      "trace_sha256": "6760ed8328f19a4d3d7420710dcb138667326883a2b0043e9bd4a9f76da01b48",
+      "assessment": {
+        "bclk_half_clks_max": 25,
+        "bclk_half_clks_min": 25,
+        "bclk_rising_edges": 18,
+        "left_byte": 0,
+        "ok": true,
+        "philips_1bclk_offset_verified": true,
+        "right_byte": 255
+      }
+    },
+    {
+      "name": "i2s_5a_c3",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 927,
+      "trace_sha256": "9fd98e291cb81d82000ef3936bfd3df147dd4ee4e4c6844a390acc8c941f466d",
+      "assessment": {
+        "bclk_half_clks_max": 25,
+        "bclk_half_clks_min": 25,
+        "bclk_rising_edges": 18,
+        "left_byte": 90,
+        "ok": true,
+        "philips_1bclk_offset_verified": true,
+        "right_byte": 195
+      }
+    },
+    {
+      "name": "i2s_81_7e",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 927,
+      "trace_sha256": "93f7cdf8128907e7ef34e8a0c9746db7c24795667914a3128f41a440e1ed9308",
+      "assessment": {
+        "bclk_half_clks_max": 25,
+        "bclk_half_clks_min": 25,
+        "bclk_rising_edges": 18,
+        "left_byte": 129,
+        "ok": true,
+        "philips_1bclk_offset_verified": true,
+        "right_byte": 126
+      }
+    },
+    {
+      "name": "i2s_a5_3c",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 927,
+      "trace_sha256": "119d36bed9031b802c22c312968154e7dc3ef17e77c73693808d1e6af84107cc",
+      "assessment": {
+        "bclk_half_clks_max": 25,
+        "bclk_half_clks_min": 25,
+        "bclk_rising_edges": 18,
+        "left_byte": 165,
+        "ok": true,
+        "philips_1bclk_offset_verified": true,
+        "right_byte": 60
+      }
+    },
+    {
+      "name": "i2s_ff_00",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": true,
+      "accepted": true,
+      "edges": 927,
+      "trace_sha256": "dcfc72ae0a74ecc31cca836b00d823a6590146241c2ac497083a7530ccc71a44",
+      "assessment": {
+        "bclk_half_clks_max": 25,
+        "bclk_half_clks_min": 25,
+        "bclk_rising_edges": 18,
+        "left_byte": 255,
+        "ok": true,
+        "philips_1bclk_offset_verified": true,
+        "right_byte": 0
+      }
+    },
+    {
+      "name": "i2s_neg_bad_delay_slot",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 927,
+      "trace_sha256": "aa052bebf231a7cc4c9b7b0977ff1d9bda0761e55da658f5b8c15e6b0b376d02",
+      "assessment": {
+        "error": "Philips 1-BCLK delay slot SD must be 0, got 1",
+        "ok": false
+      }
+    },
+    {
+      "name": "i2s_neg_bclk_jitter",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 955,
+      "trace_sha256": "558d49f178c7bda4b652c72b98ac79ca0528b1d300665ae3755a1158f0976564",
+      "assessment": {
+        "error": "BCLK half-period jitter out of spec (25\u00b11): observed [25, 29]",
+        "ok": false
+      }
+    },
+    {
+      "name": "i2s_neg_corrupt_load",
+      "protocol": "i2s_stereo",
+      "expected_acceptance": false,
+      "accepted": false,
+      "edges": 0,
+      "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680",
+      "assessment": {
+        "error": "readback mismatch at step 134",
+        "ok": false
+      }
+    }
+  ]
+}

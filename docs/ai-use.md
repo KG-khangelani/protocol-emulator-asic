@@ -1,12 +1,14 @@
 # AI use and responsibility
 
 This project was developed with substantial AI assistance through OpenAI
-Codex. The owner sets the project direction, priorities and authorization,
+Codex and Google Antigravity (Gemini). The owner sets the project direction, priorities and authorization,
 including the emphasis on a programmable shared core, retained evidence,
 small commits and learning the RTL-to-chip workflow. AI assistance extends
 beyond editing prose: it has contributed research and architecture proposals,
 RTL, program generators and assembly tools, simulation tests, formal properties,
-physical-flow integration, evidence auditors and documentation.
+physical-flow integration, Z3 SMT timing synthesis, post-route physical signoff
+audits (`E0071`–`E0083`), the React 19 Silicon Studio (`web/src/studio/`), evidence
+auditors, and documentation.
 
 AI agents also run commands, inspect failures and propose or implement revisions
 within the authorized work. Parallel agents are used for bounded tasks such
@@ -46,9 +48,17 @@ The lower-area timed-GPIO P candidate was rejected after a physical fanout
 failure. Register-backed program stores failed physical feasibility checks;
 SRAM and prefetch were advanced only after separate behavior, mapping and
 integration experiments. Early SRAM DRC and power-port failures remain retained
-alongside the later passing configuration. The documentation distinguishes
-generic counts, mapped cost, routed timing, zero-delay netlist simulation and
-actual hardware observations.
+alongside the later passing configuration. Post-release routed 130 nm PnR
+(`E0075`) reversed the pre-PnR synthesis sign of `council 2'b11` (`−0.82%`
+mapped → `+5.28%` routed stdcells), and a direct critical-path SDF audit
+(`E0081`) caught and eliminated a half-cycle `negedge ena` stimulus artifact
+before locking pure clock-launched arrivals (`12.20 ns` slow). Every later
+verification suite includes deliberate negative controls and mutation checks
+(e.g., catching a single-gate `inv_1→buf_1` netlist mutant in `E0077` and
+severing 75% of the 144 custom Metal4 SRAM bridges in `E0079`). The
+documentation distinguishes generic counts, mapped cost, routed timing,
+zero-delay netlist simulation, timed SDF propagation, and actual hardware
+observations.
 
 AI explanations are not proofs, and a green workflow is not sufficient evidence
 on its own. Original artifacts, exact input hashes, failure controls and replay

@@ -1,6 +1,6 @@
 # Submission packet
 
-Updated 2026-12-02. **G4 and G5 are complete: physical reproduction, software distribution, stable releases (`v0.1.0`, `v0.1.1`), matching workbench, and the 2026-12-02 Tiny Tapeout CMOS5L shuttle-policy audit are verified.** Post-release FabricFox FPGA trials (E0052–E0066) add live physical-hardware demonstrations at 12.5 MHz without altering the frozen `v0.1.0` silicon candidate.
+Updated 2026-12-07. **G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py`.
 
 <!-- G4 physical qualification from retained E0047 records -->
 This packet collects the design, software and evidence for the Jane Street
@@ -60,17 +60,12 @@ timeout, readback and cleanup controls. No RTL changes were needed. The
 failed attempts and verified distribution. This is digital simulation evidence,
 with no physical fixture or analog-fault claim.
 
-Building on the same frozen `v0.1.0` RTL and submitted gate-level netlist,
-[D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md) and
-[E0068](../evidence/E0068-protocol-versatility-pack/README.md) qualify three
-additional protocol and modulation families in firmware alone: **WS2812B / NeoPixel**
-pulse-width NZR (18 words, 800 kHz for arbitrary `TX0`/`TX1` bytes), **IEEE 1149.1
-JTAG TAP** 4-wire scan (60 words, 1 MHz `IR`+`DR` scan against a 16-state TAP
-model), and externally clocked open-drain **PS/2 RX** (24 words, verified at
-real-time 12.5 kHz with parity reporting and clock-stall timeout recovery). All
-24 positive and negative cases produce byte-for-byte identical public-pin traces
-across Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level
-netlist. See the [protocol versatility pack guide](protocol-pack.md).
+Building on the same frozen `v0.1.0` RTL and submitted gate-level netlist (`2a0304ae...`), three subsequent firmware campaigns expand the demonstrated zero-RTL matrix to **12 distinct protocol and modulation families** with byte-for-byte identical public-pin traces across Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level netlist:
+- **[D70](decisions/0070-qualify-firmware-protocol-versatility-pack.md) / [E0068](../evidence/E0068-protocol-versatility-pack/README.md):** **WS2812B / NeoPixel** pulse-width NZR (18 words, 800 kHz), **IEEE 1149.1 JTAG TAP** 4-wire scan (60 words, 1 MHz), and externally clocked open-drain **PS/2 RX** (24 words, 12.5 kHz with parity & watchdog; 24/24 cases). See [protocol versatility pack guide](protocol-pack.md).
+- **[D73](decisions/0073-qualify-self-clocking-manchester-and-fix-atlas-set-decode.md) / [E0071](../evidence/E0071-manchester-cdr/README.md):** Self-clocking **Manchester TX** (92 words, 1.000 Mbit/s 0-skew arbitrary `TX0`) and single-wire **Per-Bit CDR RX** (65 words, Hi-Z +19.0%/−13.8% clock-drift recovery + TX→RX loopback; 24/24 cases).
+- **[D84](decisions/0084-qualify-i2s-dmx512-and-freeze-v1-silicon.md) / [E0082](../evidence/E0082-v1-audio-lighting-protocols/README.md):** **Philips I²S Stereo Digital Audio Master** (30 words, 1.000 MHz zero-jitter `BCLK`, exact Philips 1-BCLK WS-to-MSB offset, arbitrary Left `TX0` / Right `TX1` PCM) and **ANSI E1.11 DMX512-A Stage Lighting TX** (18 words, exact `92.00 µs` BREAK, `12.00 µs` MAB, `250.000 kbaud` `8N2`, Null Start Code `0x00` + arbitrary Dimmer Slots `TX0`/`TX1`; 16/16 cases).
+
+In parallel, **[E0074](../evidence/E0074-postroute-silicon-characterization/README.md)–[E0081](../evidence/E0081-cmp-density-critpath-sdf-drc/README.md)** closed every lower-level verification and signoff gap on the frozen `v0.1.0` candidate (and on the two full-flow routed 130 nm CMOS5L Pareto ablations `od128-min` and `council 2'b11`): formal RTL↔routed-netlist equivalence (`Yosys` `532/532` proven + single-gate mutant caught, `E0077`), 3-corner OpenSTA `Fmax` (`69.42 / 89.98 / 98.94 MHz`, `E0074`), Z3 SMT timing lower bounds (`E0076`), Magic SPICE transistor inventory (`265,850` MOSFETs / `560.39 mm` gate width, `38.76 pF` SPEF, `E0078`), final-ODB 144-bridge PDN + OpenROAD `PDNSim` `100%` surge (`1.499 mV`) + 75%-severed-bridge causal ablation (`+24.7%` IR penalty, `E0079`), `76`-buffer CTS skew (`186.1 ps` slow) + OCV failure cliffs (`±13.08%` Hold / `±42.24%` Setup, `E0080`), local 2D CMP density (`0` overfill), 3-chip official `327`-rule IHP KLayout DRC (`0` violations), and pure clock-launched adversarial `_7498_/D` SDF timing (`12.20 ns` slow, `E0081`). All results are inspectable in the live 5-tab React 19 [Silicon & Protocol Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/) and auditable in one command via [`tools/verify_v1_release.py`](../tools/verify_v1_release.py) ([E0083](../evidence/E0083-v1-release-readiness-audit/README.md)).
 
 The design process retained losing alternatives. G1's timed-GPIO P candidate
 reduced routed standard-cell area but failed its fanout limit. G2's larger

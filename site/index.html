@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Protocol Emulator ASIC (od128-sram-v1): an 817-line open-source reprogrammable temporal engine on IHP CMOS5L 8x4 implementing eight protocol families and triggered waveforms with zero protocol-specific RTL." />
+    <meta name="description" content="Protocol Emulator ASIC (od128-sram-v1): an 817-line open-source reprogrammable temporal engine on IHP CMOS5L 8x4 implementing 12 protocol and waveform families with zero protocol-specific RTL." />
     <title>Protocol Emulator ASIC — od128-sram-v1</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./styles.css" />
@@ -112,13 +112,14 @@
         <div class="hero-grid">
           <div>
             <span class="eyebrow">Jane Street Protocol Emulator ASIC Competition · Deadline 18 January 2027</span>
-            <h1 id="hero-title">One 817-line temporal sequencer. Eight protocol families. Zero dedicated protocol RTL.</h1>
+            <h1 id="hero-title">One 817-line temporal sequencer. 12 protocol &amp; waveform families. Zero dedicated protocol RTL.</h1>
             <p class="hero-lead">
               <code>od128-sram-v1</code> (runtime identity <code>0x22</code>) is an open-source, publicly reloadable
-              protocol engine targeting Tiny Tapeout IHP CMOS5L (8×4 tiles). UART, four-mode SPI host, an externally
-              clocked SPI target, Standard-mode I²C, 1-Wire, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2
-              open-drain RX, and triggered fault-injection waveforms all execute as programs on the exact same frozen
-              <code>v0.1.0</code> hardware.
+              protocol engine targeting Tiny Tapeout IHP CMOS5L (8×4 tiles). UART, four-mode SPI host, externally
+              clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR,
+              IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX &amp; single-wire CDR RX, Philips I²S
+              stereo digital audio, and ANSI E1.11 DMX512-A stage lighting all execute as programs on the exact same frozen
+              <code>v0.1.0</code> silicon.
             </p>
 
             <blockquote class="research-question">
@@ -269,8 +270,8 @@
               </span>
               <span class="provenance-tag">0 RTL EDITS</span>
             </div>
-            <div class="metric-value">9 workloads</div>
-            <p>8 protocol/modulation families + triggered waveforms; 4 families exercised on 12.5 MHz FabricFox FPGAs.</p>
+            <div class="metric-value">12 families</div>
+            <p>12 zero-RTL protocol &amp; waveform families (incl. Manchester CDR, I²S audio &amp; DMX512-A); 4 exercised on FabricFox FPGAs.</p>
           </div>
         </div>
       </section>
@@ -550,14 +551,14 @@ byte0_end:
       <section class="section" id="workloads" aria-labelledby="workloads-title">
         <div class="section-header">
           <div>
-            <span class="eyebrow">Exact unchanged v0.1.0 RTL · 9 workloads across 8 protocol &amp; modulation paradigms</span>
+            <span class="eyebrow">Exact unchanged v0.1.0 RTL · 12 protocol &amp; modulation families</span>
             <h2 id="workloads-title">Demonstrated workloads</h2>
             <p>Every entry loads over public pins into the same frozen circuit; digital simulation, gate-level netlist, and physical FPGA surrogate evidence stay distinct.</p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter workloads by evidence type">
             <button class="filter-btn" type="button" data-workload-filter="all" aria-pressed="true">
               <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-filter-list"/></svg>
-              <span>All (9)</span>
+              <span>All (12)</span>
             </button>
             <button class="filter-btn" type="button" data-workload-filter="fpga" aria-pressed="false">
               <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-developer-board"/></svg>
@@ -565,7 +566,7 @@ byte0_end:
             </button>
             <button class="filter-btn" type="button" data-workload-filter="digital" aria-pressed="false">
               <svg class="ms-icon ms-icon-sm" aria-hidden="true"><use href="#ms-science"/></svg>
-              <span>Submitted netlist / digital only (5)</span>
+              <span>Submitted netlist / digital only (8)</span>
             </button>
           </div>
         </div>
@@ -646,6 +647,27 @@ byte0_end:
                 <td>Digital simulation only</td>
                 <td>Demonstrates non-protocol firmware reuse with zero RTL edits</td>
               </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">Manchester TX &amp; single-wire CDR RX (1 Mbit/s)</th>
+                <td class="num">92w / 65w</td>
+                <td>24 cases: 0-skew arbitrary-<code>TX0</code> TX, Hi-Z per-bit CDR RX (+19%/−14% drift), loopback &amp; coding faults on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0071-manchester-cdr/README.md" target="_blank" rel="noreferrer">E0071</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>Baseband 1 Mbit/s; 10BASE-T (10 Mbit/s) proved UNSAT &lt;100 MHz (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0076-z3-temporal-compiler/README.md" target="_blank" rel="noreferrer">E0076</a>)</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">Philips I²S stereo digital audio (1 MHz BCLK)</th>
+                <td class="num">30w</td>
+                <td>8 cases (5 Left <code>TX0</code> / Right <code>TX1</code> PCM pairs + 3 negative controls); 25/25-clk BCLK (0 jitter) &amp; Philips 1-BCLK offset on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0082-v1-audio-lighting-protocols/README.md" target="_blank" rel="noreferrer">E0082</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>Single 16-bit stereo frame (8-bit L + 8-bit R) per run; no streaming audio FIFO</td>
+              </tr>
+              <tr data-workload-group="digital">
+                <th scope="row">ANSI E1.11 DMX512-A stage lighting (250 kbaud)</th>
+                <td class="num">18w</td>
+                <td>8 cases (5 dimmer pairs + short-BREAK / 8N1 / corrupt-load faults); exact 92.0 µs BREAK, 12.0 µs MAB, 250.0 kbaud 8N2 on Icarus, Verilator &amp; submitted netlist (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0082-v1-audio-lighting-protocols/README.md" target="_blank" rel="noreferrer">E0082</a>)</td>
+                <td>Digital RTL + submitted netlist</td>
+                <td>Null Start Code <code>0x00</code> + 2 arbitrary dimmer channels (<code>TX0</code>/<code>TX1</code>); external RS-485 driver required</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -655,7 +677,7 @@ byte0_end:
       <section class="section" id="verification" aria-labelledby="verify-title">
         <div class="section-header">
           <div>
-            <span class="eyebrow">Falsification-first engineering · E0001–E0068</span>
+            <span class="eyebrow">Falsification-first engineering · E0001–E0083</span>
             <h2 id="verify-title">Physical closure, verification, and honest boundaries</h2>
             <p>Every positive claim links to retained original archives; rejected approaches and open boundaries stay explicit.</p>
           </div>
@@ -686,7 +708,7 @@ byte0_end:
               </div>
               <div>
                 <dt>Verification ladder</dt>
-                <dd>Icarus Verilog + Verilator dual RTL simulation, SymbiYosys formal proofs with mutation controls, 10/10 Tiny Tapeout prechecks (0 KLayout SG13CMOS5L DRC), and 18/18 public gate-level netlist groups</dd>
+                <dd>Icarus + Verilator dual RTL sim, formal RTL↔routed-netlist EQY (<code>532/532</code> proven + mutant caught, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0077-formal-rtl-to-routed-eqy/README.md" target="_blank" rel="noreferrer">E0077</a>), 3-corner OpenSTA/SDF/PDNSim/CTS/OCV/CMP signoff (<code>265,850</code> MOSFETs, <code>0</code> KLayout DRC across 327 rules on 3/3 chips, <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0078-gds-spice-spef-sdf-audit/README.md" target="_blank" rel="noreferrer">E0078</a>–<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0081-cmp-density-critpath-sdf-drc/README.md" target="_blank" rel="noreferrer">E0081</a>), Z3 SMT compiler (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0076-z3-temporal-compiler/README.md" target="_blank" rel="noreferrer">E0076</a>), and one-command judge audit <code>python tools/verify_v1_release.py</code> (<a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0083-v1-release-readiness-audit/README.md" target="_blank" rel="noreferrer">E0083</a>)</dd>
               </div>
               <div>
                 <dt>Shuttle-policy audit</dt>

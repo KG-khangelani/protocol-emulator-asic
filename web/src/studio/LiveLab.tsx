@@ -1032,6 +1032,86 @@ function PeerPanel({ sim, cursor, peerConfig, setPeerConfig, onSelectClock, onSe
     );
   }
 
+  if (dec.kind === 'i2s') {
+    const lPct = ((dec.leftByte / 255) * 100).toFixed(1);
+    const rPct = ((dec.rightByte / 255) * 100).toFixed(1);
+    return (
+      <div className="card">
+        <div className="card-head">
+          <span className="card-title">Philips I²S Stereo Digital Audio DAC Peer (1-BCLK MSB Delay · E0082)</span>
+          <span className={`badge ${dec.valid ? 'badge-ok' : 'badge-err'}`}>
+            {dec.valid
+              ? `I²S LOCKED · L=0x${dec.leftByte.toString(16).padStart(2, '0').toUpperCase()} · R=0x${dec.rightByte.toString(16).padStart(2, '0').toUpperCase()}`
+              : 'I²S FRAMING ERROR'}
+          </span>
+        </div>
+        <div className="card-body">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }} className="mono">
+            <div className="reg-cell">
+              <div className="reg-label">Left PCM (WS=0 · TX0)</div>
+              <div className="reg-val">0x{dec.leftByte.toString(16).padStart(2, '0').toUpperCase()} ({dec.leftByte}/255)</div>
+              <div className="sram-bar-track" style={{ marginTop: 6 }}>
+                <div className="sram-bar-fill" style={{ width: `${lPct}%`, background: 'var(--accent)' }} />
+              </div>
+            </div>
+            <div className="reg-cell">
+              <div className="reg-label">Right PCM (WS=1 · TX1)</div>
+              <div className="reg-val">0x{dec.rightByte.toString(16).padStart(2, '0').toUpperCase()} ({dec.rightByte}/255)</div>
+              <div className="sram-bar-track" style={{ marginTop: 6 }}>
+                <div className="sram-bar-fill" style={{ width: `${rPct}%`, background: 'var(--sram)' }} />
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }} className="mono">
+            <span className="badge badge-info">BCLK {dec.bclkMhz.toFixed(3)} MHz</span>
+            <span className="badge badge-ok">Half-Period: {dec.halfMin}..{dec.halfMax} clks (0 jitter)</span>
+            <span className="badge badge-neutral">{dec.risingEdges} rising BCLK edges · Philips 1-BCLK offset ✓</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (dec.kind === 'dmx512') {
+    const c1Pct = ((dec.ch1 / 255) * 100).toFixed(1);
+    const c2Pct = ((dec.ch2 / 255) * 100).toFixed(1);
+    return (
+      <div className="card">
+        <div className="card-head">
+          <span className="card-title">ANSI E1.11 DMX512-A Stage Dimmer Fixture Peer (250 kbaud 8N2 · E0082)</span>
+          <span className={`badge ${dec.valid ? 'badge-ok' : 'badge-err'}`}>
+            {dec.valid
+              ? `DMX512 VALID · SC=0x00 · CH1=${dec.ch1} · CH2=${dec.ch2}`
+              : 'DMX512 TIMING VIOLATION'}
+          </span>
+        </div>
+        <div className="card-body">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }} className="mono">
+            <div className="reg-cell">
+              <div className="reg-label">Slot 1 Warm Dimmer (TX0)</div>
+              <div className="reg-val">0x{dec.ch1.toString(16).padStart(2, '0').toUpperCase()} ({c1Pct}%)</div>
+              <div className="sram-bar-track" style={{ marginTop: 6 }}>
+                <div className="sram-bar-fill" style={{ width: `${c1Pct}%`, background: '#f59e0b' }} />
+              </div>
+            </div>
+            <div className="reg-cell">
+              <div className="reg-label">Slot 2 Cool Dimmer (TX1)</div>
+              <div className="reg-val">0x{dec.ch2.toString(16).padStart(2, '0').toUpperCase()} ({c2Pct}%)</div>
+              <div className="sram-bar-track" style={{ marginTop: 6 }}>
+                <div className="sram-bar-fill" style={{ width: `${c2Pct}%`, background: '#38bdf8' }} />
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }} className="mono">
+            <span className={`badge ${dec.breakUs >= 92 ? 'badge-ok' : 'badge-err'}`}>BREAK {dec.breakUs} µs (≥ 92 µs)</span>
+            <span className={`badge ${dec.mabUs >= 12 ? 'badge-ok' : 'badge-err'}`}>MAB {dec.mabUs} µs (≥ 12 µs)</span>
+            <span className="badge badge-info">{dec.baudKhz} kbaud 8N2</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="card">
       <div className="card-head">
