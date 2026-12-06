@@ -1,0 +1,1229 @@
+{
+  "status": "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT",
+  "gds_mask_audit": {
+    "v0.1.0-submitted": {
+      "top_cell": "tt_um_khangelani_protocol_emulator",
+      "dbu_um": 0.001,
+      "bbox_um": [
+        0.0,
+        0.0,
+        1724.16,
+        710.64
+      ],
+      "die_area_um2": 1225257.06,
+      "total_cells_in_hierarchy": 190,
+      "layers": [
+        {
+          "layer": "Activ",
+          "gds": "1/0",
+          "desc": "Active Diffusion",
+          "raw_shapes": 503128,
+          "merged_polygons": 197939,
+          "area_um2": 499991.36,
+          "density_pct": 40.807
+        },
+        {
+          "layer": "GatPoly",
+          "gds": "5/0",
+          "desc": "Polysilicon Gate",
+          "raw_shapes": 381447,
+          "merged_polygons": 304958,
+          "area_um2": 451459.74,
+          "density_pct": 36.846
+        },
+        {
+          "layer": "Cont",
+          "gds": "6/0",
+          "desc": "Contact",
+          "raw_shapes": 2942874,
+          "merged_polygons": 2219796,
+          "area_um2": 57490.65,
+          "density_pct": 4.692
+        },
+        {
+          "layer": "Metal1",
+          "gds": "8/0",
+          "desc": "Metal 1 Signal/Stdcell",
+          "raw_shapes": 458825,
+          "merged_polygons": 78366,
+          "area_um2": 535935.49,
+          "density_pct": 43.741
+        },
+        {
+          "layer": "Via1",
+          "gds": "19/0",
+          "desc": "Via 1 (M1-M2)",
+          "raw_shapes": 158006,
+          "merged_polygons": 116892,
+          "area_um2": 4219.8,
+          "density_pct": 0.344
+        },
+        {
+          "layer": "Metal2",
+          "gds": "10/0",
+          "desc": "Metal 2 Routing",
+          "raw_shapes": 178776,
+          "merged_polygons": 36094,
+          "area_um2": 40791.83,
+          "density_pct": 3.329
+        },
+        {
+          "layer": "Via2",
+          "gds": "29/0",
+          "desc": "Via 2 (M2-M3)",
+          "raw_shapes": 109940,
+          "merged_polygons": 97796,
+          "area_um2": 3530.44,
+          "density_pct": 0.288
+        },
+        {
+          "layer": "Metal3",
+          "gds": "30/0",
+          "desc": "Metal 3 Routing",
+          "raw_shapes": 90101,
+          "merged_polygons": 18203,
+          "area_um2": 49998.85,
+          "density_pct": 4.081
+        },
+        {
+          "layer": "Via3",
+          "gds": "49/0",
+          "desc": "Via 3 (M3-M4)",
+          "raw_shapes": 79054,
+          "merged_polygons": 79054,
+          "area_um2": 2853.85,
+          "density_pct": 0.233
+        },
+        {
+          "layer": "Metal4",
+          "gds": "50/0",
+          "desc": "Metal 4 Power/Signal",
+          "raw_shapes": 17814,
+          "merged_polygons": 1019,
+          "area_um2": 196182.76,
+          "density_pct": 16.012
+        }
+      ]
+    },
+    "minimal_complete_7op": {
+      "top_cell": "tt_um_khangelani_protocol_emulator",
+      "dbu_um": 0.001,
+      "bbox_um": [
+        0.0,
+        0.0,
+        1724.16,
+        710.64
+      ],
+      "die_area_um2": 1225257.06,
+      "total_cells_in_hierarchy": 192,
+      "layers": [
+        {
+          "layer": "Activ",
+          "gds": "1/0",
+          "desc": "Active Diffusion",
+          "raw_shapes": 502311,
+          "merged_polygons": 197821,
+          "area_um2": 500095.59,
+          "density_pct": 40.816
+        },
+        {
+          "layer": "GatPoly",
+          "gds": "5/0",
+          "desc": "Polysilicon Gate",
+          "raw_shapes": 381099,
+          "merged_polygons": 304656,
+          "area_um2": 452490.35,
+          "density_pct": 36.93
+        },
+        {
+          "layer": "Cont",
+          "gds": "6/0",
+          "desc": "Contact",
+          "raw_shapes": 2939771,
+          "merged_polygons": 2219311,
+          "area_um2": 57478.23,
+          "density_pct": 4.691
+        },
+        {
+          "layer": "Metal1",
+          "gds": "8/0",
+          "desc": "Metal 1 Signal/Stdcell",
+          "raw_shapes": 455993,
+          "merged_polygons": 76988,
+          "area_um2": 536373.26,
+          "density_pct": 43.776
+        },
+        {
+          "layer": "Via1",
+          "gds": "19/0",
+          "desc": "Via 1 (M1-M2)",
+          "raw_shapes": 157050,
+          "merged_polygons": 115936,
+          "area_um2": 4185.29,
+          "density_pct": 0.342
+        },
+        {
+          "layer": "Metal2",
+          "gds": "10/0",
+          "desc": "Metal 2 Routing",
+          "raw_shapes": 173683,
+          "merged_polygons": 34811,
+          "area_um2": 39279.58,
+          "density_pct": 3.206
+        },
+        {
+          "layer": "Via2",
+          "gds": "29/0",
+          "desc": "Via 2 (M2-M3)",
+          "raw_shapes": 108212,
+          "merged_polygons": 96068,
+          "area_um2": 3468.05,
+          "density_pct": 0.283
+        },
+        {
+          "layer": "Metal3",
+          "gds": "30/0",
+          "desc": "Metal 3 Routing",
+          "raw_shapes": 86073,
+          "merged_polygons": 17204,
+          "area_um2": 46557.5,
+          "density_pct": 3.8
+        },
+        {
+          "layer": "Via3",
+          "gds": "49/0",
+          "desc": "Via 3 (M3-M4)",
+          "raw_shapes": 78558,
+          "merged_polygons": 78558,
+          "area_um2": 2835.94,
+          "density_pct": 0.231
+        },
+        {
+          "layer": "Metal4",
+          "gds": "50/0",
+          "desc": "Metal 4 Power/Signal",
+          "raw_shapes": 17045,
+          "merged_polygons": 794,
+          "area_um2": 195402.12,
+          "density_pct": 15.948
+        }
+      ]
+    },
+    "council_non_abort_waitpin": {
+      "top_cell": "tt_um_khangelani_protocol_emulator",
+      "dbu_um": 0.001,
+      "bbox_um": [
+        0.0,
+        0.0,
+        1724.16,
+        710.64
+      ],
+      "die_area_um2": 1225257.06,
+      "total_cells_in_hierarchy": 191,
+      "layers": [
+        {
+          "layer": "Activ",
+          "gds": "1/0",
+          "desc": "Active Diffusion",
+          "raw_shapes": 503913,
+          "merged_polygons": 197993,
+          "area_um2": 499980.42,
+          "density_pct": 40.806
+        },
+        {
+          "layer": "GatPoly",
+          "gds": "5/0",
+          "desc": "Polysilicon Gate",
+          "raw_shapes": 381493,
+          "merged_polygons": 305050,
+          "area_um2": 450613.29,
+          "density_pct": 36.777
+        },
+        {
+          "layer": "Cont",
+          "gds": "6/0",
+          "desc": "Contact",
+          "raw_shapes": 2947289,
+          "merged_polygons": 2222024,
+          "area_um2": 57547.68,
+          "density_pct": 4.697
+        },
+        {
+          "layer": "Metal1",
+          "gds": "8/0",
+          "desc": "Metal 1 Signal/Stdcell",
+          "raw_shapes": 461536,
+          "merged_polygons": 79606,
+          "area_um2": 535602.31,
+          "density_pct": 43.713
+        },
+        {
+          "layer": "Via1",
+          "gds": "19/0",
+          "desc": "Via 1 (M1-M2)",
+          "raw_shapes": 159013,
+          "merged_polygons": 117899,
+          "area_um2": 4256.15,
+          "density_pct": 0.347
+        },
+        {
+          "layer": "Metal2",
+          "gds": "10/0",
+          "desc": "Metal 2 Routing",
+          "raw_shapes": 182951,
+          "merged_polygons": 37162,
+          "area_um2": 43035.84,
+          "density_pct": 3.512
+        },
+        {
+          "layer": "Via2",
+          "gds": "29/0",
+          "desc": "Via 2 (M2-M3)",
+          "raw_shapes": 111255,
+          "merged_polygons": 99111,
+          "area_um2": 3577.91,
+          "density_pct": 0.292
+        },
+        {
+          "layer": "Metal3",
+          "gds": "30/0",
+          "desc": "Metal 3 Routing",
+          "raw_shapes": 92678,
+          "merged_polygons": 18749,
+          "area_um2": 54166.73,
+          "density_pct": 4.421
+        },
+        {
+          "layer": "Via3",
+          "gds": "49/0",
+          "desc": "Via 3 (M3-M4)",
+          "raw_shapes": 79082,
+          "merged_polygons": 79082,
+          "area_um2": 2854.86,
+          "density_pct": 0.233
+        },
+        {
+          "layer": "Metal4",
+          "gds": "50/0",
+          "desc": "Metal 4 Power/Signal",
+          "raw_shapes": 17831,
+          "merged_polygons": 1045,
+          "area_um2": 195934.42,
+          "density_pct": 15.991
+        }
+      ]
+    }
+  },
+  "spice_transistor_audit": {
+    "spice_bytes": 4307208,
+    "spice_sha256": "7513f83e1d350e6e8e379ac33682d52565b2c21064393d658c4e9e1153a67bbf",
+    "top_level_instances": 92922,
+    "active_stdcell_instances": 4679,
+    "decap_cell_instances": 85200,
+    "filler_cell_instances": 3042,
+    "logic_stdcells": {
+      "nmos_count": 18153,
+      "pmos_count": 18153,
+      "total_mosfets": 36306,
+      "total_gate_width_mm": 46.834
+    },
+    "decap_mosfets": {
+      "nmos_count": 85200,
+      "pmos_count": 85200,
+      "total_mosfets": 170400,
+      "total_gate_width_mm": 479.092
+    },
+    "sram_macro_cdl": {
+      "nmos_count": 37748,
+      "pmos_count": 21396,
+      "total_mosfets": 59144,
+      "total_gate_width_mm": 34.46
+    },
+    "chip_total_mosfets": 265850,
+    "chip_active_plus_sram_mosfets": 95450,
+    "chip_total_gate_width_mm": 560.387,
+    "lvs_summary": {
+      "subcircuits_verified": 49,
+      "final_nets_matched": [
+        4717,
+        4717
+      ],
+      "final_devices_matched": [
+        [
+          [
+            "sg13cmos5l_decap_8",
+            1
+          ],
+          [
+            "sg13cmos5l_decap_4",
+            1
+          ],
+          [
+            "sg13cmos5l_nor3_1",
+            100
+          ],
+          [
+            "sg13cmos5l_nand2_1",
+            413
+          ],
+          [
+            "sg13cmos5l_nand3_1",
+            206
+          ],
+          [
+            "sg13cmos5l_buf_2",
+            66
+          ],
+          [
+            "sg13cmos5l_fill_1",
+            1
+          ],
+          [
+            "sg13cmos5l_a21oi_1",
+            363
+          ],
+          [
+            "sg13cmos5l_nand4_1",
+            73
+          ],
+          [
+            "sg13cmos5l_dfrbpq_1",
+            353
+          ],
+          [
+            "sg13cmos5l_fill_2",
+            1
+          ],
+          [
+            "sg13cmos5l_tiehi",
+            355
+          ],
+          [
+            "sg13cmos5l_buf_1",
+            450
+          ],
+          [
+            "sg13cmos5l_and2_1",
+            123
+          ],
+          [
+            "sg13cmos5l_nor2_1",
+            347
+          ],
+          [
+            "sg13cmos5l_o21ai_1",
+            316
+          ],
+          [
+            "sg13cmos5l_mux2_1",
+            125
+          ],
+          [
+            "sg13cmos5l_inv_1",
+            127
+          ],
+          [
+            "sg13cmos5l_nand2b_1",
+            91
+          ],
+          [
+            "sg13cmos5l_a22oi_1",
+            133
+          ],
+          [
+            "sg13cmos5l_and3_1",
+            24
+          ],
+          [
+            "sg13cmos5l_buf_8",
+            83
+          ],
+          [
+            "sg13cmos5l_or2_1",
+            33
+          ],
+          [
+            "sg13cmos5l_mux4_1",
+            32
+          ],
+          [
+            "sg13cmos5l_tielo",
+            77
+          ],
+          [
+            "sg13cmos5l_or3_1",
+            11
+          ],
+          [
+            "sg13cmos5l_a221oi_1",
+            64
+          ],
+          [
+            "sg13cmos5l_dlygate4sd3_1",
+            345
+          ],
+          [
+            "sg13cmos5l_nor4_1",
+            48
+          ],
+          [
+            "sg13cmos5l_antennanp",
+            15
+          ],
+          [
+            "sg13cmos5l_nor2b_1",
+            46
+          ],
+          [
+            "sg13cmos5l_xor2_1",
+            21
+          ],
+          [
+            "sg13cmos5l_xnor2_1",
+            47
+          ],
+          [
+            "sg13cmos5l_buf_16",
+            9
+          ],
+          [
+            "sg13cmos5l_buf_4",
+            47
+          ],
+          [
+            "sg13cmos5l_and4_1",
+            12
+          ],
+          [
+            "sg13cmos5l_nand3b_1",
+            16
+          ],
+          [
+            "sg13cmos5l_a21o_1",
+            49
+          ],
+          [
+            "sg13cmos5l_nand2_2",
+            9
+          ],
+          [
+            "sg13cmos5l_inv_4",
+            7
+          ],
+          [
+            "sg13cmos5l_or4_1",
+            13
+          ],
+          [
+            "sg13cmos5l_inv_2",
+            8
+          ],
+          [
+            "sg13cmos5l_nor4_2",
+            10
+          ],
+          [
+            "sg13cmos5l_a21oi_2",
+            2
+          ],
+          [
+            "sg13cmos5l_nor3_2",
+            6
+          ],
+          [
+            "sg13cmos5l_inv_8",
+            2
+          ],
+          [
+            "sg13cmos5l_nor2_2",
+            2
+          ],
+          [
+            "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            1
+          ]
+        ],
+        [
+          [
+            "sg13cmos5l_decap_8",
+            1
+          ],
+          [
+            "sg13cmos5l_decap_4",
+            1
+          ],
+          [
+            "sg13cmos5l_nor3_1",
+            100
+          ],
+          [
+            "sg13cmos5l_nand2_1",
+            413
+          ],
+          [
+            "sg13cmos5l_nand3_1",
+            206
+          ],
+          [
+            "sg13cmos5l_buf_2",
+            66
+          ],
+          [
+            "sg13cmos5l_fill_1",
+            1
+          ],
+          [
+            "sg13cmos5l_a21oi_1",
+            363
+          ],
+          [
+            "sg13cmos5l_nand4_1",
+            73
+          ],
+          [
+            "sg13cmos5l_dfrbpq_1",
+            353
+          ],
+          [
+            "sg13cmos5l_fill_2",
+            1
+          ],
+          [
+            "sg13cmos5l_tiehi",
+            355
+          ],
+          [
+            "sg13cmos5l_buf_1",
+            450
+          ],
+          [
+            "sg13cmos5l_and2_1",
+            123
+          ],
+          [
+            "sg13cmos5l_nor2_1",
+            347
+          ],
+          [
+            "sg13cmos5l_o21ai_1",
+            316
+          ],
+          [
+            "sg13cmos5l_mux2_1",
+            125
+          ],
+          [
+            "sg13cmos5l_inv_1",
+            127
+          ],
+          [
+            "sg13cmos5l_nand2b_1",
+            91
+          ],
+          [
+            "sg13cmos5l_a22oi_1",
+            133
+          ],
+          [
+            "sg13cmos5l_and3_1",
+            24
+          ],
+          [
+            "sg13cmos5l_buf_8",
+            83
+          ],
+          [
+            "sg13cmos5l_or2_1",
+            33
+          ],
+          [
+            "sg13cmos5l_mux4_1",
+            32
+          ],
+          [
+            "sg13cmos5l_tielo",
+            77
+          ],
+          [
+            "sg13cmos5l_or3_1",
+            11
+          ],
+          [
+            "sg13cmos5l_a221oi_1",
+            64
+          ],
+          [
+            "sg13cmos5l_dlygate4sd3_1",
+            345
+          ],
+          [
+            "sg13cmos5l_nor4_1",
+            48
+          ],
+          [
+            "sg13cmos5l_antennanp",
+            15
+          ],
+          [
+            "sg13cmos5l_nor2b_1",
+            46
+          ],
+          [
+            "sg13cmos5l_xor2_1",
+            21
+          ],
+          [
+            "sg13cmos5l_xnor2_1",
+            47
+          ],
+          [
+            "sg13cmos5l_buf_16",
+            9
+          ],
+          [
+            "sg13cmos5l_buf_4",
+            47
+          ],
+          [
+            "sg13cmos5l_and4_1",
+            12
+          ],
+          [
+            "sg13cmos5l_nand3b_1",
+            16
+          ],
+          [
+            "sg13cmos5l_a21o_1",
+            49
+          ],
+          [
+            "sg13cmos5l_nand2_2",
+            9
+          ],
+          [
+            "sg13cmos5l_inv_4",
+            7
+          ],
+          [
+            "sg13cmos5l_or4_1",
+            13
+          ],
+          [
+            "sg13cmos5l_inv_2",
+            8
+          ],
+          [
+            "sg13cmos5l_nor4_2",
+            10
+          ],
+          [
+            "sg13cmos5l_a21oi_2",
+            2
+          ],
+          [
+            "sg13cmos5l_nor3_2",
+            6
+          ],
+          [
+            "sg13cmos5l_inv_8",
+            2
+          ],
+          [
+            "sg13cmos5l_nor2_2",
+            2
+          ],
+          [
+            "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            1
+          ]
+        ]
+      ],
+      "pin_errors": 0
+    }
+  },
+  "spef_parasitic_audit": {
+    "spef_bytes": 6283624,
+    "annotated_nets": 4687,
+    "total_wire_cap_pf": 38.764,
+    "clock_tree_wire_cap_pf": 1.406,
+    "total_wire_res_kohm": 737.39,
+    "top_10_capacitance_nets": [
+      {
+        "net": "_3209_",
+        "cap_ff": 125.43,
+        "res_ohm": 998.33,
+        "rc_ps": 125.224,
+        "pins": 9
+      },
+      {
+        "net": "_2422_",
+        "cap_ff": 117.82,
+        "res_ohm": 1069.05,
+        "rc_ps": 125.953,
+        "pins": 9
+      },
+      {
+        "net": "_1908_",
+        "cap_ff": 115.14,
+        "res_ohm": 868.21,
+        "rc_ps": 99.97,
+        "pins": 9
+      },
+      {
+        "net": "_1340_",
+        "cap_ff": 113.94,
+        "res_ohm": 1002.09,
+        "rc_ps": 114.174,
+        "pins": 9
+      },
+      {
+        "net": "_2133_",
+        "cap_ff": 111.48,
+        "res_ohm": 936.45,
+        "rc_ps": 104.391,
+        "pins": 9
+      },
+      {
+        "net": "_3199_",
+        "cap_ff": 108.63,
+        "res_ohm": 1024.93,
+        "rc_ps": 111.339,
+        "pins": 9
+      },
+      {
+        "net": "store.memory_address[2]",
+        "cap_ff": 108.0,
+        "res_ohm": 948.83,
+        "rc_ps": 102.471,
+        "pins": 9
+      },
+      {
+        "net": "_1192_",
+        "cap_ff": 107.14,
+        "res_ohm": 797.04,
+        "rc_ps": 85.398,
+        "pins": 6
+      },
+      {
+        "net": "_2872_",
+        "cap_ff": 105.33,
+        "res_ohm": 628.64,
+        "rc_ps": 66.214,
+        "pins": 5
+      },
+      {
+        "net": "_0726_",
+        "cap_ff": 103.62,
+        "res_ohm": 1056.03,
+        "rc_ps": 109.428,
+        "pins": 9
+      }
+    ],
+    "top_10_rc_delay_nets": [
+      {
+        "net": "_2422_",
+        "cap_ff": 117.82,
+        "res_ohm": 1069.05,
+        "rc_ps": 125.953,
+        "pins": 9
+      },
+      {
+        "net": "_3209_",
+        "cap_ff": 125.43,
+        "res_ohm": 998.33,
+        "rc_ps": 125.224,
+        "pins": 9
+      },
+      {
+        "net": "_1340_",
+        "cap_ff": 113.94,
+        "res_ohm": 1002.09,
+        "rc_ps": 114.174,
+        "pins": 9
+      },
+      {
+        "net": "_3199_",
+        "cap_ff": 108.63,
+        "res_ohm": 1024.93,
+        "rc_ps": 111.339,
+        "pins": 9
+      },
+      {
+        "net": "_2907_",
+        "cap_ff": 99.05,
+        "res_ohm": 1106.08,
+        "rc_ps": 109.557,
+        "pins": 9
+      },
+      {
+        "net": "_0726_",
+        "cap_ff": 103.62,
+        "res_ohm": 1056.03,
+        "rc_ps": 109.428,
+        "pins": 9
+      },
+      {
+        "net": "_2133_",
+        "cap_ff": 111.48,
+        "res_ohm": 936.45,
+        "rc_ps": 104.391,
+        "pins": 9
+      },
+      {
+        "net": "store.memory_address[2]",
+        "cap_ff": 108.0,
+        "res_ohm": 948.83,
+        "rc_ps": 102.471,
+        "pins": 9
+      },
+      {
+        "net": "_1908_",
+        "cap_ff": 115.14,
+        "res_ohm": 868.21,
+        "rc_ps": 99.97,
+        "pins": 9
+      },
+      {
+        "net": "_1096_",
+        "cap_ff": 97.35,
+        "res_ohm": 1019.42,
+        "rc_ps": 99.244,
+        "pins": 9
+      }
+    ]
+  },
+  "def_metal_wire_summary": {
+    "v0.1.0-submitted": {
+      "total_segment_counts": {
+        "Metal1": 0,
+        "Metal2": 21259,
+        "Metal3": 10859,
+        "Metal4": 1054
+      },
+      "total_length_mm": {
+        "Metal1": 0.0,
+        "Metal2": 79.78,
+        "Metal3": 127.89,
+        "Metal4": 19.31
+      }
+    },
+    "minimal_complete_7op": {
+      "total_segment_counts": {
+        "Metal1": 0,
+        "Metal2": 19399,
+        "Metal3": 9227,
+        "Metal4": 796
+      },
+      "total_length_mm": {
+        "Metal1": 0.0,
+        "Metal2": 72.77,
+        "Metal3": 111.0,
+        "Metal4": 15.47
+      }
+    },
+    "council_non_abort_waitpin": {
+      "total_segment_counts": {
+        "Metal1": 0,
+        "Metal2": 22784,
+        "Metal3": 12025,
+        "Metal4": 1052
+      },
+      "total_length_mm": {
+        "Metal1": 0.0,
+        "Metal2": 90.61,
+        "Metal3": 148.55,
+        "Metal4": 18.06
+      }
+    }
+  },
+  "sdf_timed_simulation": {
+    "nom_slow_1p08V_125C": {
+      "annotated_cells": 4233,
+      "annotated_iopaths": 13788,
+      "sram_a_clk_to_dout_max_ns": 5.246,
+      "tflag": "-Tmax",
+      "points": [
+        {
+          "period_ns": 20.0,
+          "freq_mhz": 50.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 36
+        },
+        {
+          "period_ns": 16.0,
+          "freq_mhz": 62.5,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 36
+        },
+        {
+          "period_ns": 14.0,
+          "freq_mhz": 71.43,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 36
+        },
+        {
+          "period_ns": 12.0,
+          "freq_mhz": 83.33,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 36
+        },
+        {
+          "period_ns": 10.0,
+          "freq_mhz": 100.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 36
+        },
+        {
+          "period_ns": 8.0,
+          "freq_mhz": 125.0,
+          "errors": 2,
+          "halted_cleanly": false,
+          "pass": false,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.47,
+          "skew_ns": 1.14,
+          "transitions": 28
+        },
+        {
+          "period_ns": 6.0,
+          "freq_mhz": 166.67,
+          "errors": 7,
+          "halted_cleanly": false,
+          "pass": false,
+          "min_tco_ns": 1.33,
+          "max_tco_ns": 2.35,
+          "skew_ns": 1.02,
+          "transitions": 7
+        },
+        {
+          "period_ns": 5.0,
+          "freq_mhz": 200.0,
+          "errors": 6,
+          "halted_cleanly": false,
+          "pass": false,
+          "min_tco_ns": 999.0,
+          "max_tco_ns": 0.0,
+          "skew_ns": -999.0,
+          "transitions": 0
+        }
+      ]
+    },
+    "nom_typ_1p20V_25C": {
+      "annotated_cells": 4233,
+      "annotated_iopaths": 13788,
+      "sram_a_clk_to_dout_max_ns": 3.12,
+      "tflag": "-Ttyp",
+      "points": [
+        {
+          "period_ns": 20.0,
+          "freq_mhz": 50.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 16.0,
+          "freq_mhz": 62.5,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 14.0,
+          "freq_mhz": 71.43,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 12.0,
+          "freq_mhz": 83.33,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 10.0,
+          "freq_mhz": 100.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 8.0,
+          "freq_mhz": 125.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 6.0,
+          "freq_mhz": 166.67,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 35
+        },
+        {
+          "period_ns": 5.0,
+          "freq_mhz": 200.0,
+          "errors": 2,
+          "halted_cleanly": false,
+          "pass": false,
+          "min_tco_ns": 0.83,
+          "max_tco_ns": 1.57,
+          "skew_ns": 0.74,
+          "transitions": 28
+        }
+      ]
+    },
+    "nom_fast_1p32V_m40C": {
+      "annotated_cells": 4233,
+      "annotated_iopaths": 13788,
+      "sram_a_clk_to_dout_max_ns": 1.921,
+      "tflag": "-Tmin",
+      "points": [
+        {
+          "period_ns": 20.0,
+          "freq_mhz": 50.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 16.0,
+          "freq_mhz": 62.5,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 14.0,
+          "freq_mhz": 71.43,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 12.0,
+          "freq_mhz": 83.33,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 10.0,
+          "freq_mhz": 100.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 8.0,
+          "freq_mhz": 125.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 6.0,
+          "freq_mhz": 166.67,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        },
+        {
+          "period_ns": 5.0,
+          "freq_mhz": 200.0,
+          "errors": 0,
+          "halted_cleanly": true,
+          "pass": true,
+          "min_tco_ns": 0.54,
+          "max_tco_ns": 1.02,
+          "skew_ns": 0.48,
+          "transitions": 36
+        }
+      ]
+    }
+  }
+}

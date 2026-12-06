@@ -1,0 +1,4997 @@
+{
+  "v0.1.0-submitted": {
+    "design": "v0.1.0-submitted",
+    "inputs_sha256": {
+      "nl_v": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+      "spef": "c1727ffa140a937f8f385511ea554335f7fd7b671e6b2be6e2ab1db593d4e3b8",
+      "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+      "def": "d648f325cbf58cfa76f2e7c9fd52b8f8c879217d8afcbc52968cb820f607d6c5"
+    },
+    "flow_metrics": {
+      "die_area_um2": 1225260,
+      "stdcell_area_um2": 61294.1,
+      "macro_area_um2": 49488.5,
+      "total_active_area_um2": 110782.6,
+      "routed_wirelength_um": 226973,
+      "max_wirelength_um": 709.335,
+      "timing_repair_buffer_area_um2": 5807.89,
+      "clock_buffer_area_um2": 2106.52,
+      "sequential_area_um2": 17293,
+      "combinational_area_um2": 30511,
+      "ir_drop_worst_mv": 0.238,
+      "ir_drop_avg_mv": 0.0296,
+      "route_drc_errors": 0,
+      "magic_drc_errors": 0,
+      "lvs_errors": 0,
+      "antenna_violations": 0
+    },
+    "die_summary": {
+      "die_um": {
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 1724.16,
+        "y1": 710.64,
+        "area_um2": 1225257.06
+      },
+      "sram_macro": {
+        "inst": "store.program_memory",
+        "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+        "x": 20.16,
+        "y": 302.4,
+        "w": 416.64,
+        "h": 118.78,
+        "orient": "FS"
+      },
+      "active_cell_count": 4680,
+      "category_counts": {
+        "antenna": 15,
+        "comb_logic": 3471,
+        "comb_program_store": 234,
+        "comb_engine": 123,
+        "comb_data_store": 28,
+        "clock_tree": 457,
+        "timing_buf": 346,
+        "io_buf": 5,
+        "sram": 1
+      },
+      "category_area_um2": {
+        "antenna": 81.648,
+        "comb_logic": 30982.6944,
+        "comb_program_store": 3211.488,
+        "comb_engine": 1393.4592,
+        "comb_data_store": 344.736,
+        "clock_tree": 19602.7776,
+        "timing_buf": 5640.9696,
+        "io_buf": 36.288,
+        "sram": 49488.4992
+      },
+      "pin_count": 43,
+      "critical_path_coords": {
+        "slow_setup_r2r": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.8738,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_3913_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_3913_/A",
+            "x": 345.12,
+            "y": 440.37,
+            "arrival_ns": 6.2896,
+            "delay_ns": 0.0004
+          },
+          {
+            "inst": "_3970_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_3970_/A",
+            "x": 289.68,
+            "y": 474.39,
+            "arrival_ns": 6.7676,
+            "delay_ns": 0.0094
+          },
+          {
+            "inst": "_3971_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_3971_/A1",
+            "x": 293.04,
+            "y": 485.73,
+            "arrival_ns": 7.1196,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_3976_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_3976_/C",
+            "x": 332.16,
+            "y": 485.73,
+            "arrival_ns": 7.4329,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_3984_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_3984_/A2",
+            "x": 318.72,
+            "y": 485.73,
+            "arrival_ns": 7.701,
+            "delay_ns": 0.0004
+          },
+          {
+            "inst": "_3985_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_3985_/D",
+            "x": 316.8,
+            "y": 515.97,
+            "arrival_ns": 8.1142,
+            "delay_ns": 0.0011
+          },
+          {
+            "inst": "_3986_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_3986_/A",
+            "x": 176.16,
+            "y": 519.75,
+            "arrival_ns": 8.7761,
+            "delay_ns": 0.0031
+          },
+          {
+            "inst": "_4426_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_4426_/B",
+            "x": 157.68,
+            "y": 519.75,
+            "arrival_ns": 9.1179,
+            "delay_ns": 0.0022
+          },
+          {
+            "inst": "_4427_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4427_/A",
+            "x": 155.52,
+            "y": 523.53,
+            "arrival_ns": 9.2913,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_4428_",
+            "cell": "sg13cmos5l_a22oi_1",
+            "pin": "_4428_/B2",
+            "x": 164.64,
+            "y": 546.21,
+            "arrival_ns": 9.6284,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4432_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4432_/A2",
+            "x": 178.32,
+            "y": 553.77,
+            "arrival_ns": 9.9975,
+            "delay_ns": 0.0018
+          },
+          {
+            "inst": "_4439_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4439_/A2",
+            "x": 216.24,
+            "y": 557.55,
+            "arrival_ns": 10.3163,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_4867_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_4867_/A1",
+            "x": 346.32,
+            "y": 625.59,
+            "arrival_ns": 10.861,
+            "delay_ns": 0.0085
+          },
+          {
+            "inst": "_4897_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4897_/B2",
+            "x": 365.76,
+            "y": 621.81,
+            "arrival_ns": 11.2551,
+            "delay_ns": 0.0008
+          },
+          {
+            "inst": "_4898_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4898_/A",
+            "x": 460.32,
+            "y": 618.03,
+            "arrival_ns": 11.5784,
+            "delay_ns": 0.0019
+          },
+          {
+            "inst": "_4899_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4899_/A",
+            "x": 464.88,
+            "y": 553.77,
+            "arrival_ns": 11.8388,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4900_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_4900_/A",
+            "x": 450.0,
+            "y": 485.73,
+            "arrival_ns": 12.1101,
+            "delay_ns": 0.0062
+          },
+          {
+            "inst": "_5351_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5351_/C",
+            "x": 498.24,
+            "y": 572.67,
+            "arrival_ns": 12.7759,
+            "delay_ns": 0.0124
+          },
+          {
+            "inst": "_5359_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5359_/C",
+            "x": 503.52,
+            "y": 508.41,
+            "arrival_ns": 13.1288,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_5386_",
+            "cell": "sg13cmos5l_mux4_1",
+            "pin": "_5386_/A2",
+            "x": 550.8,
+            "y": 504.63,
+            "arrival_ns": 13.6005,
+            "delay_ns": 0.0011
+          },
+          {
+            "inst": "_5387_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5387_/A",
+            "x": 439.92,
+            "y": 474.39,
+            "arrival_ns": 14.1672,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_5954_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5954_/A1",
+            "x": 361.2,
+            "y": 474.39,
+            "arrival_ns": 14.5556,
+            "delay_ns": 0.0074
+          },
+          {
+            "inst": "_7498_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_7498_/D",
+            "x": 369.36,
+            "y": 470.61,
+            "arrival_ns": 14.8175,
+            "delay_ns": 0.0002
+          }
+        ],
+        "slow_setup_all": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.8738,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_3913_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_3913_/A",
+            "x": 345.12,
+            "y": 440.37,
+            "arrival_ns": 6.2896,
+            "delay_ns": 0.0004
+          },
+          {
+            "inst": "_3970_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_3970_/A",
+            "x": 289.68,
+            "y": 474.39,
+            "arrival_ns": 6.7676,
+            "delay_ns": 0.0094
+          },
+          {
+            "inst": "_3971_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_3971_/A1",
+            "x": 293.04,
+            "y": 485.73,
+            "arrival_ns": 7.1196,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_3976_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_3976_/C",
+            "x": 332.16,
+            "y": 485.73,
+            "arrival_ns": 7.4329,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_3984_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_3984_/A2",
+            "x": 318.72,
+            "y": 485.73,
+            "arrival_ns": 7.701,
+            "delay_ns": 0.0004
+          },
+          {
+            "inst": "_3985_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_3985_/D",
+            "x": 316.8,
+            "y": 515.97,
+            "arrival_ns": 8.1142,
+            "delay_ns": 0.0011
+          },
+          {
+            "inst": "_3986_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_3986_/A",
+            "x": 176.16,
+            "y": 519.75,
+            "arrival_ns": 8.7761,
+            "delay_ns": 0.0031
+          },
+          {
+            "inst": "_4426_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_4426_/B",
+            "x": 157.68,
+            "y": 519.75,
+            "arrival_ns": 9.1179,
+            "delay_ns": 0.0022
+          },
+          {
+            "inst": "_4427_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4427_/A",
+            "x": 155.52,
+            "y": 523.53,
+            "arrival_ns": 9.2913,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_4428_",
+            "cell": "sg13cmos5l_a22oi_1",
+            "pin": "_4428_/B2",
+            "x": 164.64,
+            "y": 546.21,
+            "arrival_ns": 9.6284,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4432_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4432_/A2",
+            "x": 178.32,
+            "y": 553.77,
+            "arrival_ns": 9.9975,
+            "delay_ns": 0.0018
+          },
+          {
+            "inst": "_4439_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4439_/A2",
+            "x": 216.24,
+            "y": 557.55,
+            "arrival_ns": 10.3163,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_4867_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_4867_/A1",
+            "x": 346.32,
+            "y": 625.59,
+            "arrival_ns": 10.861,
+            "delay_ns": 0.0085
+          },
+          {
+            "inst": "_4897_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4897_/B2",
+            "x": 365.76,
+            "y": 621.81,
+            "arrival_ns": 11.2551,
+            "delay_ns": 0.0008
+          },
+          {
+            "inst": "_4898_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4898_/A",
+            "x": 460.32,
+            "y": 618.03,
+            "arrival_ns": 11.5784,
+            "delay_ns": 0.0019
+          },
+          {
+            "inst": "_4899_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4899_/A",
+            "x": 464.88,
+            "y": 553.77,
+            "arrival_ns": 11.8388,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4900_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_4900_/A",
+            "x": 450.0,
+            "y": 485.73,
+            "arrival_ns": 12.1101,
+            "delay_ns": 0.0062
+          },
+          {
+            "inst": "_5351_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5351_/C",
+            "x": 498.24,
+            "y": 572.67,
+            "arrival_ns": 12.7759,
+            "delay_ns": 0.0124
+          },
+          {
+            "inst": "_5359_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5359_/C",
+            "x": 503.52,
+            "y": 508.41,
+            "arrival_ns": 13.1288,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_5386_",
+            "cell": "sg13cmos5l_mux4_1",
+            "pin": "_5386_/A2",
+            "x": 550.8,
+            "y": 504.63,
+            "arrival_ns": 13.6005,
+            "delay_ns": 0.0011
+          },
+          {
+            "inst": "_5387_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5387_/A",
+            "x": 439.92,
+            "y": 474.39,
+            "arrival_ns": 14.1672,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_5954_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5954_/A1",
+            "x": 361.2,
+            "y": 474.39,
+            "arrival_ns": 14.5556,
+            "delay_ns": 0.0074
+          },
+          {
+            "inst": "_7498_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_7498_/D",
+            "x": 369.36,
+            "y": 470.61,
+            "arrival_ns": 14.8175,
+            "delay_ns": 0.0002
+          }
+        ],
+        "fast_hold_all": [
+          {
+            "inst": "_7350_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_7350_/CLK",
+            "x": 431.28,
+            "y": 602.91,
+            "arrival_ns": 0.3568,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_4693_",
+            "cell": "sg13cmos5l_and2_1",
+            "pin": "_4693_/A",
+            "x": 402.48,
+            "y": 602.91,
+            "arrival_ns": 0.4886,
+            "delay_ns": 0.0017
+          },
+          {
+            "inst": "_4694_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4694_/B1",
+            "x": 406.8,
+            "y": 633.15,
+            "arrival_ns": 0.5568,
+            "delay_ns": 0.0007
+          },
+          {
+            "inst": "_4695_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_4695_/A",
+            "x": 472.56,
+            "y": 538.65,
+            "arrival_ns": 0.6235,
+            "delay_ns": 0.0038
+          },
+          {
+            "inst": "_4696_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4696_/A",
+            "x": 470.4,
+            "y": 531.09,
+            "arrival_ns": 0.6884,
+            "delay_ns": 0.0008
+          },
+          {
+            "inst": "sram_input_buffer_6790",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "sram_input_buffer_6790/A",
+            "x": 214.56,
+            "y": 436.59,
+            "arrival_ns": 0.935,
+            "delay_ns": 0.0112
+          },
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_ADDR[6]",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 1.0696,
+            "delay_ns": 0.0003
+          }
+        ]
+      }
+    },
+    "corners": {
+      "nom_slow_1p08V_125C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 5.5959,
+          "setup_r2r_worst_slack_ns": 5.5959,
+          "hold_worst_slack_ns": 0.668,
+          "hold_r2r_worst_slack_ns": 0.668,
+          "setup_clock_skew_ns": 0.4801,
+          "hold_clock_skew_ns": -0.633
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 14.4041,
+          "fmax_mhz": 69.42
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 14.4041,
+          "fmax_mhz": 69.42
+        },
+        "hold_max_clock_uncertainty_ns": 0.918,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.34817,
+            "internal_mw": 0.26761,
+            "switching_mw": 0.05979,
+            "leakage_mw": 0.02076,
+            "groups_mw": {
+              "sequential": 0.19019,
+              "combinational": 0.01718,
+              "clock": 0.13219,
+              "macro": 0.0086,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.65747,
+            "internal_mw": 0.52788,
+            "switching_mw": 0.10882,
+            "leakage_mw": 0.02076,
+            "groups_mw": {
+              "sequential": 0.37875,
+              "combinational": 0.01718,
+              "clock": 0.24737,
+              "macro": 0.01417,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.27607,
+            "internal_mw": 1.04842,
+            "switching_mw": 0.20688,
+            "leakage_mw": 0.02076,
+            "groups_mw": {
+              "sequential": 0.75586,
+              "combinational": 0.01718,
+              "clock": 0.47772,
+              "macro": 0.0253,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 69.4246,
+            "period_ns": 14.4041,
+            "total_mw": 1.75671,
+            "internal_mw": 1.45287,
+            "switching_mw": 0.28308,
+            "leakage_mw": 0.02076,
+            "groups_mw": {
+              "sequential": 1.04888,
+              "combinational": 0.01718,
+              "clock": 0.6567,
+              "macro": 0.03395,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 69.4246,
+            "period_ns": 14.4041,
+            "total_mw": 1.75671,
+            "internal_mw": 1.45287,
+            "switching_mw": 0.28308,
+            "leakage_mw": 0.02076,
+            "groups_mw": {
+              "sequential": 1.04888,
+              "combinational": 0.01718,
+              "clock": 0.6567,
+              "macro": 0.03395,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Slow (1.08V, 125C)",
+        "note": "Worst-case setup corner (slow stdcell + slow SRAM at 1.08V, 125C).",
+        "runtime_s": 30.18
+      },
+      "nom_typ_1p20V_25C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 8.8861,
+          "setup_r2r_worst_slack_ns": 11.0842,
+          "hold_worst_slack_ns": 0.3233,
+          "hold_r2r_worst_slack_ns": 0.3233,
+          "setup_clock_skew_ns": 0.4051,
+          "hold_clock_skew_ns": -0.5031
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 11.1139,
+          "fmax_mhz": 89.98
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 8.9158,
+          "fmax_mhz": 112.16
+        },
+        "hold_max_clock_uncertainty_ns": 0.5733,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.48153,
+            "internal_mw": 0.33692,
+            "switching_mw": 0.07679,
+            "leakage_mw": 0.06781,
+            "groups_mw": {
+              "sequential": 0.23733,
+              "combinational": 0.01958,
+              "clock": 0.21461,
+              "macro": 0.01001,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.87185,
+            "internal_mw": 0.66413,
+            "switching_mw": 0.13991,
+            "leakage_mw": 0.06781,
+            "groups_mw": {
+              "sequential": 0.47339,
+              "combinational": 0.01958,
+              "clock": 0.36224,
+              "macro": 0.01664,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.65249,
+            "internal_mw": 1.31854,
+            "switching_mw": 0.26613,
+            "leakage_mw": 0.06781,
+            "groups_mw": {
+              "sequential": 0.94551,
+              "combinational": 0.01958,
+              "clock": 0.6575,
+              "macro": 0.02991,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 89.9772,
+            "period_ns": 11.1139,
+            "total_mw": 2.9008,
+            "internal_mw": 2.36502,
+            "switching_mw": 0.46797,
+            "leakage_mw": 0.06781,
+            "groups_mw": {
+              "sequential": 1.70046,
+              "combinational": 0.01958,
+              "clock": 1.12965,
+              "macro": 0.05111,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 112.1609,
+            "period_ns": 8.9158,
+            "total_mw": 3.5935,
+            "internal_mw": 2.94571,
+            "switching_mw": 0.57998,
+            "leakage_mw": 0.06781,
+            "groups_mw": {
+              "sequential": 2.11939,
+              "combinational": 0.01958,
+              "clock": 1.39165,
+              "macro": 0.06288,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Typical (1.20V, 25C)",
+        "note": "Nominal corner (typical stdcell + typical SRAM at 1.20V, 25C).",
+        "runtime_s": 34.02
+      },
+      "nom_fast_1p32V_m40C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 9.8931,
+          "setup_r2r_worst_slack_ns": 14.2156,
+          "hold_worst_slack_ns": 0.1208,
+          "hold_r2r_worst_slack_ns": 0.1208,
+          "setup_clock_skew_ns": 0.3511,
+          "hold_clock_skew_ns": -0.423
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 10.1069,
+          "fmax_mhz": 98.94
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 5.7844,
+          "fmax_mhz": 172.88
+        },
+        "hold_max_clock_uncertainty_ns": 0.3708,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.76475,
+            "internal_mw": 0.41637,
+            "switching_mw": 0.09753,
+            "leakage_mw": 0.25085,
+            "groups_mw": {
+              "sequential": 0.28785,
+              "combinational": 0.02501,
+              "clock": 0.43713,
+              "macro": 0.01477,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 1.24735,
+            "internal_mw": 0.81863,
+            "switching_mw": 0.17787,
+            "leakage_mw": 0.25085,
+            "groups_mw": {
+              "sequential": 0.57398,
+              "combinational": 0.02501,
+              "clock": 0.62541,
+              "macro": 0.02296,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 2.21255,
+            "internal_mw": 1.62315,
+            "switching_mw": 0.33855,
+            "leakage_mw": 0.25085,
+            "groups_mw": {
+              "sequential": 1.14623,
+              "combinational": 0.02501,
+              "clock": 1.00198,
+              "macro": 0.03934,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 98.9419,
+            "period_ns": 10.1069,
+            "total_mw": 4.10209,
+            "internal_mw": 3.19814,
+            "switching_mw": 0.6531,
+            "leakage_mw": 0.25085,
+            "groups_mw": {
+              "sequential": 2.2665,
+              "combinational": 0.02501,
+              "clock": 1.73917,
+              "macro": 0.07141,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 172.8784,
+            "period_ns": 5.7844,
+            "total_mw": 6.95662,
+            "internal_mw": 5.57749,
+            "switching_mw": 1.12829,
+            "leakage_mw": 0.25085,
+            "groups_mw": {
+              "sequential": 3.95891,
+              "combinational": 0.02501,
+              "clock": 2.85286,
+              "macro": 0.11985,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Fast (1.32V, -40C/-55C SRAM)",
+        "note": "Worst-case hold corner (stdcell -40C with vendor SRAM -55C; matches E0047 signoff model set).",
+        "runtime_s": 26.92
+      }
+    },
+    "critical_paths": {
+      "slow_setup_top3_r2r": [
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_7498_",
+          "path_type": "max",
+          "slack_ns": 5.5959,
+          "status": "MET",
+          "arrival_ns": 14.8175,
+          "required_ns": 20.4134,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.8738,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 8.4573,
+            "interconnect_rc": 0.0707,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 47,
+          "endpoint_rtl_reg": "store.read_present"
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_7538_",
+          "path_type": "max",
+          "slack_ns": 5.7078,
+          "status": "MET",
+          "arrival_ns": 14.6434,
+          "required_ns": 20.3512,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.8738,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 8.2942,
+            "interconnect_rc": 0.0597,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 49,
+          "endpoint_rtl_reg": "store.word_zero[0]"
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_7534_",
+          "path_type": "max",
+          "slack_ns": 5.7224,
+          "status": "MET",
+          "arrival_ns": 14.6417,
+          "required_ns": 20.3641,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.8738,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 8.2919,
+            "interconnect_rc": 0.0603,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 49,
+          "endpoint_rtl_reg": "store.word_zero[4]"
+        }
+      ],
+      "slow_setup_primary_stages": [
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_CLK",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0331,
+          "delay_ns": 0.0,
+          "arrival_ns": 0.8738,
+          "is_net_hop": false
+        },
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_DOUT[24]",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0055,
+          "slew_ns": 0.0696,
+          "delay_ns": 5.4155,
+          "arrival_ns": 6.2893,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3913_",
+          "pin": "_3913_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0522,
+          "delay_ns": 0.0004,
+          "arrival_ns": 6.2896,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3913_",
+          "pin": "_3913_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 7,
+          "cap_pf": 0.0826,
+          "slew_ns": 0.5233,
+          "delay_ns": 0.4685,
+          "arrival_ns": 6.7581,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3970_",
+          "pin": "_3970_/A",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.5235,
+          "delay_ns": 0.0094,
+          "arrival_ns": 6.7676,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3970_",
+          "pin": "_3970_/Y",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "v",
+          "fanout": 3,
+          "cap_pf": 0.023,
+          "slew_ns": 0.2383,
+          "delay_ns": 0.3508,
+          "arrival_ns": 7.1184,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3971_",
+          "pin": "_3971_/A1",
+          "cell": "sg13cmos5l_o21ai_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2383,
+          "delay_ns": 0.0012,
+          "arrival_ns": 7.1196,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3971_",
+          "pin": "_3971_/Y",
+          "cell": "sg13cmos5l_o21ai_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0118,
+          "slew_ns": 0.2341,
+          "delay_ns": 0.3123,
+          "arrival_ns": 7.4319,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3976_",
+          "pin": "_3976_/C",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2341,
+          "delay_ns": 0.001,
+          "arrival_ns": 7.4329,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3976_",
+          "pin": "_3976_/Y",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0053,
+          "slew_ns": 0.166,
+          "delay_ns": 0.2677,
+          "arrival_ns": 7.7007,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3984_",
+          "pin": "_3984_/A2",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.166,
+          "delay_ns": 0.0004,
+          "arrival_ns": 7.701,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3984_",
+          "pin": "_3984_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0118,
+          "slew_ns": 0.3241,
+          "delay_ns": 0.4121,
+          "arrival_ns": 8.1131,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3985_",
+          "pin": "_3985_/D",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.3241,
+          "delay_ns": 0.0011,
+          "arrival_ns": 8.1142,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3985_",
+          "pin": "_3985_/Y",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0302,
+          "slew_ns": 0.5852,
+          "delay_ns": 0.6588,
+          "arrival_ns": 8.773,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3986_",
+          "pin": "_3986_/A",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.5852,
+          "delay_ns": 0.0031,
+          "arrival_ns": 8.7761,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3986_",
+          "pin": "_3986_/X",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "v",
+          "fanout": 8,
+          "cap_pf": 0.037,
+          "slew_ns": 0.086,
+          "delay_ns": 0.3395,
+          "arrival_ns": 9.1157,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4426_",
+          "pin": "_4426_/B",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0861,
+          "delay_ns": 0.0022,
+          "arrival_ns": 9.1179,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4426_",
+          "pin": "_4426_/Y",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0032,
+          "slew_ns": 0.1296,
+          "delay_ns": 0.1731,
+          "arrival_ns": 9.2911,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4427_",
+          "pin": "_4427_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1296,
+          "delay_ns": 0.0002,
+          "arrival_ns": 9.2913,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4427_",
+          "pin": "_4427_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 6,
+          "cap_pf": 0.0439,
+          "slew_ns": 0.2848,
+          "delay_ns": 0.3342,
+          "arrival_ns": 9.6255,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4428_",
+          "pin": "_4428_/B2",
+          "cell": "sg13cmos5l_a22oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2848,
+          "delay_ns": 0.0029,
+          "arrival_ns": 9.6284,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4428_",
+          "pin": "_4428_/Y",
+          "cell": "sg13cmos5l_a22oi_1",
+          "edge": "v",
+          "fanout": 2,
+          "cap_pf": 0.0247,
+          "slew_ns": 0.2889,
+          "delay_ns": 0.3672,
+          "arrival_ns": 9.9957,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4432_",
+          "pin": "_4432_/A2",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.289,
+          "delay_ns": 0.0018,
+          "arrival_ns": 9.9975,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4432_",
+          "pin": "_4432_/Y",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0137,
+          "slew_ns": 0.2271,
+          "delay_ns": 0.3176,
+          "arrival_ns": 10.3151,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4439_",
+          "pin": "_4439_/A2",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2271,
+          "delay_ns": 0.0012,
+          "arrival_ns": 10.3163,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4439_",
+          "pin": "_4439_/Y",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "v",
+          "fanout": 4,
+          "cap_pf": 0.0509,
+          "slew_ns": 0.4997,
+          "delay_ns": 0.5362,
+          "arrival_ns": 10.8525,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4867_",
+          "pin": "_4867_/A1",
+          "cell": "sg13cmos5l_o21ai_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4998,
+          "delay_ns": 0.0085,
+          "arrival_ns": 10.861,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4867_",
+          "pin": "_4867_/Y",
+          "cell": "sg13cmos5l_o21ai_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0122,
+          "slew_ns": 0.2708,
+          "delay_ns": 0.3933,
+          "arrival_ns": 11.2544,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4897_",
+          "pin": "_4897_/B2",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2708,
+          "delay_ns": 0.0008,
+          "arrival_ns": 11.2551,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4897_",
+          "pin": "_4897_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0176,
+          "slew_ns": 0.2564,
+          "delay_ns": 0.3214,
+          "arrival_ns": 11.5765,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4898_",
+          "pin": "_4898_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2564,
+          "delay_ns": 0.0019,
+          "arrival_ns": 11.5784,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4898_",
+          "pin": "_4898_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "v",
+          "fanout": 3,
+          "cap_pf": 0.0195,
+          "slew_ns": 0.1166,
+          "delay_ns": 0.2575,
+          "arrival_ns": 11.8359,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4899_",
+          "pin": "_4899_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1166,
+          "delay_ns": 0.0029,
+          "arrival_ns": 11.8388,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4899_",
+          "pin": "_4899_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "v",
+          "fanout": 8,
+          "cap_pf": 0.0549,
+          "slew_ns": 0.1529,
+          "delay_ns": 0.2651,
+          "arrival_ns": 12.1039,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4900_",
+          "pin": "_4900_/A",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1533,
+          "delay_ns": 0.0062,
+          "arrival_ns": 12.1101,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4900_",
+          "pin": "_4900_/Y",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "^",
+          "fanout": 7,
+          "cap_pf": 0.1209,
+          "slew_ns": 0.7585,
+          "delay_ns": 0.6534,
+          "arrival_ns": 12.7635,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5351_",
+          "pin": "_5351_/C",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.7588,
+          "delay_ns": 0.0124,
+          "arrival_ns": 12.7759,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5351_",
+          "pin": "_5351_/Y",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0139,
+          "slew_ns": 0.2299,
+          "delay_ns": 0.3518,
+          "arrival_ns": 13.1276,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5359_",
+          "pin": "_5359_/C",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2299,
+          "delay_ns": 0.0012,
+          "arrival_ns": 13.1288,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5359_",
+          "pin": "_5359_/Y",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0132,
+          "slew_ns": 0.4268,
+          "delay_ns": 0.4705,
+          "arrival_ns": 13.5994,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5386_",
+          "pin": "_5386_/A2",
+          "cell": "sg13cmos5l_mux4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4268,
+          "delay_ns": 0.0011,
+          "arrival_ns": 13.6005,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5386_",
+          "pin": "_5386_/X",
+          "cell": "sg13cmos5l_mux4_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0261,
+          "slew_ns": 0.1923,
+          "delay_ns": 0.5636,
+          "arrival_ns": 14.1641,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5387_",
+          "pin": "_5387_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1924,
+          "delay_ns": 0.0032,
+          "arrival_ns": 14.1672,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5387_",
+          "pin": "_5387_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": 5,
+          "cap_pf": 0.0895,
+          "slew_ns": 0.2917,
+          "delay_ns": 0.381,
+          "arrival_ns": 14.5483,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5954_",
+          "pin": "_5954_/A1",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2919,
+          "delay_ns": 0.0074,
+          "arrival_ns": 14.5556,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5954_",
+          "pin": "_5954_/X",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.003,
+          "slew_ns": 0.0664,
+          "delay_ns": 0.2617,
+          "arrival_ns": 14.8173,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_7498_",
+          "pin": "_7498_/D",
+          "cell": "sg13cmos5l_dfrbpq_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0664,
+          "delay_ns": 0.0002,
+          "arrival_ns": 14.8175,
+          "is_net_hop": true
+        }
+      ],
+      "typ_setup_top3_all": [
+        {
+          "startpoint": "ui_in[1]",
+          "endpoint": "uio_out[5]",
+          "path_type": "max",
+          "slack_ns": 8.8861,
+          "status": "MET",
+          "arrival_ns": 6.8639,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.7729,
+            "interconnect_rc": 0.0877,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 22
+        },
+        {
+          "startpoint": "ui_in[1]",
+          "endpoint": "uio_out[2]",
+          "path_type": "max",
+          "slack_ns": 8.9023,
+          "status": "MET",
+          "arrival_ns": 6.8477,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.759,
+            "interconnect_rc": 0.0854,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 18
+        },
+        {
+          "startpoint": "ui_in[1]",
+          "endpoint": "uio_out[1]",
+          "path_type": "max",
+          "slack_ns": 8.9163,
+          "status": "MET",
+          "arrival_ns": 6.8337,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.7492,
+            "interconnect_rc": 0.0812,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 18
+        }
+      ],
+      "fast_hold_top3": [
+        {
+          "startpoint": "_7350_",
+          "endpoint": "store.program_memory",
+          "path_type": "min",
+          "slack_ns": 0.1208,
+          "status": "MET",
+          "arrival_ns": 1.0696,
+          "required_ns": 0.9488,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3568,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.6944,
+            "interconnect_rc": 0.0185,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 13
+        },
+        {
+          "startpoint": "_7244_",
+          "endpoint": "_7244_",
+          "path_type": "min",
+          "slack_ns": 0.1257,
+          "status": "MET",
+          "arrival_ns": 0.7245,
+          "required_ns": 0.5988,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3694,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3531,
+            "interconnect_rc": 0.0018,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 13,
+          "endpoint_rtl_reg": "engine.gpio_oe[7]"
+        },
+        {
+          "startpoint": "_7503_",
+          "endpoint": "_7266_",
+          "path_type": "min",
+          "slack_ns": 0.133,
+          "status": "MET",
+          "arrival_ns": 0.7598,
+          "required_ns": 0.6268,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3782,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3701,
+            "interconnect_rc": 0.0115,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 15,
+          "endpoint_rtl_reg": "engine.loop_start[5]"
+        }
+      ]
+    }
+  },
+  "minimal_complete_7op": {
+    "design": "minimal_complete_7op",
+    "inputs_sha256": {
+      "nl_v": "4d5aabc5eec97affaae66812e5d3960c568fe5f86d3c3d3b990fa29fdf6dd6af",
+      "spef": "745740e88d8c43fbb362fe9acb7987af9dabb82b4510a80db434c444a234fd03",
+      "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+      "def": "574d13b4dd32456919db35b498930a6b73570d8496ca6efe822c4cf2e003773b"
+    },
+    "flow_metrics": {
+      "die_area_um2": 1225260,
+      "stdcell_area_um2": 57766.9,
+      "macro_area_um2": 49488.5,
+      "total_active_area_um2": 107255.4,
+      "routed_wirelength_um": 199243,
+      "max_wirelength_um": 772.88,
+      "timing_repair_buffer_area_um2": 5677.26,
+      "clock_buffer_area_um2": 2082.93,
+      "sequential_area_um2": 16509.2,
+      "combinational_area_um2": 27965.3,
+      "ir_drop_worst_mv": 0.255,
+      "ir_drop_avg_mv": 0.0297,
+      "route_drc_errors": 0,
+      "magic_drc_errors": null,
+      "lvs_errors": 0,
+      "antenna_violations": 0
+    },
+    "die_summary": {
+      "die_um": {
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 1724.16,
+        "y1": 710.64,
+        "area_um2": 1225257.06
+      },
+      "sram_macro": {
+        "inst": "store.program_memory",
+        "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+        "x": 20.16,
+        "y": 302.4,
+        "w": 416.64,
+        "h": 118.78,
+        "orient": "FS"
+      },
+      "active_cell_count": 4385,
+      "category_counts": {
+        "antenna": 1,
+        "comb_logic": 3163,
+        "comb_program_store": 266,
+        "comb_engine": 140,
+        "comb_data_store": 25,
+        "clock_tree": 446,
+        "timing_buf": 337,
+        "io_buf": 6,
+        "sram": 1
+      },
+      "category_area_um2": {
+        "antenna": 5.4432,
+        "comb_logic": 28388.1024,
+        "comb_program_store": 3124.3968,
+        "comb_engine": 1591.2288,
+        "comb_data_store": 270.3456,
+        "clock_tree": 18840.7296,
+        "timing_buf": 5503.0752,
+        "io_buf": 43.5456,
+        "sram": 49488.4992
+      },
+      "pin_count": 43,
+      "critical_path_coords": {
+        "slow_setup_r2r": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.86,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_3822_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_3822_/A",
+            "x": 333.12,
+            "y": 447.93,
+            "arrival_ns": 6.2756,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4012_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4012_/A",
+            "x": 201.6,
+            "y": 523.53,
+            "arrival_ns": 6.6555,
+            "delay_ns": 0.0122
+          },
+          {
+            "inst": "_4016_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4016_/B2",
+            "x": 149.28,
+            "y": 519.75,
+            "arrival_ns": 7.1612,
+            "delay_ns": 0.0014
+          },
+          {
+            "inst": "_4020_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4020_/C",
+            "x": 219.84,
+            "y": 538.65,
+            "arrival_ns": 7.8376,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_4021_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4021_/A",
+            "x": 237.84,
+            "y": 572.67,
+            "arrival_ns": 8.2795,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_4022_",
+            "cell": "sg13cmos5l_or3_1",
+            "pin": "_4022_/C",
+            "x": 239.76,
+            "y": 580.23,
+            "arrival_ns": 8.537,
+            "delay_ns": 0.0005
+          },
+          {
+            "inst": "_4023_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4023_/A",
+            "x": 242.88,
+            "y": 580.23,
+            "arrival_ns": 8.7512,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4086_",
+            "cell": "sg13cmos5l_a21oi_2",
+            "pin": "_4086_/A1",
+            "x": 246.24,
+            "y": 591.57,
+            "arrival_ns": 8.9086,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_4183_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4183_/A1",
+            "x": 259.44,
+            "y": 587.79,
+            "arrival_ns": 9.0824,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_4736_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4736_/A1",
+            "x": 285.6,
+            "y": 561.33,
+            "arrival_ns": 9.4952,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_4737_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_4737_/A",
+            "x": 469.44,
+            "y": 561.33,
+            "arrival_ns": 10.4265,
+            "delay_ns": 0.0072
+          },
+          {
+            "inst": "_4738_",
+            "cell": "sg13cmos5l_and2_1",
+            "pin": "_4738_/B",
+            "x": 486.0,
+            "y": 497.07,
+            "arrival_ns": 10.8951,
+            "delay_ns": 0.0041
+          },
+          {
+            "inst": "_4739_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4739_/A",
+            "x": 488.4,
+            "y": 497.07,
+            "arrival_ns": 11.0648,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4919_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4919_/A",
+            "x": 491.04,
+            "y": 489.51,
+            "arrival_ns": 11.2269,
+            "delay_ns": 0.0017
+          },
+          {
+            "inst": "_4988_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_4988_/S",
+            "x": 548.64,
+            "y": 527.31,
+            "arrival_ns": 11.7763,
+            "delay_ns": 0.0064
+          },
+          {
+            "inst": "_4992_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4992_/A2",
+            "x": 544.8,
+            "y": 481.95,
+            "arrival_ns": 12.2358,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_4993_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4993_/B2",
+            "x": 540.0,
+            "y": 481.95,
+            "arrival_ns": 12.5083,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_5026_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5026_/C",
+            "x": 489.6,
+            "y": 478.17,
+            "arrival_ns": 12.7649,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_5120_",
+            "cell": "sg13cmos5l_or4_1",
+            "pin": "_5120_/B",
+            "x": 489.12,
+            "y": 466.83,
+            "arrival_ns": 13.0378,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5121_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_5121_/A",
+            "x": 358.08,
+            "y": 466.83,
+            "arrival_ns": 13.4152,
+            "delay_ns": 0.0054
+          },
+          {
+            "inst": "_5728_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5728_/A1",
+            "x": 319.92,
+            "y": 470.61,
+            "arrival_ns": 13.9176,
+            "delay_ns": 0.0075
+          },
+          {
+            "inst": "_6968_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_6968_/D",
+            "x": 323.76,
+            "y": 474.39,
+            "arrival_ns": 14.2237,
+            "delay_ns": 0.0001
+          }
+        ],
+        "slow_setup_all": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.86,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_3822_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_3822_/A",
+            "x": 333.12,
+            "y": 447.93,
+            "arrival_ns": 6.2756,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4012_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4012_/A",
+            "x": 201.6,
+            "y": 523.53,
+            "arrival_ns": 6.6555,
+            "delay_ns": 0.0122
+          },
+          {
+            "inst": "_4016_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4016_/B2",
+            "x": 149.28,
+            "y": 519.75,
+            "arrival_ns": 7.1612,
+            "delay_ns": 0.0014
+          },
+          {
+            "inst": "_4020_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4020_/C",
+            "x": 219.84,
+            "y": 538.65,
+            "arrival_ns": 7.8376,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_4021_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4021_/A",
+            "x": 237.84,
+            "y": 572.67,
+            "arrival_ns": 8.2795,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_4022_",
+            "cell": "sg13cmos5l_or3_1",
+            "pin": "_4022_/C",
+            "x": 239.76,
+            "y": 580.23,
+            "arrival_ns": 8.537,
+            "delay_ns": 0.0005
+          },
+          {
+            "inst": "_4023_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4023_/A",
+            "x": 242.88,
+            "y": 580.23,
+            "arrival_ns": 8.7512,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4086_",
+            "cell": "sg13cmos5l_a21oi_2",
+            "pin": "_4086_/A1",
+            "x": 246.24,
+            "y": 591.57,
+            "arrival_ns": 8.9086,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_4183_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_4183_/A1",
+            "x": 259.44,
+            "y": 587.79,
+            "arrival_ns": 9.0824,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_4736_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4736_/A1",
+            "x": 285.6,
+            "y": 561.33,
+            "arrival_ns": 9.4952,
+            "delay_ns": 0.0032
+          },
+          {
+            "inst": "_4737_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_4737_/A",
+            "x": 469.44,
+            "y": 561.33,
+            "arrival_ns": 10.4265,
+            "delay_ns": 0.0072
+          },
+          {
+            "inst": "_4738_",
+            "cell": "sg13cmos5l_and2_1",
+            "pin": "_4738_/B",
+            "x": 486.0,
+            "y": 497.07,
+            "arrival_ns": 10.8951,
+            "delay_ns": 0.0041
+          },
+          {
+            "inst": "_4739_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4739_/A",
+            "x": 488.4,
+            "y": 497.07,
+            "arrival_ns": 11.0648,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4919_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4919_/A",
+            "x": 491.04,
+            "y": 489.51,
+            "arrival_ns": 11.2269,
+            "delay_ns": 0.0017
+          },
+          {
+            "inst": "_4988_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_4988_/S",
+            "x": 548.64,
+            "y": 527.31,
+            "arrival_ns": 11.7763,
+            "delay_ns": 0.0064
+          },
+          {
+            "inst": "_4992_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4992_/A2",
+            "x": 544.8,
+            "y": 481.95,
+            "arrival_ns": 12.2358,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_4993_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_4993_/B2",
+            "x": 540.0,
+            "y": 481.95,
+            "arrival_ns": 12.5083,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_5026_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5026_/C",
+            "x": 489.6,
+            "y": 478.17,
+            "arrival_ns": 12.7649,
+            "delay_ns": 0.0012
+          },
+          {
+            "inst": "_5120_",
+            "cell": "sg13cmos5l_or4_1",
+            "pin": "_5120_/B",
+            "x": 489.12,
+            "y": 466.83,
+            "arrival_ns": 13.0378,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5121_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_5121_/A",
+            "x": 358.08,
+            "y": 466.83,
+            "arrival_ns": 13.4152,
+            "delay_ns": 0.0054
+          },
+          {
+            "inst": "_5728_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5728_/A1",
+            "x": 319.92,
+            "y": 470.61,
+            "arrival_ns": 13.9176,
+            "delay_ns": 0.0075
+          },
+          {
+            "inst": "_6968_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_6968_/D",
+            "x": 323.76,
+            "y": 474.39,
+            "arrival_ns": 14.2237,
+            "delay_ns": 0.0001
+          }
+        ],
+        "fast_hold_all": [
+          {
+            "inst": "_6729_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_6729_/CLK",
+            "x": 141.36,
+            "y": 686.07,
+            "arrival_ns": 0.353,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_6258_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_6258_/A1",
+            "x": 145.44,
+            "y": 663.39,
+            "arrival_ns": 0.4765,
+            "delay_ns": 0.0006
+          },
+          {
+            "inst": "_6264_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_6264_/A2",
+            "x": 143.28,
+            "y": 667.17,
+            "arrival_ns": 0.5491,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_6266_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_6266_/A2",
+            "x": 145.2,
+            "y": 670.95,
+            "arrival_ns": 0.5994,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_6268_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_6268_/A2",
+            "x": 143.28,
+            "y": 678.51,
+            "arrival_ns": 0.6352,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_6269_",
+            "cell": "sg13cmos5l_nor2_1",
+            "pin": "_6269_/B",
+            "x": 138.72,
+            "y": 682.29,
+            "arrival_ns": 0.6805,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_6729_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_6729_/D",
+            "x": 141.36,
+            "y": 686.07,
+            "arrival_ns": 0.6988,
+            "delay_ns": 0.0001
+          }
+        ]
+      }
+    },
+    "corners": {
+      "nom_slow_1p08V_125C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 6.059,
+          "setup_r2r_worst_slack_ns": 6.059,
+          "hold_worst_slack_ns": 0.6204,
+          "hold_r2r_worst_slack_ns": 0.6204,
+          "setup_clock_skew_ns": 0.5162,
+          "hold_clock_skew_ns": -0.62
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 13.941,
+          "fmax_mhz": 71.73
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 13.941,
+          "fmax_mhz": 71.73
+        },
+        "hold_max_clock_uncertainty_ns": 0.8704,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.3377,
+            "internal_mw": 0.26042,
+            "switching_mw": 0.05658,
+            "leakage_mw": 0.02069,
+            "groups_mw": {
+              "sequential": 0.18162,
+              "combinational": 0.0172,
+              "clock": 0.12863,
+              "macro": 0.01024,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.63489,
+            "internal_mw": 0.51182,
+            "switching_mw": 0.10238,
+            "leakage_mw": 0.02069,
+            "groups_mw": {
+              "sequential": 0.3617,
+              "combinational": 0.0172,
+              "clock": 0.24018,
+              "macro": 0.01581,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.22927,
+            "internal_mw": 1.0146,
+            "switching_mw": 0.19398,
+            "leakage_mw": 0.02069,
+            "groups_mw": {
+              "sequential": 0.72185,
+              "combinational": 0.0172,
+              "clock": 0.46327,
+              "macro": 0.02695,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 71.7308,
+            "period_ns": 13.941,
+            "total_mw": 1.74592,
+            "internal_mw": 1.45164,
+            "switching_mw": 0.27359,
+            "leakage_mw": 0.02069,
+            "groups_mw": {
+              "sequential": 1.03491,
+              "combinational": 0.0172,
+              "clock": 0.65719,
+              "macro": 0.03662,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 71.7308,
+            "period_ns": 13.941,
+            "total_mw": 1.74592,
+            "internal_mw": 1.45164,
+            "switching_mw": 0.27359,
+            "leakage_mw": 0.02069,
+            "groups_mw": {
+              "sequential": 1.03491,
+              "combinational": 0.0172,
+              "clock": 0.65719,
+              "macro": 0.03662,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Slow (1.08V, 125C)",
+        "note": "Worst-case setup corner (slow stdcell + slow SRAM at 1.08V, 125C).",
+        "runtime_s": 19.41
+      },
+      "nom_typ_1p20V_25C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 9.5822,
+          "setup_r2r_worst_slack_ns": 11.3509,
+          "hold_worst_slack_ns": 0.2996,
+          "hold_r2r_worst_slack_ns": 0.2996,
+          "setup_clock_skew_ns": 0.425,
+          "hold_clock_skew_ns": -0.4937
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 10.4178,
+          "fmax_mhz": 95.99
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 8.6491,
+          "fmax_mhz": 115.62
+        },
+        "hold_max_clock_uncertainty_ns": 0.5496,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.46887,
+            "internal_mw": 0.328,
+            "switching_mw": 0.07283,
+            "leakage_mw": 0.06804,
+            "groups_mw": {
+              "sequential": 0.22658,
+              "combinational": 0.01968,
+              "clock": 0.21035,
+              "macro": 0.01227,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.84399,
+            "internal_mw": 0.64402,
+            "switching_mw": 0.13193,
+            "leakage_mw": 0.06804,
+            "groups_mw": {
+              "sequential": 0.45195,
+              "combinational": 0.01968,
+              "clock": 0.35346,
+              "macro": 0.0189,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.59422,
+            "internal_mw": 1.27604,
+            "switching_mw": 0.25014,
+            "leakage_mw": 0.06804,
+            "groups_mw": {
+              "sequential": 0.9027,
+              "combinational": 0.01968,
+              "clock": 0.63968,
+              "macro": 0.03216,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 95.9894,
+            "period_ns": 10.4178,
+            "total_mw": 2.97434,
+            "internal_mw": 2.4387,
+            "switching_mw": 0.46759,
+            "leakage_mw": 0.06804,
+            "groups_mw": {
+              "sequential": 1.73189,
+              "combinational": 0.01968,
+              "clock": 1.16621,
+              "macro": 0.05656,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 115.6184,
+            "period_ns": 8.6491,
+            "total_mw": 3.56339,
+            "internal_mw": 2.93494,
+            "switching_mw": 0.56041,
+            "leakage_mw": 0.06804,
+            "groups_mw": {
+              "sequential": 2.0858,
+              "combinational": 0.01968,
+              "clock": 1.39094,
+              "macro": 0.06697,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Typical (1.20V, 25C)",
+        "note": "Nominal corner (typical stdcell + typical SRAM at 1.20V, 25C).",
+        "runtime_s": 16.15
+      },
+      "nom_fast_1p32V_m40C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 10.3302,
+          "setup_r2r_worst_slack_ns": 14.3989,
+          "hold_worst_slack_ns": 0.1157,
+          "hold_r2r_worst_slack_ns": 0.1157,
+          "setup_clock_skew_ns": 0.3696,
+          "hold_clock_skew_ns": -0.419
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 9.6698,
+          "fmax_mhz": 103.41
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 5.6011,
+          "fmax_mhz": 178.54
+        },
+        "hold_max_clock_uncertainty_ns": 0.3657,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.75135,
+            "internal_mw": 0.40688,
+            "switching_mw": 0.09273,
+            "leakage_mw": 0.25173,
+            "groups_mw": {
+              "sequential": 0.27472,
+              "combinational": 0.02513,
+              "clock": 0.4324,
+              "macro": 0.0191,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 1.21522,
+            "internal_mw": 0.79527,
+            "switching_mw": 0.16822,
+            "leakage_mw": 0.25173,
+            "groups_mw": {
+              "sequential": 0.54781,
+              "combinational": 0.02513,
+              "clock": 0.61498,
+              "macro": 0.02729,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 2.14295,
+            "internal_mw": 1.57203,
+            "switching_mw": 0.31918,
+            "leakage_mw": 0.25173,
+            "groups_mw": {
+              "sequential": 1.094,
+              "combinational": 0.02513,
+              "clock": 0.98015,
+              "macro": 0.04367,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 103.4148,
+            "period_ns": 9.6698,
+            "total_mw": 4.12512,
+            "internal_mw": 3.23166,
+            "switching_mw": 0.64173,
+            "leakage_mw": 0.25173,
+            "groups_mw": {
+              "sequential": 2.26096,
+              "combinational": 0.02513,
+              "clock": 1.76036,
+              "macro": 0.07866,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 178.5371,
+            "period_ns": 5.6011,
+            "total_mw": 6.91285,
+            "internal_mw": 5.56575,
+            "switching_mw": 1.09537,
+            "leakage_mw": 0.25173,
+            "groups_mw": {
+              "sequential": 3.90218,
+              "combinational": 0.02513,
+              "clock": 2.85765,
+              "macro": 0.12789,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Fast (1.32V, -40C/-55C SRAM)",
+        "note": "Worst-case hold corner (stdcell -40C with vendor SRAM -55C; matches E0047 signoff model set).",
+        "runtime_s": 17.23
+      }
+    },
+    "critical_paths": {
+      "slow_setup_top3_r2r": [
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_6968_",
+          "path_type": "max",
+          "slack_ns": 6.059,
+          "status": "MET",
+          "arrival_ns": 14.2237,
+          "required_ns": 20.2826,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.86,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 7.8894,
+            "interconnect_rc": 0.0587,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 45
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_6875_",
+          "path_type": "max",
+          "slack_ns": 6.4293,
+          "status": "MET",
+          "arrival_ns": 13.9295,
+          "required_ns": 20.3587,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.86,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 7.6033,
+            "interconnect_rc": 0.0508,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 45
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "_6874_",
+          "path_type": "max",
+          "slack_ns": 6.4353,
+          "status": "MET",
+          "arrival_ns": 13.9248,
+          "required_ns": 20.3601,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.86,
+            "sram_access_clk_to_q": 5.4155,
+            "combinational_cells": 7.5989,
+            "interconnect_rc": 0.0505,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 45
+        }
+      ],
+      "slow_setup_primary_stages": [
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_CLK",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0344,
+          "delay_ns": 0.0,
+          "arrival_ns": 0.86,
+          "is_net_hop": false
+        },
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_DOUT[23]",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0054,
+          "slew_ns": 0.0693,
+          "delay_ns": 5.4155,
+          "arrival_ns": 6.2755,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_3822_",
+          "pin": "_3822_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.052,
+          "delay_ns": 0.0001,
+          "arrival_ns": 6.2756,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_3822_",
+          "pin": "_3822_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 5,
+          "cap_pf": 0.0606,
+          "slew_ns": 0.3867,
+          "delay_ns": 0.3677,
+          "arrival_ns": 6.6434,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4012_",
+          "pin": "_4012_/A",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.3872,
+          "delay_ns": 0.0122,
+          "arrival_ns": 6.6555,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4012_",
+          "pin": "_4012_/Y",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "v",
+          "fanout": 2,
+          "cap_pf": 0.0194,
+          "slew_ns": 0.4347,
+          "delay_ns": 0.5042,
+          "arrival_ns": 7.1598,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4016_",
+          "pin": "_4016_/B2",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4347,
+          "delay_ns": 0.0014,
+          "arrival_ns": 7.1612,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4016_",
+          "pin": "_4016_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0237,
+          "slew_ns": 0.5555,
+          "delay_ns": 0.6732,
+          "arrival_ns": 7.8344,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4020_",
+          "pin": "_4020_/C",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.5555,
+          "delay_ns": 0.0032,
+          "arrival_ns": 7.8376,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4020_",
+          "pin": "_4020_/Y",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0111,
+          "slew_ns": 0.2918,
+          "delay_ns": 0.441,
+          "arrival_ns": 8.2786,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4021_",
+          "pin": "_4021_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2918,
+          "delay_ns": 0.001,
+          "arrival_ns": 8.2795,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4021_",
+          "pin": "_4021_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "v",
+          "fanout": 4,
+          "cap_pf": 0.0191,
+          "slew_ns": 0.0738,
+          "delay_ns": 0.2569,
+          "arrival_ns": 8.5365,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4022_",
+          "pin": "_4022_/C",
+          "cell": "sg13cmos5l_or3_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0738,
+          "delay_ns": 0.0005,
+          "arrival_ns": 8.537,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4022_",
+          "pin": "_4022_/X",
+          "cell": "sg13cmos5l_or3_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0025,
+          "slew_ns": 0.0532,
+          "delay_ns": 0.2142,
+          "arrival_ns": 8.7511,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4023_",
+          "pin": "_4023_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0532,
+          "delay_ns": 0.0001,
+          "arrival_ns": 8.7512,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4023_",
+          "pin": "_4023_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "v",
+          "fanout": 3,
+          "cap_pf": 0.0144,
+          "slew_ns": 0.0868,
+          "delay_ns": 0.1565,
+          "arrival_ns": 8.9077,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4086_",
+          "pin": "_4086_/A1",
+          "cell": "sg13cmos5l_a21oi_2",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0868,
+          "delay_ns": 0.0009,
+          "arrival_ns": 8.9086,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4086_",
+          "pin": "_4086_/Y",
+          "cell": "sg13cmos5l_a21oi_2",
+          "edge": "^",
+          "fanout": 4,
+          "cap_pf": 0.0168,
+          "slew_ns": 0.1812,
+          "delay_ns": 0.1728,
+          "arrival_ns": 9.0815,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4183_",
+          "pin": "_4183_/A1",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1812,
+          "delay_ns": 0.0009,
+          "arrival_ns": 9.0824,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4183_",
+          "pin": "_4183_/Y",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "v",
+          "fanout": 3,
+          "cap_pf": 0.0363,
+          "slew_ns": 0.3729,
+          "delay_ns": 0.4095,
+          "arrival_ns": 9.4919,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4736_",
+          "pin": "_4736_/A1",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.373,
+          "delay_ns": 0.0032,
+          "arrival_ns": 9.4952,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4736_",
+          "pin": "_4736_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0433,
+          "slew_ns": 0.9091,
+          "delay_ns": 0.9241,
+          "arrival_ns": 10.4193,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4737_",
+          "pin": "_4737_/A",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.9092,
+          "delay_ns": 0.0072,
+          "arrival_ns": 10.4265,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4737_",
+          "pin": "_4737_/X",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "^",
+          "fanout": 7,
+          "cap_pf": 0.0327,
+          "slew_ns": 0.1096,
+          "delay_ns": 0.4646,
+          "arrival_ns": 10.891,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4738_",
+          "pin": "_4738_/B",
+          "cell": "sg13cmos5l_and2_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1099,
+          "delay_ns": 0.0041,
+          "arrival_ns": 10.8951,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4738_",
+          "pin": "_4738_/X",
+          "cell": "sg13cmos5l_and2_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.003,
+          "slew_ns": 0.0438,
+          "delay_ns": 0.1696,
+          "arrival_ns": 11.0647,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4739_",
+          "pin": "_4739_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0438,
+          "delay_ns": 0.0001,
+          "arrival_ns": 11.0648,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4739_",
+          "pin": "_4739_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": 4,
+          "cap_pf": 0.0243,
+          "slew_ns": 0.0915,
+          "delay_ns": 0.1605,
+          "arrival_ns": 11.2253,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4919_",
+          "pin": "_4919_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0916,
+          "delay_ns": 0.0017,
+          "arrival_ns": 11.2269,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4919_",
+          "pin": "_4919_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 8,
+          "cap_pf": 0.0935,
+          "slew_ns": 0.5927,
+          "delay_ns": 0.543,
+          "arrival_ns": 11.7699,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4988_",
+          "pin": "_4988_/S",
+          "cell": "sg13cmos5l_mux2_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.5928,
+          "delay_ns": 0.0064,
+          "arrival_ns": 11.7763,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4988_",
+          "pin": "_4988_/X",
+          "cell": "sg13cmos5l_mux2_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.012,
+          "slew_ns": 0.097,
+          "delay_ns": 0.4584,
+          "arrival_ns": 12.2348,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4992_",
+          "pin": "_4992_/A2",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.097,
+          "delay_ns": 0.001,
+          "arrival_ns": 12.2358,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4992_",
+          "pin": "_4992_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0042,
+          "slew_ns": 0.1972,
+          "delay_ns": 0.2722,
+          "arrival_ns": 12.508,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4993_",
+          "pin": "_4993_/B2",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1972,
+          "delay_ns": 0.0003,
+          "arrival_ns": 12.5083,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4993_",
+          "pin": "_4993_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0134,
+          "slew_ns": 0.1969,
+          "delay_ns": 0.2554,
+          "arrival_ns": 12.7637,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5026_",
+          "pin": "_5026_/C",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1969,
+          "delay_ns": 0.0012,
+          "arrival_ns": 12.7649,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5026_",
+          "pin": "_5026_/Y",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0038,
+          "slew_ns": 0.2246,
+          "delay_ns": 0.2728,
+          "arrival_ns": 13.0376,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5120_",
+          "pin": "_5120_/B",
+          "cell": "sg13cmos5l_or4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2246,
+          "delay_ns": 0.0002,
+          "arrival_ns": 13.0378,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5120_",
+          "pin": "_5120_/X",
+          "cell": "sg13cmos5l_or4_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.033,
+          "slew_ns": 0.2193,
+          "delay_ns": 0.372,
+          "arrival_ns": 13.4098,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5121_",
+          "pin": "_5121_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2194,
+          "delay_ns": 0.0054,
+          "arrival_ns": 13.4152,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5121_",
+          "pin": "_5121_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 5,
+          "cap_pf": 0.0736,
+          "slew_ns": 0.4705,
+          "delay_ns": 0.4948,
+          "arrival_ns": 13.9101,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5728_",
+          "pin": "_5728_/A1",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4707,
+          "delay_ns": 0.0075,
+          "arrival_ns": 13.9176,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5728_",
+          "pin": "_5728_/X",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.002,
+          "slew_ns": 0.0516,
+          "delay_ns": 0.306,
+          "arrival_ns": 14.2236,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_6968_",
+          "pin": "_6968_/D",
+          "cell": "sg13cmos5l_dfrbpq_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0516,
+          "delay_ns": 0.0001,
+          "arrival_ns": 14.2237,
+          "is_net_hop": true
+        }
+      ],
+      "typ_setup_top3_all": [
+        {
+          "startpoint": "ui_in[0]",
+          "endpoint": "uo_out[2]",
+          "path_type": "max",
+          "slack_ns": 9.5822,
+          "status": "MET",
+          "arrival_ns": 6.1678,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.1195,
+            "interconnect_rc": 0.0456,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 20
+        },
+        {
+          "startpoint": "ui_in[0]",
+          "endpoint": "uio_out[3]",
+          "path_type": "max",
+          "slack_ns": 9.6622,
+          "status": "MET",
+          "arrival_ns": 6.0878,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.0427,
+            "interconnect_rc": 0.0422,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 22
+        },
+        {
+          "startpoint": "ui_in[0]",
+          "endpoint": "uio_out[2]",
+          "path_type": "max",
+          "slack_ns": 9.7011,
+          "status": "MET",
+          "arrival_ns": 6.0489,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.0052,
+            "interconnect_rc": 0.0409,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 22
+        }
+      ],
+      "fast_hold_top3": [
+        {
+          "startpoint": "_6729_",
+          "endpoint": "_6729_",
+          "path_type": "min",
+          "slack_ns": 0.1157,
+          "status": "MET",
+          "arrival_ns": 0.6988,
+          "required_ns": 0.5831,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.353,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3445,
+            "interconnect_rc": 0.0011,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 13
+        },
+        {
+          "startpoint": "_6814_",
+          "endpoint": "_6806_",
+          "path_type": "min",
+          "slack_ns": 0.1182,
+          "status": "MET",
+          "arrival_ns": 0.7386,
+          "required_ns": 0.6204,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3544,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3839,
+            "interconnect_rc": 0.0003,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 7
+        },
+        {
+          "startpoint": "_6724_",
+          "endpoint": "_6724_",
+          "path_type": "min",
+          "slack_ns": 0.1184,
+          "status": "MET",
+          "arrival_ns": 0.7005,
+          "required_ns": 0.5822,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.352,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3472,
+            "interconnect_rc": 0.0014,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 17
+        }
+      ]
+    },
+    "pnr_runtime_s": null,
+    "m1_engine_sha256": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+    "gds_sha256": "c58b2c18a1b8f501d6a5c42f99b7866c2cd2335c28f31dab85cae2f33b647eff",
+    "gds_bytes": 9713302,
+    "klayout_drc_errors": 0,
+    "lvs_errors": 0,
+    "setup_violations": 0,
+    "hold_violations": 0,
+    "max_slew_violations": null,
+    "max_cap_violations": null,
+    "sequential_cell_count": 337,
+    "timing_repair_buffer_count": 352,
+    "clock_buffer_count": 80,
+    "comb_cell_count": 2903
+  },
+  "council_non_abort_waitpin": {
+    "design": "council_non_abort_waitpin",
+    "inputs_sha256": {
+      "nl_v": "ff70095b7e368085a04e3b1637d6fcecbb677c2af311d511040ae0fb318b60c2",
+      "spef": "8d52fdba2b881184fd23fca7787737da904730a34b78aa3268144882773d8f13",
+      "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+      "def": "30e000ce69317af38d7c779cfadf287c12a226a52a2c372d35c0ab23434a3a3e"
+    },
+    "flow_metrics": {
+      "die_area_um2": 1225260,
+      "stdcell_area_um2": 64529.1,
+      "macro_area_um2": 49488.5,
+      "total_active_area_um2": 114017.6,
+      "routed_wirelength_um": 257217,
+      "max_wirelength_um": 673.95,
+      "timing_repair_buffer_area_um2": 5873.21,
+      "clock_buffer_area_um2": 2995.57,
+      "sequential_area_um2": 17293,
+      "combinational_area_um2": 32093.1,
+      "ir_drop_worst_mv": 0.301,
+      "ir_drop_avg_mv": 0.0338,
+      "route_drc_errors": 0,
+      "magic_drc_errors": null,
+      "lvs_errors": 0,
+      "antenna_violations": 0
+    },
+    "die_summary": {
+      "die_um": {
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 1724.16,
+        "y1": 710.64,
+        "area_um2": 1225257.06
+      },
+      "sram_macro": {
+        "inst": "store.program_memory",
+        "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+        "x": 20.16,
+        "y": 302.4,
+        "w": 416.64,
+        "h": 118.78,
+        "orient": "FS"
+      },
+      "active_cell_count": 4974,
+      "category_counts": {
+        "antenna": 7,
+        "comb_logic": 3723,
+        "comb_program_store": 232,
+        "comb_engine": 142,
+        "comb_data_store": 27,
+        "clock_tree": 487,
+        "timing_buf": 349,
+        "io_buf": 6,
+        "sram": 1
+      },
+      "category_area_um2": {
+        "antenna": 38.1024,
+        "comb_logic": 33622.6464,
+        "comb_program_store": 2551.0464,
+        "comb_engine": 1629.3312,
+        "comb_data_store": 361.0656,
+        "clock_tree": 20584.368,
+        "timing_buf": 5699.0304,
+        "io_buf": 43.5456,
+        "sram": 49488.4992
+      },
+      "pin_count": 43,
+      "critical_path_coords": {
+        "slow_setup_r2r": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.9866,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_4211_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4211_/A",
+            "x": 325.44,
+            "y": 440.37,
+            "arrival_ns": 6.399,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4613_",
+            "cell": "sg13cmos5l_xor2_1",
+            "pin": "_4613_/B",
+            "x": 330.72,
+            "y": 444.15,
+            "arrival_ns": 6.7902,
+            "delay_ns": 0.0031
+          },
+          {
+            "inst": "_4616_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_4616_/A",
+            "x": 333.36,
+            "y": 451.71,
+            "arrival_ns": 7.083,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_4617_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_4617_/D",
+            "x": 279.36,
+            "y": 493.29,
+            "arrival_ns": 7.2868,
+            "delay_ns": 0.0018
+          },
+          {
+            "inst": "_4623_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_4623_/A2",
+            "x": 275.76,
+            "y": 561.33,
+            "arrival_ns": 7.8536,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4624_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4624_/A",
+            "x": 271.92,
+            "y": 565.11,
+            "arrival_ns": 8.2174,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_4625_",
+            "cell": "sg13cmos5l_and2_1",
+            "pin": "_4625_/B",
+            "x": 270.0,
+            "y": 602.91,
+            "arrival_ns": 8.3854,
+            "delay_ns": 0.0019
+          },
+          {
+            "inst": "_4626_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4626_/A",
+            "x": 272.16,
+            "y": 602.91,
+            "arrival_ns": 8.5417,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4628_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4628_/C",
+            "x": 225.6,
+            "y": 599.13,
+            "arrival_ns": 8.7391,
+            "delay_ns": 0.0016
+          },
+          {
+            "inst": "_5220_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_5220_/B",
+            "x": 246.48,
+            "y": 599.13,
+            "arrival_ns": 9.113,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_5401_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_5401_/A2",
+            "x": 338.16,
+            "y": 599.13,
+            "arrival_ns": 9.713,
+            "delay_ns": 0.0022
+          },
+          {
+            "inst": "_5407_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5407_/B",
+            "x": 449.76,
+            "y": 587.79,
+            "arrival_ns": 10.2309,
+            "delay_ns": 0.003
+          },
+          {
+            "inst": "_5416_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5416_/A2",
+            "x": 455.28,
+            "y": 504.63,
+            "arrival_ns": 11.0328,
+            "delay_ns": 0.0034
+          },
+          {
+            "inst": "_5417_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5417_/A",
+            "x": 463.92,
+            "y": 504.63,
+            "arrival_ns": 11.4288,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_5418_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_5418_/A",
+            "x": 472.56,
+            "y": 497.07,
+            "arrival_ns": 11.5943,
+            "delay_ns": 0.0013
+          },
+          {
+            "inst": "_5422_",
+            "cell": "sg13cmos5l_nor2_1",
+            "pin": "_5422_/A",
+            "x": 469.92,
+            "y": 466.83,
+            "arrival_ns": 11.7688,
+            "delay_ns": 0.0021
+          },
+          {
+            "inst": "_5423_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5423_/A",
+            "x": 467.76,
+            "y": 466.83,
+            "arrival_ns": 11.9024,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5717_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_5717_/A",
+            "x": 452.16,
+            "y": 417.69,
+            "arrival_ns": 12.2302,
+            "delay_ns": 0.0055
+          },
+          {
+            "inst": "_5899_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_5899_/S",
+            "x": 504.96,
+            "y": 413.91,
+            "arrival_ns": 12.6187,
+            "delay_ns": 0.0108
+          },
+          {
+            "inst": "_5901_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_5901_/B1",
+            "x": 504.96,
+            "y": 417.69,
+            "arrival_ns": 12.8424,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5905_",
+            "cell": "sg13cmos5l_nand2b_1",
+            "pin": "_5905_/A_N",
+            "x": 536.4,
+            "y": 417.69,
+            "arrival_ns": 12.9829,
+            "delay_ns": 0.0006
+          },
+          {
+            "inst": "_5906_",
+            "cell": "sg13cmos5l_a22oi_1",
+            "pin": "_5906_/B2",
+            "x": 535.2,
+            "y": 421.47,
+            "arrival_ns": 13.1815,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "hold764",
+            "cell": "sg13cmos5l_dlygate4sd3_1",
+            "pin": "hold764/A",
+            "x": 484.56,
+            "y": 432.81,
+            "arrival_ns": 13.5597,
+            "delay_ns": 0.0033
+          },
+          {
+            "inst": "_5907_",
+            "cell": "sg13cmos5l_or3_1",
+            "pin": "_5907_/C",
+            "x": 427.44,
+            "y": 440.37,
+            "arrival_ns": 14.3846,
+            "delay_ns": 0.0014
+          },
+          {
+            "inst": "hold765",
+            "cell": "sg13cmos5l_dlygate4sd3_1",
+            "pin": "hold765/A",
+            "x": 431.28,
+            "y": 440.37,
+            "arrival_ns": 14.5344,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_5908_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_5908_/A",
+            "x": 430.56,
+            "y": 436.59,
+            "arrival_ns": 15.1284,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5909_",
+            "cell": "sg13cmos5l_nand3b_1",
+            "pin": "_5909_/C",
+            "x": 200.4,
+            "y": 440.37,
+            "arrival_ns": 15.5472,
+            "delay_ns": 0.0122
+          },
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_BM[0]",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 16.3253,
+            "delay_ns": 0.0067
+          }
+        ],
+        "slow_setup_all": [
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_CLK",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 0.9866,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_4211_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4211_/A",
+            "x": 325.44,
+            "y": 440.37,
+            "arrival_ns": 6.399,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4613_",
+            "cell": "sg13cmos5l_xor2_1",
+            "pin": "_4613_/B",
+            "x": 330.72,
+            "y": 444.15,
+            "arrival_ns": 6.7902,
+            "delay_ns": 0.0031
+          },
+          {
+            "inst": "_4616_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_4616_/A",
+            "x": 333.36,
+            "y": 451.71,
+            "arrival_ns": 7.083,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_4617_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_4617_/D",
+            "x": 279.36,
+            "y": 493.29,
+            "arrival_ns": 7.2868,
+            "delay_ns": 0.0018
+          },
+          {
+            "inst": "_4623_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_4623_/A2",
+            "x": 275.76,
+            "y": 561.33,
+            "arrival_ns": 7.8536,
+            "delay_ns": 0.0029
+          },
+          {
+            "inst": "_4624_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_4624_/A",
+            "x": 271.92,
+            "y": 565.11,
+            "arrival_ns": 8.2174,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_4625_",
+            "cell": "sg13cmos5l_and2_1",
+            "pin": "_4625_/B",
+            "x": 270.0,
+            "y": 602.91,
+            "arrival_ns": 8.3854,
+            "delay_ns": 0.0019
+          },
+          {
+            "inst": "_4626_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_4626_/A",
+            "x": 272.16,
+            "y": 602.91,
+            "arrival_ns": 8.5417,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_4628_",
+            "cell": "sg13cmos5l_nand4_1",
+            "pin": "_4628_/C",
+            "x": 225.6,
+            "y": 599.13,
+            "arrival_ns": 8.7391,
+            "delay_ns": 0.0016
+          },
+          {
+            "inst": "_5220_",
+            "cell": "sg13cmos5l_nor3_1",
+            "pin": "_5220_/B",
+            "x": 246.48,
+            "y": 599.13,
+            "arrival_ns": 9.113,
+            "delay_ns": 0.0009
+          },
+          {
+            "inst": "_5401_",
+            "cell": "sg13cmos5l_a21oi_1",
+            "pin": "_5401_/A2",
+            "x": 338.16,
+            "y": 599.13,
+            "arrival_ns": 9.713,
+            "delay_ns": 0.0022
+          },
+          {
+            "inst": "_5407_",
+            "cell": "sg13cmos5l_nor4_1",
+            "pin": "_5407_/B",
+            "x": 449.76,
+            "y": 587.79,
+            "arrival_ns": 10.2309,
+            "delay_ns": 0.003
+          },
+          {
+            "inst": "_5416_",
+            "cell": "sg13cmos5l_a21o_1",
+            "pin": "_5416_/A2",
+            "x": 455.28,
+            "y": 504.63,
+            "arrival_ns": 11.0328,
+            "delay_ns": 0.0034
+          },
+          {
+            "inst": "_5417_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5417_/A",
+            "x": 463.92,
+            "y": 504.63,
+            "arrival_ns": 11.4288,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_5418_",
+            "cell": "sg13cmos5l_inv_1",
+            "pin": "_5418_/A",
+            "x": 472.56,
+            "y": 497.07,
+            "arrival_ns": 11.5943,
+            "delay_ns": 0.0013
+          },
+          {
+            "inst": "_5422_",
+            "cell": "sg13cmos5l_nor2_1",
+            "pin": "_5422_/A",
+            "x": 469.92,
+            "y": 466.83,
+            "arrival_ns": 11.7688,
+            "delay_ns": 0.0021
+          },
+          {
+            "inst": "_5423_",
+            "cell": "sg13cmos5l_buf_2",
+            "pin": "_5423_/A",
+            "x": 467.76,
+            "y": 466.83,
+            "arrival_ns": 11.9024,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5717_",
+            "cell": "sg13cmos5l_buf_4",
+            "pin": "_5717_/A",
+            "x": 452.16,
+            "y": 417.69,
+            "arrival_ns": 12.2302,
+            "delay_ns": 0.0055
+          },
+          {
+            "inst": "_5899_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_5899_/S",
+            "x": 504.96,
+            "y": 413.91,
+            "arrival_ns": 12.6187,
+            "delay_ns": 0.0108
+          },
+          {
+            "inst": "_5901_",
+            "cell": "sg13cmos5l_a221oi_1",
+            "pin": "_5901_/B1",
+            "x": 504.96,
+            "y": 417.69,
+            "arrival_ns": 12.8424,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5905_",
+            "cell": "sg13cmos5l_nand2b_1",
+            "pin": "_5905_/A_N",
+            "x": 536.4,
+            "y": 417.69,
+            "arrival_ns": 12.9829,
+            "delay_ns": 0.0006
+          },
+          {
+            "inst": "_5906_",
+            "cell": "sg13cmos5l_a22oi_1",
+            "pin": "_5906_/B2",
+            "x": 535.2,
+            "y": 421.47,
+            "arrival_ns": 13.1815,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "hold764",
+            "cell": "sg13cmos5l_dlygate4sd3_1",
+            "pin": "hold764/A",
+            "x": 484.56,
+            "y": 432.81,
+            "arrival_ns": 13.5597,
+            "delay_ns": 0.0033
+          },
+          {
+            "inst": "_5907_",
+            "cell": "sg13cmos5l_or3_1",
+            "pin": "_5907_/C",
+            "x": 427.44,
+            "y": 440.37,
+            "arrival_ns": 14.3846,
+            "delay_ns": 0.0014
+          },
+          {
+            "inst": "hold765",
+            "cell": "sg13cmos5l_dlygate4sd3_1",
+            "pin": "hold765/A",
+            "x": 431.28,
+            "y": 440.37,
+            "arrival_ns": 14.5344,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_5908_",
+            "cell": "sg13cmos5l_buf_1",
+            "pin": "_5908_/A",
+            "x": 430.56,
+            "y": 436.59,
+            "arrival_ns": 15.1284,
+            "delay_ns": 0.0002
+          },
+          {
+            "inst": "_5909_",
+            "cell": "sg13cmos5l_nand3b_1",
+            "pin": "_5909_/C",
+            "x": 200.4,
+            "y": 440.37,
+            "arrival_ns": 15.5472,
+            "delay_ns": 0.0122
+          },
+          {
+            "inst": "store.program_memory",
+            "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+            "pin": "store.program_memory/A_BM[0]",
+            "x": 228.48,
+            "y": 361.79,
+            "arrival_ns": 16.3253,
+            "delay_ns": 0.0067
+          }
+        ],
+        "fast_hold_all": [
+          {
+            "inst": "_7778_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_7778_/CLK",
+            "x": 126.48,
+            "y": 693.63,
+            "arrival_ns": 0.3977,
+            "delay_ns": 0.0
+          },
+          {
+            "inst": "_7091_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_7091_/A1",
+            "x": 133.2,
+            "y": 674.73,
+            "arrival_ns": 0.526,
+            "delay_ns": 0.001
+          },
+          {
+            "inst": "_7092_",
+            "cell": "sg13cmos5l_mux2_1",
+            "pin": "_7092_/A1",
+            "x": 133.92,
+            "y": 678.51,
+            "arrival_ns": 0.5858,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_7096_",
+            "cell": "sg13cmos5l_o21ai_1",
+            "pin": "_7096_/A2",
+            "x": 137.52,
+            "y": 678.51,
+            "arrival_ns": 0.6446,
+            "delay_ns": 0.0001
+          },
+          {
+            "inst": "_7097_",
+            "cell": "sg13cmos5l_a22oi_1",
+            "pin": "_7097_/B1",
+            "x": 132.48,
+            "y": 682.29,
+            "arrival_ns": 0.682,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_7098_",
+            "cell": "sg13cmos5l_nor2_1",
+            "pin": "_7098_/B",
+            "x": 123.36,
+            "y": 686.07,
+            "arrival_ns": 0.7295,
+            "delay_ns": 0.0003
+          },
+          {
+            "inst": "_7778_",
+            "cell": "sg13cmos5l_dfrbpq_1",
+            "pin": "_7778_/D",
+            "x": 126.48,
+            "y": 693.63,
+            "arrival_ns": 0.7528,
+            "delay_ns": 0.0002
+          }
+        ]
+      }
+    },
+    "corners": {
+      "nom_slow_1p08V_125C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 4.3299,
+          "setup_r2r_worst_slack_ns": 4.3299,
+          "hold_worst_slack_ns": 0.6684,
+          "hold_r2r_worst_slack_ns": 0.6684,
+          "setup_clock_skew_ns": 0.4525,
+          "hold_clock_skew_ns": -0.6023
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 15.6701,
+          "fmax_mhz": 63.82
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 15.6701,
+          "fmax_mhz": 63.82
+        },
+        "hold_max_clock_uncertainty_ns": 0.9184,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.38815,
+            "internal_mw": 0.29846,
+            "switching_mw": 0.0687,
+            "leakage_mw": 0.02099,
+            "groups_mw": {
+              "sequential": 0.19064,
+              "combinational": 0.01791,
+              "clock": 0.16965,
+              "macro": 0.00995,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.7351,
+            "internal_mw": 0.58839,
+            "switching_mw": 0.12572,
+            "leakage_mw": 0.02099,
+            "groups_mw": {
+              "sequential": 0.37948,
+              "combinational": 0.01791,
+              "clock": 0.3222,
+              "macro": 0.01552,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.42901,
+            "internal_mw": 1.16827,
+            "switching_mw": 0.23975,
+            "leakage_mw": 0.02099,
+            "groups_mw": {
+              "sequential": 0.75715,
+              "combinational": 0.01791,
+              "clock": 0.6273,
+              "macro": 0.02665,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 63.8159,
+            "period_ns": 15.6701,
+            "total_mw": 1.81249,
+            "internal_mw": 1.48873,
+            "switching_mw": 0.30277,
+            "leakage_mw": 0.02099,
+            "groups_mw": {
+              "sequential": 0.96587,
+              "combinational": 0.01791,
+              "clock": 0.7959,
+              "macro": 0.03281,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 63.8159,
+            "period_ns": 15.6701,
+            "total_mw": 1.81249,
+            "internal_mw": 1.48873,
+            "switching_mw": 0.30277,
+            "leakage_mw": 0.02099,
+            "groups_mw": {
+              "sequential": 0.96587,
+              "combinational": 0.01791,
+              "clock": 0.7959,
+              "macro": 0.03281,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Slow (1.08V, 125C)",
+        "note": "Worst-case setup corner (slow stdcell + slow SRAM at 1.08V, 125C).",
+        "runtime_s": 22.82
+      },
+      "nom_typ_1p20V_25C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 9.638,
+          "setup_r2r_worst_slack_ns": 10.2643,
+          "hold_worst_slack_ns": 0.3197,
+          "hold_r2r_worst_slack_ns": 0.3197,
+          "setup_clock_skew_ns": 0.3812,
+          "hold_clock_skew_ns": -0.4834
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 10.362,
+          "fmax_mhz": 96.51
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 9.7357,
+          "fmax_mhz": 102.72
+        },
+        "hold_max_clock_uncertainty_ns": 0.5697,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.5317,
+            "internal_mw": 0.37568,
+            "switching_mw": 0.08838,
+            "leakage_mw": 0.06763,
+            "groups_mw": {
+              "sequential": 0.23777,
+              "combinational": 0.02027,
+              "clock": 0.26179,
+              "macro": 0.01187,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 0.96966,
+            "internal_mw": 0.74008,
+            "switching_mw": 0.16194,
+            "leakage_mw": 0.06763,
+            "groups_mw": {
+              "sequential": 0.47406,
+              "combinational": 0.02027,
+              "clock": 0.45683,
+              "macro": 0.0185,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 1.84557,
+            "internal_mw": 1.46888,
+            "switching_mw": 0.30906,
+            "leakage_mw": 0.06763,
+            "groups_mw": {
+              "sequential": 0.94664,
+              "combinational": 0.02027,
+              "clock": 0.8469,
+              "macro": 0.03176,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 96.5061,
+            "period_ns": 10.362,
+            "total_mw": 3.47499,
+            "internal_mw": 2.82462,
+            "switching_mw": 0.58273,
+            "leakage_mw": 0.06763,
+            "groups_mw": {
+              "sequential": 1.82575,
+              "combinational": 0.02027,
+              "clock": 1.57253,
+              "macro": 0.05643,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 102.715,
+            "period_ns": 9.7357,
+            "total_mw": 3.69253,
+            "internal_mw": 3.00563,
+            "switching_mw": 0.61927,
+            "leakage_mw": 0.06763,
+            "groups_mw": {
+              "sequential": 1.94312,
+              "combinational": 0.02027,
+              "clock": 1.66941,
+              "macro": 0.05973,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Typical (1.20V, 25C)",
+        "note": "Nominal corner (typical stdcell + typical SRAM at 1.20V, 25C).",
+        "runtime_s": 21.88
+      },
+      "nom_fast_1p32V_m40C": {
+        "baseline_20ns": {
+          "setup_worst_slack_ns": 10.3936,
+          "setup_r2r_worst_slack_ns": 13.6209,
+          "hold_worst_slack_ns": 0.1262,
+          "hold_r2r_worst_slack_ns": 0.1262,
+          "setup_clock_skew_ns": 0.3444,
+          "hold_clock_skew_ns": -0.4148
+        },
+        "fmax_full_chip": {
+          "min_period_ns": 9.6064,
+          "fmax_mhz": 104.1
+        },
+        "fmax_reg_to_reg": {
+          "min_period_ns": 6.3791,
+          "fmax_mhz": 156.76
+        },
+        "hold_max_clock_uncertainty_ns": 0.3762,
+        "power_sweep": [
+          {
+            "freq_mhz": 12.5,
+            "period_ns": 80.0,
+            "total_mw": 0.82801,
+            "internal_mw": 0.46544,
+            "switching_mw": 0.1125,
+            "leakage_mw": 0.25007,
+            "groups_mw": {
+              "sequential": 0.28813,
+              "combinational": 0.02602,
+              "clock": 0.49553,
+              "macro": 0.01833,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 25.0,
+            "period_ns": 40.0,
+            "total_mw": 1.3699,
+            "internal_mw": 0.91338,
+            "switching_mw": 0.20644,
+            "leakage_mw": 0.25007,
+            "groups_mw": {
+              "sequential": 0.57428,
+              "combinational": 0.02602,
+              "clock": 0.74307,
+              "macro": 0.02652,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 50.0,
+            "period_ns": 20.0,
+            "total_mw": 2.45367,
+            "internal_mw": 1.80928,
+            "switching_mw": 0.39433,
+            "leakage_mw": 0.25007,
+            "groups_mw": {
+              "sequential": 1.14659,
+              "combinational": 0.02602,
+              "clock": 1.23816,
+              "macro": 0.0429,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 104.0971,
+            "period_ns": 9.6064,
+            "total_mw": 4.79884,
+            "internal_mw": 3.74788,
+            "switching_mw": 0.80088,
+            "leakage_mw": 0.25007,
+            "groups_mw": {
+              "sequential": 2.38501,
+              "combinational": 0.02602,
+              "clock": 2.30947,
+              "macro": 0.07835,
+              "pad": 0.0
+            }
+          },
+          {
+            "freq_mhz": 156.7609,
+            "period_ns": 6.3791,
+            "total_mw": 7.08187,
+            "internal_mw": 5.63513,
+            "switching_mw": 1.19667,
+            "leakage_mw": 0.25007,
+            "groups_mw": {
+              "sequential": 3.5906,
+              "combinational": 0.02602,
+              "clock": 3.35239,
+              "macro": 0.11285,
+              "pad": 0.0
+            }
+          }
+        ],
+        "label": "Fast (1.32V, -40C/-55C SRAM)",
+        "note": "Worst-case hold corner (stdcell -40C with vendor SRAM -55C; matches E0047 signoff model set).",
+        "runtime_s": 19.57
+      }
+    },
+    "critical_paths": {
+      "slow_setup_top3_r2r": [
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "store.program_memory",
+          "path_type": "max",
+          "slack_ns": 4.3299,
+          "status": "MET",
+          "arrival_ns": 16.3253,
+          "required_ns": 20.6552,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.9866,
+            "sram_access_clk_to_q": 5.4123,
+            "combinational_cells": 9.8596,
+            "interconnect_rc": 0.0667,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 57
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "store.program_memory",
+          "path_type": "max",
+          "slack_ns": 4.33,
+          "status": "MET",
+          "arrival_ns": 16.3253,
+          "required_ns": 20.6552,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.9866,
+            "sram_access_clk_to_q": 5.4123,
+            "combinational_cells": 9.8596,
+            "interconnect_rc": 0.0666,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 57
+        },
+        {
+          "startpoint": "store.program_memory",
+          "endpoint": "store.program_memory",
+          "path_type": "max",
+          "slack_ns": 4.33,
+          "status": "MET",
+          "arrival_ns": 16.3252,
+          "required_ns": 20.6552,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.9866,
+            "sram_access_clk_to_q": 5.4123,
+            "combinational_cells": 9.8596,
+            "interconnect_rc": 0.0666,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 57
+        }
+      ],
+      "slow_setup_primary_stages": [
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_CLK",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0333,
+          "delay_ns": 0.0,
+          "arrival_ns": 0.9866,
+          "is_net_hop": false
+        },
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_DOUT[22]",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0045,
+          "slew_ns": 0.067,
+          "delay_ns": 5.4123,
+          "arrival_ns": 6.3989,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4211_",
+          "pin": "_4211_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0502,
+          "delay_ns": 0.0001,
+          "arrival_ns": 6.399,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4211_",
+          "pin": "_4211_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 5,
+          "cap_pf": 0.0654,
+          "slew_ns": 0.4165,
+          "delay_ns": 0.3881,
+          "arrival_ns": 6.7871,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4613_",
+          "pin": "_4613_/B",
+          "cell": "sg13cmos5l_xor2_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4166,
+          "delay_ns": 0.0031,
+          "arrival_ns": 6.7902,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4613_",
+          "pin": "_4613_/X",
+          "cell": "sg13cmos5l_xor2_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0046,
+          "slew_ns": 0.1227,
+          "delay_ns": 0.2926,
+          "arrival_ns": 7.0828,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4616_",
+          "pin": "_4616_/A",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1227,
+          "delay_ns": 0.0002,
+          "arrival_ns": 7.083,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4616_",
+          "pin": "_4616_/Y",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "v",
+          "fanout": 2,
+          "cap_pf": 0.0246,
+          "slew_ns": 0.1494,
+          "delay_ns": 0.202,
+          "arrival_ns": 7.285,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4617_",
+          "pin": "_4617_/D",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1494,
+          "delay_ns": 0.0018,
+          "arrival_ns": 7.2868,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4617_",
+          "pin": "_4617_/Y",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0213,
+          "slew_ns": 0.6315,
+          "delay_ns": 0.5638,
+          "arrival_ns": 7.8507,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4623_",
+          "pin": "_4623_/A2",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.6315,
+          "delay_ns": 0.0029,
+          "arrival_ns": 7.8536,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4623_",
+          "pin": "_4623_/X",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0038,
+          "slew_ns": 0.0612,
+          "delay_ns": 0.3636,
+          "arrival_ns": 8.2171,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4624_",
+          "pin": "_4624_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0612,
+          "delay_ns": 0.0003,
+          "arrival_ns": 8.2174,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4624_",
+          "pin": "_4624_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": 4,
+          "cap_pf": 0.0222,
+          "slew_ns": 0.0852,
+          "delay_ns": 0.1661,
+          "arrival_ns": 8.3835,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4625_",
+          "pin": "_4625_/B",
+          "cell": "sg13cmos5l_and2_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0853,
+          "delay_ns": 0.0019,
+          "arrival_ns": 8.3854,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4625_",
+          "pin": "_4625_/X",
+          "cell": "sg13cmos5l_and2_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0025,
+          "slew_ns": 0.042,
+          "delay_ns": 0.1562,
+          "arrival_ns": 8.5416,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4626_",
+          "pin": "_4626_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.042,
+          "delay_ns": 0.0001,
+          "arrival_ns": 8.5417,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4626_",
+          "pin": "_4626_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 3,
+          "cap_pf": 0.023,
+          "slew_ns": 0.1556,
+          "delay_ns": 0.1958,
+          "arrival_ns": 8.7375,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_4628_",
+          "pin": "_4628_/C",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1557,
+          "delay_ns": 0.0016,
+          "arrival_ns": 8.7391,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_4628_",
+          "pin": "_4628_/Y",
+          "cell": "sg13cmos5l_nand4_1",
+          "edge": "v",
+          "fanout": 3,
+          "cap_pf": 0.0145,
+          "slew_ns": 0.3336,
+          "delay_ns": 0.3731,
+          "arrival_ns": 9.1122,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5220_",
+          "pin": "_5220_/B",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.3336,
+          "delay_ns": 0.0009,
+          "arrival_ns": 9.113,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5220_",
+          "pin": "_5220_/Y",
+          "cell": "sg13cmos5l_nor3_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0254,
+          "slew_ns": 0.5477,
+          "delay_ns": 0.5977,
+          "arrival_ns": 9.7107,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5401_",
+          "pin": "_5401_/A2",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.5477,
+          "delay_ns": 0.0022,
+          "arrival_ns": 9.713,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5401_",
+          "pin": "_5401_/Y",
+          "cell": "sg13cmos5l_a21oi_1",
+          "edge": "v",
+          "fanout": 2,
+          "cap_pf": 0.0287,
+          "slew_ns": 0.3494,
+          "delay_ns": 0.5149,
+          "arrival_ns": 10.2279,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5407_",
+          "pin": "_5407_/B",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.3494,
+          "delay_ns": 0.003,
+          "arrival_ns": 10.2309,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5407_",
+          "pin": "_5407_/Y",
+          "cell": "sg13cmos5l_nor4_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0268,
+          "slew_ns": 0.7609,
+          "delay_ns": 0.7986,
+          "arrival_ns": 11.0294,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5416_",
+          "pin": "_5416_/A2",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.7609,
+          "delay_ns": 0.0034,
+          "arrival_ns": 11.0328,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5416_",
+          "pin": "_5416_/X",
+          "cell": "sg13cmos5l_a21o_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0052,
+          "slew_ns": 0.0708,
+          "delay_ns": 0.3956,
+          "arrival_ns": 11.4284,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5417_",
+          "pin": "_5417_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0708,
+          "delay_ns": 0.0003,
+          "arrival_ns": 11.4288,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5417_",
+          "pin": "_5417_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": 4,
+          "cap_pf": 0.0191,
+          "slew_ns": 0.0763,
+          "delay_ns": 0.1642,
+          "arrival_ns": 11.593,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5418_",
+          "pin": "_5418_/A",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0764,
+          "delay_ns": 0.0013,
+          "arrival_ns": 11.5943,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5418_",
+          "pin": "_5418_/Y",
+          "cell": "sg13cmos5l_inv_1",
+          "edge": "v",
+          "fanout": 5,
+          "cap_pf": 0.0279,
+          "slew_ns": 0.1504,
+          "delay_ns": 0.1725,
+          "arrival_ns": 11.7668,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5422_",
+          "pin": "_5422_/A",
+          "cell": "sg13cmos5l_nor2_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1505,
+          "delay_ns": 0.0021,
+          "arrival_ns": 11.7688,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5422_",
+          "pin": "_5422_/Y",
+          "cell": "sg13cmos5l_nor2_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0031,
+          "slew_ns": 0.0848,
+          "delay_ns": 0.1333,
+          "arrival_ns": 11.9021,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5423_",
+          "pin": "_5423_/A",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0848,
+          "delay_ns": 0.0002,
+          "arrival_ns": 11.9024,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5423_",
+          "pin": "_5423_/X",
+          "cell": "sg13cmos5l_buf_2",
+          "edge": "^",
+          "fanout": 5,
+          "cap_pf": 0.0838,
+          "slew_ns": 0.2729,
+          "delay_ns": 0.3222,
+          "arrival_ns": 12.2246,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5717_",
+          "pin": "_5717_/A",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.2731,
+          "delay_ns": 0.0055,
+          "arrival_ns": 12.2302,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5717_",
+          "pin": "_5717_/X",
+          "cell": "sg13cmos5l_buf_4",
+          "edge": "^",
+          "fanout": 8,
+          "cap_pf": 0.107,
+          "slew_ns": 0.1856,
+          "delay_ns": 0.3777,
+          "arrival_ns": 12.6079,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5899_",
+          "pin": "_5899_/S",
+          "cell": "sg13cmos5l_mux2_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1865,
+          "delay_ns": 0.0108,
+          "arrival_ns": 12.6187,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5899_",
+          "pin": "_5899_/X",
+          "cell": "sg13cmos5l_mux2_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0037,
+          "slew_ns": 0.0498,
+          "delay_ns": 0.2236,
+          "arrival_ns": 12.8423,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5901_",
+          "pin": "_5901_/B1",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0498,
+          "delay_ns": 0.0002,
+          "arrival_ns": 12.8424,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5901_",
+          "pin": "_5901_/Y",
+          "cell": "sg13cmos5l_a221oi_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.0079,
+          "slew_ns": 0.1967,
+          "delay_ns": 0.1398,
+          "arrival_ns": 12.9823,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5905_",
+          "pin": "_5905_/A_N",
+          "cell": "sg13cmos5l_nand2b_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1967,
+          "delay_ns": 0.0006,
+          "arrival_ns": 12.9829,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5905_",
+          "pin": "_5905_/Y",
+          "cell": "sg13cmos5l_nand2b_1",
+          "edge": "v",
+          "fanout": 1,
+          "cap_pf": 0.004,
+          "slew_ns": 0.0833,
+          "delay_ns": 0.1983,
+          "arrival_ns": 13.1812,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5906_",
+          "pin": "_5906_/B2",
+          "cell": "sg13cmos5l_a22oi_1",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0833,
+          "delay_ns": 0.0003,
+          "arrival_ns": 13.1815,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5906_",
+          "pin": "_5906_/Y",
+          "cell": "sg13cmos5l_a22oi_1",
+          "edge": "^",
+          "fanout": 2,
+          "cap_pf": 0.0289,
+          "slew_ns": 0.4166,
+          "delay_ns": 0.3748,
+          "arrival_ns": 13.5563,
+          "is_net_hop": false
+        },
+        {
+          "inst": "hold764",
+          "pin": "hold764/A",
+          "cell": "sg13cmos5l_dlygate4sd3_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4167,
+          "delay_ns": 0.0033,
+          "arrival_ns": 13.5597,
+          "is_net_hop": true
+        },
+        {
+          "inst": "hold764",
+          "pin": "hold764/X",
+          "cell": "sg13cmos5l_dlygate4sd3_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.014,
+          "slew_ns": 0.1202,
+          "delay_ns": 0.8235,
+          "arrival_ns": 14.3831,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5907_",
+          "pin": "_5907_/C",
+          "cell": "sg13cmos5l_or3_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.1204,
+          "delay_ns": 0.0014,
+          "arrival_ns": 14.3846,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5907_",
+          "pin": "_5907_/X",
+          "cell": "sg13cmos5l_or3_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0017,
+          "slew_ns": 0.0435,
+          "delay_ns": 0.1498,
+          "arrival_ns": 14.5343,
+          "is_net_hop": false
+        },
+        {
+          "inst": "hold765",
+          "pin": "hold765/A",
+          "cell": "sg13cmos5l_dlygate4sd3_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0435,
+          "delay_ns": 0.0001,
+          "arrival_ns": 14.5344,
+          "is_net_hop": true
+        },
+        {
+          "inst": "hold765",
+          "pin": "hold765/X",
+          "cell": "sg13cmos5l_dlygate4sd3_1",
+          "edge": "^",
+          "fanout": 1,
+          "cap_pf": 0.0033,
+          "slew_ns": 0.0584,
+          "delay_ns": 0.5938,
+          "arrival_ns": 15.1282,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5908_",
+          "pin": "_5908_/A",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.0584,
+          "delay_ns": 0.0002,
+          "arrival_ns": 15.1284,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5908_",
+          "pin": "_5908_/X",
+          "cell": "sg13cmos5l_buf_1",
+          "edge": "^",
+          "fanout": 4,
+          "cap_pf": 0.0684,
+          "slew_ns": 0.435,
+          "delay_ns": 0.4066,
+          "arrival_ns": 15.535,
+          "is_net_hop": false
+        },
+        {
+          "inst": "_5909_",
+          "pin": "_5909_/C",
+          "cell": "sg13cmos5l_nand3b_1",
+          "edge": "^",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.4355,
+          "delay_ns": 0.0122,
+          "arrival_ns": 15.5472,
+          "is_net_hop": true
+        },
+        {
+          "inst": "_5909_",
+          "pin": "_5909_/Y",
+          "cell": "sg13cmos5l_nand3b_1",
+          "edge": "v",
+          "fanout": 8,
+          "cap_pf": 0.049,
+          "slew_ns": 0.7179,
+          "delay_ns": 0.7714,
+          "arrival_ns": 16.3186,
+          "is_net_hop": false
+        },
+        {
+          "inst": "store.program_memory",
+          "pin": "store.program_memory/A_BM[0]",
+          "cell": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+          "edge": "v",
+          "fanout": null,
+          "cap_pf": null,
+          "slew_ns": 0.9575,
+          "delay_ns": 0.0067,
+          "arrival_ns": 16.3253,
+          "is_net_hop": true
+        }
+      ],
+      "typ_setup_top3_all": [
+        {
+          "startpoint": "ui_in[2]",
+          "endpoint": "uo_out[0]",
+          "path_type": "max",
+          "slack_ns": 9.638,
+          "status": "MET",
+          "arrival_ns": 6.112,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.0509,
+            "interconnect_rc": 0.0284,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 20
+        },
+        {
+          "startpoint": "ui_in[2]",
+          "endpoint": "uio_out[7]",
+          "path_type": "max",
+          "slack_ns": 9.6792,
+          "status": "MET",
+          "arrival_ns": 6.0708,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 2.0163,
+            "interconnect_rc": 0.0217,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 22
+        },
+        {
+          "startpoint": "ui_in[2]",
+          "endpoint": "uo_out[3]",
+          "path_type": "max",
+          "slack_ns": 9.7538,
+          "status": "MET",
+          "arrival_ns": 5.9962,
+          "required_ns": 15.75,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.0,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 1.9398,
+            "interconnect_rc": 0.0239,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 20
+        }
+      ],
+      "fast_hold_top3": [
+        {
+          "startpoint": "_7778_",
+          "endpoint": "_7778_",
+          "path_type": "min",
+          "slack_ns": 0.1262,
+          "status": "MET",
+          "arrival_ns": 0.7528,
+          "required_ns": 0.6266,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3977,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3532,
+            "interconnect_rc": 0.002,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 13
+        },
+        {
+          "startpoint": "_7775_",
+          "endpoint": "_7775_",
+          "path_type": "min",
+          "slack_ns": 0.1294,
+          "status": "MET",
+          "arrival_ns": 0.7559,
+          "required_ns": 0.6265,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.3972,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3571,
+            "interconnect_rc": 0.0014,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 13
+        },
+        {
+          "startpoint": "_7825_",
+          "endpoint": "_7745_",
+          "path_type": "min",
+          "slack_ns": 0.1385,
+          "status": "MET",
+          "arrival_ns": 0.7965,
+          "required_ns": 0.6579,
+          "breakdown_ns": {
+            "launch_clock_latency": 0.4024,
+            "sram_access_clk_to_q": 0.0,
+            "combinational_cells": 0.3907,
+            "interconnect_rc": 0.0032,
+            "capture_clock_arrival": 0.0
+          },
+          "stage_count": 15
+        }
+      ]
+    },
+    "pnr_runtime_s": 1055.88,
+    "m1_engine_sha256": "b266772eb7ac9c9fe3fe2a0cb7eff27899a6a424c62381a1d0fcb06f01bf19ac",
+    "gds_sha256": "ddb237a41207b1447fc37a0a9ae554942b70f2d20c3bd48b45d27944dd704912",
+    "gds_bytes": 10316266,
+    "klayout_drc_errors": 0,
+    "lvs_errors": 0,
+    "setup_violations": 0,
+    "hold_violations": 0,
+    "max_slew_violations": null,
+    "max_cap_violations": null,
+    "sequential_cell_count": 353,
+    "timing_repair_buffer_count": 364,
+    "clock_buffer_count": 103,
+    "comb_cell_count": 3382
+  }
+}

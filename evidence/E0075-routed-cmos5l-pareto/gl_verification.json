@@ -1,0 +1,69 @@
+{
+  "status": "PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION",
+  "variants": {
+    "minimal_complete_7op": {
+      "cases_passed": 7,
+      "results": {
+        "legacy_burst_faults": "FAULTED_AS_EXPECTED",
+        "legacy_step_faults": "FAULTED_AS_EXPECTED",
+        "i2c_write_read_7op_words": 97,
+        "uart_tx_7op": {
+          "words": 16,
+          "decoded": [
+            165,
+            60
+          ]
+        },
+        "ps2_rx_7op": {
+          "words": 25,
+          "rx_byte": 90
+        },
+        "manchester_rx_7op_nom": {
+          "words": 73,
+          "half": 25,
+          "rx_byte": 60
+        },
+        "manchester_rx_7op_fast_p19pct": {
+          "words": 73,
+          "half": 21,
+          "rx_byte": 165
+        }
+      },
+      "routed_netlist_sha256": "4d5aabc5eec97affaae66812e5d3960c568fe5f86d3c3d3b990fa29fdf6dd6af",
+      "gl_runtime_s": 6.25
+    },
+    "council_non_abort_waitpin": {
+      "cases_passed": 6,
+      "words": 88,
+      "results": {
+        "full_duplex_a5_3c": {
+          "miso": 165,
+          "rx_result": 60
+        },
+        "full_duplex_3c_a5": {
+          "miso": 60,
+          "rx_result": 165
+        },
+        "full_duplex_00_ff": {
+          "miso": 0,
+          "rx_result": 255
+        },
+        "full_duplex_96_69": {
+          "miso": 150,
+          "rx_result": 105
+        },
+        "abort_sck_high_and_reselect": {
+          "miso_release_clocks": 5,
+          "miso_release_ns": 100,
+          "fresh_miso": 195,
+          "fresh_rx": 94
+        },
+        "selected_clock_stall_watchdog": {
+          "status": "HALTED_RELEASED_STALL_MARKER"
+        }
+      },
+      "routed_netlist_sha256": "ff70095b7e368085a04e3b1637d6fcecbb677c2af311d511040ae0fb318b60c2",
+      "gl_runtime_s": 6.82
+    }
+  }
+}

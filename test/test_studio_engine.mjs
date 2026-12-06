@@ -1,0 +1,170 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/**
+ * Bit-exact cross-verification of site/studio/od128_engine.mjs against Python
+ * tools/assembler.py + tools/od128_sim.py (which itself is verified 0-mismatch across
+ * 30,053 Icarus/Verilator RTL edges and 9,087 submitted CMOS5L netlist edges in E0073).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assemble, Od128Chip, HALTED, FAULTED } from '../web/src/studio/od128_engine.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const PYTHON = resolve(ROOT, '.venv/Scripts/python.exe');
+
+const REAL_PROGRAMS = [
+  'programs/od128-sram-v1/uart_tx.asm',
+  'programs/od128-sram-v1/uart_rx.asm',
+  'programs/od128-sram-v1/spi_mode0_msb.asm',
+  'programs/od128-sram-v1/spi_mode3_lsb.asm',
+  'programs/od128-sram-v1/i2c_write_read.asm',
+  'programs/od128-sram-v1/i2c_write.asm',
+  'experiments/protocol_pack/ws2812b_tx.asm',
+  'experiments/protocol_pack/jtag_tap_scan.asm',
+  'experiments/protocol_pack/ps2_rx.asm',
+  'experiments/manchester/manchester_tx.asm',
+  'experiments/manchester/manchester_rx.asm',
+];
+
+function pyOracle(script, inputObj) {
+  const out = execFileSync(PYTHON, ['-c', script], {
+    cwd: ROOT,
+    input: JSON.stringify(inputObj),
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return JSON.parse(out);
+}
+
+test('JS assembler produces byte-identical 32-bit machine words to tools/assembler.py across all 11 repo programs', () => {
+  const pyOut = pyOracle(
+    `import json, sys
+sys.path.insert(0, '.')
+from tools.assembler import assemble
+paths = json.loads(sys.stdin.read())
+res = {}
+for p in paths:
+    img = assemble(open(p, encoding='utf-8').read())
+    res[p] = {
+        'words': [int(inst['word'], 16) for inst in img['instructions']],
+        'payloads': img['payloads'],
+        'idle': img['idle_inputs'],
+    }
+print(json.dumps(res))`,
+    REAL_PROGRAMS,
+  );
+  for (const rel of REAL_PROGRAMS) {
+    const src = readFileSync(resolve(ROOT, rel), 'utf8');
+    const jsImg = assemble(src);
+    assert.deepEqual(jsImg.words, pyOut[rel].words, `word mismatch in ${rel}`);
+    assert.equal(jsImg.payloads.TX0, pyOut[rel].payloads.TX0, `TX0 mismatch in ${rel}`);
+    assert.equal(jsImg.payloads.TX1, pyOut[rel].payloads.TX1, `TX1 mismatch in ${rel}`);
+    assert.equal(jsImg.idleInputs, pyOut[rel].idle, `idle mismatch in ${rel}`);
+  }
+});
+
+test('JS Od128Chip matches tools/od128_sim.py edge-for-edge across real protocols and randomized stress traces', () => {
+  const cases = [
+    { rel: 'programs/od128-sram-v1/uart_tx.asm', tx0: 0x55, tx1: 0xAA, cycles: 500, padFb: false },
+    { rel: 'programs/od128-sram-v1/spi_mode0_msb.asm', tx0: 0xA5, tx1: 0x3C, cycles: 600, padFb: false },
+    { rel: 'programs/od128-sram-v1/i2c_write.asm', tx0: 0xA5, tx1: 0x3C, cycles: 500, padFb: false },
+    { rel: 'experiments/protocol_pack/ws2812b_tx.asm', tx0: 0xA5, tx1: 0x3C, cycles: 1200, padFb: false },
+    { rel: 'experiments/protocol_pack/jtag_tap_scan.asm', tx0: 0xA5, tx1: 0x3C, cycles: 800, padFb: false },
+    { rel: 'experiments/manchester/manchester_tx.asm', tx0: 0xA5, tx1: 0x00, cycles: 650, padFb: true },
+  ];
+
+  const pyRes = pyOracle(
+    `import json, sys, hashlib
+sys.path.insert(0, '.')
+from tools.assembler import assemble
+from tools.od128_sim import Od128Chip, HALTED, FAULTED
+cases = json.loads(sys.stdin.read())
+out = []
+for c in cases:
+    img = assemble(open(c['rel'], encoding='utf-8').read())
+    chip = Od128Chip()
+    chip.load_program(img, payloads={'TX0': c['tx0'], 'TX1': c['tx1']})
+    h = hashlib.sha256()
+    edges = 0
+    for i in range(c['cycles']):
+        uio_in = ((chip.gpio_value & chip.gpio_oe) if c['padFb'] else ((i * 37) & 0xFF))
+        o = chip.tick(rst_n=1, ena=1, ui_in=0, uio_in=uio_in)
+        h.update(bytes([o['uo_out'], o['uio_out'], o['uio_oe'], chip.pc, chip.state]))
+        edges += 1
+        if chip.state in (HALTED, FAULTED):
+            break
+    out.append({'rel': c['rel'], 'edges': edges, 'state': chip.state, 'pc': chip.pc, 'rx': chip.rx_result, 'sha': h.hexdigest()})
+print(json.dumps(out))`,
+    cases,
+  );
+
+  const crypto = globalThis.crypto;
+  // Use Node crypto for deterministic sync SHA-256
+  return import('node:crypto').then(({ createHash }) => {
+    for (let idx = 0; idx < cases.length; idx++) {
+      const c = cases[idx];
+      const img = assemble(readFileSync(resolve(ROOT, c.rel), 'utf8'));
+      const chip = new Od128Chip('v0.1.0');
+      chip.loadWordsPublic(img.words, { tx0: c.tx0, tx1: c.tx1, idleInputs: img.idleInputs });
+      const h = createHash('sha256');
+      let edges = 0;
+      for (let i = 0; i < c.cycles; i++) {
+        const uioIn = c.padFb ? ((chip.gpioValue & chip.gpioOe) & 0xFF) : ((i * 37) & 0xFF);
+        const o = chip.tick({ rstN: 1, ena: 1, uiIn: 0, uioIn });
+        h.update(Buffer.from([o.uoOut, o.uioOut, o.uioOe, chip.pc, chip.state]));
+        edges++;
+        if (chip.state === HALTED || chip.state === FAULTED) break;
+      }
+      assert.equal(edges, pyRes[idx].edges, `${c.rel} edge count`);
+      assert.equal(chip.state, pyRes[idx].state, `${c.rel} terminal state`);
+      assert.equal(chip.pc, pyRes[idx].pc, `${c.rel} terminal pc`);
+      assert.equal(chip.rxResult, pyRes[idx].rx, `${c.rel} rx_result`);
+      assert.equal(h.digest('hex'), pyRes[idx].sha, `${c.rel} edge-by-edge trace digest mismatch!`);
+    }
+  });
+});
+
+test('JS Od128Chip supports ISA variant switching: od128-min faults SHIFT_BURST while council-2b11 preserves shift on timeout jump', () => {
+  const uartImg = assemble(readFileSync(resolve(ROOT, 'programs/od128-sram-v1/uart_tx.asm'), 'utf8'));
+  const chipMin = new Od128Chip('od128-min');
+  chipMin.loadWordsPublic(uartImg.words, { tx0: 0x55, tx1: 0xAA });
+  let sawFault = false;
+  for (let i = 0; i < 600; i++) {
+    chipMin.tick({ rstN: 1, ena: 1, uiIn: 0, uioIn: 0 });
+    if (chipMin.state === FAULTED) { sawFault = true; break; }
+  }
+  assert.equal(sawFault, true, 'od128-min must fault on SHIFT_BURST');
+
+  // Test council_non_abort_waitpin (2'b11) preserves active shift across timeout jump
+  const prog2b11 = assemble([
+    '.target od128-sram-v1',
+    '.data TX0 0xa5',
+    'entry:',
+    '  DRIVE tx=0 rx=1 order=msb mask=0x00 value=0x00 payload=TX0',
+    '  WAIT_PIN pin=2 level=1 timeout=0 on_timeout=preserve:cont',
+    '  HALT',
+    'cont:',
+    '  SAMPLE tx=0 rx=1 order=msb delay=0',
+    '  SET mask=0x01 value=0x00 oe=0x01',
+    '  HALT',
+  ].join('\n'));
+  const chipV0 = new Od128Chip('v0.1.0');
+  chipV0.loadWordsPublic(prog2b11.words, { tx0: 0xA5 });
+  chipV0.tick({ rstN: 1, ena: 1 });
+  chipV0.tick({ rstN: 1, ena: 1 });
+  assert.equal(chipV0.state, FAULTED, 'v0.1.0 must fault on WAIT_PIN[25:24]=2b11');
+
+  const chip2b11 = new Od128Chip('council-2b11');
+  chip2b11.loadWordsPublic(prog2b11.words, { tx0: 0xA5 });
+  chip2b11.tick({ rstN: 1, ena: 1 }); // DRIVE -> shiftActive=1, phaseActive=1
+  assert.equal(chip2b11.shiftActive, 1);
+  chip2b11.tick({ rstN: 1, ena: 1 }); // WAIT_PIN preserve:cont -> jumps to cont keeping shiftActive=1!
+  assert.equal(chip2b11.pc, 3);
+  assert.equal(chip2b11.shiftActive, 1);
+  assert.equal(chip2b11.phaseActive, 1);
+  chip2b11.tick({ rstN: 1, ena: 1 }); // SAMPLE succeeds (bits_done=1, no fault!)
+  assert.equal(chip2b11.shiftBitsDone, 1);
+});

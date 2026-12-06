@@ -1,0 +1,511 @@
+{
+  "status": "PASS_Z3_TEMPORAL_COMPILER_AND_RTL",
+  "solver": "Z3 4.15.5 (SMT-LIB2 QF_LIA Optimize)",
+  "runtime_s": 117.16,
+  "ws2812b_min_clock_theorem": {
+    "theorem": "Exact minimum clock frequency for WS2812B 800 kHz (intra+inter-byte) on od128-sram-v1",
+    "highest_unsat_below_min_mhz": 4.75,
+    "min_feasible_clock_mhz": 5.0,
+    "min_feasible_witness": {
+      "total_words": 18,
+      "cycles": {
+        "c_0h": 2,
+        "c_0l": 4,
+        "c_1h": 4,
+        "c_1l": 2,
+        "c_bit": 6,
+        "w_pre": 0,
+        "w_mid": 0,
+        "d_low": 0,
+        "w_rst": 259
+      },
+      "timing_ns": {
+        "T0H": 400.0,
+        "T0L_intra": 800.0,
+        "T0L_interbyte": 1000.0,
+        "T1H": 800.0,
+        "T1L_intra": 400.0,
+        "T1L_interbyte": 600.0,
+        "Tbit_intra": 1200.0,
+        "Tbit_interbyte": 1400.0,
+        "min_datasheet_margin_ns": 0.0,
+        "Treset_us": 52.0
+      }
+    },
+    "fabricfox_12_5mhz_feasible": true,
+    "milestones": {
+      "4.00_MHz": {
+        "feasible": false,
+        "words": null,
+        "min_margin_ns": null
+      },
+      "5.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 0.0
+      },
+      "6.00_MHz": {
+        "feasible": false,
+        "words": null,
+        "min_margin_ns": null
+      },
+      "6.50_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 7.69
+      },
+      "6.75_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 7.41
+      },
+      "7.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 14.29
+      },
+      "7.25_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 20.69
+      },
+      "7.50_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 66.67
+      },
+      "8.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 25.0
+      },
+      "10.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 100.0
+      },
+      "12.50_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 100.0
+      },
+      "16.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 87.5
+      },
+      "20.00_MHz": {
+        "feasible": true,
+        "words": 18,
+        "min_margin_ns": 100.0
+      }
+    }
+  },
+  "manchester_rate_and_10baset_theorems": {
+    "50_00_MHz_tt_target": {
+      "clock_mhz": 50.0,
+      "z3_status": "SAT",
+      "z3_proved_h_min_clks": 5,
+      "max_0skew_manchester_mbps": 5.0,
+      "10baset_10mbps_status": "UNSAT",
+      "min_silicon_clock_for_10baset_mhz": 100.0
+    },
+    "69_42_MHz_slow_fmax": {
+      "clock_mhz": 69.42,
+      "z3_status": "SAT",
+      "z3_proved_h_min_clks": 5,
+      "max_0skew_manchester_mbps": 6.942,
+      "10baset_10mbps_status": "UNSAT",
+      "min_silicon_clock_for_10baset_mhz": 100.0
+    },
+    "89_98_MHz_typ_full_fmax": {
+      "clock_mhz": 89.98,
+      "z3_status": "SAT",
+      "z3_proved_h_min_clks": 5,
+      "max_0skew_manchester_mbps": 8.998,
+      "10baset_10mbps_status": "UNSAT",
+      "min_silicon_clock_for_10baset_mhz": 100.0
+    },
+    "112_16_MHz_typ_r2r_fmax": {
+      "clock_mhz": 112.16,
+      "z3_status": "SAT",
+      "z3_proved_h_min_clks": 5,
+      "max_0skew_manchester_mbps": 11.216,
+      "10baset_10mbps_status": "UNSAT",
+      "min_silicon_clock_for_10baset_mhz": 100.0
+    }
+  },
+  "synthesized_programs": [
+    {
+      "id": "ws2812b_12p5mhz_fabricfox",
+      "protocol": "ws2812b_800k",
+      "clock_mhz": 12.5,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 165,
+      "tx1": 60,
+      "words": 18,
+      "asm_sha256": "a274af3784a63a3a703baae4f7258a4ff7a67f5cab473bac984adb95dfd9bd1f",
+      "z3_certificate": {
+        "T0H": 400.0,
+        "T0L_intra": 800.0,
+        "T0L_interbyte": 880.0,
+        "T1H": 800.0,
+        "T1L_intra": 400.0,
+        "T1L_interbyte": 480.0,
+        "Tbit_intra": 1200.0,
+        "Tbit_interbyte": 1280.0,
+        "min_datasheet_margin_ns": 100.0,
+        "Treset_us": 52.0
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          165,
+          60
+        ],
+        "t0h_ns": 400.0,
+        "t0l_range_ns": [
+          800.0,
+          800.0
+        ],
+        "t1h_ns": 800.0,
+        "t1l_range_ns": [
+          400.0,
+          480.0
+        ],
+        "reset_us": 52.8
+      },
+      "sim_halt_cycle": 894
+    },
+    {
+      "id": "ws2812b_50mhz_tt",
+      "protocol": "ws2812b_800k",
+      "clock_mhz": 50.0,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 165,
+      "tx1": 60,
+      "words": 18,
+      "asm_sha256": "463ce90944c5a3284509f30f318272ba450704265ef4b28d22011a4d84db3557",
+      "z3_certificate": {
+        "T0H": 400.0,
+        "T0L_intra": 840.0,
+        "T0L_interbyte": 860.0,
+        "T1H": 800.0,
+        "T1L_intra": 440.0,
+        "T1L_interbyte": 460.0,
+        "Tbit_intra": 1240.0,
+        "Tbit_interbyte": 1260.0,
+        "min_datasheet_margin_ns": 140.0,
+        "Treset_us": 52.0
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          165,
+          60
+        ],
+        "t0h_ns": 400.0,
+        "t0l_range_ns": [
+          840.0,
+          840.0
+        ],
+        "t1h_ns": 800.0,
+        "t1l_range_ns": [
+          440.0,
+          460.0
+        ],
+        "reset_us": 52.84
+      },
+      "sim_halt_cycle": 3596
+    },
+    {
+      "id": "ws2812b_69p42mhz_slow_fmax",
+      "protocol": "ws2812b_800k",
+      "clock_mhz": 69.42,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 240,
+      "tx1": 15,
+      "words": 18,
+      "asm_sha256": "4406c0fabca82343932bd0348edc67f744ca0b8932d2c1a55348606e7f546d60",
+      "z3_certificate": {
+        "T0H": 388.94,
+        "T0L_intra": 849.89,
+        "T0L_interbyte": 864.3,
+        "T1H": 792.27,
+        "T1L_intra": 446.56,
+        "T1L_interbyte": 460.96,
+        "Tbit_intra": 1238.83,
+        "Tbit_interbyte": 1253.23,
+        "min_datasheet_margin_ns": 135.7,
+        "Treset_us": 52.0
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          240,
+          15
+        ],
+        "t0h_ns": 388.94,
+        "t0l_range_ns": [
+          849.9,
+          864.3
+        ],
+        "t1h_ns": 792.28,
+        "t1l_range_ns": [
+          446.56,
+          446.56
+        ],
+        "reset_us": 52.45
+      },
+      "sim_halt_cycle": 4990
+    },
+    {
+      "id": "ws2812b_89p98mhz_typ_fmax",
+      "protocol": "ws2812b_800k",
+      "clock_mhz": 89.98,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 85,
+      "tx1": 170,
+      "words": 18,
+      "asm_sha256": "4f89aa6679a7f0620536953d2aede4b65b988d2ae07e9bebd9e7b327c37c3f1d",
+      "z3_certificate": {
+        "T0H": 400.1,
+        "T0L_intra": 844.66,
+        "T0L_interbyte": 855.78,
+        "T1H": 800.21,
+        "T1L_intra": 444.56,
+        "T1L_interbyte": 455.67,
+        "Tbit_intra": 1244.77,
+        "Tbit_interbyte": 1255.88,
+        "min_datasheet_margin_ns": 144.12,
+        "Treset_us": 52.0
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          85,
+          170
+        ],
+        "t0h_ns": 400.09,
+        "t0l_range_ns": [
+          844.63,
+          844.63
+        ],
+        "t1h_ns": 800.18,
+        "t1l_range_ns": [
+          444.54,
+          455.66
+        ],
+        "reset_us": 52.85
+      },
+      "sim_halt_cycle": 6475
+    },
+    {
+      "id": "manchester_50mhz_1mbps",
+      "protocol": "manchester_tx",
+      "clock_mhz": 50.0,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 165,
+      "tx1": 0,
+      "words": 92,
+      "asm_sha256": "c944e8e91e6e1e06a6f0faf3b0ffca6526ee363ee62684a13fe0bca28e2e21bc",
+      "z3_certificate": {
+        "half_bit_clks": 25,
+        "achieved_mbps": 1.0,
+        "skew_clks": 0
+      },
+      "sim_oracle": {
+        "decoded_byte": 165,
+        "max_skew_clocks": 0,
+        "accepted": true
+      },
+      "sim_halt_cycle": 551
+    },
+    {
+      "id": "manchester_50mhz_5mbps_limit",
+      "protocol": "manchester_tx",
+      "clock_mhz": 50.0,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 195,
+      "tx1": 0,
+      "words": 92,
+      "asm_sha256": "6fe74fb93a5e53e01e08652f633b558f914412865ef6fe4482921548d038b220",
+      "z3_certificate": {
+        "half_bit_clks": 5,
+        "achieved_mbps": 5.0,
+        "skew_clks": 0
+      },
+      "sim_oracle": {
+        "decoded_byte": 195,
+        "max_skew_clocks": 0,
+        "accepted": true
+      },
+      "sim_halt_cycle": 118
+    },
+    {
+      "id": "manchester_69p42mhz_6p94mbps_fmax_limit",
+      "protocol": "manchester_tx",
+      "clock_mhz": 69.42,
+      "isa": "od128-sram-v1 (7-op compatible)",
+      "tx0": 90,
+      "tx1": 0,
+      "words": 92,
+      "asm_sha256": "56532aef0b1b69145813bfc6b6a5e4eaa7e867cf3a8507df37e059853c94de3b",
+      "z3_certificate": {
+        "half_bit_clks": 5,
+        "achieved_mbps": 6.942,
+        "skew_clks": 0
+      },
+      "sim_oracle": {
+        "decoded_byte": 90,
+        "max_skew_clocks": 0,
+        "accepted": true
+      },
+      "sim_halt_cycle": 118
+    },
+    {
+      "id": "uart_12p5mhz_115200_9op",
+      "protocol": "uart_tx_8n1",
+      "clock_mhz": 12.5,
+      "isa": "od128-sram-v1",
+      "tx0": 85,
+      "tx1": 170,
+      "words": 8,
+      "asm_sha256": "6ed82c284a3207142f7fed74cf03d1d23dcac3e1bfefab788bfd6d68ba8ece69",
+      "z3_certificate": {
+        "target_baud": 115200,
+        "actual_baud": 114678.9,
+        "baud_error_pct": 0.4523,
+        "bit_clks": 109
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          85,
+          170
+        ]
+      },
+      "sim_halt_cycle": 2182
+    },
+    {
+      "id": "uart_69p42mhz_115200_9op",
+      "protocol": "uart_tx_8n1",
+      "clock_mhz": 69.42,
+      "isa": "od128-sram-v1",
+      "tx0": 150,
+      "tx1": 105,
+      "words": 8,
+      "asm_sha256": "83846abd90569033658acce2e033e7baf1901fb6b862576e48af2e06d7ac49d9",
+      "z3_certificate": {
+        "target_baud": 115200,
+        "actual_baud": 115124.38,
+        "baud_error_pct": 0.0656,
+        "bit_clks": 603
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          150,
+          105
+        ]
+      },
+      "sim_halt_cycle": 12062
+    },
+    {
+      "id": "uart_69p42mhz_1mbaud_7op",
+      "protocol": "uart_tx_8n1",
+      "clock_mhz": 69.42,
+      "isa": "od128-min",
+      "tx0": 66,
+      "tx1": 189,
+      "words": 16,
+      "asm_sha256": "442296c35894e7805f0bb5134841ba99b69ebd75ef0e60ba789e5a8b13915406",
+      "z3_certificate": {
+        "target_baud": 1000000,
+        "actual_baud": 1006086.96,
+        "baud_error_pct": 0.6087,
+        "bit_clks": 69
+      },
+      "sim_oracle": {
+        "decoded_bytes": [
+          66,
+          189
+        ]
+      },
+      "sim_halt_cycle": 1381
+    }
+  ],
+  "icarus_rtl_verification": {
+    "status": "PASS_Z3_COMPILER_RTL",
+    "total": 10,
+    "passed": 10,
+    "total_edges_checked": 35621,
+    "cases": [
+      {
+        "id": "ws2812b_12p5mhz_fabricfox",
+        "words": 18,
+        "halt_edge": 894,
+        "trace_sha256": "f313687216e5fda1736a7446e88dc4ccd5000defce86150b125b6c5f813b4b4c",
+        "match": true
+      },
+      {
+        "id": "ws2812b_50mhz_tt",
+        "words": 18,
+        "halt_edge": 3596,
+        "trace_sha256": "887db5709c490535403183437a23f9ab562d13d16e54afd0862fa1fc90a43897",
+        "match": true
+      },
+      {
+        "id": "ws2812b_69p42mhz_slow_fmax",
+        "words": 18,
+        "halt_edge": 4990,
+        "trace_sha256": "874d66a81dd965b69f3ee2792dda59c4f01139417abbcaae92da9dba5d95c010",
+        "match": true
+      },
+      {
+        "id": "ws2812b_89p98mhz_typ_fmax",
+        "words": 18,
+        "halt_edge": 6475,
+        "trace_sha256": "1ced9412f5692781c0e772b5a68b25b882894f8b0fce6139c9e924fa4b689c1a",
+        "match": true
+      },
+      {
+        "id": "manchester_50mhz_1mbps",
+        "words": 92,
+        "halt_edge": 551,
+        "trace_sha256": "d3de51da04e8fc12fef91f68628f557e8bc2edf2aa083ada7061383974a8084c",
+        "match": true
+      },
+      {
+        "id": "manchester_50mhz_5mbps_limit",
+        "words": 92,
+        "halt_edge": 118,
+        "trace_sha256": "fe1554a19a2cc75772e18859f710417ebddfefb490ea073e5c5d3c988159e1c7",
+        "match": true
+      },
+      {
+        "id": "manchester_69p42mhz_6p94mbps_fmax_limit",
+        "words": 92,
+        "halt_edge": 118,
+        "trace_sha256": "c0a5c769d50d37b6f5a9a2d886b29cdef380f2ab0d3a6bc1b1182e6e2894e04d",
+        "match": true
+      },
+      {
+        "id": "uart_12p5mhz_115200_9op",
+        "words": 8,
+        "halt_edge": 2182,
+        "trace_sha256": "90001a320911ca7764e2ef92406acd29d9d459d8bf8b44cc50c77ba04caea8a0",
+        "match": true
+      },
+      {
+        "id": "uart_69p42mhz_115200_9op",
+        "words": 8,
+        "halt_edge": 12062,
+        "trace_sha256": "309a87ab12cc80d5daf76a26bfd173edf137d2ceca3d5170db372e1b78f229d8",
+        "match": true
+      },
+      {
+        "id": "uart_69p42mhz_1mbaud_7op",
+        "words": 16,
+        "halt_edge": 1381,
+        "trace_sha256": "2159cc4decc325ca9746924c0aa62356082e729a17135a53d29bf795eaaeeace",
+        "match": true
+      }
+    ],
+    "runtime_s": 8.73
+  }
+}

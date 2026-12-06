@@ -1,0 +1,57 @@
+{
+  "status": "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE",
+  "method": "Yosys 0.67 equiv_make + equiv_simple + equiv_struct + equiv_induct (blackbox SRAM interface exposed)",
+  "stdcell_models_count": 50,
+  "stdcell_lib_sha256": "3954ba704f3d2d59fc6fe34f32e46ee13d13b410361e508e1e5bf1845de0d3bc",
+  "proofs": {
+    "v0.1.0-submitted": {
+      "name": "v010",
+      "expect_pass": true,
+      "rc": 0,
+      "equiv_cells_total": 532,
+      "equiv_cells_proven": 532,
+      "equiv_cells_unproven": 0,
+      "alias_dffs_paired": 21,
+      "runtime_s": 22.54,
+      "netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+      "status": "PROVEN_EQUIVALENT"
+    },
+    "minimal_complete_7op": {
+      "name": "min7",
+      "expect_pass": true,
+      "rc": 0,
+      "equiv_cells_total": 516,
+      "equiv_cells_proven": 516,
+      "equiv_cells_unproven": 0,
+      "alias_dffs_paired": 21,
+      "runtime_s": 21.56,
+      "netlist_sha256": "4d5aabc5eec97affaae66812e5d3960c568fe5f86d3c3d3b990fa29fdf6dd6af",
+      "status": "PROVEN_EQUIVALENT"
+    },
+    "council_non_abort_waitpin": {
+      "name": "c2b11",
+      "expect_pass": true,
+      "rc": 0,
+      "equiv_cells_total": 532,
+      "equiv_cells_proven": 532,
+      "equiv_cells_unproven": 0,
+      "alias_dffs_paired": 21,
+      "runtime_s": 25.71,
+      "netlist_sha256": "ff70095b7e368085a04e3b1637d6fcecbb677c2af311d511040ae0fb318b60c2",
+      "status": "PROVEN_EQUIVALENT"
+    },
+    "v0.1.0_single_gate_mutant": {
+      "name": "v010_mutant",
+      "expect_pass": false,
+      "rc": 1,
+      "equiv_cells_total": 532,
+      "equiv_cells_proven": 144,
+      "equiv_cells_unproven": 388,
+      "alias_dffs_paired": 21,
+      "runtime_s": 51.37,
+      "netlist_sha256": "ba9de0dc07c5e203713b37cc7677cffb6841298e2f30512a1b0554a7df7b7f49",
+      "status": "MUTANT_CAUGHT_UNPROVEN",
+      "mutation": "Replaced single gate _3780_ (sg13cmos5l_inv_1 -> sg13cmos5l_buf_1) on _3205_ -> \\store.program_write"
+    }
+  }
+}

@@ -9,6 +9,7 @@
     "data:check": "node ../tools/export_atlas.mjs --check",
     "dev": "vite --host 127.0.0.1 --port 5179 --strictPort",
     "build": "npm run data:check && tsc --noEmit && vite build",
+    "build:studio": "tsc --noEmit && vite build --config vite.studio.config.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 5179 --strictPort",
     "test": "node --test ../test/test_atlas_data.mjs ../test/test_atlas_model.mjs",
     "test:browser": "playwright test"

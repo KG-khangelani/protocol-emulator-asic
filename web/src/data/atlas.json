@@ -729,11 +729,11 @@
     },
     {
       "id": "H3",
-      "status": "Falsified at 7 ops in nominal CMOS5L mapping (E0072): removing SHIFT_BURST + SHIFT_STEP saves 13.47% logic / 6.40% total / 16 FFs while preserving all 10/10 protocol families within 128 words (verified in Icarus); v0.1.0 stays frozen to preserve 0x22 bytecode and routed closure"
+      "status": "Falsified through full 130 nm CMOS5L place-and-route at 7 ops (E0072, E0075): removing SHIFT_BURST + SHIFT_STEP saves 5.75% routed stdcell area (13.47% pre-PnR), 12.22% routed wirelength, 16 FFs, and raises slow Fmax from 69.42 to 71.73 MHz (0 DRC/LVS, 7/7 post-route GL checks) while preserving all 10/10 protocol families within 128 words; v0.1.0 stays frozen for 0x22 submission"
     },
     {
       "id": "H4",
-      "status": "Supported for G2's UART, SPI-host and I²C-controller digital envelopes and the G4 20 ns routing constraint. E0049 found host, bus-load and target-abort counterexamples. The 126-word SPI target met both tested deadlines for two literal replies in the 50 MHz models. At 12.5 MHz the FPGA demonstrated a slower requester envelope and missed both original deadlines. Calibrated MISO turnoff remains open. E0056 models · E0057 board"
+      "status": "Supported for G2/E0068/E0071 digital envelopes and E0074 post-route STA Fmax (69.42 MHz slow, 89.98 MHz typ; hold cliff 0.371 ns); Z3 E0076 proves WS2812B min clock 5.0 MHz (12.5 MHz SAT), Manchester 0-skew limit 5.00/6.94 Mbit/s, and 10BASE-T 10 Mbit/s UNSAT (<100 MHz). E0049/E0057 found host, bus-load, and 12.5 MHz SPI-target counterexamples; calibrated analog MISO turnoff and fabricated silicon remain open. E0056 · E0074 · E0076"
     }
   ],
   "deferred": {
