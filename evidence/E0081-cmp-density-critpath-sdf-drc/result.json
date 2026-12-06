@@ -1,0 +1,581 @@
+{
+  "status": "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF",
+  "cmp_2d_local_density": {
+    "die_um": [
+      0.0,
+      0.0,
+      1724.16,
+      710.64
+    ],
+    "tile_um": 100.0,
+    "nx": 18,
+    "ny": 8,
+    "layers": [
+      {
+        "layer": "Activ",
+        "gds": "1/0",
+        "filler_shapes": 0,
+        "global_density_pct": 40.81,
+        "foundry_global_min_pct": 35.0,
+        "foundry_global_max_pct": 55.0,
+        "foundry_local800_min_pct": 25.0,
+        "foundry_local800_max_pct": 65.0,
+        "tile100_min_pct": 25.45,
+        "tile100_median_pct": 41.78,
+        "tile100_p95_pct": 42.23,
+        "tile100_max_pct": 42.34,
+        "tile100_hotspot": {
+          "pct": 42.34,
+          "ix": 16,
+          "iy": 3,
+          "x_um": 1650.0,
+          "y_um": 350.0
+        },
+        "west_active_zone_avg_pct": 38.13,
+        "east_spare_zone_avg_pct": 39.9,
+        "window800_min_pct": 39.9,
+        "window800_max_pct": 41.74,
+        "overfill_violation": false
+      },
+      {
+        "layer": "GatPoly",
+        "gds": "5/0",
+        "filler_shapes": 0,
+        "global_density_pct": 36.85,
+        "foundry_global_min_pct": 15.0,
+        "foundry_global_max_pct": null,
+        "foundry_local800_min_pct": null,
+        "foundry_local800_max_pct": null,
+        "tile100_min_pct": 17.8,
+        "tile100_median_pct": 39.64,
+        "tile100_p95_pct": 40.18,
+        "tile100_max_pct": 40.52,
+        "tile100_hotspot": {
+          "pct": 40.52,
+          "ix": 12,
+          "iy": 3,
+          "x_um": 1250.0,
+          "y_um": 350.0
+        },
+        "west_active_zone_avg_pct": 31.19,
+        "east_spare_zone_avg_pct": 37.71,
+        "window800_min_pct": 33.83,
+        "window800_max_pct": 39.6,
+        "overfill_violation": false
+      },
+      {
+        "layer": "Metal1",
+        "gds": "8/0",
+        "filler_shapes": 0,
+        "global_density_pct": 43.74,
+        "foundry_global_min_pct": 35.0,
+        "foundry_global_max_pct": 60.0,
+        "foundry_local800_min_pct": 25.0,
+        "foundry_local800_max_pct": 75.0,
+        "tile100_min_pct": 26.17,
+        "tile100_median_pct": 45.13,
+        "tile100_p95_pct": 45.75,
+        "tile100_max_pct": 45.8,
+        "tile100_hotspot": {
+          "pct": 45.8,
+          "ix": 10,
+          "iy": 6,
+          "x_um": 1050.0,
+          "y_um": 650.0
+        },
+        "west_active_zone_avg_pct": 40.18,
+        "east_spare_zone_avg_pct": 42.87,
+        "window800_min_pct": 42.39,
+        "window800_max_pct": 45.09,
+        "overfill_violation": false
+      },
+      {
+        "layer": "Metal2",
+        "gds": "10/0",
+        "filler_shapes": 0,
+        "global_density_pct": 3.33,
+        "foundry_global_min_pct": 35.0,
+        "foundry_global_max_pct": 60.0,
+        "foundry_local800_min_pct": 25.0,
+        "foundry_local800_max_pct": 75.0,
+        "tile100_min_pct": 0.2,
+        "tile100_median_pct": 0.29,
+        "tile100_p95_pct": 15.35,
+        "tile100_max_pct": 37.39,
+        "tile100_hotspot": {
+          "pct": 37.39,
+          "ix": 1,
+          "iy": 3,
+          "x_um": 150.0,
+          "y_um": 350.0
+        },
+        "west_active_zone_avg_pct": 8.15,
+        "east_spare_zone_avg_pct": 0.32,
+        "window800_min_pct": 0.28,
+        "window800_max_pct": 6.84,
+        "overfill_violation": false
+      },
+      {
+        "layer": "Metal3",
+        "gds": "30/0",
+        "filler_shapes": 0,
+        "global_density_pct": 4.08,
+        "foundry_global_min_pct": 35.0,
+        "foundry_global_max_pct": 60.0,
+        "foundry_local800_min_pct": 25.0,
+        "foundry_local800_max_pct": 75.0,
+        "tile100_min_pct": 0.15,
+        "tile100_median_pct": 0.21,
+        "tile100_p95_pct": 25.25,
+        "tile100_max_pct": 38.29,
+        "tile100_hotspot": {
+          "pct": 38.29,
+          "ix": 3,
+          "iy": 3,
+          "x_um": 350.0,
+          "y_um": 350.0
+        },
+        "west_active_zone_avg_pct": 10.69,
+        "east_spare_zone_avg_pct": 0.24,
+        "window800_min_pct": 0.2,
+        "window800_max_pct": 8.55,
+        "overfill_violation": false
+      },
+      {
+        "layer": "Metal4",
+        "gds": "50/0",
+        "filler_shapes": 0,
+        "global_density_pct": 16.01,
+        "foundry_global_min_pct": 35.0,
+        "foundry_global_max_pct": 60.0,
+        "foundry_local800_min_pct": 25.0,
+        "foundry_local800_max_pct": 75.0,
+        "tile100_min_pct": 5.59,
+        "tile100_median_pct": 8.4,
+        "tile100_p95_pct": 42.14,
+        "tile100_max_pct": 48.59,
+        "tile100_hotspot": {
+          "pct": 48.59,
+          "ix": 3,
+          "iy": 3,
+          "x_um": 350.0,
+          "y_um": 350.0
+        },
+        "west_active_zone_avg_pct": 28.91,
+        "east_spare_zone_avg_pct": 8.73,
+        "window800_min_pct": 8.32,
+        "window800_max_pct": 24.63,
+        "overfill_violation": false
+      },
+      {
+        "layer": "TopMetal1",
+        "gds": "126/0",
+        "filler_shapes": 0,
+        "global_density_pct": 0.0,
+        "foundry_global_min_pct": 25.0,
+        "foundry_global_max_pct": 70.0,
+        "foundry_local800_min_pct": null,
+        "foundry_local800_max_pct": null,
+        "tile100_min_pct": 0.0,
+        "tile100_median_pct": 0.0,
+        "tile100_p95_pct": 0.0,
+        "tile100_max_pct": 0.0,
+        "tile100_hotspot": {
+          "pct": 0.0,
+          "ix": 0,
+          "iy": 0,
+          "x_um": 50.0,
+          "y_um": 50.0
+        },
+        "west_active_zone_avg_pct": 0.0,
+        "east_spare_zone_avg_pct": 0.0,
+        "window800_min_pct": 0.0,
+        "window800_max_pct": 0.0,
+        "overfill_violation": false
+      }
+    ]
+  },
+  "klayout_full_drc_3chips": {
+    "v0.1.0": {
+      "gds_file": "build/lower_levels/v010.gds",
+      "gds_size_bytes": 10044774,
+      "returncode": 0,
+      "runtime_s": 422.9,
+      "source": "fresh_E0081_single_pass",
+      "rule_categories_checked": 327,
+      "lyrdb_reports_parsed": 1,
+      "per_category_violations": {},
+      "total_drc_violations": 0,
+      "clean_pass": true
+    },
+    "od128-min": {
+      "gds_file": "build/routed_pareto/minimal_complete_7op/src/runs/routed/final/gds/tt_um_khangelani_protocol_emulator.gds",
+      "gds_size_bytes": 9713302,
+      "returncode": 0,
+      "runtime_s": 415.1,
+      "source": "matched_E0075_single_pass",
+      "rule_categories_checked": 327,
+      "lyrdb_reports_parsed": 1,
+      "per_category_violations": {},
+      "total_drc_violations": 0,
+      "clean_pass": true
+    },
+    "council_2b11": {
+      "gds_file": "build/routed_pareto/council_non_abort_waitpin/src/runs/routed/final/gds/tt_um_khangelani_protocol_emulator.gds",
+      "gds_size_bytes": 10316266,
+      "returncode": 0,
+      "runtime_s": 406.7,
+      "source": "matched_E0075_single_pass",
+      "rule_categories_checked": 327,
+      "lyrdb_reports_parsed": 1,
+      "per_category_violations": {},
+      "total_drc_violations": 0,
+      "clean_pass": true
+    }
+  },
+  "adversarial_critpath_sdf": {
+    "static_opensta_slow_endpoint_arrival_ns": 14.8175,
+    "static_opensta_slow_fmax_mhz": 69.42,
+    "corners": {
+      "nom_slow_1p08V_125C": {
+        "arrival_probe_ns": {
+          "stage1_3913_ns": 6.44,
+          "stage7_3986_ns": 8.19,
+          "stage19_5386_ns": 11.59,
+          "stage22_5954_ns": 12.2,
+          "endpoint_7498_D_ns": 12.2,
+          "toggles_3913": 7,
+          "toggles_7498_d": 15
+        },
+        "max_passing_freq_mhz": 90.91,
+        "first_failing_freq_mhz": 100.0,
+        "period_sweep": [
+          {
+            "period_ns": 20.0,
+            "freq_mhz": 50.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 18.0,
+            "freq_mhz": 55.56,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 16.0,
+            "freq_mhz": 62.5,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 15.0,
+            "freq_mhz": 66.67,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 14.0,
+            "freq_mhz": 71.43,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 13.0,
+            "freq_mhz": 76.92,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 12.0,
+            "freq_mhz": 83.33,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 11.0,
+            "freq_mhz": 90.91,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 10.0,
+            "freq_mhz": 100.0,
+            "errors": 4,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 9.0,
+            "freq_mhz": 111.11,
+            "errors": 4,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 8.0,
+            "freq_mhz": 125.0,
+            "errors": 4,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 7.0,
+            "freq_mhz": 142.86,
+            "errors": 4,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 6.0,
+            "freq_mhz": 166.67,
+            "errors": 5,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 5.0,
+            "freq_mhz": 200.0,
+            "errors": 5,
+            "halted": false,
+            "pass": false
+          }
+        ]
+      },
+      "nom_typ_1p20V_25C": {
+        "arrival_probe_ns": {
+          "stage1_3913_ns": 3.85,
+          "stage7_3986_ns": 4.87,
+          "stage19_5386_ns": 6.87,
+          "stage22_5954_ns": 7.24,
+          "endpoint_7498_D_ns": 7.24,
+          "toggles_3913": 7,
+          "toggles_7498_d": 15
+        },
+        "max_passing_freq_mhz": 142.86,
+        "first_failing_freq_mhz": 166.67,
+        "period_sweep": [
+          {
+            "period_ns": 20.0,
+            "freq_mhz": 50.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 18.0,
+            "freq_mhz": 55.56,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 16.0,
+            "freq_mhz": 62.5,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 15.0,
+            "freq_mhz": 66.67,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 14.0,
+            "freq_mhz": 71.43,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 13.0,
+            "freq_mhz": 76.92,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 12.0,
+            "freq_mhz": 83.33,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 11.0,
+            "freq_mhz": 90.91,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 10.0,
+            "freq_mhz": 100.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 9.0,
+            "freq_mhz": 111.11,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 8.0,
+            "freq_mhz": 125.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 7.0,
+            "freq_mhz": 142.86,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 6.0,
+            "freq_mhz": 166.67,
+            "errors": 3,
+            "halted": false,
+            "pass": false
+          },
+          {
+            "period_ns": 5.0,
+            "freq_mhz": 200.0,
+            "errors": 4,
+            "halted": false,
+            "pass": false
+          }
+        ]
+      },
+      "nom_fast_1p32V_m40C": {
+        "arrival_probe_ns": {
+          "stage1_3913_ns": 2.39,
+          "stage7_3986_ns": 3.04,
+          "stage19_5386_ns": 4.28,
+          "stage22_5954_ns": 4.52,
+          "endpoint_7498_D_ns": 4.52,
+          "toggles_3913": 7,
+          "toggles_7498_d": 15
+        },
+        "max_passing_freq_mhz": 200.0,
+        "first_failing_freq_mhz": null,
+        "period_sweep": [
+          {
+            "period_ns": 20.0,
+            "freq_mhz": 50.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 18.0,
+            "freq_mhz": 55.56,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 16.0,
+            "freq_mhz": 62.5,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 15.0,
+            "freq_mhz": 66.67,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 14.0,
+            "freq_mhz": 71.43,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 13.0,
+            "freq_mhz": 76.92,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 12.0,
+            "freq_mhz": 83.33,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 11.0,
+            "freq_mhz": 90.91,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 10.0,
+            "freq_mhz": 100.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 9.0,
+            "freq_mhz": 111.11,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 8.0,
+            "freq_mhz": 125.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 7.0,
+            "freq_mhz": 142.86,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 6.0,
+            "freq_mhz": 166.67,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          },
+          {
+            "period_ns": 5.0,
+            "freq_mhz": 200.0,
+            "errors": 0,
+            "halted": true,
+            "pass": true
+          }
+        ]
+      }
+    }
+  }
+}

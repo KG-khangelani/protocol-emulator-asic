@@ -33,6 +33,40 @@ export interface MetalWires {
   rendered_segments: Record<string, [number, number, number, number][]>;
 }
 
+export interface IrHeatmapGrid {
+  nx: number;
+  ny: number;
+  die_w_um: number;
+  die_h_um: number;
+  max_mv: number;
+  cells_max_mv: number[][];
+}
+
+export interface PdnStripesOverlay {
+  VPWR_metal4: [number, number, number, number][];
+  VGND_metal4: [number, number, number, number][];
+  sram_bridges_vpwr: [number, number, number, number][];
+  sram_bridges_vgnd: [number, number, number, number][];
+}
+
+export interface CtsTreeOverlay {
+  root_xy: [number, number];
+  cts_buffer_count: number;
+  ff_sink_count: number;
+  max_buffer_depth: number;
+  edges: [number, number, number, number, number, number][];
+  nodes: [number, number, number, number][];
+}
+
+export interface CmpDensityGrid {
+  die_w_um: number;
+  die_h_um: number;
+  tile_um: number;
+  nx: number;
+  ny: number;
+  layers: Record<string, { max_pct: number; global_pct: number; grid: number[][] }>;
+}
+
 export interface DieData {
   label: string;
   shortLabel: string;
@@ -48,6 +82,10 @@ export interface DieData {
     fast_hold_all?: CritHop[];
   };
   metal_wires?: MetalWires;
+  ir_heatmap?: { VPWR: IrHeatmapGrid; VGND: IrHeatmapGrid; VPWR_surge?: IrHeatmapGrid };
+  pdn_stripes?: PdnStripesOverlay;
+  cts_tree?: CtsTreeOverlay;
+  cmp_density_grid?: CmpDensityGrid;
 }
 
 export interface PowerPoint {
@@ -247,6 +285,175 @@ export interface LowerLevelsData {
   sdf_timed_simulation: Record<string, SdfCornerResult>;
 }
 
+export interface PdnScenario {
+  corner: string;
+  supply_v: number;
+  freq_mhz: number;
+  toggle_activity: number;
+  odb: string;
+  VPWR: { worst_drop_mv: number; avg_drop_mv: number; total_power_mw: number };
+  VGND: { worst_drop_mv: number; avg_drop_mv: number; total_power_mw: number };
+  combined_worst_drop_mv: number;
+  combined_drop_pct: number;
+}
+
+export interface PdnSignoffData {
+  status: string;
+  final_odb_sha256: string;
+  e0047_official_2d_voltage_audit: Record<
+    string,
+    {
+      total_nodes: number;
+      all_die: { mean_mv: number; p99_mv: number; max_mv: number };
+      sram_terminals: { count: number; mean_mv: number; max_mv: number };
+      worst_node: { instance: string; x_um: number; y_um: number; drop_mv: number };
+    }
+  >;
+  final_odb_pdn_geometry: {
+    sram_supply_rectangles_total: number;
+    sram_supply_rectangles_covered: number;
+    sram_opposite_net_shorts: number;
+    custom_sram_bridges_found: { VPWR: number; VGND: number; total: number };
+    metal4_opposite_net_shorts: number;
+    metal4_min_vpwr_vgnd_clearance_um: number;
+    ablation_bridges_removed: number;
+  };
+  pdnsim_stress_scenarios: Record<string, PdnScenario>;
+  electromigration_dc_margin: {
+    worst_case_surge_power_mw: number;
+    worst_case_surge_current_ma: number;
+    metal4_stripe_width_um: number;
+    sram_parallel_vpwr_columns: number;
+    distributed_36col_density_ma_per_um: number;
+    ihp_m4_em_conservative_limit_ma_per_um: number;
+    distributed_36col_em_safety_factor: number;
+    nominal_50mhz_36col_em_safety_factor: number;
+  };
+}
+
+export interface CtsCornerSkew {
+  ff_sink_count: number;
+  ff_min_arrival_ps: number;
+  ff_median_arrival_ps: number;
+  ff_max_arrival_ps: number;
+  ff_total_skew_ps: number;
+  ff_max_clock_slew_ps: number;
+  sram_a_clk: { arr_ps: number; slew_ps: number } | null;
+  sram_minus_ff_median_ps: number | null;
+  arrival_histogram_ps: { lo_ps: number; hi_ps: number; count: number }[];
+}
+
+export interface CtsOcvSiData {
+  status: string;
+  cts_topology_summary: {
+    root_xy: [number, number];
+    cts_buffer_count: number;
+    cts_dummy_count: number;
+    ff_sink_count: number;
+    sram_sink_count: number;
+    max_buffer_depth: number;
+    total_clock_edges: number;
+  };
+  clock_skew_3corner: Record<string, CtsCornerSkew>;
+  ocv_derating_cliff: {
+    setup_50mhz_slow_max_passing_derate_pct: number;
+    setup_50mhz_slow_first_failing_derate_pct: number | null;
+    setup_50mhz_slow_zero_crossing_pct: number | null;
+    hold_fast_max_passing_derate_pct: number;
+    hold_fast_first_failing_derate_pct: number | null;
+    hold_fast_zero_crossing_pct: number | null;
+    setup_sweep: { derate_pct: number; wns_all_ns: number; wns_r2r_ns: number; pass: boolean }[];
+    hold_sweep: { derate_pct: number; wns_hold_all_ns: number; wns_hold_r2r_ns: number; pass: boolean }[];
+  };
+  signal_integrity: {
+    corner: string;
+    max_slew_limit_ns: number;
+    drv_violators_count: number;
+    top_15_worst_signal_slews: { slew_ns: number; pin: string }[];
+  };
+  antenna_signoff: {
+    pre_repair_pin_violations: number;
+    pre_repair_net_violations: number;
+    post_repair_pin_violations: number;
+    post_repair_net_violations: number;
+    diodes_inserted_stage46: number;
+    total_antenna_diodes_final_gds: number;
+    pre_repair_violators: {
+      ratio_pr: number;
+      partial_ratio: number;
+      required_limit: number;
+      net: string;
+      pin: string;
+      layer: string;
+    }[];
+  };
+}
+
+export interface CmpLayerSummary {
+  layer: string;
+  gds: string;
+  filler_shapes: number;
+  global_density_pct: number;
+  foundry_global_min_pct: number | null;
+  foundry_global_max_pct: number | null;
+  foundry_local800_min_pct: number | null;
+  foundry_local800_max_pct: number | null;
+  tile100_min_pct: number;
+  tile100_median_pct: number;
+  tile100_p95_pct: number;
+  tile100_max_pct: number;
+  west_active_zone_avg_pct: number;
+  east_spare_zone_avg_pct: number;
+  window800_min_pct: number | null;
+  window800_max_pct: number | null;
+  overfill_violation: boolean;
+}
+
+export interface FoundrySignoffData {
+  status: string;
+  cmp_2d_local_density: {
+    die_um: number[];
+    tile_um: number;
+    nx: number;
+    ny: number;
+    layers: CmpLayerSummary[];
+  };
+  klayout_full_drc_3chips: Record<
+    string,
+    {
+      gds_file: string;
+      gds_size_bytes: number;
+      returncode: number;
+      runtime_s: number;
+      rule_categories_checked?: number;
+      lyrdb_reports_parsed: number;
+      total_drc_violations: number;
+      clean_pass: boolean;
+    }
+  >;
+  adversarial_critpath_sdf: {
+    static_opensta_slow_endpoint_arrival_ns: number;
+    static_opensta_slow_fmax_mhz: number;
+    corners: Record<
+      string,
+      {
+        arrival_probe_ns: {
+          stage1_3913_ns?: number;
+          stage7_3986_ns?: number;
+          stage19_5386_ns?: number;
+          stage22_5954_ns?: number;
+          endpoint_7498_D_ns?: number;
+          toggles_3913?: number;
+          toggles_7498_d?: number;
+        };
+        max_passing_freq_mhz: number;
+        first_failing_freq_mhz: number | null;
+        period_sweep: { period_ns: number; freq_mhz: number; errors: number; halted: boolean; pass: boolean }[];
+      }
+    >;
+  };
+}
+
 export interface StudioData {
   presets: Preset[];
   dies: Record<string, DieData>;
@@ -254,6 +461,9 @@ export interface StudioData {
   z3_compiler: Z3CompilerData;
   formal_eqy?: FormalEqyData;
   lower_levels?: LowerLevelsData;
+  pdn_signoff?: PdnSignoffData;
+  cts_ocv_si?: CtsOcvSiData;
+  foundry_signoff?: FoundrySignoffData;
 }
 
 export interface PeerConfig {

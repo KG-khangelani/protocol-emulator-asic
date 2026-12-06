@@ -103,7 +103,7 @@ async function main() {
     await page.getByRole('button', { name: /SPACE \(0x29\)/ }).click();
     await page.getByText(/KEY SPACE \(0x29\)/).waitFor();
 
-    // 5. 130 nm CMOS5L Die X-Ray & Real Metal2-4 Routing tab
+    // 5. 130 nm CMOS5L Die X-Ray & Real Metal2-4 Routing + PDN/CTS/CMP Overlays tab
     await page.getByRole('tab', { name: /130 nm Die X-Ray/ }).click();
     await page.waitForTimeout(250);
     const dieOptCount = await page.locator('#die-variant-select option').count();
@@ -111,6 +111,16 @@ async function main() {
     await page.getByRole('button', { name: 'All Metal2–4 On' }).click();
     await page.waitForTimeout(200);
     await page.screenshot({ path: resolve(SHOTS_DIR, '03-react-die-metal2-4-dark.png') });
+
+    // Enable PDNSim 100% Surge IR-drop heatmap + 144 Custom Metal4 SRAM bridges + CTS Clock Tree
+    await page.getByLabel('Physical die heatmap overlay').selectOption('ir_surge');
+    await page.getByLabel(/CTS Clock Tree/).check();
+    await page.getByLabel(/144 Custom Metal4 SRAM Bridges/).check();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: resolve(SHOTS_DIR, '07-react-die-pdn-cts-overlay.png') });
+    await page.getByLabel('Physical die heatmap overlay').selectOption('none');
+    await page.getByLabel(/CTS Clock Tree/).uncheck();
+    await page.getByLabel(/144 Custom Metal4 SRAM Bridges/).uncheck();
 
     await page.click('#theme-toggle');
     await page.waitForTimeout(150);
@@ -137,6 +147,17 @@ async function main() {
     await page.waitForTimeout(150);
     await page.screenshot({ path: resolve(SHOTS_DIR, '06-react-lower-levels-dark.png'), fullPage: true });
 
+    // 7b. Brand-new Tab 5: Tape-Out Signoff (E0079 PDN/IR/EM, E0080 CTS/OCV/SI, E0081 CMP/DRC/Critpath SDF)
+    await page.getByRole('tab', { name: /Tape-Out Signoff/ }).click();
+    await page.waitForTimeout(250);
+    await page.getByText('1.499 mV').waitFor();
+    await page.getByText('186.1 ps').waitFor();
+    await page.getByText('104/104 SRAM Pins').waitFor();
+    await page.getByText('3/3 Chips · 0 err').waitFor();
+    await page.getByText('0 Overfill').waitFor();
+    await page.getByText(/7 → 0 Viol/).waitFor();
+    await page.screenshot({ path: resolve(SHOTS_DIR, '08-react-tapeout-signoff-dark.png'), fullPage: true });
+
     // 8. Round-trip "Open in Lab" from Z3 table back to Live Lab
     await page.getByRole('tab', { name: /PVT Fmax/ }).click();
     await page.getByRole('button', { name: 'Open in Lab' }).first().click();
@@ -146,7 +167,7 @@ async function main() {
 
     assert.deepEqual(errors, [], `Browser errors encountered:\n${errors.join('\n')}`);
     console.log(
-      `PASS_REACT19_STUDIO_PLAYWRIGHT_UI (${dieOptCount} routed dies w/ Metal2-4, ${z3Rows} Z3 programs, E0077 EQY + E0078 SDF/SPICE/GDSII verified, 0 console errors, 6 screenshots saved)`,
+      `PASS_REACT19_STUDIO_PLAYWRIGHT_UI (${dieOptCount} routed dies w/ Metal2-4 + PDN/CTS/CMP overlays, ${z3Rows} Z3 programs, E0077-E0081 verified, 0 console errors, 8 screenshots saved)`,
     );
   } finally {
     await browser.close();

@@ -231,12 +231,53 @@ def export_studio_data() -> dict[str, Any]:
         if wfile.exists():
             dies[k]["metal_wires"] = json.loads(wfile.read_text(encoding="utf-8"))
 
+    # Attach E0079 PDN/IR-drop heatmap + 144 SRAM bridges, E0080 CTS clock tree, & E0081 2D CMP density grid to v0.1.0
+    v010_d = dies.get("v0.1.0-submitted")
+    if v010_d is not None:
+        ir_nom = ROOT / "build/pdn_signoff/ir_heatmap_v010.json"
+        ir_surge = ROOT / "build/pdn_signoff/ir_heatmap_surge_v010.json"
+        if ir_nom.exists():
+            ir_bundle = json.loads(ir_nom.read_text(encoding="utf-8"))
+            if ir_surge.exists():
+                ir_bundle["VPWR_surge"] = json.loads(ir_surge.read_text(encoding="utf-8"))
+            v010_d["ir_heatmap"] = ir_bundle
+        pdn_s = ROOT / "build/pdn_signoff/pdn_stripes_v010.json"
+        if pdn_s.exists():
+            v010_d["pdn_stripes"] = json.loads(pdn_s.read_text(encoding="utf-8"))
+        cts_f = ROOT / "build/cts_ocv_si/cts_tree_v010.json"
+        if cts_f.exists():
+            raw_cts = json.loads(cts_f.read_text(encoding="utf-8"))
+            kind_idx = {"root": 0, "cts_buf": 1, "cts_dummy": 2, "ff_sink": 3, "sram_sink": 4}
+            v010_d["cts_tree"] = {
+                "root_xy": raw_cts["root_xy"],
+                "cts_buffer_count": raw_cts["cts_buffer_count"],
+                "ff_sink_count": raw_cts["ff_sink_count"],
+                "max_buffer_depth": raw_cts["max_buffer_depth"],
+                "edges": [
+                    [e["x0"], e["y0"], e["x1"], e["y1"], e["depth"], kind_idx.get(e["kind"], 3)]
+                    for e in raw_cts["edges"]
+                ],
+                "nodes": [
+                    [n["x"], n["y"], kind_idx.get(n["kind"], 3), round(n.get("slow_arr_ps", 0.0), 1)]
+                    for n in raw_cts["nodes"]
+                ],
+            }
+        cmp_f = ROOT / "build/foundry_signoff/cmp_density_grid_v010.json"
+        if cmp_f.exists():
+            v010_d["cmp_density_grid"] = json.loads(cmp_f.read_text(encoding="utf-8"))
+
     z3_path = ROOT / "evidence/E0076-z3-temporal-compiler/result.json"
     z3_data = json.loads(z3_path.read_text(encoding="utf-8")) if z3_path.exists() else None
     eqy_path = ROOT / "evidence/E0077-formal-rtl-to-routed-eqy/result.json"
     eqy_data = json.loads(eqy_path.read_text(encoding="utf-8")) if eqy_path.exists() else None
     low_path = ROOT / "evidence/E0078-gds-spice-spef-sdf-audit/result.json"
     low_data = json.loads(low_path.read_text(encoding="utf-8")) if low_path.exists() else None
+    pdn_path = ROOT / "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json"
+    pdn_data = json.loads(pdn_path.read_text(encoding="utf-8")) if pdn_path.exists() else None
+    cts_path = ROOT / "evidence/E0080-cts-ocv-si-antenna-signoff/result.json"
+    cts_data = json.loads(cts_path.read_text(encoding="utf-8")) if cts_path.exists() else None
+    fnd_path = ROOT / "evidence/E0081-cmp-density-critpath-sdf-drc/result.json"
+    fnd_data = json.loads(fnd_path.read_text(encoding="utf-8")) if fnd_path.exists() else None
 
     # Strip large stage arrays from routed_summaries to keep studio_data.json fast & compact
     compact_summaries = {}
@@ -248,13 +289,16 @@ def export_studio_data() -> dict[str, Any]:
         compact_summaries[k] = cs
 
     payload = {
-        "schema": "protocol-emulator-silicon-studio-v2",
+        "schema": "protocol-emulator-silicon-studio-v3",
         "presets": build_presets(),
         "routed_summaries": compact_summaries,
         "dies": dies,
         "z3_compiler": z3_data,
         "formal_eqy": eqy_data,
         "lower_levels": low_data,
+        "pdn_signoff": pdn_data,
+        "cts_ocv_si": cts_data,
+        "foundry_signoff": fnd_data,
     }
     out_path = ROOT / "web/studio/public/studio_data.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)

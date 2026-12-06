@@ -62,11 +62,39 @@ function getViewport(die: DieData, zoomActive: boolean, w: number, h: number) {
   return { vx0, vx1, vy0, vy1, scale, ox, oy };
 }
 
+function thermalRgba(t: number, alpha: number): string {
+  const c = Math.max(0, Math.min(1, t));
+  let r = 0, g = 0, b = 0;
+  if (c < 0.33) {
+    const u = c / 0.33;
+    r = Math.round(14 + u * 22);
+    g = Math.round(116 + u * 72);
+    b = Math.round(180 - u * 40);
+  } else if (c < 0.66) {
+    const u = (c - 0.33) / 0.33;
+    r = Math.round(36 + u * 209);
+    g = Math.round(188 - u * 30);
+    b = Math.round(140 - u * 116);
+  } else {
+    const u = (c - 0.66) / 0.34;
+    r = Math.round(245 - u * 25);
+    g = Math.round(158 - u * 120);
+    b = Math.round(24 + u * 14);
+  }
+  return `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+}
+
+type HeatmapMode = 'none' | 'ir_vpwr' | 'ir_vgnd' | 'ir_surge' | 'cmp';
+
 export function DieXRay({ data, themeKey }: Props) {
   const [variantKey, setVariantKey] = useState<string>('v0.1.0-submitted');
   const [zoomActive, setZoomActive] = useState(false);
   const [showCritSetup, setShowCritSetup] = useState(true);
   const [showCritHold, setShowCritHold] = useState(false);
+  const [showCtsTree, setShowCtsTree] = useState(false);
+  const [showSramBridges, setShowSramBridges] = useState(false);
+  const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>('none');
+  const [cmpLayer, setCmpLayer] = useState<string>('Metal4');
   const [enabledCats, setEnabledCats] = useState<Set<string>>(() => new Set(Object.keys(CAT_LABELS)));
   const [enabledMetals, setEnabledMetals] = useState<Set<string>>(() => new Set(['Metal4']));
   const [hoverText, setHoverText] = useState('Hover die for (µm, µm)');
@@ -162,10 +190,107 @@ export function DieXRay({ data, themeKey }: Props) {
       ctx.globalAlpha = 1.0;
     }
 
+    // 2D Physical Heatmap Underlay (OpenROAD PDNSim IR Drop OR KLayout 2D Local CMP Metal Density)
+    if (heatmapMode !== 'none') {
+      if (heatmapMode === 'cmp' && die.cmp_density_grid?.layers[cmpLayer]) {
+        const cg = die.cmp_density_grid;
+        const lay = cg.layers[cmpLayer];
+        const maxV = Math.max(lay.max_pct, 1.0);
+        for (let iy = 0; iy < cg.ny; iy++) {
+          const wy0 = iy * cg.tile_um;
+          const wy1 = Math.min(cg.die_h_um, wy0 + cg.tile_um);
+          for (let ix = 0; ix < cg.nx; ix++) {
+            const wx0 = ix * cg.tile_um;
+            const wx1 = Math.min(cg.die_w_um, wx0 + cg.tile_um);
+            const val = lay.grid[iy]?.[ix] ?? 0;
+            const t = val / maxV;
+            ctx.fillStyle = thermalRgba(t, 0.14 + 0.44 * t);
+            ctx.fillRect(sx(wx0), sy(wy1), (wx1 - wx0) * vp.scale, (wy1 - wy0) * vp.scale);
+          }
+        }
+      } else if (die.ir_heatmap) {
+        const grid =
+          heatmapMode === 'ir_vpwr'
+            ? die.ir_heatmap.VPWR
+            : heatmapMode === 'ir_vgnd'
+              ? die.ir_heatmap.VGND
+              : die.ir_heatmap.VPWR_surge ?? die.ir_heatmap.VPWR;
+        if (grid) {
+          const cwUm = grid.die_w_um / grid.nx;
+          const chUm = grid.die_h_um / grid.ny;
+          const maxMv = Math.max(grid.max_mv, 0.001);
+          for (let iy = 0; iy < grid.ny; iy++) {
+            const wy0 = iy * chUm;
+            const wy1 = (iy + 1) * chUm;
+            for (let ix = 0; ix < grid.nx; ix++) {
+              const mv = grid.cells_max_mv[iy]?.[ix] ?? 0;
+              if (mv <= 0) continue;
+              const t = mv / maxMv;
+              ctx.fillStyle = thermalRgba(t, 0.16 + 0.56 * t);
+              ctx.fillRect(sx(ix * cwUm), sy(wy1), cwUm * vp.scale + 0.5, chUm * vp.scale + 0.5);
+            }
+          }
+        }
+      }
+    }
+
     // Perimeter I/O pins
     ctx.fillStyle = cssVar('--accent');
     for (const pin of die.pins) {
       ctx.fillRect(sx(pin.x) - 2.5, sy(pin.y) - 2.5, 5, 5);
+    }
+
+    // 144 Custom Metal4 SRAM Collar Bridges + Metal4 PDN Stripes (E0079 Final ODB Audit)
+    if (showSramBridges && die.pdn_stripes) {
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#06b6d4';
+      for (const [x0, y0, x1, y1] of die.pdn_stripes.VPWR_metal4) {
+        ctx.fillRect(sx(x0), sy(y1), Math.max(1.2, (x1 - x0) * vp.scale), Math.max(1.2, (y1 - y0) * vp.scale));
+      }
+      ctx.fillStyle = '#f59e0b';
+      for (const [x0, y0, x1, y1] of die.pdn_stripes.VGND_metal4) {
+        ctx.fillRect(sx(x0), sy(y1), Math.max(1.2, (x1 - x0) * vp.scale), Math.max(1.2, (y1 - y0) * vp.scale));
+      }
+      ctx.globalAlpha = 0.96;
+      ctx.fillStyle = '#06b6d4';
+      for (const [x0, y0, x1, y1] of die.pdn_stripes.sram_bridges_vpwr) {
+        ctx.fillRect(sx(x0), sy(y1), Math.max(2.0, (x1 - x0) * vp.scale), Math.max(2.0, (y1 - y0) * vp.scale));
+      }
+      ctx.fillStyle = '#f59e0b';
+      for (const [x0, y0, x1, y1] of die.pdn_stripes.sram_bridges_vgnd) {
+        ctx.fillRect(sx(x0), sy(y1), Math.max(2.0, (x1 - x0) * vp.scale), Math.max(2.0, (y1 - y0) * vp.scale));
+      }
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Physical CTS Clock-Tree Graph (Root -> 76 Active Buffers -> 353 FF + 1 SRAM Sinks · E0080)
+    if (showCtsTree && die.cts_tree) {
+      const cts = die.cts_tree;
+      for (const [x0, y0, x1, y1, depth, kindIdx] of cts.edges) {
+        ctx.strokeStyle = kindIdx === 4 ? '#a855f7' : kindIdx === 1 ? '#f59e0b' : 'rgba(14,165,233,0.58)';
+        ctx.lineWidth = kindIdx === 1 ? Math.max(1.1, 2.2 - depth * 0.2) : kindIdx === 4 ? 2.2 : 0.85;
+        ctx.beginPath();
+        ctx.moveTo(sx(x0), sy(y0));
+        ctx.lineTo(sx(x1), sy(y1));
+        ctx.stroke();
+      }
+      for (const [nx, ny, kindIdx, arrPs] of cts.nodes) {
+        if (kindIdx === 0) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(sx(nx), sy(ny), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (kindIdx === 1) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(sx(nx) - 2.3, sy(ny) - 2.3, 4.6, 4.6);
+        } else if (kindIdx === 3 || kindIdx === 4) {
+          const t = arrPs > 0 ? Math.max(0, Math.min(1, (arrPs - 818) / (1004 - 818))) : 0.5;
+          ctx.fillStyle = kindIdx === 4 ? '#a855f7' : thermalRgba(t, 0.95);
+          ctx.beginPath();
+          ctx.arc(sx(nx), sy(ny), kindIdx === 4 ? 5.0 : 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
     // Critical path overlay
@@ -200,7 +325,7 @@ export function DieXRay({ data, themeKey }: Props) {
     if (showCritSetup) drawPath(die.critical_path_coords.slow_setup_r2r, cssVar('--crit'), critProgress);
     if (showCritHold) drawPath(die.critical_path_coords.fast_hold_all, cssVar('--clock'), 1.0);
     ctx.restore();
-  }, [die, zoomActive, enabledCats, enabledMetals, showCritSetup, showCritHold, critProgress]);
+  }, [die, zoomActive, enabledCats, enabledMetals, showCritSetup, showCritHold, showCtsTree, showSramBridges, heatmapMode, cmpLayer, critProgress]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(drawDie);
@@ -255,7 +380,28 @@ export function DieXRay({ data, themeKey }: Props) {
     if (ux >= 0 && ux <= die.die_um.x1 && uy >= 0 && uy <= die.die_um.y1) {
       const m = die.sram_macro;
       const inSram = m && ux >= m.x && ux <= m.x + m.w && uy >= m.y && uy <= m.y + m.h;
-      setHoverText(`(${ux.toFixed(1)} µm, ${uy.toFixed(1)} µm)${inSram ? ' · RM_IHPSG13_1P_256x32 SRAM' : ''}`);
+      let extra = inSram ? ' · RM_IHPSG13_1P_256x32 SRAM' : '';
+      if (heatmapMode === 'cmp' && die.cmp_density_grid?.layers[cmpLayer]) {
+        const cg = die.cmp_density_grid;
+        const ix = Math.min(cg.nx - 1, Math.max(0, Math.floor(ux / cg.tile_um)));
+        const iy = Math.min(cg.ny - 1, Math.max(0, Math.floor(uy / cg.tile_um)));
+        const pct = cg.layers[cmpLayer].grid[iy]?.[ix];
+        if (pct !== undefined) extra += ` · ${cmpLayer} CMP ${pct.toFixed(1)}%`;
+      } else if (heatmapMode !== 'none' && die.ir_heatmap) {
+        const g =
+          heatmapMode === 'ir_vpwr'
+            ? die.ir_heatmap.VPWR
+            : heatmapMode === 'ir_vgnd'
+              ? die.ir_heatmap.VGND
+              : die.ir_heatmap.VPWR_surge ?? die.ir_heatmap.VPWR;
+        if (g) {
+          const ix = Math.min(g.nx - 1, Math.max(0, Math.floor((ux / g.die_w_um) * g.nx)));
+          const iy = Math.min(g.ny - 1, Math.max(0, Math.floor((uy / g.die_h_um) * g.ny)));
+          const mv = g.cells_max_mv[iy]?.[ix];
+          if (mv !== undefined) extra += ` · IR ${mv.toFixed(3)} mV`;
+        }
+      }
+      setHoverText(`(${ux.toFixed(1)} µm, ${uy.toFixed(1)} µm)${extra}`);
     }
   };
 
@@ -317,6 +463,59 @@ export function DieXRay({ data, themeKey }: Props) {
             </span>
           </div>
           <canvas ref={canvasRef} className="die-canvas" onMouseMove={handleMouseMove} />
+
+          {/* Physical Signoff Overlays: PDNSim IR Heatmap, 144 SRAM Bridges, CTS Clock Tree, KLayout 2D CMP */}
+          {(die?.ir_heatmap || die?.cts_tree || die?.cmp_density_grid) && (
+            <div className="card-body" style={{ borderTop: '1px solid var(--border)', padding: '10px 13px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7, flexWrap: 'wrap', gap: 8 }}>
+                <span style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  Physical Tape-Out Overlays (E0079 PDN/IR · E0080 CTS Tree · E0081 Local CMP)
+                </span>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <select
+                    aria-label="Physical die heatmap overlay"
+                    value={heatmapMode}
+                    onChange={(e) => setHeatmapMode(e.target.value as HeatmapMode)}
+                    style={{ fontSize: 11.5, padding: '3px 7px' }}
+                  >
+                    <option value="none">Heatmap: Off</option>
+                    {die.ir_heatmap && <option value="ir_vpwr">PDNSim VPWR IR Drop (0.238 mV nom)</option>}
+                    {die.ir_heatmap && <option value="ir_vgnd">PDNSim VGND Bounce (0.188 mV nom)</option>}
+                    {die.ir_heatmap?.VPWR_surge && <option value="ir_surge">PDNSim 100% Surge IR (0.838 mV)</option>}
+                    {die.cmp_density_grid && <option value="cmp">KLayout 2D Local CMP Density (100 µm)</option>}
+                  </select>
+                  {heatmapMode === 'cmp' && die.cmp_density_grid && (
+                    <select
+                      aria-label="CMP density layer"
+                      value={cmpLayer}
+                      onChange={(e) => setCmpLayer(e.target.value)}
+                      style={{ fontSize: 11.5, padding: '3px 7px' }}
+                    >
+                      {Object.keys(die.cmp_density_grid.layers)
+                        .filter((l) => l !== 'TopMetal1')
+                        .map((l) => (
+                          <option key={l} value={l}>
+                            {l} ({die.cmp_density_grid!.layers[l].global_pct.toFixed(1)}% glob · max {die.cmp_density_grid!.layers[l].max_pct.toFixed(1)}%)
+                          </option>
+                        ))}
+                    </select>
+                  )}
+                  {die.cts_tree && (
+                    <label className="layer-item" style={{ margin: 0 }}>
+                      <input type="checkbox" checked={showCtsTree} onChange={(e) => setShowCtsTree(e.target.checked)} />
+                      CTS Clock Tree ({die.cts_tree.cts_buffer_count} buf → {die.cts_tree.ff_sink_count + 1} sinks)
+                    </label>
+                  )}
+                  {die.pdn_stripes && (
+                    <label className="layer-item" style={{ margin: 0 }}>
+                      <input type="checkbox" checked={showSramBridges} onChange={(e) => setShowSramBridges(e.target.checked)} />
+                      144 Custom Metal4 SRAM Bridges
+                    </label>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Real Routed Metal2-Metal4 DEF Wire Toggles */}
           {die?.metal_wires && (

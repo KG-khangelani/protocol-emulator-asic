@@ -1,0 +1,235 @@
+{
+  "status": "PASS_E0079_PDN_IR_AND_EM_SIGNOFF",
+  "final_odb_sha256": "77bb30a71ccc0ea6c0fc2f32fa4f724ea702b03266a0f53fddc71a09beb413e1",
+  "e0047_official_2d_voltage_audit": {
+    "VPWR": {
+      "total_nodes": 92923,
+      "all_die": {
+        "count": 92923,
+        "mean_mv": 0.0279,
+        "p95_mv": 0.19,
+        "p99_mv": 0.204,
+        "max_mv": 0.238
+      },
+      "active_stdcells": {
+        "count": 4600,
+        "mean_mv": 0.1538,
+        "p95_mv": 0.206,
+        "p99_mv": 0.214,
+        "max_mv": 0.238
+      },
+      "sram_terminals": {
+        "count": 81,
+        "mean_mv": 0.1708,
+        "p95_mv": 0.213,
+        "p99_mv": 0.214,
+        "max_mv": 0.214
+      },
+      "worst_node": {
+        "instance": "FILLER_130_535",
+        "terminal": "VDD",
+        "layer": "Metal1",
+        "x_um": 261.37,
+        "y_um": 498.36,
+        "drop_mv": 0.238
+      },
+      "worst_sram_node": {
+        "instance": "store.program_memory_7",
+        "terminal": "VDD",
+        "layer": "Metal1",
+        "x_um": 217.75,
+        "y_um": 438.38,
+        "drop_mv": 0.214
+      }
+    },
+    "VGND": {
+      "total_nodes": 92922,
+      "all_die": {
+        "count": 92922,
+        "mean_mv": 0.0248,
+        "p95_mv": 0.14,
+        "p99_mv": 0.154,
+        "max_mv": 0.188
+      },
+      "active_stdcells": {
+        "count": 4600,
+        "mean_mv": 0.1173,
+        "p95_mv": 0.156,
+        "p99_mv": 0.167,
+        "max_mv": 0.188
+      },
+      "sram_terminals": {
+        "count": 80,
+        "mean_mv": 0.1132,
+        "p95_mv": 0.153,
+        "p99_mv": 0.154,
+        "max_mv": 0.154
+      },
+      "worst_node": {
+        "instance": "FILLER_132_377",
+        "terminal": "VSS",
+        "layer": "Metal1",
+        "x_um": 184.32,
+        "y_um": 502.74,
+        "drop_mv": 0.188
+      },
+      "worst_sram_node": {
+        "instance": "store.program_memory_12",
+        "terminal": "VSS",
+        "layer": "Metal1",
+        "x_um": 239.36,
+        "y_um": 442.16,
+        "drop_mv": 0.154
+      }
+    }
+  },
+  "final_odb_pdn_geometry": {
+    "sram_box_um": [
+      20.16,
+      302.4,
+      436.8,
+      421.18
+    ],
+    "sram_supply_rectangles_total": 104,
+    "sram_supply_rectangles_covered": 104,
+    "sram_opposite_net_shorts": 0,
+    "custom_sram_bridges_found": {
+      "VPWR": 72,
+      "VGND": 72,
+      "total": 144
+    },
+    "metal4_stripe_counts": {
+      "VPWR": 172,
+      "VGND": 172
+    },
+    "metal4_opposite_net_shorts": 0,
+    "metal4_min_vpwr_vgnd_clearance_um": 0.3,
+    "pdn_via_counts_full_die": {
+      "VPWR": {
+        "VIA": 15531
+      },
+      "VGND": {
+        "VIA": 15828
+      }
+    },
+    "pdn_via_counts_sram_collar": {
+      "VPWR": {},
+      "VGND": {}
+    },
+    "ablation_bridges_removed": 108
+  },
+  "pdnsim_stress_scenarios": {
+    "typ_50mhz_nominal": {
+      "supply_v": 1.2,
+      "period_ns": 20.0,
+      "freq_mhz": 50.0,
+      "toggle_activity": 0.2,
+      "VPWR": {
+        "total_power_mw": 2.71,
+        "avg_drop_mv": 0.0511,
+        "worst_drop_mv": 0.39,
+        "drop_pct": 0.03
+      },
+      "VGND": {
+        "total_power_mw": 2.71,
+        "avg_drop_mv": 0.0424,
+        "worst_drop_mv": 0.316,
+        "drop_pct": 0.03
+      },
+      "combined_worst_drop_mv": 0.706,
+      "combined_drop_pct": 0.0588
+    },
+    "slow_50mhz_nominal": {
+      "supply_v": 1.08,
+      "period_ns": 20.0,
+      "freq_mhz": 50.0,
+      "toggle_activity": 0.2,
+      "VPWR": {
+        "total_power_mw": 2.14,
+        "avg_drop_mv": 0.045,
+        "worst_drop_mv": 0.344,
+        "drop_pct": 0.03
+      },
+      "VGND": {
+        "total_power_mw": 2.14,
+        "avg_drop_mv": 0.0373,
+        "worst_drop_mv": 0.279,
+        "drop_pct": 0.03
+      },
+      "combined_worst_drop_mv": 0.623,
+      "combined_drop_pct": 0.0577
+    },
+    "slow_69p42mhz_fmax": {
+      "supply_v": 1.08,
+      "period_ns": 14.405,
+      "freq_mhz": 69.42,
+      "toggle_activity": 0.2,
+      "VPWR": {
+        "total_power_mw": 2.96,
+        "avg_drop_mv": 0.0625,
+        "worst_drop_mv": 0.478,
+        "drop_pct": 0.04
+      },
+      "VGND": {
+        "total_power_mw": 2.96,
+        "avg_drop_mv": 0.0518,
+        "worst_drop_mv": 0.387,
+        "drop_pct": 0.04
+      },
+      "combined_worst_drop_mv": 0.865,
+      "combined_drop_pct": 0.0801
+    },
+    "adversarial_100pct_toggle_slow_50mhz": {
+      "supply_v": 1.08,
+      "period_ns": 20.0,
+      "freq_mhz": 50.0,
+      "toggle_activity": 1.0,
+      "VPWR": {
+        "total_power_mw": 4.89,
+        "avg_drop_mv": 0.111,
+        "worst_drop_mv": 0.838,
+        "drop_pct": 0.08
+      },
+      "VGND": {
+        "total_power_mw": 4.89,
+        "avg_drop_mv": 0.091,
+        "worst_drop_mv": 0.661,
+        "drop_pct": 0.06
+      },
+      "combined_worst_drop_mv": 1.499,
+      "combined_drop_pct": 0.1388
+    },
+    "ablation_75pct_sram_bridges_severed_surge": {
+      "supply_v": 1.08,
+      "period_ns": 20.0,
+      "freq_mhz": 50.0,
+      "toggle_activity": 1.0,
+      "VPWR": {
+        "total_power_mw": 4.89,
+        "avg_drop_mv": 0.122,
+        "worst_drop_mv": 1.0,
+        "drop_pct": 0.09
+      },
+      "VGND": {
+        "total_power_mw": 4.89,
+        "avg_drop_mv": 0.102,
+        "worst_drop_mv": 0.869,
+        "drop_pct": 0.08
+      },
+      "combined_worst_drop_mv": 1.869,
+      "combined_drop_pct": 0.1731
+    }
+  },
+  "electromigration_dc_margin": {
+    "worst_case_surge_power_mw": 4.89,
+    "worst_case_surge_current_ma": 4.5278,
+    "metal4_stripe_width_um": 2.1,
+    "sram_parallel_vpwr_columns": 36,
+    "conservative_single_stripe_density_ma_per_um": 2.1561,
+    "distributed_36col_density_ma_per_um": 0.05989,
+    "ihp_m4_em_conservative_limit_ma_per_um": 1.0,
+    "distributed_36col_em_safety_factor": 16.7,
+    "nominal_50mhz_36col_em_safety_factor": 33.5,
+    "lumped_single_stripe_bound_ma_per_um": 2.1561
+  }
+}

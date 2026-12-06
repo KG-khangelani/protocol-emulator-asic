@@ -4,9 +4,10 @@ import { DieXRay } from './DieXRay';
 import { LiveLab } from './LiveLab';
 import { LowerLevelsView } from './LowerLevelsView';
 import { PhysicsView } from './PhysicsView';
+import { SignoffView } from './SignoffView';
 import type { StudioData } from './types';
 
-type TabKey = 'lab' | 'die' | 'physics' | 'lower';
+type TabKey = 'lab' | 'die' | 'physics' | 'lower' | 'signoff';
 
 const THEME_STORAGE_KEY = 'protocol-atlas-theme';
 
@@ -81,7 +82,7 @@ export function StudioApp() {
             aria-selected={tab === 'lab'}
             onClick={() => switchTab('lab')}
           >
-            Live Silicon Lab
+            Live Lab
           </button>
           <button
             type="button"
@@ -90,7 +91,7 @@ export function StudioApp() {
             aria-selected={tab === 'die'}
             onClick={() => switchTab('die')}
           >
-            130 nm Die X-Ray &amp; Metal2–4
+            130 nm Die X-Ray
           </button>
           <button
             type="button"
@@ -99,7 +100,7 @@ export function StudioApp() {
             aria-selected={tab === 'physics'}
             onClick={() => switchTab('physics')}
           >
-            PVT Fmax, Power &amp; Z3 Bounds
+            PVT Fmax &amp; Z3
           </button>
           <button
             type="button"
@@ -108,7 +109,16 @@ export function StudioApp() {
             aria-selected={tab === 'lower'}
             onClick={() => switchTab('lower')}
           >
-            Lower Levels (EQY · SDF · GDSII)
+            Lower Levels (EQY · SDF)
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${tab === 'signoff' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={tab === 'signoff'}
+            onClick={() => switchTab('signoff')}
+          >
+            Tape-Out Signoff (PDN · CTS · OCV)
           </button>
         </nav>
 
@@ -142,13 +152,14 @@ export function StudioApp() {
           <PhysicsView data={data} themeKey={theme} onOpenPresetInLab={handleOpenPresetInLab} />
         )}
         {data && tab === 'lower' && <LowerLevelsView data={data} />}
+        {data && tab === 'signoff' && <SignoffView data={data} themeKey={theme} />}
 
         <footer className="honest-footer">
           <span>
             <strong>Qualification Boundary:</strong> Live simulator cross-verified 0-mismatch against production RTL (
             <code>src/*.v</code>) and <code>v0.1.0</code> submitted netlist (E0073). Formal EQY proves RTL↔routed-netlist
-            equivalence (blackbox SRAM boundary, E0077). OpenSTA <code>Fmax</code>/power (E0074) and SDF cell-IOPATH timed
-            sim (E0078) are post-route signoff models — not measured fabricated silicon.
+            equivalence (blackbox SRAM, E0077). OpenSTA <code>Fmax</code>/OCV (E0074/E0080), PDNSim static IR/EM (E0079),
+            KLayout DRC/CMP (E0081), and SDF IOPATH timed sim (E0078/E0081) are post-route signoff models — not measured fabricated silicon.
           </span>
           <span>
             Fabricated silicon: <strong>NOT EVALUATED</strong> · Production lock (<code>v0.1.0</code>):{' '}
