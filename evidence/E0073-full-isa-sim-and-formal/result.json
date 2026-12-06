@@ -1,0 +1,102 @@
+{
+  "differential": {
+    "icarus": {
+      "digest_sha256": "17641d70b1fe66711c4c83dab589e3688e2f5b996a42c3c79498a09d5eb8ced5",
+      "elapsed_seconds": 5.5305,
+      "fuzzed_edges": 26397,
+      "fuzzed_programs": 120,
+      "kind": "rtl",
+      "mismatches": 0,
+      "real_protocol_edges": 3656,
+      "real_protocol_programs": 5,
+      "simulator": "icarus",
+      "total_compared_edges": 30053
+    },
+    "icarus_netlist": {
+      "digest_sha256": "cb05e17a9814235ee6299e31b839ef7e4a01ca57d5797698f59652a075e99d88",
+      "elapsed_seconds": 5.2287,
+      "fuzzed_edges": 5431,
+      "fuzzed_programs": 20,
+      "kind": "submitted_netlist",
+      "mismatches": 0,
+      "real_protocol_edges": 3656,
+      "real_protocol_programs": 5,
+      "simulator": "icarus",
+      "total_compared_edges": 9087
+    },
+    "verilator": {
+      "digest_sha256": "17641d70b1fe66711c4c83dab589e3688e2f5b996a42c3c79498a09d5eb8ced5",
+      "elapsed_seconds": 17.8649,
+      "fuzzed_edges": 26397,
+      "fuzzed_programs": 120,
+      "kind": "rtl",
+      "mismatches": 0,
+      "real_protocol_edges": 3656,
+      "real_protocol_programs": 5,
+      "simulator": "verilator",
+      "total_compared_edges": 30053
+    }
+  },
+  "finished_utc": "2026-12-06T16:53:55.065235+00:00",
+  "formal": {
+    "cover": {
+      "command": [
+        "sby",
+        "-f",
+        "-d",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/cover",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/theorems.sby",
+        "cover"
+      ],
+      "elapsed_seconds": 1.822,
+      "log_sha256": "f3e5e0438aad733334ffc768937ef6d9f41551dee140eb1a03c5f28e2ca4cafc",
+      "returncode": 0,
+      "started_utc": "2026-12-06T16:53:22.803829+00:00",
+      "status": "PASS"
+    },
+    "mutant_falsification": {
+      "command": [
+        "sby",
+        "-f",
+        "-d",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/mutant",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/mutant.sby"
+      ],
+      "elapsed_seconds": 1.5714,
+      "log_sha256": "d01162bf46d47f5b604ff976065dc2349e603ca23cad0cd544dcc0a096265065",
+      "returncode": 2,
+      "started_utc": "2026-12-06T16:53:24.636908+00:00",
+      "status": "PASS_EXPECTED_FAIL"
+    },
+    "prove": {
+      "command": [
+        "sby",
+        "-f",
+        "-d",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/prove",
+        "/workspace/build/full-isa-sim-formal-20261206T185320/formal/theorems.sby",
+        "prove"
+      ],
+      "elapsed_seconds": 1.9232,
+      "log_sha256": "1b1e9b92dd1f59e0d0c86b262c0cdc7fd6930536888d1512db7d13f792261c32",
+      "returncode": 0,
+      "started_utc": "2026-12-06T16:53:20.876648+00:00",
+      "status": "PASS"
+    },
+    "theorems": [
+      "T1: WAIT_PIN(timeout=0, on_timeout=skip) outside LOOP preserves all shift & phase registers (k-induction PASS)",
+      "T2: LOOP(count=0, end=L) outside LOOP jumps to pc+1+body in 1 cycle & preserves shift/phase (k-induction PASS)",
+      "T3: WAIT_PIN(on_timeout=label) clears loop/shift/phase & preserves GPIO (Abort-Coupling Obstruction, k-induction PASS)"
+    ]
+  },
+  "od128_sim_sha256": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+  "production_profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+  "runtime": {
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.16 (main, Sep 19 2026, 01:05:51) [GCC 12.2.0]"
+  },
+  "schema": "protocol-emulator-full-isa-sim-formal-v1",
+  "source_commit": "c4e58a49ff78cd96207f32a9998249b8f4335943",
+  "started_utc": "2026-12-06T16:53:20.838315+00:00",
+  "status": "PASS_FULL_ISA_SIM_DIFF_AND_FORMAL"
+}

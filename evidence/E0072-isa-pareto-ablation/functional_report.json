@@ -1,0 +1,65 @@
+{
+  "council_non_abort_waitpin": {
+    "cases_passed": 6,
+    "results": {
+      "abort_sck_high_and_reselect": {
+        "fresh_miso": 195,
+        "fresh_rx": 94,
+        "miso_release_clocks": 5,
+        "miso_release_ns": 100
+      },
+      "full_duplex_00_ff": {
+        "miso": 0,
+        "rx_result": 255
+      },
+      "full_duplex_3c_a5": {
+        "miso": 60,
+        "rx_result": 165
+      },
+      "full_duplex_96_69": {
+        "miso": 150,
+        "rx_result": 105
+      },
+      "full_duplex_a5_3c": {
+        "miso": 165,
+        "rx_result": 60
+      },
+      "selected_clock_stall_watchdog": {
+        "status": "HALTED_RELEASED_STALL_MARKER"
+      }
+    },
+    "words": 88
+  },
+  "finished_utc": "2026-12-06T16:59:15.239787+00:00",
+  "minimal_complete_7op": {
+    "cases_passed": 7,
+    "results": {
+      "i2c_write_read_7op_words": 97,
+      "legacy_burst_faults": "FAULTED_AS_EXPECTED",
+      "legacy_step_faults": "FAULTED_AS_EXPECTED",
+      "manchester_rx_7op_fast_p19pct": {
+        "half": 21,
+        "rx_byte": 165,
+        "words": 73
+      },
+      "manchester_rx_7op_nom": {
+        "half": 25,
+        "rx_byte": 60,
+        "words": 73
+      },
+      "ps2_rx_7op": {
+        "rx_byte": 90,
+        "words": 25
+      },
+      "uart_tx_7op": {
+        "decoded": [
+          165,
+          60
+        ],
+        "words": 16
+      }
+    }
+  },
+  "schema": "protocol-emulator-pareto-functional-v1",
+  "status": "PASS_PARETO_FUNCTIONAL_VERIFICATION"
+}

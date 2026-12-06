@@ -7,7 +7,7 @@ export const wordHex = (word: number) => `0x${word.toString(16).padStart(8, '0')
 export function decodeWord(word: number): Instruction {
   if (!Number.isSafeInteger(word) || word < 0 || word > 0xffffffff) return { kind: 'INVALID', reason: 'Not an unsigned 32-bit word' };
   const opcode = word >>> 30;
-  if (opcode === 0 && (word & 0x3f000000) === 0) return { kind: 'SET', mask: (word >>> 16) & 255, value: (word >>> 8) & 255, oe: word & 255 };
+  if (opcode === 0 && (word & 0x3f000000) === 0) return { kind: 'SET', mask: (word >>> 16) & 255, oe: (word >>> 8) & 255, value: word & 255 };
   if (opcode === 1 && (word & 0x3fff0000) === 0) return { kind: 'WAIT', count: word & 0xffff };
   if (word === 0x80000000) return { kind: 'HALT' };
   return { kind: 'INVALID', reason: opcode === 3 ? 'Opcode outside this reference subset' : 'Reserved bits or unsupported extension' };

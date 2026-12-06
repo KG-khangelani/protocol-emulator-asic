@@ -38,7 +38,7 @@ test('masked SET preserves every unselected value and direction bit', () => {
   for (let mask = 0; mask < 256; mask++) {
     const value = mask ^ 0xa5, oe = mask ^ 0x5a;
     const before = { ...resetState(), gpio: 0x3c, oe: 0xc3 };
-    const after = nextState(before, [mask * 65536 + value * 256 + oe]);
+    const after = nextState(before, [mask * 65536 + oe * 256 + value]);
     for (let bit = 0; bit < 8; bit++) {
       assert.equal((after.gpio >> bit) & 1, ((mask & (1 << bit) ? value : before.gpio) >> bit) & 1);
       assert.equal((after.oe >> bit) & 1, ((mask & (1 << bit) ? oe : before.oe) >> bit) & 1);
@@ -73,7 +73,7 @@ test('128 retained-seed programs agree with the separately decoded Python oracle
     for (let index = 0; index < 6; index++) {
       if (random() & 1) {
         const mask = random() & 255, value = random() & 255, oe = random() & 255;
-        words.push(mask * 65536 + value * 256 + oe); decoded.push({ opcode: 'SET', mask, value, oe });
+        words.push(mask * 65536 + oe * 256 + value); decoded.push({ opcode: 'SET', mask, value, oe });
       } else {
         const count = random() & 3;
         words.push(0x40000000 + count); decoded.push({ opcode: 'WAIT', count });
@@ -93,4 +93,33 @@ test('128 retained-seed programs agree with the separately decoded Python oracle
   assert.equal(result.status, 0, `Independent Python oracle unavailable/failed: ${result.error?.message ?? result.stderr}`);
   const actual = JSON.parse(result.stdout);
   fixtures.forEach((fixture, index) => assert.deepEqual(actual[index], fixture.expected, `Retained seed 0xa71a5206, program ${index}`));
+});
+
+test('asymmetric SET words from authoritative assembler match decodeWord and nextState', () => {
+  const python = process.env.ATLAS_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+  const script = [
+    'import json, sys',
+    'sys.path.insert(0, ".")',
+    'from tools.assembler import assemble',
+    'src = """.target od128-sram-v1\\nSET mask=0x01 value=0x00 oe=0x01\\nSET mask=0x01 value=0x01 oe=0x00\\nSET mask=0xaa value=0x0f oe=0xf0\\nHALT\\n"""',
+    'img = assemble(src)',
+    'print(json.dumps([int(w, 16) for w in img["words"]]))',
+  ].join('\n');
+  const result = spawnSync(python, ['-B', '-c', script], {
+    cwd: fileURLToPath(new URL('../', import.meta.url)),
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `Assembler check failed: ${result.error?.message ?? result.stderr}`);
+  const words = JSON.parse(result.stdout);
+  // SET encodes (mask << 16) | (oe << 8) | value per m1_engine.v and D9/ISA spec.
+  assert.deepEqual(decodeWord(words[0]), { kind: 'SET', mask: 0x01, oe: 0x01, value: 0x00 });
+  assert.deepEqual(decodeWord(words[1]), { kind: 'SET', mask: 0x01, oe: 0x00, value: 0x01 });
+  assert.deepEqual(decodeWord(words[2]), { kind: 'SET', mask: 0xaa, oe: 0xf0, value: 0x0f });
+  let machine = resetState();
+  machine = nextState(machine, words);
+  assert.deepEqual({ gpio: machine.gpio, oe: machine.oe }, { gpio: 0x00, oe: 0x01 });
+  machine = nextState(machine, words);
+  assert.deepEqual({ gpio: machine.gpio, oe: machine.oe }, { gpio: 0x01, oe: 0x00 });
+  machine = nextState(machine, words);
+  assert.deepEqual({ gpio: machine.gpio, oe: machine.oe }, { gpio: 0x0b, oe: 0xa0 });
 });

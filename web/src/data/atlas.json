@@ -729,7 +729,7 @@
     },
     {
       "id": "H3",
-      "status": "Open. E0049 disabled timed UART burst on a full-top copy, saved 2.261% nominal cell-plus-macro area and broke published bytecode. Manual UART cost 17/18 words. No complete Pareto or minimum result"
+      "status": "Falsified at 7 ops in nominal CMOS5L mapping (E0072): removing SHIFT_BURST + SHIFT_STEP saves 13.47% logic / 6.40% total / 16 FFs while preserving all 10/10 protocol families within 128 words (verified in Icarus); v0.1.0 stays frozen to preserve 0x22 bytecode and routed closure"
     },
     {
       "id": "H4",

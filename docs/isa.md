@@ -12,7 +12,9 @@ Each instruction is 32 bits, stored as four little-endian bytes. PC is eight
 bits, but loaded instructions occupy addresses 0..127 and execution must
 remain below the committed length. Invalid fetch or instruction sequencing
 enters FAULT. There are no general arithmetic registers, stack, interrupts or
-unconditional jump instruction. A WAIT_PIN timeout can branch to an absolute
+dedicated unconditional jump opcode (outside an active loop, `LOOP count=0
+end=label` jumps forward to `end` in one cycle without clearing active shift
+state). A WAIT_PIN timeout can branch to an absolute
 word address, including backward addresses; such programs need a separate
 termination argument.
 

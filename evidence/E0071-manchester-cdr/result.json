@@ -1,0 +1,2825 @@
+{
+  "backends": {
+    "icarus": {
+      "case_count": 24,
+      "elapsed_seconds": 7.0459,
+      "groups": 3,
+      "junit_sha256": "77e93dd04e859281e87f25df2f1a56ce320561f1271de141b900cfb15a529356",
+      "kind": "rtl",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-00",
+          "runtime_edges": 511,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "c4bc2087f29bf74575cf0a8867a759b16ad4c283e2773f7878116a04254c435e",
+          "tx0": 0,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-3c",
+          "runtime_edges": 511,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "470c11abafbcf3d2d0a4998ba82bc9814d03c9d3a2dad863848ab7c5fd38c7ea",
+          "tx0": 60,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-a5",
+          "runtime_edges": 512,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "87d476824c855a5fba7db25f6ec75eb2c69b5543f38ef26643828fa5a4522099",
+          "tx0": 165,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-ff",
+          "runtime_edges": 512,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "401f66232b321e40004ea34f2ffc58b72b222049b10b5a3ff50b8c007ef742e1",
+          "tx0": 255,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 21,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-fast-p19pct",
+          "runtime_edges": 438,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "a1e04295d30f4aafeb73ce4ee90c9e09519fa332ff0c2d7f806a58964e4499a9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 29,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-slow-m14pct",
+          "runtime_edges": 589,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "54409268b011c91d1bca0439ca3a873b353bad90365e833f12eeee9ef0643565"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit3",
+          "runtime_edges": 326,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "b36c9aefc816def28687abee8a1aec2bf28b0ee809408906ccc01d24aca631c3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit7",
+          "runtime_edges": 525,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6d7987b8faf7b20ef38ca9ec96aafdd56a0b66a96b9e10a31908f8f949490829"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 36,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-excessive-slow-drift",
+          "runtime_edges": 140,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "22319eb4b8fef5cb75a131501e7ea23ef7516cd5dc5097f8b40ab62a02b663c8"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 297
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 297,
+          "name": "manchester-rx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-missing-sfd",
+          "runtime_edges": 129,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "5cdbb705d57ef3ec3e1be655b93a322f2e4d4ae28492d2ebfa02fe93c839b802"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 0,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-00",
+          "runtime_edges": 513,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6b483566eddeee3d44ad64fd33c045e3e9051de92e9a183904b360650e070c30"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-3c",
+          "runtime_edges": 513,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "16da43c64b5b0041b485ed704eb38fb221dc712078be18bae48fb733e6e961f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-5a",
+          "runtime_edges": 513,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ad83861b4d89a98497cbe146129c718401f4c91b287f322ec8a32681c6634d0c"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-a5",
+          "runtime_edges": 514,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ef4ea3a333177670c9f2f352c54c9dcbe7fd62bad3053015e9a3da46244a4f35"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 255,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-ff",
+          "runtime_edges": 514,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "0e234fc0eb96e3761156e9861cda5ca8cbd0ec3d974d6afbef45292e2b6ce4f9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-00",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "97fa3ae96066ca33384713b94f7c0b5fc64cae297bc8d646e9acfaaba313e283",
+          "tx0": 0
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 90,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-5a",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "b0081bdb8602e92222869da44be31f7dc89de371e880ee1c3c19679f63e851a7",
+          "tx0": 90
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 129,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-81",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "8c46ae6227be99202ad1b80c417077d155b73a9aa980ef531f47f9e500868553",
+          "tx0": 129
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-a5",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "52dda61fc537fed4ecf15e8c6dc48e73ed3ed79163e911b355c9df42b2aa5639",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "8e2e696051310f235bd524f80fb33bd240336872b8db90d0ee2cf6d42f7271b8",
+          "errors": [
+            {
+              "bit": 0,
+              "edge": 113,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 1,
+              "edge": 163,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 2,
+              "edge": 213,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 263,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 288,
+              "kind": "non_uniform_second_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 4,
+              "edge": 313,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 5,
+              "edge": 363,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 6,
+              "edge": 413,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 7,
+              "edge": 463,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "clocks": 23,
+              "expected": 25,
+              "kind": "short_epilogue_idle"
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "asymmetric_half_bit_skew",
+          "loader_steps": 770,
+          "name": "manchester-tx-asymmetric-skew-fault",
+          "runtime_edges": 540,
+          "suite": "manchester_tx",
+          "trace_sha256": "4bb6f8e317ca720916a49ce8e58c8a414cc4bc370069c81b4e125b4c493d9275",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "bit": 2,
+              "edge": 238,
+              "kind": "manchester_coding_violation",
+              "level": 1
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "external_pad_contention",
+          "loader_steps": 770,
+          "name": "manchester-tx-contention-fault",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "trace_sha256": "90e426c36cd5bcdd12db3e679bef9083bc6f66385315bcf5dd23a3100a72c05e",
+          "tx0": 165
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 255,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-ff",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "c9495375400d72f4e349d6f478540b7e6a6a3570b6daa3db2f012c40bd629c58",
+          "tx0": 255
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 425
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 425,
+          "name": "manchester-tx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_tx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        }
+      ],
+      "simulator": "icarus"
+    },
+    "icarus_netlist": {
+      "case_count": 24,
+      "elapsed_seconds": 11.4536,
+      "groups": 3,
+      "junit_sha256": "c6c1b655057b312c9f946274b180892d74ce6c13e070697365317e74c8d05334",
+      "kind": "submitted_netlist",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-00",
+          "runtime_edges": 511,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "c4bc2087f29bf74575cf0a8867a759b16ad4c283e2773f7878116a04254c435e",
+          "tx0": 0,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-3c",
+          "runtime_edges": 511,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "470c11abafbcf3d2d0a4998ba82bc9814d03c9d3a2dad863848ab7c5fd38c7ea",
+          "tx0": 60,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-a5",
+          "runtime_edges": 512,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "87d476824c855a5fba7db25f6ec75eb2c69b5543f38ef26643828fa5a4522099",
+          "tx0": 165,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-ff",
+          "runtime_edges": 512,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "401f66232b321e40004ea34f2ffc58b72b222049b10b5a3ff50b8c007ef742e1",
+          "tx0": 255,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 21,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-fast-p19pct",
+          "runtime_edges": 438,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "a1e04295d30f4aafeb73ce4ee90c9e09519fa332ff0c2d7f806a58964e4499a9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 29,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-slow-m14pct",
+          "runtime_edges": 589,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "54409268b011c91d1bca0439ca3a873b353bad90365e833f12eeee9ef0643565"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit3",
+          "runtime_edges": 326,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "b36c9aefc816def28687abee8a1aec2bf28b0ee809408906ccc01d24aca631c3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit7",
+          "runtime_edges": 525,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6d7987b8faf7b20ef38ca9ec96aafdd56a0b66a96b9e10a31908f8f949490829"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 36,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-excessive-slow-drift",
+          "runtime_edges": 140,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "22319eb4b8fef5cb75a131501e7ea23ef7516cd5dc5097f8b40ab62a02b663c8"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 297
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 297,
+          "name": "manchester-rx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-missing-sfd",
+          "runtime_edges": 129,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "5cdbb705d57ef3ec3e1be655b93a322f2e4d4ae28492d2ebfa02fe93c839b802"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 0,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-00",
+          "runtime_edges": 513,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6b483566eddeee3d44ad64fd33c045e3e9051de92e9a183904b360650e070c30"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-3c",
+          "runtime_edges": 513,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "16da43c64b5b0041b485ed704eb38fb221dc712078be18bae48fb733e6e961f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-5a",
+          "runtime_edges": 513,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ad83861b4d89a98497cbe146129c718401f4c91b287f322ec8a32681c6634d0c"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-a5",
+          "runtime_edges": 514,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ef4ea3a333177670c9f2f352c54c9dcbe7fd62bad3053015e9a3da46244a4f35"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 255,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-ff",
+          "runtime_edges": 514,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "0e234fc0eb96e3761156e9861cda5ca8cbd0ec3d974d6afbef45292e2b6ce4f9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-00",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "97fa3ae96066ca33384713b94f7c0b5fc64cae297bc8d646e9acfaaba313e283",
+          "tx0": 0
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 90,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-5a",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "b0081bdb8602e92222869da44be31f7dc89de371e880ee1c3c19679f63e851a7",
+          "tx0": 90
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 129,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-81",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "8c46ae6227be99202ad1b80c417077d155b73a9aa980ef531f47f9e500868553",
+          "tx0": 129
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-a5",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "52dda61fc537fed4ecf15e8c6dc48e73ed3ed79163e911b355c9df42b2aa5639",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "8e2e696051310f235bd524f80fb33bd240336872b8db90d0ee2cf6d42f7271b8",
+          "errors": [
+            {
+              "bit": 0,
+              "edge": 113,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 1,
+              "edge": 163,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 2,
+              "edge": 213,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 263,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 288,
+              "kind": "non_uniform_second_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 4,
+              "edge": 313,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 5,
+              "edge": 363,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 6,
+              "edge": 413,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 7,
+              "edge": 463,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "clocks": 23,
+              "expected": 25,
+              "kind": "short_epilogue_idle"
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "asymmetric_half_bit_skew",
+          "loader_steps": 770,
+          "name": "manchester-tx-asymmetric-skew-fault",
+          "runtime_edges": 540,
+          "suite": "manchester_tx",
+          "trace_sha256": "4bb6f8e317ca720916a49ce8e58c8a414cc4bc370069c81b4e125b4c493d9275",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "bit": 2,
+              "edge": 238,
+              "kind": "manchester_coding_violation",
+              "level": 1
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "external_pad_contention",
+          "loader_steps": 770,
+          "name": "manchester-tx-contention-fault",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "trace_sha256": "90e426c36cd5bcdd12db3e679bef9083bc6f66385315bcf5dd23a3100a72c05e",
+          "tx0": 165
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 255,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-ff",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "c9495375400d72f4e349d6f478540b7e6a6a3570b6daa3db2f012c40bd629c58",
+          "tx0": 255
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 425
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 425,
+          "name": "manchester-tx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_tx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        }
+      ],
+      "simulator": "icarus"
+    },
+    "verilator": {
+      "case_count": 24,
+      "elapsed_seconds": 39.482,
+      "groups": 3,
+      "junit_sha256": "3c6e2a671198099a508849e4b721eb976d6043cd97780f5601784d3bb4642d54",
+      "kind": "rtl",
+      "records": [
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-00",
+          "runtime_edges": 511,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "c4bc2087f29bf74575cf0a8867a759b16ad4c283e2773f7878116a04254c435e",
+          "tx0": 0,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-3c",
+          "runtime_edges": 511,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "470c11abafbcf3d2d0a4998ba82bc9814d03c9d3a2dad863848ab7c5fd38c7ea",
+          "tx0": 60,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-a5",
+          "runtime_edges": 512,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "87d476824c855a5fba7db25f6ec75eb2c69b5543f38ef26643828fa5a4522099",
+          "tx0": 165,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expected_acceptance": true,
+          "frame_err": false,
+          "frame_ok": true,
+          "loader_steps": 1318,
+          "name": "manchester-loopback-ff",
+          "runtime_edges": 512,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_loopback",
+          "trace_sha256": "401f66232b321e40004ea34f2ffc58b72b222049b10b5a3ff50b8c007ef742e1",
+          "tx0": 255,
+          "tx_halt_edge": 539
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 21,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-fast-p19pct",
+          "runtime_edges": 438,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "a1e04295d30f4aafeb73ce4ee90c9e09519fa332ff0c2d7f806a58964e4499a9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 29,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-cdr-slow-m14pct",
+          "runtime_edges": 589,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "54409268b011c91d1bca0439ca3a873b353bad90365e833f12eeee9ef0643565"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit3",
+          "runtime_edges": 326,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "b36c9aefc816def28687abee8a1aec2bf28b0ee809408906ccc01d24aca631c3"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-coding-violation-bit7",
+          "runtime_edges": 525,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6d7987b8faf7b20ef38ca9ec96aafdd56a0b66a96b9e10a31908f8f949490829"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 36,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-excessive-slow-drift",
+          "runtime_edges": 140,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "22319eb4b8fef5cb75a131501e7ea23ef7516cd5dc5097f8b40ab62a02b663c8"
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 297
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 297,
+          "name": "manchester-rx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": false,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": true,
+          "frame_ok": false,
+          "half_clocks": 25,
+          "host_accepted": false,
+          "loader_steps": 548,
+          "name": "manchester-rx-missing-sfd",
+          "runtime_edges": 129,
+          "rx_byte": 0,
+          "rx_valid": 0,
+          "suite": "manchester_rx",
+          "trace_sha256": "5cdbb705d57ef3ec3e1be655b93a322f2e4d4ae28492d2ebfa02fe93c839b802"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 0,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-00",
+          "runtime_edges": 513,
+          "rx_byte": 0,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "6b483566eddeee3d44ad64fd33c045e3e9051de92e9a183904b360650e070c30"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 60,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-3c",
+          "runtime_edges": 513,
+          "rx_byte": 60,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "16da43c64b5b0041b485ed704eb38fb221dc712078be18bae48fb733e6e961f4"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 90,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-5a",
+          "runtime_edges": 513,
+          "rx_byte": 90,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ad83861b4d89a98497cbe146129c718401f4c91b287f322ec8a32681c6634d0c"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 165,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-a5",
+          "runtime_edges": 514,
+          "rx_byte": 165,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "ef4ea3a333177670c9f2f352c54c9dcbe7fd62bad3053015e9a3da46244a4f35"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "errors": [],
+          "expect_ok": true,
+          "expected_acceptance": true,
+          "expected_byte": 255,
+          "frame_err": false,
+          "frame_ok": true,
+          "half_clocks": 25,
+          "host_accepted": true,
+          "loader_steps": 548,
+          "name": "manchester-rx-nom-ff",
+          "runtime_edges": 514,
+          "rx_byte": 255,
+          "rx_valid": 1,
+          "suite": "manchester_rx",
+          "trace_sha256": "0e234fc0eb96e3761156e9861cda5ca8cbd0ec3d974d6afbef45292e2b6ce4f9"
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 0,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-00",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "97fa3ae96066ca33384713b94f7c0b5fc64cae297bc8d646e9acfaaba313e283",
+          "tx0": 0
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 90,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-5a",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "b0081bdb8602e92222869da44be31f7dc89de371e880ee1c3c19679f63e851a7",
+          "tx0": 90
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 129,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-81",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "8c46ae6227be99202ad1b80c417077d155b73a9aa980ef531f47f9e500868553",
+          "tx0": 129
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 165,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-a5",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "52dda61fc537fed4ecf15e8c6dc48e73ed3ed79163e911b355c9df42b2aa5639",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "8e2e696051310f235bd524f80fb33bd240336872b8db90d0ee2cf6d42f7271b8",
+          "errors": [
+            {
+              "bit": 0,
+              "edge": 113,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 1,
+              "edge": 163,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 2,
+              "edge": 213,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 263,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 3,
+              "edge": 288,
+              "kind": "non_uniform_second_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 4,
+              "edge": 313,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 5,
+              "edge": 363,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "bit": 6,
+              "edge": 413,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "bit": 7,
+              "edge": 463,
+              "kind": "non_uniform_first_half",
+              "samples": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "clocks": 23,
+              "expected": 25,
+              "kind": "short_epilogue_idle"
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "asymmetric_half_bit_skew",
+          "loader_steps": 770,
+          "name": "manchester-tx-asymmetric-skew-fault",
+          "runtime_edges": 540,
+          "suite": "manchester_tx",
+          "trace_sha256": "4bb6f8e317ca720916a49ce8e58c8a414cc4bc370069c81b4e125b4c493d9275",
+          "tx0": 165
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "bit": 2,
+              "edge": 238,
+              "kind": "manchester_coding_violation",
+              "level": 1
+            }
+          ],
+          "expected_acceptance": false,
+          "fault": "external_pad_contention",
+          "loader_steps": 770,
+          "name": "manchester-tx-contention-fault",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "trace_sha256": "90e426c36cd5bcdd12db3e679bef9083bc6f66385315bcf5dd23a3100a72c05e",
+          "tx0": 165
+        },
+        {
+          "accepted": true,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "decoded_byte": 255,
+          "errors": [],
+          "expected_acceptance": true,
+          "half_bit_widths": [
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              25,
+              25
+            ]
+          ],
+          "halt_edge": 539,
+          "loader_steps": 770,
+          "name": "manchester-tx-ff",
+          "runtime_edges": 542,
+          "suite": "manchester_tx",
+          "sync_widths": [
+            25,
+            50,
+            25
+          ],
+          "trace_sha256": "c9495375400d72f4e349d6f478540b7e6a6a3570b6daa3db2f012c40bd629c58",
+          "tx0": 255
+        },
+        {
+          "accepted": false,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "errors": [
+            {
+              "kind": "readback_mismatch",
+              "step": 425
+            }
+          ],
+          "expected_acceptance": false,
+          "loader_steps": 425,
+          "name": "manchester-tx-loader-corrupt-readback",
+          "rejected_before_commit": true,
+          "runtime_edges": 0,
+          "suite": "manchester_tx",
+          "trace_sha256": "6c45288a5e9d1444ab024fac905b02495e73426d74e22544bbf867e5f4811680"
+        }
+      ],
+      "simulator": "verilator"
+    }
+  },
+  "build": {
+    "programs": {
+      "manchester_rx": {
+        "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+        "bytes": 260,
+        "halt_edge": null,
+        "schedule_status": "INPUT_DEPENDENT",
+        "source_sha256": "42473f7a838b3931077bda1eaacb941851e102d710e85fc1efae163d4ccdf018",
+        "words": 65
+      },
+      "manchester_tx": {
+        "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+        "bytes": 368,
+        "halt_edge": null,
+        "schedule_status": "INPUT_DEPENDENT",
+        "source_sha256": "9cad7203bdc09d205bbfde6c69dabb3e861248939ea654222dab4aa6b8cc7b1f",
+        "words": 92
+      }
+    },
+    "schema": "protocol-emulator-manchester-build-v1"
+  },
+  "cross_backend_trace_match": [
+    "icarus",
+    "verilator",
+    "icarus_netlist"
+  ],
+  "doctor": {
+    "command": [
+      "/usr/local/bin/python3",
+      "tools/doctor.py"
+    ],
+    "elapsed_seconds": 1.3229,
+    "log_sha256": "ecedccecb0a899c3d20476d2127f15204fcf65c4ca1f3a528e58cb92722b903c",
+    "returncode": 0,
+    "started_utc": "2026-12-06T12:49:49.222841+00:00",
+    "status": "PASS_COMMAND"
+  },
+  "finished_utc": "2026-12-06T12:50:49.718714+00:00",
+  "oracle_tests": {
+    "command": [
+      "/usr/local/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "test",
+      "-p",
+      "test_manchester_oracles.py"
+    ],
+    "elapsed_seconds": 0.4234,
+    "log_sha256": "fd3429f6a39b0337f73fcc2e93bc92cfa556334244053e19baf5f74b054988a4",
+    "returncode": 0,
+    "started_utc": "2026-12-06T12:49:50.560352+00:00",
+    "status": "PASS_COMMAND"
+  },
+  "production": {
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    }
+  },
+  "runtime": {
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.16 (main, Sep 19 2026, 01:05:51) [GCC 12.2.0]"
+  },
+  "schema": "protocol-emulator-manchester-verification-v1",
+  "scope": "Firmware-only G.E. Thomas Manchester TX, per-bit CDR RX, and TX->RX loopback on unchanged v0.1.0 (od128-sram-v1) RTL/netlist; zero RTL or physical-lock edits; no fabricated-silicon or 10BASE-T Ethernet claim.",
+  "source_commit": "c4e58a49ff78cd96207f32a9998249b8f4335943",
+  "started_utc": "2026-12-06T12:49:48.551612+00:00",
+  "status": "PASS_MANCHESTER_RTL_AND_SUBMITTED_NETLIST",
+  "submitted_netlist": {
+    "archive": "evidence/E0047-g4-submission-candidate/ci-43543626249/14094673928.zip",
+    "member": "tt_submission/tt_um_khangelani_protocol_emulator.v",
+    "sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e"
+  }
+}
