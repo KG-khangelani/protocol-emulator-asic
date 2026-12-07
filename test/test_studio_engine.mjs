@@ -7,13 +7,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assemble, Od128Chip, HALTED, FAULTED } from '../web/src/studio/od128_engine.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const PYTHON = resolve(ROOT, '.venv/Scripts/python.exe');
+const VENV_PYTHON = resolve(ROOT, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python');
+const PYTHON = process.env.ATLAS_PYTHON ?? (existsSync(VENV_PYTHON) ? VENV_PYTHON : (process.platform === 'win32' ? 'python' : 'python3'));
 
 const REAL_PROGRAMS = [
   'programs/od128-sram-v1/uart_tx.asm',
