@@ -4,11 +4,11 @@
   "stage": "Stage A",
   "wave": 1,
   "status": "PASS",
-  "completed_at_utc": "2026-12-07T17:50:02Z",
-  "git_commit": "7a55c8db3836d6f4967a3d57272600243666d200",
+  "completed_at_utc": "2026-12-07T19:41:28Z",
+  "git_commit": "78689236a493311ec19c4b5c85fcfb83316df0b0",
   "decision_path": "docs/decisions/0087-g7-v1-capability-inventory.md",
   "evidence_result_path": "evidence/E0084-v1-capability-inventory/result.json",
-  "evidence_result_sha256": "81ee9ac091f25430a9eb244e685a5329e1238ed43eab56d9c1768488838563f1",
+  "evidence_result_sha256": "43db92fd08f712b97604fa65863f2b87cdd678b63899a58465d82969727c36b9",
   "evidence_status": "PASS_G7_V1_CAPABILITY_INVENTORY",
   "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
   "owned_artifacts": [
@@ -18,7 +18,7 @@
     },
     {
       "path": "docs/research/v1-capability-inventory.json",
-      "sha256": "d7e32ef75080e9288731e1a6230b15e635009a6f16d35bd5e68bfa39c9027ee2"
+      "sha256": "1c4ec23f500ca0bf6bf022dc1f295455ee1acd98b4db551dc1193c93b3a6d117"
     },
     {
       "path": "docs/research/v1-capability-inventory.md",
@@ -26,11 +26,11 @@
     },
     {
       "path": "evidence/E0084-v1-capability-inventory/README.md",
-      "sha256": "30571eb48df3c4d97ce164951b783132c1ebb41d2e55cd1bb63cdaf0d93e0e30"
+      "sha256": "793a94b2d2450bd6f76783be1169578ac01b985fd81b2aee59528ffce03e0de2"
     },
     {
       "path": "evidence/E0084-v1-capability-inventory/result.json",
-      "sha256": "81ee9ac091f25430a9eb244e685a5329e1238ed43eab56d9c1768488838563f1"
+      "sha256": "43db92fd08f712b97604fa65863f2b87cdd678b63899a58465d82969727c36b9"
     },
     {
       "path": "test/test_v1_inventory.py",
@@ -38,7 +38,7 @@
     },
     {
       "path": "tools/audit_v1_inventory.py",
-      "sha256": "251e3d9ac794a3ac356c7e6fe91d72009adfb3742f3cec009f118a2a946c7bcc"
+      "sha256": "5f297e4aa8287699309b1a7aae0484c6353332d0e857cd50f93c4eaecb9b62cb"
     }
   ],
   "summary": "Froze v1-capability-inventory-v1 (21 workloads: 12 v1.0.0 families, 2 E0070 event profiles, 6 unsupported, 1 inconclusive; 27 re-assembled binaries <=126w, 0 RTL delta), verified v0.1.0/v0.1.1/v1.0.0 tags, 20/20 locked inputs, and 42 E0045-E0083 manifests with 8/8 positive+negative tests passing; FABRICATED_SILICON/flight/radiation/field/G6 recorded NOT_EVALUATED.",

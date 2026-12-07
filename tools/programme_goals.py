@@ -507,7 +507,7 @@ def write_handoff_receipt(
     }
     hpath = root / norm_rel(goal["handoff_path"])
     hpath.parent.mkdir(parents=True, exist_ok=True)
-    hpath.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    hpath.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     check = verify_handoff(goal, graph, root)
     if not check["valid"]:

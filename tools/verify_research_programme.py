@@ -266,18 +266,26 @@ def verify_programme_graph_and_handoffs(
     }
 
 
-def verify_report_structure(report_path: Path) -> dict[str, Any]:
+def verify_report_structure(report_path: Path, root: Path | None = None) -> dict[str, Any]:
     """Validate docs/reports/programmability-research-v0.2-report.md sections and required honest boundaries."""
     errors: list[str] = []
+    try:
+        rel_display = (
+            report_path.resolve().relative_to(root.resolve()).as_posix()
+            if root is not None
+            else report_path.as_posix()
+        )
+    except ValueError:
+        rel_display = report_path.as_posix()
     if not report_path.is_file():
         return {
             "ok": False,
-            "path": str(report_path),
+            "path": rel_display,
             "sha256": None,
             "line_count": 0,
             "missing_headings": [name for name, _ in REQUIRED_REPORT_HEADING_PATTERNS],
             "missing_markers": list(REQUIRED_REPORT_MARKERS),
-            "errors": [f"Missing research report: {report_path}"],
+            "errors": [f"Missing research report: {rel_display}"],
         }
 
     text = report_path.read_text(encoding="utf-8")
@@ -318,7 +326,7 @@ def verify_report_structure(report_path: Path) -> dict[str, Any]:
 
     return {
         "ok": len(errors) == 0,
-        "path": report_path.as_posix(),
+        "path": rel_display,
         "sha256": sha256_file(report_path),
         "line_count": len(text.splitlines()),
         "headings_verified": len(REQUIRED_REPORT_HEADING_PATTERNS) - len(missing_headings),
@@ -558,7 +566,7 @@ def verify_research_programme(
     if verbose:
         print(f"  [{'PASS' if gh['ok'] else 'FAIL'}] {'programme_graph_and_handoffs':32s} (protected={gh['protected_path_count']}, G7-G10 DONE={gh['all_upstream_done']})")
 
-    rep = verify_report_structure(root / DEFAULT_REPORT_REL)
+    rep = verify_report_structure(root / DEFAULT_REPORT_REL, root=root)
     errors.extend(rep["errors"])
     if verbose:
         print(f"  [{'PASS' if rep['ok'] else 'FAIL'}] {'report_structure_and_boundaries':32s} ({rep['headings_verified']}/{rep['headings_total']} sections, {rep['markers_verified']}/{rep['markers_total']} markers)")
@@ -660,6 +668,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Require docs/programme/handoffs/G11-status.json to already be DONE",
     )
     parser.add_argument("--json", action="store_true", help="Emit full JSON summary to stdout")
+    parser.add_argument("--output", type=Path, help="Write JSON verification report to this path")
     args = parser.parse_args(argv)
 
     if args.write_evidence and args.skip_v1_release:
@@ -685,6 +694,10 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
+
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     if args.json:
         print(json.dumps(result, indent=2))

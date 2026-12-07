@@ -4,11 +4,11 @@
   "stage": "Comparative + Sail Spec",
   "wave": 1,
   "status": "PASS",
-  "completed_at_utc": "2026-12-07T17:49:54Z",
-  "git_commit": "7a55c8db3836d6f4967a3d57272600243666d200",
+  "completed_at_utc": "2026-12-07T19:41:28Z",
+  "git_commit": "78689236a493311ec19c4b5c85fcfb83316df0b0",
   "decision_path": "docs/decisions/0089-g9-comparative-programmable-io.md",
   "evidence_result_path": "evidence/E0086-comparative-programmable-io/result.json",
-  "evidence_result_sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04",
+  "evidence_result_sha256": "86363c0d9c094312209faecf726768d9c3b099bc33710b340b3ceb8d7cfe46e2",
   "evidence_status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
   "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
   "owned_artifacts": [
@@ -30,11 +30,11 @@
     },
     {
       "path": "evidence/E0086-comparative-programmable-io/README.md",
-      "sha256": "7f4a091cdc2bbab0abbc14b6d4f32850ac68e4c0a605f59f1d3513486c347ef6"
+      "sha256": "63cb3ceda9bef820d10724f65444ec8643521c2c9e55e6e5561fbf2ed5599126"
     },
     {
       "path": "evidence/E0086-comparative-programmable-io/result.json",
-      "sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04"
+      "sha256": "86363c0d9c094312209faecf726768d9c3b099bc33710b340b3ceb8d7cfe46e2"
     },
     {
       "path": "test/test_isa_spec_conformance.py",
@@ -42,7 +42,7 @@
     },
     {
       "path": "tools/check_isa_spec_conformance.py",
-      "sha256": "874d54f456f166e2db394fe64e9db638fd461f17329e08c23b46753edbb42456"
+      "sha256": "095b96807a235afc3bcf179d635efdaf7e816ef7f7a2df19898ae70d2b8ddf4b"
     }
   ],
   "summary": "G9 complete: 6-source comparative lock, 4-axis PIO/FlexIO/Sail study citing E0055, Sail-style 9-opcode ISA spec, 18/18 encoding and 196-edge Py<->JS conformance (0 mismatches, E0086), 7/7 pytest including negative controls.",

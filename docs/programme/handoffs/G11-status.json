@@ -4,11 +4,11 @@
   "stage": "Stage D",
   "wave": 3,
   "status": "PASS",
-  "completed_at_utc": "2026-12-07T18:19:45Z",
-  "git_commit": "b2be5e3fd610be507a12245791497d06abc81e6c",
+  "completed_at_utc": "2026-12-07T19:42:41Z",
+  "git_commit": "78689236a493311ec19c4b5c85fcfb83316df0b0",
   "decision_path": "docs/decisions/0091-g11-programmability-research-report.md",
   "evidence_result_path": "evidence/E0088-programmability-research-report/result.json",
-  "evidence_result_sha256": "312977a471fddd8440d8c57a9f62ff0c79e7f4044737e90fd8713d4062e66cad",
+  "evidence_result_sha256": "b524d753ba934ef7f5ec542a92e6b454eb0ac3610768235e98737bc02834becc",
   "evidence_status": "PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT",
   "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
   "owned_artifacts": [
@@ -22,11 +22,11 @@
     },
     {
       "path": "evidence/E0088-programmability-research-report/README.md",
-      "sha256": "69e8a1917c0ca209a16b74a1a8274b4d5af656442216bd26c02199b49a51894e"
+      "sha256": "aefc2a608d3af2da52fe60d31d33f034691c1ee16e4f24967cac6a5dabea4ed0"
     },
     {
       "path": "evidence/E0088-programmability-research-report/result.json",
-      "sha256": "312977a471fddd8440d8c57a9f62ff0c79e7f4044737e90fd8713d4062e66cad"
+      "sha256": "b524d753ba934ef7f5ec542a92e6b454eb0ac3610768235e98737bc02834becc"
     },
     {
       "path": "test/test_research_programme.py",
@@ -34,7 +34,7 @@
     },
     {
       "path": "tools/verify_research_programme.py",
-      "sha256": "0bedc109cbf2c17e127f89ebf5b9127d4c707be9da7c7c5f446f06efc15ea121"
+      "sha256": "0808305321b37dbd098a3606dcc1a5432e32f9d3545276495659aa3f34d480d8"
     }
   ],
   "summary": "G11 complete: published v0.2 programmability research report (R1-R5 matrix, 25-workload taxonomy/provenance synthesis, dedicated Negative Results & SAAO/CASPER collaboration gate), one-command tools/verify_research_programme.py (E0088 PASS, 53 upstream pytest + 10/10 G11 pytest incl. tamper controls, 0 upstream drift), D91, and conflict-free Wave 3 shared-index rollup with PASS_V1_RELEASE_READINESS_AUDIT and Atlas data:check parity.",

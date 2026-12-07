@@ -642,7 +642,7 @@ def write_evidence(report: dict[str, Any], root: Path = ROOT, out_dir: Path = DE
     full_report["inputs_sha256"] = input_hashes
 
     result_path = out_dir / "result.json"
-    result_path.write_text(json.dumps(full_report, indent=2) + "\n", encoding="utf-8")
+    result_path.write_text(json.dumps(full_report, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     s = full_report["summary"]
     vec_rows = "\n".join(
@@ -694,7 +694,7 @@ Generated deterministically via `.venv\\Scripts\\python.exe tools\\check_isa_spe
 
 This evidence establishes bit-exact specification conformance across the declarative ISA spec, assembler, Python simulator, and JavaScript Studio engine (which are linked to frozen `0x22` RTL and post-route netlists via `E0073` and `E0077`). External PIO, FlexIO, Sail, SHOC, SEXTA, and CASPER references remain `UPSTREAM_OTHER_TECH`; fabricated 130 nm silicon remains `NOT_EVALUATED`.
 """
-    (out_dir / "README.md").write_text(readme, encoding="utf-8")
+    (out_dir / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:

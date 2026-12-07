@@ -74,17 +74,17 @@ Generated deterministically via `python tools/audit_v1_inventory.py --write-evid
 | `E0071` | `MODEL_SIMULATION` | `evidence/E0071-manchester-cdr/result.json` | `ae60479d676e05df...` | `PASS_MANCHESTER_RTL_AND_SUBMITTED_NETLIST` |
 | `E0072` | `POST_ROUTE_SIGNOFF` | `evidence/E0072-isa-pareto-ablation/pareto_report.json` | `e04798b0ee5639a7...` | `PASS_MATCHED_CMOS5L_ISA_PARETO` |
 | `E0073` | `MODEL_SIMULATION` | `evidence/E0073-full-isa-sim-and-formal/result.json` | `92c22e4577a0e04a...` | `PASS_FULL_ISA_SIM_DIFF_AND_FORMAL` |
-| `E0074` | `POST_ROUTE_SIGNOFF` | `evidence/E0074-postroute-silicon-characterization/result.json` | `6f8459635076aaf8...` | `VERIFIED` |
-| `E0075` | `POST_ROUTE_SIGNOFF` | `evidence/E0075-routed-cmos5l-pareto/result.json` | `9cdbfd2eed176900...` | `VERIFIED` |
-| `E0075_gl` | `MODEL_SIMULATION` | `evidence/E0075-routed-cmos5l-pareto/gl_verification.json` | `8f8c902171bdd988...` | `PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION` |
-| `E0076` | `MODEL_SIMULATION` | `evidence/E0076-z3-temporal-compiler/result.json` | `c86c9ffdb1a3d96f...` | `PASS_Z3_TEMPORAL_COMPILER_AND_RTL` |
-| `E0077` | `POST_ROUTE_SIGNOFF` | `evidence/E0077-formal-rtl-to-routed-eqy/result.json` | `2b1ad4b1fa3a4b3a...` | `PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE` |
-| `E0078` | `POST_ROUTE_SIGNOFF` | `evidence/E0078-gds-spice-spef-sdf-audit/result.json` | `e880ee60b800bda0...` | `PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT` |
-| `E0079` | `POST_ROUTE_SIGNOFF` | `evidence/E0079-pdn-ir-drop-and-em-signoff/result.json` | `80f79530fa17782a...` | `PASS_E0079_PDN_IR_AND_EM_SIGNOFF` |
-| `E0080` | `POST_ROUTE_SIGNOFF` | `evidence/E0080-cts-ocv-si-antenna-signoff/result.json` | `5d625f370066c9bc...` | `PASS_E0080_CTS_OCV_SI_SIGNOFF` |
-| `E0081` | `POST_ROUTE_SIGNOFF` | `evidence/E0081-cmp-density-critpath-sdf-drc/result.json` | `8009a19942c43f51...` | `PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF` |
-| `E0082` | `MODEL_SIMULATION` | `evidence/E0082-v1-audio-lighting-protocols/result.json` | `f9cea18c8511574a...` | `PASS_E0082_I2S_AND_DMX512_QUALIFIED` |
-| `E0083` | `OFFLINE_SYNTHETIC_FIXTURE` | `evidence/E0083-v1-release-readiness-audit/result.json` | `6e54c9d511875331...` | `PASS_V1_RELEASE_READINESS_AUDIT` |
+| `E0074` | `POST_ROUTE_SIGNOFF` | `evidence/E0074-postroute-silicon-characterization/result.json` | `6e0772636bd526e1...` | `VERIFIED` |
+| `E0075` | `POST_ROUTE_SIGNOFF` | `evidence/E0075-routed-cmos5l-pareto/result.json` | `2e5c483cd14f4b0f...` | `VERIFIED` |
+| `E0075_gl` | `MODEL_SIMULATION` | `evidence/E0075-routed-cmos5l-pareto/gl_verification.json` | `167b5a17cec3b48f...` | `PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION` |
+| `E0076` | `MODEL_SIMULATION` | `evidence/E0076-z3-temporal-compiler/result.json` | `e79453c3c6005ff9...` | `PASS_Z3_TEMPORAL_COMPILER_AND_RTL` |
+| `E0077` | `POST_ROUTE_SIGNOFF` | `evidence/E0077-formal-rtl-to-routed-eqy/result.json` | `cfd0a500d98319ab...` | `PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE` |
+| `E0078` | `POST_ROUTE_SIGNOFF` | `evidence/E0078-gds-spice-spef-sdf-audit/result.json` | `cf3c0dbb90c29b7e...` | `PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT` |
+| `E0079` | `POST_ROUTE_SIGNOFF` | `evidence/E0079-pdn-ir-drop-and-em-signoff/result.json` | `0f7c9486780d430f...` | `PASS_E0079_PDN_IR_AND_EM_SIGNOFF` |
+| `E0080` | `POST_ROUTE_SIGNOFF` | `evidence/E0080-cts-ocv-si-antenna-signoff/result.json` | `f12d578135c09d97...` | `PASS_E0080_CTS_OCV_SI_SIGNOFF` |
+| `E0081` | `POST_ROUTE_SIGNOFF` | `evidence/E0081-cmp-density-critpath-sdf-drc/result.json` | `fdefaf02012cb228...` | `PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF` |
+| `E0082` | `MODEL_SIMULATION` | `evidence/E0082-v1-audio-lighting-protocols/result.json` | `72f6592f5c5d9b4c...` | `PASS_E0082_I2S_AND_DMX512_QUALIFIED` |
+| `E0083` | `OFFLINE_SYNTHETIC_FIXTURE` | `evidence/E0083-v1-release-readiness-audit/result.json` | `03201ddb68014cc7...` | `PASS_V1_RELEASE_READINESS_AUDIT` |
 
 ## Claim Boundary
 

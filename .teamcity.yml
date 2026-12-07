@@ -216,3 +216,54 @@ jobs:
     files-publication:
       - path: build/teamcity/spi-selection.json
         publish-artifact: true
+
+  ResearchProgramme:
+    name: Verify programmability research programme (G7-G11)
+    allow-reuse: true
+    dependencies:
+      - ProductionInputs:
+          run-job-if-upstream-fails: false
+          files:
+            - production.json
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
+      - type: script
+        name: Clear previous outputs
+        script-content: |
+          rm -f build/teamcity/research-programme.json
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Prepare pinned Node.js
+        script-content: |
+          sh tools/ci/teamcity-node.sh
+      - type: script
+        name: Ensure release tags are available
+        script-content: |
+          set -eu
+          git rev-parse --verify v1.0.0 >/dev/null 2>&1 || git fetch --tags --quiet
+      - type: script
+        name: Run programmability programme test suites
+        script-content: |
+          sh tools/ci/teamcity-programme-tests.sh
+      - type: script
+        name: Verify G7-G11 DAG, handoffs, and live runners
+        script-content: |
+          set -eu
+          test -s production.json
+          PATH="$TMPDIR/asic/node/bin:$PATH" "$TMPDIR/asic/python/bin/python3" -B tools/verify_research_programme.py \
+            --skip-v1-release --require-g11-done --output build/teamcity/research-programme.json
+    files-publication:
+      - path: build/teamcity/research-programme.json
+        publish-artifact: true

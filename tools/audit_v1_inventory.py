@@ -77,7 +77,14 @@ REQUIRED_EVENT_PROFILES = ("detector", "feed_fixture")
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Return canonical LF SHA-256 so Windows CRLF worktrees and Linux LF checkouts agree."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def sha256_eol_variants(path: Path) -> tuple[str, str]:
+    lf = path.read_bytes().replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    return hashlib.sha256(lf).hexdigest(), hashlib.sha256(crlf).hexdigest()
 
 
 def is_exact_int(value: Any) -> bool:
@@ -297,10 +304,16 @@ def audit_inventory(
                 rec_file = resolve_repo_file(root, rec_path)
                 if rec_file is None:
                     errors.append(f"E0083 referenced evidence missing on disk: {rec_id} ({rec_path})")
-                elif sha256_file(rec_file) != rec_sha:
+                    continue
+                lf_sha, crlf_sha = sha256_eol_variants(rec_file)
+                if rec_sha not in (lf_sha, crlf_sha):
                     errors.append(f"E0083 referenced evidence tampered on disk: {rec_id} ({rec_path})")
                 inv_rec = evidence_manifests.get(rec_id)
-                if not isinstance(inv_rec, dict) or inv_rec.get("path") != rec_path or inv_rec.get("sha256") != rec_sha:
+                if (
+                    not isinstance(inv_rec, dict)
+                    or inv_rec.get("path") != rec_path
+                    or inv_rec.get("sha256") != lf_sha
+                ):
                     errors.append(f"Inventory manifest {rec_id} does not match E0083 record ({rec_path})")
                 else:
                     e83_parity_count += 1

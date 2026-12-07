@@ -414,8 +414,8 @@ def run_all(*, write_evidence: bool = False) -> dict[str, Any]:
 
     if write_evidence:
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-        (EVIDENCE_DIR / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE_DIR / "README.md").write_text(_render_evidence_markdown(result), encoding="utf-8")
+        (EVIDENCE_DIR / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (EVIDENCE_DIR / "README.md").write_text(_render_evidence_markdown(result), encoding="utf-8", newline="\n")
 
     return result
 

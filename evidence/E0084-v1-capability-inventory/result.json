@@ -262,67 +262,67 @@
       },
       "E0074": {
         "path": "evidence/E0074-postroute-silicon-characterization/result.json",
-        "sha256": "6f8459635076aaf8fac462138a8acb1c1ced145ebb161389f315d55fb6ed92b1",
+        "sha256": "6e0772636bd526e12f230fc61e7128ad45da8b2525578e0ddf0413a8dd7d1940",
         "status": null,
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0075": {
         "path": "evidence/E0075-routed-cmos5l-pareto/result.json",
-        "sha256": "9cdbfd2eed17690065b685de63d302fe498e6558399c185250de9c2e04805826",
+        "sha256": "2e5c483cd14f4b0ff7cd04cd0863b6df1cbf55ae5b61c58b2f67496bd986279e",
         "status": null,
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0075_gl": {
         "path": "evidence/E0075-routed-cmos5l-pareto/gl_verification.json",
-        "sha256": "8f8c902171bdd988647df039188d149c07331659ef459ef3be4e9ffba23d2fb6",
+        "sha256": "167b5a17cec3b48f773ca4fdc43009eb55932ef466f4f5987ba0407e9a3c481a",
         "status": "PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION",
         "provenance_tier": "MODEL_SIMULATION"
       },
       "E0076": {
         "path": "evidence/E0076-z3-temporal-compiler/result.json",
-        "sha256": "c86c9ffdb1a3d96fe7a950e205fd8c065211f4316318403ebb4c8e11597b3f17",
+        "sha256": "e79453c3c6005ff9332e34f1d79f3bda9e85bd37401412cf2f868b06051aa6f5",
         "status": "PASS_Z3_TEMPORAL_COMPILER_AND_RTL",
         "provenance_tier": "MODEL_SIMULATION"
       },
       "E0077": {
         "path": "evidence/E0077-formal-rtl-to-routed-eqy/result.json",
-        "sha256": "2b1ad4b1fa3a4b3acc361b0b58b4b6f37aa8774e236226b634653d7cd6dd35f0",
+        "sha256": "cfd0a500d98319abccd35c5e8bb891a35db2f9176b2d92b10c5ed28439c64248",
         "status": "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE",
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0078": {
         "path": "evidence/E0078-gds-spice-spef-sdf-audit/result.json",
-        "sha256": "e880ee60b800bda020e657980199bede9286c92ea16d4c0106a873475f81248f",
+        "sha256": "cf3c0dbb90c29b7e30fd43a0be553d358c57451e73fb80ab64f417e8cea52411",
         "status": "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT",
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0079": {
         "path": "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json",
-        "sha256": "80f79530fa17782a6b71ad2c88aac5ee44d35ab9f932e947f1ffd860a5ff61bc",
+        "sha256": "0f7c9486780d430f80817b77c993bd192558e4138969604dddb697a6449215d5",
         "status": "PASS_E0079_PDN_IR_AND_EM_SIGNOFF",
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0080": {
         "path": "evidence/E0080-cts-ocv-si-antenna-signoff/result.json",
-        "sha256": "5d625f370066c9bc70daf00b1c759c504d7abf6791d0ae1cb17e81f6ce70f779",
+        "sha256": "f12d578135c09d974e04e26d74099fa172e7d5d9a428920df1bf20d4dcfb1c48",
         "status": "PASS_E0080_CTS_OCV_SI_SIGNOFF",
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0081": {
         "path": "evidence/E0081-cmp-density-critpath-sdf-drc/result.json",
-        "sha256": "8009a19942c43f517c8936d86dc36c2fc30c8c20b3a2b94410546d3a5336c439",
+        "sha256": "fdefaf02012cb228c8f265b98be98ae412cc2a32947fc637415b7334ab2b1724",
         "status": "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF",
         "provenance_tier": "POST_ROUTE_SIGNOFF"
       },
       "E0082": {
         "path": "evidence/E0082-v1-audio-lighting-protocols/result.json",
-        "sha256": "f9cea18c8511574ab6362484a343fe764f37af1df0fd713fd6526b8ae22039a6",
+        "sha256": "72f6592f5c5d9b4c0cc8104a588b25831f08ecc1df0ab58a9485b948fae8613c",
         "status": "PASS_E0082_I2S_AND_DMX512_QUALIFIED",
         "provenance_tier": "MODEL_SIMULATION"
       },
       "E0083": {
         "path": "evidence/E0083-v1-release-readiness-audit/result.json",
-        "sha256": "6e54c9d511875331ff3d94f19c935be489026f61006c7533a090275196e03f60",
+        "sha256": "03201ddb68014cc7894342e6caa81e3c0c3833c86c7d59e69dde66a904092d47",
         "status": "PASS_V1_RELEASE_READINESS_AUDIT",
         "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
       }
@@ -356,5 +356,5 @@
   },
   "errors": [],
   "inventory_path": "docs/research/v1-capability-inventory.json",
-  "inventory_sha256": "d7e32ef75080e9288731e1a6230b15e635009a6f16d35bd5e68bfa39c9027ee2"
+  "inventory_sha256": "1c4ec23f500ca0bf6bf022dc1f295455ee1acd98b4db551dc1193c93b3a6d117"
 }

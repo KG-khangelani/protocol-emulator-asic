@@ -2,7 +2,7 @@
   "schema": "protocol-emulator-g9-conformance-v1",
   "goal": "G9",
   "status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
-  "executed_at_utc": "2026-12-07T17:49:40Z",
+  "executed_at_utc": "2026-12-07T19:41:27Z",
   "target": "od128-sram-v1",
   "runtime_interface_id": "0x22",
   "frozen_silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",

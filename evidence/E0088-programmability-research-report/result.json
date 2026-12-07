@@ -37,25 +37,25 @@
         "state": "DONE",
         "handoff_path": "docs/programme/handoffs/G7-status.json",
         "errors": [],
-        "handoff_sha256": "3ed3ab36ccd13f834537fd041896ecc111f14cb7600ad71ef8b215951ef7eda5"
+        "handoff_sha256": "db7c89653e1f1bea7812c27243a57eda4a36bd2cfbb03949ab268ba664f1aa9e"
       },
       "G8": {
         "state": "DONE",
         "handoff_path": "docs/programme/handoffs/G8-status.json",
         "errors": [],
-        "handoff_sha256": "1efd95ad214c0d52e095b53c15279c75ab488d1a5e3c3a058827e19736b7c9aa"
+        "handoff_sha256": "4de296aa1f03d62c685c535cb914857ac2774b28fa4e120702e7bd86c33412d5"
       },
       "G9": {
         "state": "DONE",
         "handoff_path": "docs/programme/handoffs/G9-status.json",
         "errors": [],
-        "handoff_sha256": "2059dcb0068ac71c0f48cf3cda7462bb28299855f681f8065c206a69f1410ed0"
+        "handoff_sha256": "3ce42fbbba3089854640f7fcc2717f9ae4db0b50f13d4a493af6d75cd60666bc"
       },
       "G10": {
         "state": "DONE",
         "handoff_path": "docs/programme/handoffs/G10-status.json",
         "errors": [],
-        "handoff_sha256": "b220d5d3aae2e8f8e9594e93141a1d829cc77fa1e2af5ade42f42c0216ea27b5"
+        "handoff_sha256": "5a5d59967700e25d7502c8f7d6db543d1aacac39e2467080aea8011d3bcf5ce7"
       },
       "G11": {
         "state": "READY",
@@ -66,21 +66,21 @@
     "upstream_evidence": {
       "G7": {
         "path": "evidence/E0084-v1-capability-inventory/result.json",
-        "sha256": "81ee9ac091f25430a9eb244e685a5329e1238ed43eab56d9c1768488838563f1",
+        "sha256": "43db92fd08f712b97604fa65863f2b87cdd678b63899a58465d82969727c36b9",
         "status": "PASS_G7_V1_CAPABILITY_INVENTORY",
         "expected_status": "PASS_G7_V1_CAPABILITY_INVENTORY",
         "ok": true
       },
       "G8": {
         "path": "evidence/E0085-astronomy-timestamp-demo/result.json",
-        "sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4",
+        "sha256": "1dec290af0a29bed340c4fcb1ec7a25e03fdb4b09af8857c1b77c470a89c9398",
         "status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
         "expected_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
         "ok": true
       },
       "G9": {
         "path": "evidence/E0086-comparative-programmable-io/result.json",
-        "sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04",
+        "sha256": "86363c0d9c094312209faecf726768d9c3b099bc33710b340b3ceb8d7cfe46e2",
         "status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
         "expected_status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
         "ok": true
@@ -97,7 +97,7 @@
   },
   "report_audit": {
     "ok": true,
-    "path": "H:/hikrepos/protocol-emulator-asic/docs/reports/programmability-research-v0.2-report.md",
+    "path": "docs/reports/programmability-research-v0.2-report.md",
     "sha256": "c378a99495b110d2b23eef1df29cbc6091b413826e25487a5a3f36931b4dcfc4",
     "line_count": 190,
     "headings_verified": 7,
@@ -147,7 +147,7 @@
         "expected_token": "PASS_G7_V1_CAPABILITY_INVENTORY",
         "token_found": true,
         "returncode": 0,
-        "elapsed_s": 0.65,
+        "elapsed_s": 0.69,
         "ok": true
       },
       {
@@ -156,7 +156,7 @@
         "expected_token": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
         "token_found": true,
         "returncode": 0,
-        "elapsed_s": 1.27,
+        "elapsed_s": 1.39,
         "ok": true
       },
       {
@@ -174,7 +174,7 @@
         "expected_token": "PASS_G10_WORKLOADS_AND_V2_RFC",
         "token_found": true,
         "returncode": 0,
-        "elapsed_s": 0.57,
+        "elapsed_s": 0.56,
         "ok": true
       }
     ],
@@ -191,15 +191,15 @@
       "test/test_scientific_workloads.py"
     ],
     "returncode": 0,
-    "elapsed_s": 7.16,
-    "summary_line": "53 passed in 6.74s",
+    "elapsed_s": 7.51,
+    "summary_line": "53 passed in 6.94s",
     "errors": []
   },
   "v1_release_check": {
     "ok": true,
     "status": "PASS_V1_RELEASE_READINESS_AUDIT",
     "returncode": 0,
-    "elapsed_s": 11.53,
+    "elapsed_s": 13.67,
     "errors": []
   },
   "errors": []

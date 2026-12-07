@@ -4,11 +4,11 @@
   "stage": "Stage B",
   "wave": 1,
   "status": "PASS",
-  "completed_at_utc": "2026-12-07T17:48:59Z",
-  "git_commit": "7a55c8db3836d6f4967a3d57272600243666d200",
+  "completed_at_utc": "2026-12-07T19:41:28Z",
+  "git_commit": "78689236a493311ec19c4b5c85fcfb83316df0b0",
   "decision_path": "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
   "evidence_result_path": "evidence/E0085-astronomy-timestamp-demo/result.json",
-  "evidence_result_sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4",
+  "evidence_result_sha256": "1dec290af0a29bed340c4fcb1ec7a25e03fdb4b09af8857c1b77c470a89c9398",
   "evidence_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
   "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
   "owned_artifacts": [
@@ -18,11 +18,11 @@
     },
     {
       "path": "evidence/E0085-astronomy-timestamp-demo/README.md",
-      "sha256": "398c4857ae6d3ed72a3ca43434adf8cc433a762dfa7bf70c9b05710fc9f9ca5e"
+      "sha256": "22a034ea3fd4136ac3d38841963542b785af0dd52c7072bf1ef233a52a87cf1f"
     },
     {
       "path": "evidence/E0085-astronomy-timestamp-demo/result.json",
-      "sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4"
+      "sha256": "1dec290af0a29bed340c4fcb1ec7a25e03fdb4b09af8857c1b77c470a89c9398"
     },
     {
       "path": "experiments/astronomy_timestamp/README.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "experiments/astronomy_timestamp/run_demo.py",
-      "sha256": "95eb968cb37830d1f1189c8a71b9b54a16aa514768bf410a714ab21d1de9a97f"
+      "sha256": "580890d164c99fc87b9982f0704836772bf87da95d628a90cd3444fc4f3b4458"
     },
     {
       "path": "experiments/astronomy_timestamp/schema.json",
