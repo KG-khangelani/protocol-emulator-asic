@@ -1,0 +1,206 @@
+{
+  "schema": "g11-programmability-research-programme-v1",
+  "goal_id": "G11",
+  "status": "PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT",
+  "baseline_release": {
+    "tag": "v1.0.0",
+    "silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+    "runtime_interface_id": "0x22",
+    "rtl_delta_lines": 0
+  },
+  "provenance_boundaries": {
+    "programme_verification_and_offline_verifiers": "OFFLINE_SYNTHETIC_FIXTURE",
+    "on_chip_firmware_and_isa_conformance": "MODEL_SIMULATION",
+    "routed_130nm_cmos5l_signoff": "POST_ROUTE_SIGNOFF",
+    "external_pio_flexio_sail_shoc_sexta_casper": "UPSTREAM_OTHER_TECH",
+    "fabricated_silicon": "NOT_EVALUATED",
+    "flight_and_radiation_qualification": "NOT_EVALUATED",
+    "live_observatory_or_saao_casper_collaboration": "NOT_EVALUATED",
+    "proposed_post_submission_v2_hardware": "NOT_EVALUATED",
+    "owner_teachback_g6": "NOT_EVALUATED"
+  },
+  "graph_and_handoffs": {
+    "ok": true,
+    "goal_order": [
+      "G7",
+      "G8",
+      "G9",
+      "G10",
+      "G11"
+    ],
+    "protected_path_count": 51,
+    "all_upstream_done": true,
+    "g11_state": "READY",
+    "all_complete": false,
+    "handoffs": {
+      "G7": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G7-status.json",
+        "errors": [],
+        "handoff_sha256": "3ed3ab36ccd13f834537fd041896ecc111f14cb7600ad71ef8b215951ef7eda5"
+      },
+      "G8": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G8-status.json",
+        "errors": [],
+        "handoff_sha256": "1efd95ad214c0d52e095b53c15279c75ab488d1a5e3c3a058827e19736b7c9aa"
+      },
+      "G9": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G9-status.json",
+        "errors": [],
+        "handoff_sha256": "2059dcb0068ac71c0f48cf3cda7462bb28299855f681f8065c206a69f1410ed0"
+      },
+      "G10": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G10-status.json",
+        "errors": [],
+        "handoff_sha256": "b220d5d3aae2e8f8e9594e93141a1d829cc77fa1e2af5ade42f42c0216ea27b5"
+      },
+      "G11": {
+        "state": "READY",
+        "handoff_path": "docs/programme/handoffs/G11-status.json",
+        "errors": []
+      }
+    },
+    "upstream_evidence": {
+      "G7": {
+        "path": "evidence/E0084-v1-capability-inventory/result.json",
+        "sha256": "81ee9ac091f25430a9eb244e685a5329e1238ed43eab56d9c1768488838563f1",
+        "status": "PASS_G7_V1_CAPABILITY_INVENTORY",
+        "expected_status": "PASS_G7_V1_CAPABILITY_INVENTORY",
+        "ok": true
+      },
+      "G8": {
+        "path": "evidence/E0085-astronomy-timestamp-demo/result.json",
+        "sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4",
+        "status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+        "expected_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+        "ok": true
+      },
+      "G9": {
+        "path": "evidence/E0086-comparative-programmable-io/result.json",
+        "sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04",
+        "status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+        "expected_status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+        "ok": true
+      },
+      "G10": {
+        "path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
+        "sha256": "797e1e24c85935c48a93f98c41e1f72a26cf0047459235347ec63e3b1e1590ce",
+        "status": "PASS_G10_WORKLOADS_AND_V2_RFC",
+        "expected_status": "PASS_G10_WORKLOADS_AND_V2_RFC",
+        "ok": true
+      }
+    },
+    "errors": []
+  },
+  "report_audit": {
+    "ok": true,
+    "path": "H:/hikrepos/protocol-emulator-asic/docs/reports/programmability-research-v0.2-report.md",
+    "sha256": "c378a99495b110d2b23eef1df29cbc6091b413826e25487a5a3f36931b4dcfc4",
+    "line_count": 190,
+    "headings_verified": 7,
+    "headings_total": 7,
+    "markers_verified": 25,
+    "markers_total": 25,
+    "missing_headings": [],
+    "missing_markers": [],
+    "errors": []
+  },
+  "rollup_audit": {
+    "ok": true,
+    "files_checked": {
+      "docs/decisions/0091-g11-programmability-research-report.md": {
+        "sha256": "18aa99069e5ed06e6dc6e156cc1bc07ab5bdce7a1a4194e5ecb47b9f720a2aea",
+        "ok": true
+      },
+      "docs/state.md": {
+        "sha256": "aff7dabce6250f11819fa609d8332cf735d971be27739c76584eb3a24948cc07",
+        "ok": true
+      },
+      "docs/goals.md": {
+        "sha256": "f36e0f9f026faedf0d68f89b46a08b629095303c78cbe35f3ddc97823fe0cbc5",
+        "ok": true
+      },
+      "docs/backlog.md": {
+        "sha256": "ac5c27d505b68a89ba85c8387d3caeace205b72ee5831e467abe4715b5ed0959",
+        "ok": true
+      },
+      "docs/research-ledger.md": {
+        "sha256": "8a930fc194159a667fdaa095908dce3dffceeaed9ed5eb4d788633e5b3a1ed3f",
+        "ok": true
+      },
+      "evidence/README.md": {
+        "sha256": "6459275bfeafd40c888ebc2e8cac374249827ba86482e01b79d21adea80c9ce4",
+        "ok": true
+      }
+    },
+    "errors": []
+  },
+  "live_upstream_checks": {
+    "ok": true,
+    "steps": [
+      {
+        "name": "g7_audit_v1_inventory",
+        "script": "tools/audit_v1_inventory.py",
+        "expected_token": "PASS_G7_V1_CAPABILITY_INVENTORY",
+        "token_found": true,
+        "returncode": 0,
+        "elapsed_s": 0.65,
+        "ok": true
+      },
+      {
+        "name": "g8_astronomy_timestamp_demo",
+        "script": "experiments/astronomy_timestamp/run_demo.py",
+        "expected_token": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+        "token_found": true,
+        "returncode": 0,
+        "elapsed_s": 1.27,
+        "ok": true
+      },
+      {
+        "name": "g9_isa_spec_conformance",
+        "script": "tools/check_isa_spec_conformance.py",
+        "expected_token": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+        "token_found": true,
+        "returncode": 0,
+        "elapsed_s": 0.22,
+        "ok": true
+      },
+      {
+        "name": "g10_scientific_workloads_suite",
+        "script": "experiments/scientific_workloads/run_suite.py",
+        "expected_token": "PASS_G10_WORKLOADS_AND_V2_RFC",
+        "token_found": true,
+        "returncode": 0,
+        "elapsed_s": 0.57,
+        "ok": true
+      }
+    ],
+    "zero_upstream_drift": true,
+    "errors": []
+  },
+  "programme_pytest": {
+    "ok": true,
+    "files": [
+      "test/test_programme_goals.py",
+      "test/test_v1_inventory.py",
+      "test/test_astronomy_timestamp.py",
+      "test/test_isa_spec_conformance.py",
+      "test/test_scientific_workloads.py"
+    ],
+    "returncode": 0,
+    "elapsed_s": 7.16,
+    "summary_line": "53 passed in 6.74s",
+    "errors": []
+  },
+  "v1_release_check": {
+    "ok": true,
+    "status": "PASS_V1_RELEASE_READINESS_AUDIT",
+    "returncode": 0,
+    "elapsed_s": 11.53,
+    "errors": []
+  },
+  "errors": []
+}

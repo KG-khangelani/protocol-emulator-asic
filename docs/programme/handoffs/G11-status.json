@@ -1,0 +1,42 @@
+{
+  "schema": "programme-handoff-v1",
+  "goal_id": "G11",
+  "stage": "Stage D",
+  "wave": 3,
+  "status": "PASS",
+  "completed_at_utc": "2026-12-07T18:19:45Z",
+  "git_commit": "b2be5e3fd610be507a12245791497d06abc81e6c",
+  "decision_path": "docs/decisions/0091-g11-programmability-research-report.md",
+  "evidence_result_path": "evidence/E0088-programmability-research-report/result.json",
+  "evidence_result_sha256": "312977a471fddd8440d8c57a9f62ff0c79e7f4044737e90fd8713d4062e66cad",
+  "evidence_status": "PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT",
+  "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
+  "owned_artifacts": [
+    {
+      "path": "docs/decisions/0091-g11-programmability-research-report.md",
+      "sha256": "18aa99069e5ed06e6dc6e156cc1bc07ab5bdce7a1a4194e5ecb47b9f720a2aea"
+    },
+    {
+      "path": "docs/reports/programmability-research-v0.2-report.md",
+      "sha256": "c378a99495b110d2b23eef1df29cbc6091b413826e25487a5a3f36931b4dcfc4"
+    },
+    {
+      "path": "evidence/E0088-programmability-research-report/README.md",
+      "sha256": "69e8a1917c0ca209a16b74a1a8274b4d5af656442216bd26c02199b49a51894e"
+    },
+    {
+      "path": "evidence/E0088-programmability-research-report/result.json",
+      "sha256": "312977a471fddd8440d8c57a9f62ff0c79e7f4044737e90fd8713d4062e66cad"
+    },
+    {
+      "path": "test/test_research_programme.py",
+      "sha256": "0e914197507c60b68d1f56d3dd13371d5bde52c0eaa18d16dcd51114414dc5ed"
+    },
+    {
+      "path": "tools/verify_research_programme.py",
+      "sha256": "0bedc109cbf2c17e127f89ebf5b9127d4c707be9da7c7c5f446f06efc15ea121"
+    }
+  ],
+  "summary": "G11 complete: published v0.2 programmability research report (R1-R5 matrix, 25-workload taxonomy/provenance synthesis, dedicated Negative Results & SAAO/CASPER collaboration gate), one-command tools/verify_research_programme.py (E0088 PASS, 53 upstream pytest + 10/10 G11 pytest incl. tamper controls, 0 upstream drift), D91, and conflict-free Wave 3 shared-index rollup with PASS_V1_RELEASE_READINESS_AUDIT and Atlas data:check parity.",
+  "open_questions": []
+}
