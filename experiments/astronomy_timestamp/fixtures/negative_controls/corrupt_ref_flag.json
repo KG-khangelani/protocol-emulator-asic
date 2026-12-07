@@ -1,0 +1,31 @@
+{
+  "schema": "astro-ts-v1",
+  "provenance": "OFFLINE_SYNTHETIC_FIXTURE",
+  "dataset_id": "neg-corrupt-ref-flag",
+  "epoch_origin_utc": "2026-12-07T00:00:00.000Z",
+  "instrument_profile": {
+    "camera_name": "SHOC-inspired-synthetic-EMCCD",
+    "reference_source": "SEXTA-inspired-GPS-1PPS-optical-LED",
+    "nominal_cadence_ms": 1000.0,
+    "exposure_duration_ms": 50.0
+  },
+  "tolerances": {
+    "max_abs_offset_ms": 2.0,
+    "max_drift_rate_ppm": 50.0,
+    "max_residual_rms_ms": 1.0,
+    "min_valid_matches": 4,
+    "min_reference_quality": 0.85
+  },
+  "reference_events": [
+    { "event_id": 0, "ref_time_ms": 0.0, "ref_unc_ms": 0.05, "gps_lock": true, "quality": 0.99, "flags": [] },
+    { "event_id": 1, "ref_time_ms": 1000.0, "ref_unc_ms": 0.05, "gps_lock": true, "quality": 0.99, "flags": [] },
+    { "event_id": 2, "ref_time_ms": 2000.0, "ref_unc_ms": 0.05, "gps_lock": true, "quality": 0.99, "flags": ["CORRUPT"] },
+    { "event_id": 3, "ref_time_ms": 3000.0, "ref_unc_ms": 0.05, "gps_lock": true, "quality": 0.99, "flags": [] }
+  ],
+  "camera_frames": [
+    { "frame_seq": 0, "cam_time_ms": 0.08, "cam_unc_ms": 0.10, "matched_event_id": 0, "flags": [] },
+    { "frame_seq": 1, "cam_time_ms": 1000.09, "cam_unc_ms": 0.10, "matched_event_id": 1, "flags": [] },
+    { "frame_seq": 2, "cam_time_ms": 2000.07, "cam_unc_ms": 0.10, "matched_event_id": 2, "flags": [] },
+    { "frame_seq": 3, "cam_time_ms": 3000.08, "cam_unc_ms": 0.10, "matched_event_id": 3, "flags": [] }
+  ]
+}

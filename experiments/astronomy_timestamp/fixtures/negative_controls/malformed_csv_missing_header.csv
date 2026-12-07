@@ -1,0 +1,5 @@
+# format: shoc-csv-v1
+# dataset_id: neg-malformed-csv
+record_type,seq_or_id,time_ms,unc_ms,matched_event_id,gps_lock,quality,flags
+REF,0,NaN,0.05,,true,0.99,
+CAM,0,0.10,0.10,0,,,

@@ -1,0 +1,26 @@
+{
+  "schema": "astro-ts-v1",
+  "provenance": "OFFLINE_SYNTHETIC_FIXTURE",
+  "dataset_id": "neg-empty-references",
+  "epoch_origin_utc": "2026-12-07T00:00:00.000Z",
+  "instrument_profile": {
+    "camera_name": "SHOC-inspired-synthetic-EMCCD",
+    "reference_source": "SEXTA-inspired-GPS-1PPS-optical-LED",
+    "nominal_cadence_ms": 1000.0,
+    "exposure_duration_ms": 50.0
+  },
+  "tolerances": {
+    "max_abs_offset_ms": 2.0,
+    "max_drift_rate_ppm": 50.0,
+    "max_residual_rms_ms": 1.0,
+    "min_valid_matches": 4,
+    "min_reference_quality": 0.85
+  },
+  "reference_events": [],
+  "camera_frames": [
+    { "frame_seq": 0, "cam_time_ms": 0.10, "cam_unc_ms": 0.10, "matched_event_id": null, "flags": [] },
+    { "frame_seq": 1, "cam_time_ms": 1000.10, "cam_unc_ms": 0.10, "matched_event_id": null, "flags": [] },
+    { "frame_seq": 2, "cam_time_ms": 2000.10, "cam_unc_ms": 0.10, "matched_event_id": null, "flags": [] },
+    { "frame_seq": 3, "cam_time_ms": 3000.10, "cam_unc_ms": 0.10, "matched_event_id": null, "flags": [] }
+  ]
+}

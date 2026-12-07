@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: Apache-2.0
+"""G8 verification & mandatory negative-control test suite."""
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from experiments.astronomy_timestamp.adapters import (
+    AdapterError,
+    ObservationAdapter,
+    list_adapters,
+    load_observation_record,
+    register_adapter,
+)
+from experiments.astronomy_timestamp.conventional_baseline import evaluate_conventional_baseline
+from experiments.astronomy_timestamp.r3_compare import (
+    compare_reports,
+    verify_dual_reader_json_text,
+    verify_dual_reader_record,
+)
+from experiments.astronomy_timestamp.ref_verifier import verify_json_text, verify_record
+from experiments.astronomy_timestamp.run_demo import PRIMARY_FIXTURES, run_all
+from experiments.astronomy_timestamp.track2_verify import ASM_PATH, run_track2_verification
+from tools.assembler import CAPACITY, assemble
+
+FIXTURES_DIR = ROOT / "experiments" / "astronomy_timestamp" / "fixtures"
+NEG_DIR = FIXTURES_DIR / "negative_controls"
+
+
+@pytest.mark.parametrize("fname,expected_verdict,_note", PRIMARY_FIXTURES)
+def test_track1_all_six_verdicts_dual_reader_exact_match(fname: str, expected_verdict: str, _note: str) -> None:
+    raw = (FIXTURES_DIR / fname).read_text(encoding="utf-8")
+    cmp = verify_dual_reader_json_text(raw)
+    assert cmp["agree"] is True, f"R3 disagreement on {fname}: {cmp['disagreements']}"
+    assert cmp["verdict_python"] == expected_verdict
+    assert cmp["verdict_node"] == expected_verdict
+    assert cmp["max_numeric_delta"] == 0.0
+    assert cmp["python_report"]["provenance"] == "OFFLINE_SYNTHETIC_FIXTURE"
+
+
+def test_track1_covers_all_six_required_verdicts() -> None:
+    expected_set = {
+        "CONSISTENT",
+        "FIXED_OFFSET",
+        "DRIFT_DETECTED",
+        "MISSING_FRAME",
+        "UNRELIABLE_REFERENCE",
+        "INSUFFICIENT_DATA",
+    }
+    observed = set()
+    for fname, _, _ in PRIMARY_FIXTURES:
+        rep = verify_json_text((FIXTURES_DIR / fname).read_text(encoding="utf-8"))
+        observed.add(rep["verdict"])
+    assert expected_set == observed
+
+
+@pytest.mark.parametrize(
+    "csv_name,json_name,expected_verdict",
+    [
+        ("consistent_shoc_log.csv", "consistent.json", "CONSISTENT"),
+        ("fixed_offset_shoc_log.csv", "fixed_offset.json", "FIXED_OFFSET"),
+    ],
+)
+def test_r2_csv_and_json_adapter_parity(csv_name: str, json_name: str, expected_verdict: str) -> None:
+    csv_rec = load_observation_record(FIXTURES_DIR / csv_name)
+    json_rec = load_observation_record(FIXTURES_DIR / json_name)
+    cmp_csv = verify_dual_reader_record(csv_rec)
+    cmp_json = verify_dual_reader_record(json_rec)
+
+    assert cmp_csv["agree"] is True
+    assert cmp_csv["verdict_python"] == expected_verdict
+    assert compare_reports(cmp_csv["python_report"], cmp_json["python_report"])["agree"] is True
+    assert compare_reports(cmp_csv["node_report"], cmp_json["node_report"])["agree"] is True
+
+
+def test_r2_pluggable_third_adapter_without_core_edits() -> None:
+    """Confirm a new custom adapter plugs into the R2 registry without touching ref_verifier."""
+    from experiments.astronomy_timestamp import adapters as adapters_mod
+
+    class MemoryDictWrapAdapter(ObservationAdapter):
+        format_id = "test-inline-wrap-v1"
+        extensions = (".wraptest",)
+
+        def parse_text(self, text: str, *, source_name: str = "<memory>") -> dict:
+            wrapper = json.loads(text)
+            return wrapper["payload"]
+
+    saved_registry = dict(adapters_mod._REGISTRY)
+    try:
+        register_adapter(MemoryDictWrapAdapter())
+        registered_ids = {item["format_id"] for item in list_adapters()}
+        assert "test-inline-wrap-v1" in registered_ids
+        raw_consistent = json.loads((FIXTURES_DIR / "consistent.json").read_text(encoding="utf-8"))
+        adapter = adapters_mod.get_adapter(".wraptest")
+        parsed = adapter.parse_text(json.dumps({"payload": raw_consistent}))
+        rep = verify_record(parsed)
+        assert rep["verdict"] == "CONSISTENT"
+    finally:
+        adapters_mod._REGISTRY.clear()
+        adapters_mod._REGISTRY.update(saved_registry)
+
+
+def test_conventional_baseline_blind_spots_recorded() -> None:
+    """Verify plain threshold baseline fails on unreliable ref, missing frame, zero-mean drift, and conflates drift."""
+    unrel = load_observation_record(FIXTURES_DIR / "unreliable_reference.json")
+    assert verify_record(unrel)["verdict"] == "UNRELIABLE_REFERENCE"
+    assert evaluate_conventional_baseline(unrel)["verdict"] == "OK"
+
+    drift_one_sided = load_observation_record(FIXTURES_DIR / "drift_detected.json")
+    assert verify_record(drift_one_sided)["verdict"] == "DRIFT_DETECTED"
+    assert evaluate_conventional_baseline(drift_one_sided)["verdict"] == "OFFSET_EXCEEDED"
+
+    drift_zero = load_observation_record(FIXTURES_DIR / "drift_zero_mean.json")
+    assert verify_record(drift_zero)["verdict"] == "DRIFT_DETECTED"
+    assert evaluate_conventional_baseline(drift_zero)["verdict"] == "OK"
+
+    missing = load_observation_record(FIXTURES_DIR / "missing_frame.json")
+    assert verify_record(missing)["verdict"] == "MISSING_FRAME"
+    assert evaluate_conventional_baseline(missing)["verdict"] == "OK"
+
+    insuff = load_observation_record(FIXTURES_DIR / "insufficient_data.json")
+    assert verify_record(insuff)["verdict"] == "INSUFFICIENT_DATA"
+    assert evaluate_conventional_baseline(insuff)["verdict"] == "OK"
+
+
+def test_negative_control_injected_r3_reader_disagreement_fails_closed() -> None:
+    """Mandatory G8 negative control: perturbing one reader must fail closed with verbatim diff."""
+    raw = (FIXTURES_DIR / "consistent.json").read_text(encoding="utf-8")
+    clean = verify_dual_reader_json_text(raw)
+    assert clean["agree"] is True
+
+    # Perturb verdict AND numeric metric in Node output
+    perturbed_node = copy.deepcopy(clean["node_report"])
+    perturbed_node["verdict"] = "FIXED_OFFSET"
+    perturbed_node["metrics"]["mean_offset_ms"] = 12.345678
+
+    diff = compare_reports(clean["python_report"], perturbed_node)
+    assert diff["agree"] is False
+    by_field = {d["field"]: d for d in diff["disagreements"]}
+    assert "verdict" in by_field
+    assert by_field["verdict"]["python"] == "CONSISTENT"
+    assert by_field["verdict"]["node"] == "FIXED_OFFSET"
+    assert "metrics.mean_offset_ms" in by_field
+    assert by_field["metrics.mean_offset_ms"]["node"] == 12.345678
+
+    # Subtle numeric-only perturbation above 1e-6 tolerance must also fail closed verbatim
+    subtle_node = copy.deepcopy(clean["node_report"])
+    subtle_node["metrics"]["drift_rate_ppm"] = round(subtle_node["metrics"]["drift_rate_ppm"] + 0.01, 6)
+    subtle_diff = compare_reports(clean["python_report"], subtle_node)
+    assert subtle_diff["agree"] is False
+    assert any(d["field"] == "metrics.drift_rate_ppm" for d in subtle_diff["disagreements"])
+
+
+@pytest.mark.parametrize(
+    "neg_file,expected_verdict",
+    [
+        ("nan_timestamp.json", "SCHEMA_ERROR"),
+        ("negative_timestamp.json", "SCHEMA_ERROR"),
+        ("out_of_order_camera.json", "SCHEMA_ERROR"),
+        ("corrupt_ref_flag.json", "UNRELIABLE_REFERENCE"),
+        ("empty_references.json", "INSUFFICIENT_DATA"),
+    ],
+)
+def test_negative_control_malformed_and_corrupt_inputs_fail_closed(neg_file: str, expected_verdict: str) -> None:
+    """Mandatory G8 negative control: NaN/negative/out-of-order/corrupt/empty inputs NEVER return CONSISTENT."""
+    raw = (NEG_DIR / neg_file).read_text(encoding="utf-8")
+    cmp = verify_dual_reader_json_text(raw)
+    assert cmp["agree"] is True
+    assert cmp["verdict_python"] == expected_verdict
+    assert cmp["verdict_python"] != "CONSISTENT"
+    assert cmp["verdict_node"] != "CONSISTENT"
+
+
+def test_negative_control_malformed_csv_and_json_nan_rejected_by_adapters() -> None:
+    with pytest.raises(AdapterError):
+        load_observation_record(NEG_DIR / "malformed_csv_missing_header.csv")
+    with pytest.raises(AdapterError):
+        load_observation_record(NEG_DIR / "nan_timestamp.json")
+
+
+def test_negative_control_boolean_masquerading_as_int_or_float_rejected() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    rec["camera_frames"][0]["cam_time_ms"] = True  # bool is subclass of int in Python
+    rep = verify_record(rec)
+    assert rep["verdict"] == "SCHEMA_ERROR"
+    assert rep["valid_schema"] is False
+
+
+def test_track2_optical_witness_trigger_word_budget_and_dual_sim_parity() -> None:
+    image = assemble(ASM_PATH.read_text(encoding="utf-8"))
+    assert 1 <= len(image["words"]) <= CAPACITY
+    assert image["warnings"] == []
+
+    summary = run_track2_verification()
+    assert summary["provenance"] == "MODEL_SIMULATION"
+    assert summary["rtl_files_modified"] == 0
+    assert summary["all_scenarios_passed"] is True
+    assert len(summary["scenarios"]) == 4
+
+    by_name = {sc["name"]: sc for sc in summary["scenarios"]}
+    for name in (
+        "trigger_matched_default_tx0",
+        "pps_timeout_no_trigger",
+        "shutter_timeout_after_pps",
+        "reprogrammed_witness_tag_0x5c",
+    ):
+        sc = by_name[name]
+        assert sc["ok"] is True
+        assert sc["assembler_words_exact_match"] is True
+        assert sc["sim_trace_bit_exact_match"] is True
+        assert sc["trace_sha256_python"] == sc["trace_sha256_node"]
+
+    assert by_name["trigger_matched_default_tx0"]["analysis"]["decoded_tag_hex"] == "0xa5"
+    assert by_name["reprogrammed_witness_tag_0x5c"]["analysis"]["decoded_tag_hex"] == "0x5c"
+    assert by_name["pps_timeout_no_trigger"]["analysis"]["led_runs"] == []
+    assert by_name["shutter_timeout_after_pps"]["analysis"]["led_runs"] == []
+
+
+def test_end_to_end_demo_status_and_provenance_separation() -> None:
+    res = run_all(write_evidence=False)
+    assert res["status"] == "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO"
+    assert res["provenance_tiers"]["track1_offline_verifier"] == "OFFLINE_SYNTHETIC_FIXTURE"
+    assert res["provenance_tiers"]["track2_v1_trigger_boundary"] == "MODEL_SIMULATION"
+    assert res["provenance_tiers"]["fabricated_silicon_or_live_telescope"] == "NOT_EVALUATED"
+    assert res["production_lock"]["status"] == "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"

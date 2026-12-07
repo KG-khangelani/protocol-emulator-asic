@@ -1,0 +1,158 @@
+{
+  "schema": "programme-handoff-v1",
+  "goal_id": "G8",
+  "stage": "Stage B",
+  "wave": 1,
+  "status": "PASS",
+  "completed_at_utc": "2026-12-07T17:48:59Z",
+  "git_commit": "7a55c8db3836d6f4967a3d57272600243666d200",
+  "decision_path": "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
+  "evidence_result_path": "evidence/E0085-astronomy-timestamp-demo/result.json",
+  "evidence_result_sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4",
+  "evidence_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+  "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
+  "owned_artifacts": [
+    {
+      "path": "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
+      "sha256": "909a4e3ae6ce66c66107e8d963916fc77c73389f8deaf6cf895ecc8621fa09fb"
+    },
+    {
+      "path": "evidence/E0085-astronomy-timestamp-demo/README.md",
+      "sha256": "398c4857ae6d3ed72a3ca43434adf8cc433a762dfa7bf70c9b05710fc9f9ca5e"
+    },
+    {
+      "path": "evidence/E0085-astronomy-timestamp-demo/result.json",
+      "sha256": "fa57158b7861ec401826e78584320d17ecf1bbede6a5542147fc721d275aa9d4"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/README.md",
+      "sha256": "7968ba1ba9046689cb08976516a057aee2fae62b65a0d4826f3d74fae6cff350"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/__init__.py",
+      "sha256": "685dce85e774bfb30a16ebd2533aadb00995cd775a2c899ee3f005b8c75ecafd"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/adapters/README.md",
+      "sha256": "6da7dbadf266ee4783c76455a064a0a8448368396c7c775e4562450f54c69b33"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/adapters/__init__.py",
+      "sha256": "6b5315137c3fe9ad47b4ca5414214a54732857e55a345c08141108ae06884ea7"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/adapters/csv_adapter.py",
+      "sha256": "0b59a807c208ae827d126c7b4f5c14984e8286bb62bc6e0df4adab77b832657d"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/adapters/json_adapter.py",
+      "sha256": "0ddc32f5bae6e6ff3055cbe16a464606671058bc369e735ad34cc5a971b5479e"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/conventional_baseline.py",
+      "sha256": "84cab255cae0abc9aeefacd981b75fd888d010b142a7f39bd41c6091f7ca7ba0"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/consistent.json",
+      "sha256": "5f3bb624f4099cdd61ceb5c76b0d039a7d30e8360fc8f966f7b071f211e97ff0"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/consistent_shoc_log.csv",
+      "sha256": "f06bc971cc042858f58e53d2f19ddd8b17c2cbb1409b8c4c7b24fffbf157ab7c"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/drift_detected.json",
+      "sha256": "6912f981bc4b092ddf548959f46830599fc34acf5f63d0f9f263dad89875e861"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/drift_zero_mean.json",
+      "sha256": "a5b73dd1d0d1f93a112353e16c3d7f3c5c33213cca9e69a4ca5d69d74d82a0ac"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/fixed_offset.json",
+      "sha256": "54982689fe3c36ca996b2a863472ff6ee19b61158101ff133918ead5a22e8e73"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/fixed_offset_shoc_log.csv",
+      "sha256": "7b5306f155e039bde4419961db068c6f6530e539e85b4ade37364dc7b163c4ce"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/insufficient_data.json",
+      "sha256": "e63c685c25b6af566d8a633286cb46dadcef0d8ea1c2bca583b10ca481d4dba7"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/missing_frame.json",
+      "sha256": "886c944df203dc6ab7ad999c9f4a254537718b3b47241c469f48722c732e46eb"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/corrupt_ref_flag.json",
+      "sha256": "f04770b06caa9a11317097db8e8cf5490f12906fd7a6401768a130d5a7d0dbe7"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/empty_references.json",
+      "sha256": "ed857e1220b42e0d470cc6227cef521e57cb49f02e86eb70f4ab539fad23abbb"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/malformed_csv_missing_header.csv",
+      "sha256": "b2250e35ca6d263b51da1242046bdbd1ce8aaafc2d3574067b4294e5c61505bf"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/nan_timestamp.json",
+      "sha256": "ce440238d3aef6f720d177619f4b326d9a0b629c493510fa18abe1f385b4c063"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/negative_timestamp.json",
+      "sha256": "4c31f6969f2638c952311aa509f7828144ac36d5e5eb01503fee1ff486092227"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/negative_controls/out_of_order_camera.json",
+      "sha256": "58cccc94f599f1fceb4df57eb90380f8780a2647639df63f30bee2f84e70f6ec"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/fixtures/unreliable_reference.json",
+      "sha256": "7fa065a4c185cf1d5f39c0cbb94545e9b424d0ee21e880b418197e70181a944a"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/independent_reader.mjs",
+      "sha256": "d3efcf01f5ebc33b37a19523bb86005185e6bce70936215e50fbc370a8e58cfc"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/optical_witness_trigger.asm",
+      "sha256": "860f52a79c1a74d59c4e58ab69001669f71444809c0a7a949ce8436e97f9fbaf"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/r3_compare.py",
+      "sha256": "1748463af0b9d463834d850e1bb28579f98cf6e2bbb3e167cec33c30402c0e51"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/ref_verifier.py",
+      "sha256": "9120dd82d4cf8ec83f1763e9e88c99535d021bf5c7a83e1fc9919dcb13d862b6"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/run_demo.py",
+      "sha256": "95eb968cb37830d1f1189c8a71b9b54a16aa514768bf410a714ab21d1de9a97f"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/schema.json",
+      "sha256": "f3b6e9c6120053440b1caf0fb15468e6157647f7ff19e4664fc80b080bdbe5b1"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/schema.md",
+      "sha256": "1b908e7de94e39ce881f560981b58f6825adad20022a775a4a0d1f806bb16cda"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/track2_sim_cross_check.mjs",
+      "sha256": "0ff9c27649a9996e3d00338cedcc2892ecc4f95d1dcd61e944483420e92adeae"
+    },
+    {
+      "path": "experiments/astronomy_timestamp/track2_verify.py",
+      "sha256": "90ab3fc1de0e91a8fb77e1011ac43f8ca2fdbc9878dc27e6c7c6ec6932837593"
+    },
+    {
+      "path": "test/test_astronomy_timestamp.py",
+      "sha256": "c73863b1ac190867a9c6c727ba1656b34b9ed6628d93b46638f9f16e33b18c7c"
+    }
+  ],
+  "summary": "G8 complete: Track 1 astro-ts-v1 verifier covers 6/6 verdicts with 0.0 Python/Node R3 delta, R2 JSON/CSV parity, baseline comparison, and fail-closed negative controls (OFFLINE_SYNTHETIC_FIXTURE); Track 2 25/128-word optical_witness_trigger.asm passes 4/4 scenarios bit-exact across od128_sim.py and od128_engine.mjs on unchanged frozen v1.0.0 (MODEL_SIMULATION); 22/22 pytest passed.",
+  "open_questions": []
+}

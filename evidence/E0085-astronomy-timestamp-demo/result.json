@@ -1,0 +1,635 @@
+{
+  "schema": "g8-astronomy-timestamp-evidence-v1",
+  "goal_id": "G8",
+  "status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+  "provenance_tiers": {
+    "track1_offline_verifier": "OFFLINE_SYNTHETIC_FIXTURE",
+    "track2_v1_trigger_boundary": "MODEL_SIMULATION",
+    "fabricated_silicon_or_live_telescope": "NOT_EVALUATED"
+  },
+  "production_lock": {
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM",
+    "profile": "od128-sram",
+    "qualified_run_id": 43348171110,
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e"
+  },
+  "track1_offline_verifier": {
+    "provenance": "OFFLINE_SYNTHETIC_FIXTURE",
+    "live_observatory_connections": 0,
+    "schema_id": "astro-ts-v1",
+    "schema_sha256": "f3b6e9c6120053440b1caf0fb15468e6157647f7ff19e4664fc80b080bdbe5b1",
+    "spec_sha256": "1b908e7de94e39ce881f560981b58f6825adad20022a775a4a0d1f806bb16cda",
+    "r2_registered_adapters": [
+      {
+        "format_id": "astro-ts-v1-json",
+        "extensions": [
+          ".json"
+        ],
+        "class": "AstroTsJsonAdapter"
+      },
+      {
+        "format_id": "shoc-csv-v1",
+        "extensions": [
+          ".csv"
+        ],
+        "class": "ShocCsvLogAdapter"
+      }
+    ],
+    "r3_readers": {
+      "python": {
+        "path": "experiments/astronomy_timestamp/ref_verifier.py",
+        "loc": 415,
+        "sha256": "9120dd82d4cf8ec83f1763e9e88c99535d021bf5c7a83e1fc9919dcb13d862b6"
+      },
+      "node": {
+        "path": "experiments/astronomy_timestamp/independent_reader.mjs",
+        "loc": 481,
+        "sha256": "d3efcf01f5ebc33b37a19523bb86005185e6bce70936215e50fbc370a8e58cfc"
+      },
+      "conventional_baseline": {
+        "path": "experiments/astronomy_timestamp/conventional_baseline.py",
+        "loc": 43,
+        "sha256": "84cab255cae0abc9aeefacd981b75fd888d010b142a7f39bd41c6091f7ca7ba0"
+      }
+    },
+    "required_verdicts_covered": [
+      "CONSISTENT",
+      "DRIFT_DETECTED",
+      "FIXED_OFFSET",
+      "INSUFFICIENT_DATA",
+      "MISSING_FRAME",
+      "UNRELIABLE_REFERENCE"
+    ],
+    "all_six_verdicts_covered": true,
+    "r3_max_numeric_delta_across_fixtures": 0.0,
+    "primary_fixtures": [
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/consistent.json",
+        "sha256": "5f3bb624f4099cdd61ceb5c76b0d039a7d30e8360fc8f966f7b071f211e97ff0",
+        "dataset_id": "shoc-syn-consistent-001",
+        "expected_verdict": "CONSISTENT",
+        "verdict_python": "CONSISTENT",
+        "verdict_node": "CONSISTENT",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 10,
+        "reference_faults": [],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": {
+          "mean_offset_ms": 0.12,
+          "offset_unc_ms": 0.036347,
+          "min_residual_ms": 0.08,
+          "max_residual_ms": 0.16,
+          "max_abs_residual_ms": 0.16,
+          "drift_rate_ppm": 1.212121,
+          "drift_unc_ppm": 12.689699,
+          "fit_rms_ms": 0.025058,
+          "span_ms": 9000.0,
+          "drift_excursion_ms": 0.010909
+        },
+        "baseline_verdict": "OK",
+        "baseline_mean_offset_ms": 0.12,
+        "baseline_comparison_note": "Baseline agrees (OK); lacks uncertainty bounds & drift fit.",
+        "runtime_ms_python_verifier": 0.0663,
+        "runtime_ms_conventional_baseline": 0.0036,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/fixed_offset.json",
+        "sha256": "54982689fe3c36ca996b2a863472ff6ee19b61158101ff133918ead5a22e8e73",
+        "dataset_id": "shoc-syn-fixed-offset-002",
+        "expected_verdict": "FIXED_OFFSET",
+        "verdict_python": "FIXED_OFFSET",
+        "verdict_node": "FIXED_OFFSET",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 10,
+        "reference_faults": [],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": {
+          "mean_offset_ms": 100.12,
+          "offset_unc_ms": 0.036347,
+          "min_residual_ms": 100.08,
+          "max_residual_ms": 100.16,
+          "max_abs_residual_ms": 100.16,
+          "drift_rate_ppm": 1.212121,
+          "drift_unc_ppm": 12.689699,
+          "fit_rms_ms": 0.025058,
+          "span_ms": 9000.0,
+          "drift_excursion_ms": 0.010909
+        },
+        "baseline_verdict": "OFFSET_EXCEEDED",
+        "baseline_mean_offset_ms": 100.12,
+        "baseline_comparison_note": "Baseline detects offset (OFFSET_EXCEEDED); lacks drift separation & 1-sigma bounds.",
+        "runtime_ms_python_verifier": 0.0779,
+        "runtime_ms_conventional_baseline": 0.0075,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/drift_detected.json",
+        "sha256": "6912f981bc4b092ddf548959f46830599fc34acf5f63d0f9f263dad89875e861",
+        "dataset_id": "shoc-syn-drift-003",
+        "expected_verdict": "DRIFT_DETECTED",
+        "verdict_python": "DRIFT_DETECTED",
+        "verdict_node": "DRIFT_DETECTED",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 10,
+        "reference_faults": [],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": {
+          "mean_offset_ms": 9.01,
+          "offset_unc_ms": 1.912325,
+          "min_residual_ms": 0.05,
+          "max_residual_ms": 18.05,
+          "max_abs_residual_ms": 18.05,
+          "drift_rate_ppm": 199.69697,
+          "drift_unc_ppm": 1.322546,
+          "fit_rms_ms": 0.039297,
+          "span_ms": 90000.0,
+          "drift_excursion_ms": 17.972727
+        },
+        "baseline_verdict": "OFFSET_EXCEEDED",
+        "baseline_mean_offset_ms": 9.01,
+        "baseline_comparison_note": "Baseline conflates monotonic +200 ppm drift with constant offset (OFFSET_EXCEEDED).",
+        "runtime_ms_python_verifier": 0.1068,
+        "runtime_ms_conventional_baseline": 0.0119,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/drift_zero_mean.json",
+        "sha256": "a5b73dd1d0d1f93a112353e16c3d7f3c5c33213cca9e69a4ca5d69d74d82a0ac",
+        "dataset_id": "shoc-syn-drift-zero-mean-004",
+        "expected_verdict": "DRIFT_DETECTED",
+        "verdict_python": "DRIFT_DETECTED",
+        "verdict_node": "DRIFT_DETECTED",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 10,
+        "reference_faults": [],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": {
+          "mean_offset_ms": 0.0,
+          "offset_unc_ms": 1.91755,
+          "min_residual_ms": -9.05,
+          "max_residual_ms": 9.05,
+          "max_abs_residual_ms": 9.05,
+          "drift_rate_ppm": 200.242424,
+          "drift_unc_ppm": 1.329816,
+          "fit_rms_ms": 0.040884,
+          "span_ms": 90000.0,
+          "drift_excursion_ms": 18.021818
+        },
+        "baseline_verdict": "OK",
+        "baseline_mean_offset_ms": -0.0,
+        "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK on zero-mean +200 ppm drift (-9 to +9 ms).",
+        "runtime_ms_python_verifier": 0.0958,
+        "runtime_ms_conventional_baseline": 0.0038,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/missing_frame.json",
+        "sha256": "886c944df203dc6ab7ad999c9f4a254537718b3b47241c469f48722c732e46eb",
+        "dataset_id": "shoc-syn-missing-frame-005",
+        "expected_verdict": "MISSING_FRAME",
+        "verdict_python": "MISSING_FRAME",
+        "verdict_node": "MISSING_FRAME",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 9,
+        "reference_faults": [],
+        "missing_frame_seqs": [
+          4
+        ],
+        "unmatched_reference_ids": [
+          4
+        ],
+        "metrics": {
+          "mean_offset_ms": 0.11,
+          "offset_unc_ms": 0.037823,
+          "min_residual_ms": 0.08,
+          "max_residual_ms": 0.14,
+          "max_abs_residual_ms": 0.14,
+          "drift_rate_ppm": -0.486486,
+          "drift_unc_ppm": 12.538165,
+          "fit_rms_ms": 0.018198,
+          "span_ms": 9000.0,
+          "drift_excursion_ms": -0.004378
+        },
+        "baseline_verdict": "OK",
+        "baseline_mean_offset_ms": 0.11,
+        "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite dropped frame_seq=4 and unmatched flash.",
+        "runtime_ms_python_verifier": 0.0745,
+        "runtime_ms_conventional_baseline": 0.0063,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/unreliable_reference.json",
+        "sha256": "7fa065a4c185cf1d5f39c0cbb94545e9b424d0ee21e880b418197e70181a944a",
+        "dataset_id": "shoc-syn-unreliable-ref-006",
+        "expected_verdict": "UNRELIABLE_REFERENCE",
+        "verdict_python": "UNRELIABLE_REFERENCE",
+        "verdict_node": "UNRELIABLE_REFERENCE",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 0,
+        "reference_faults": [
+          "corrupt_reference_flag",
+          "gps_unlocked",
+          "low_reference_quality",
+          "non_monotonic_ref_time"
+        ],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": null,
+        "baseline_verdict": "OK",
+        "baseline_mean_offset_ms": 0.13125,
+        "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite GPS holdover, low quality, and non-monotonic ref tick.",
+        "runtime_ms_python_verifier": 0.0297,
+        "runtime_ms_conventional_baseline": 0.0033,
+        "ok": true
+      },
+      {
+        "fixture": "experiments/astronomy_timestamp/fixtures/insufficient_data.json",
+        "sha256": "e63c685c25b6af566d8a633286cb46dadcef0d8ea1c2bca583b10ca481d4dba7",
+        "dataset_id": "shoc-syn-insufficient-data-007",
+        "expected_verdict": "INSUFFICIENT_DATA",
+        "verdict_python": "INSUFFICIENT_DATA",
+        "verdict_node": "INSUFFICIENT_DATA",
+        "r3_agree": true,
+        "r3_max_numeric_delta": 0.0,
+        "r3_disagreements": [],
+        "matched_count": 2,
+        "reference_faults": [],
+        "missing_frame_seqs": [],
+        "unmatched_reference_ids": [],
+        "metrics": null,
+        "baseline_verdict": "OK",
+        "baseline_mean_offset_ms": 0.11,
+        "baseline_comparison_note": "Baseline FALSE CONFIDENCE: reports OK on N=2 (< min_valid_matches=4).",
+        "runtime_ms_python_verifier": 0.014,
+        "runtime_ms_conventional_baseline": 0.0016,
+        "ok": true
+      }
+    ],
+    "r2_csv_adapter_parity": [
+      {
+        "csv_fixture": "experiments/astronomy_timestamp/fixtures/consistent_shoc_log.csv",
+        "json_twin": "experiments/astronomy_timestamp/fixtures/consistent.json",
+        "expected_verdict": "CONSISTENT",
+        "verdict_csv_python": "CONSISTENT",
+        "verdict_csv_node": "CONSISTENT",
+        "r3_agree_on_csv": true,
+        "parity_vs_json_python": true,
+        "parity_vs_json_node": true,
+        "max_numeric_delta_vs_json": 0.0,
+        "ok": true
+      },
+      {
+        "csv_fixture": "experiments/astronomy_timestamp/fixtures/fixed_offset_shoc_log.csv",
+        "json_twin": "experiments/astronomy_timestamp/fixtures/fixed_offset.json",
+        "expected_verdict": "FIXED_OFFSET",
+        "verdict_csv_python": "FIXED_OFFSET",
+        "verdict_csv_node": "FIXED_OFFSET",
+        "r3_agree_on_csv": true,
+        "parity_vs_json_python": true,
+        "parity_vs_json_node": true,
+        "max_numeric_delta_vs_json": 0.0,
+        "ok": true
+      }
+    ],
+    "negative_controls": [
+      {
+        "control": "json_negative:nan_timestamp.json",
+        "expected_verdict": "SCHEMA_ERROR",
+        "verdict_python": "SCHEMA_ERROR",
+        "verdict_node": "SCHEMA_ERROR",
+        "r3_agree": true,
+        "failed_closed_not_consistent": true,
+        "ok": true
+      },
+      {
+        "control": "json_negative:negative_timestamp.json",
+        "expected_verdict": "SCHEMA_ERROR",
+        "verdict_python": "SCHEMA_ERROR",
+        "verdict_node": "SCHEMA_ERROR",
+        "r3_agree": true,
+        "failed_closed_not_consistent": true,
+        "ok": true
+      },
+      {
+        "control": "json_negative:out_of_order_camera.json",
+        "expected_verdict": "SCHEMA_ERROR",
+        "verdict_python": "SCHEMA_ERROR",
+        "verdict_node": "SCHEMA_ERROR",
+        "r3_agree": true,
+        "failed_closed_not_consistent": true,
+        "ok": true
+      },
+      {
+        "control": "json_negative:corrupt_ref_flag.json",
+        "expected_verdict": "UNRELIABLE_REFERENCE",
+        "verdict_python": "UNRELIABLE_REFERENCE",
+        "verdict_node": "UNRELIABLE_REFERENCE",
+        "r3_agree": true,
+        "failed_closed_not_consistent": true,
+        "ok": true
+      },
+      {
+        "control": "json_negative:empty_references.json",
+        "expected_verdict": "INSUFFICIENT_DATA",
+        "verdict_python": "INSUFFICIENT_DATA",
+        "verdict_node": "INSUFFICIENT_DATA",
+        "r3_agree": true,
+        "failed_closed_not_consistent": true,
+        "ok": true
+      },
+      {
+        "control": "csv_negative:malformed_csv_missing_header.csv",
+        "expected_behavior": "AdapterError fail-closed rejection",
+        "rejected": true,
+        "error_message": "experiments/astronomy_timestamp/fixtures/negative_controls/malformed_csv_missing_header.csv: missing required shoc-csv-v1 metadata keys: camera_name, epoch_origin_utc, exposure_duration_ms, max_abs_offset_ms, max_drift_rate_ppm, max_residual_rms_ms, min_reference_quality, min_valid_matches, nominal_cadence_ms, provenance, reference_source",
+        "ok": true
+      },
+      {
+        "control": "injected_r3_reader_disagreement",
+        "expected_behavior": "Comparator fails closed with verbatim diff on verdict and metrics.mean_offset_ms",
+        "comparator_agree": false,
+        "detected_fields": [
+          "metrics.mean_offset_ms",
+          "verdict"
+        ],
+        "verbatim_disagreements": [
+          {
+            "field": "verdict",
+            "python": "CONSISTENT",
+            "node": "FIXED_OFFSET"
+          },
+          {
+            "field": "metrics.mean_offset_ms",
+            "python": 0.12,
+            "node": 5.12,
+            "abs_delta": 5.0,
+            "tolerance": 1e-06
+          }
+        ],
+        "ok": true
+      }
+    ],
+    "conventional_baseline_summary": {
+      "false_negative_datasets": [
+        "shoc-syn-drift-zero-mean-004",
+        "shoc-syn-missing-frame-005",
+        "shoc-syn-unreliable-ref-006",
+        "shoc-syn-insufficient-data-007"
+      ],
+      "drift_conflated_with_fixed_offset_datasets": [
+        "shoc-syn-drift-003"
+      ],
+      "finding": "Plain mean-threshold baseline missed 4 fault datasets as OK (shoc-syn-drift-zero-mean-004, shoc-syn-missing-frame-005, shoc-syn-unreliable-ref-006, shoc-syn-insufficient-data-007) and conflated 1 drift dataset with FIXED_OFFSET (shoc-syn-drift-003)."
+    },
+    "all_checks_passed": true
+  },
+  "track2_v1_trigger_boundary": {
+    "provenance": "MODEL_SIMULATION",
+    "target": "od128-sram-v1",
+    "interface_id": "0x22",
+    "asm_path": "experiments/astronomy_timestamp/optical_witness_trigger.asm",
+    "source_sha256": "860f52a79c1a74d59c4e58ab69001669f71444809c0a7a949ce8436e97f9fbaf",
+    "binary_sha256": "4f3a71b63dec6e290ea551cf2a77b0df852005b736a5b9fef7860a0a55853cac",
+    "word_count": 25,
+    "capacity_words": 128,
+    "utilization_pct": 19.53,
+    "assembler_warnings": [],
+    "rtl_files_modified": 0,
+    "backends_compared": [
+      "tools/od128_sim.py",
+      "web/src/studio/od128_engine.mjs"
+    ],
+    "scenarios": [
+      {
+        "name": "trigger_matched_default_tx0",
+        "description": "GPS 1PPS arrives at edge 10 and shutter gate at edge 18; emits 3 LED pulses + 0xA5 tag + WITNESS_DONE.",
+        "tx0_hex": "0xa5",
+        "terminal_state": "HALTED",
+        "terminal_edge": 151,
+        "runtime_edges": 154,
+        "final_pc": 12,
+        "interface_id": "0x22",
+        "assembler_words_exact_match": true,
+        "sim_trace_bit_exact_match": true,
+        "trace_sha256_python": "5afe72fd6811d707454f82c0a5fbaa5c5bdf5131446856c1c1bb8bdf0688ac32",
+        "trace_sha256_node": "5afe72fd6811d707454f82c0a5fbaa5c5bdf5131446856c1c1bb8bdf0688ac32",
+        "analysis": {
+          "led_runs": [
+            {
+              "start_edge": 22,
+              "width_clocks": 10
+            },
+            {
+              "start_edge": 42,
+              "width_clocks": 10
+            },
+            {
+              "start_edge": 62,
+              "width_clocks": 10
+            }
+          ],
+          "led_low_gaps_clocks": [
+            10,
+            10
+          ],
+          "tag_start_edge": 82,
+          "decoded_tag_hex": "0xa5",
+          "done_runs": [
+            {
+              "start_edge": 146,
+              "width_clocks": 4
+            }
+          ],
+          "alarm_runs": [],
+          "final_uio_oe": 0,
+          "checks": {
+            "led_widths_match": true,
+            "led_low_gaps_match": true,
+            "tag_byte_match": true,
+            "done_widths_match": true,
+            "alarm_widths_match": true,
+            "final_pins_released": true,
+            "input_pins_never_driven": true,
+            "armed_asserted_at_start": true
+          },
+          "all_checks_passed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "pps_timeout_no_trigger",
+        "description": "GPS 1PPS never arrives within 40-clock bound; emits 1x 8-clock TIMEOUT_ALARM and zero LED pulses.",
+        "tx0_hex": "0xa5",
+        "terminal_state": "HALTED",
+        "terminal_edge": 52,
+        "runtime_edges": 55,
+        "final_pc": 16,
+        "interface_id": "0x22",
+        "assembler_words_exact_match": true,
+        "sim_trace_bit_exact_match": true,
+        "trace_sha256_python": "3e7fe86b678da2e3ad66662a2d010c2cf8932417c08f837ef17c32ef0b7d5a38",
+        "trace_sha256_node": "3e7fe86b678da2e3ad66662a2d010c2cf8932417c08f837ef17c32ef0b7d5a38",
+        "analysis": {
+          "led_runs": [],
+          "led_low_gaps_clocks": [],
+          "tag_start_edge": null,
+          "decoded_tag_hex": null,
+          "done_runs": [],
+          "alarm_runs": [
+            {
+              "start_edge": 43,
+              "width_clocks": 8
+            }
+          ],
+          "final_uio_oe": 0,
+          "checks": {
+            "led_widths_match": true,
+            "led_low_gaps_match": true,
+            "tag_byte_match": true,
+            "done_widths_match": true,
+            "alarm_widths_match": true,
+            "final_pins_released": true,
+            "input_pins_never_driven": true,
+            "armed_asserted_at_start": true
+          },
+          "all_checks_passed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "shutter_timeout_after_pps",
+        "description": "GPS 1PPS arrives at edge 10 but camera shutter never opens within 20-clock bound; emits 2x 4-clock TIMEOUT_ALARM and zero LED pulses.",
+        "tx0_hex": "0xa5",
+        "terminal_state": "HALTED",
+        "terminal_edge": 47,
+        "runtime_edges": 50,
+        "final_pc": 24,
+        "interface_id": "0x22",
+        "assembler_words_exact_match": true,
+        "sim_trace_bit_exact_match": true,
+        "trace_sha256_python": "76c8f6db4f74164a49b6792abf861edebb9f2b1be54104e66719b1489e696a77",
+        "trace_sha256_node": "76c8f6db4f74164a49b6792abf861edebb9f2b1be54104e66719b1489e696a77",
+        "analysis": {
+          "led_runs": [],
+          "led_low_gaps_clocks": [],
+          "tag_start_edge": null,
+          "decoded_tag_hex": null,
+          "done_runs": [],
+          "alarm_runs": [
+            {
+              "start_edge": 34,
+              "width_clocks": 4
+            },
+            {
+              "start_edge": 42,
+              "width_clocks": 4
+            }
+          ],
+          "final_uio_oe": 0,
+          "checks": {
+            "led_widths_match": true,
+            "led_low_gaps_match": true,
+            "tag_byte_match": true,
+            "done_widths_match": true,
+            "alarm_widths_match": true,
+            "final_pins_released": true,
+            "input_pins_never_driven": true,
+            "armed_asserted_at_start": true
+          },
+          "all_checks_passed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "reprogrammed_witness_tag_0x5c",
+        "description": "Same frozen assembled program reloaded via public pins with TX0=0x5C (zero RTL/binary change).",
+        "tx0_hex": "0x5c",
+        "terminal_state": "HALTED",
+        "terminal_edge": 153,
+        "runtime_edges": 156,
+        "final_pc": 12,
+        "interface_id": "0x22",
+        "assembler_words_exact_match": true,
+        "sim_trace_bit_exact_match": true,
+        "trace_sha256_python": "6730790363e17e423926869eefdc541e53818e0c15607b2caa32f80b212d5dcd",
+        "trace_sha256_node": "6730790363e17e423926869eefdc541e53818e0c15607b2caa32f80b212d5dcd",
+        "analysis": {
+          "led_runs": [
+            {
+              "start_edge": 24,
+              "width_clocks": 10
+            },
+            {
+              "start_edge": 44,
+              "width_clocks": 10
+            },
+            {
+              "start_edge": 64,
+              "width_clocks": 10
+            }
+          ],
+          "led_low_gaps_clocks": [
+            10,
+            10
+          ],
+          "tag_start_edge": 84,
+          "decoded_tag_hex": "0x5c",
+          "done_runs": [
+            {
+              "start_edge": 148,
+              "width_clocks": 4
+            }
+          ],
+          "alarm_runs": [],
+          "final_uio_oe": 0,
+          "checks": {
+            "led_widths_match": true,
+            "led_low_gaps_match": true,
+            "tag_byte_match": true,
+            "done_widths_match": true,
+            "alarm_widths_match": true,
+            "final_pins_released": true,
+            "input_pins_never_driven": true,
+            "armed_asserted_at_start": true
+          },
+          "all_checks_passed": true
+        },
+        "ok": true
+      }
+    ],
+    "all_scenarios_passed": true,
+    "v1_substrate_boundary": {
+      "REPRESENTABLE_ON_V1": [
+        "Bounded GPS-1PPS + camera-shutter gated optical LED calibration flash sequence (10-clk HIGH / 10-clk LOW, 0-cycle jitter at 50 MHz flow target)",
+        "Bounded timeout alarm differentiation (1x 8-clk pulse for absent GPS 1PPS; 2x 4-clk pulse for absent shutter gate)",
+        "Reprogrammable 8-bit serial witness event tag via TX0 without RTL or program-binary edits"
+      ],
+      "REPRESENTABLE_WITH_HOST_ADAPTER": [
+        "Multi-exposure calibration campaigns where host MCU/PC reloads TX0 event tags and re-arms chip between exposures while recording host UTC metadata"
+      ],
+      "UNSUPPORTED_BY_V1_ISA": [
+        "Long-duration monotonic UTC wall-clock timekeeping (no free-running 32/64-bit hardware timestamp counter; WAIT is 16-bit max 65,536 cycles = 1.31 ms at 50 MHz)",
+        "Continuous streaming multi-frame capture/re-arming without host reload (1-byte RX register, no FIFO/DMA, single-shot HALT boundary)",
+        "FITS header parsing, CSV/JSON log ingestion, and floating-point OLS drift regression (no ALU, memory indexing, or FP support; belongs in Track 1 software)",
+        "In-loop non-aborting timeout polling (T3 Abort-Coupling Obstruction documented in E0075)"
+      ]
+    }
+  }
+}
