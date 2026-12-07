@@ -1,0 +1,213 @@
+{
+  "schema": "protocol-emulator-comparative-sources-v1",
+  "observed_date": "2026-12-07",
+  "observed_at_utc": "2026-12-07T17:45:00Z",
+  "goal": "G9",
+  "separation_note": "Maintained separately from docs/research/source-lock.json, which is strictly validated by tools/check_project.py for the frozen {S9..S12, S13, C1..C3} baseline set.",
+  "claim_boundary": "Every entry below carries explicit provenance (UPSTREAM_OTHER_TECH unless cross-referencing a locally executed, retained project artifact). Pinning a source establishes which upstream text, commit, datasheet, or publication was inspected on 2026-12-07; it never imports upstream area, timing, silicon, or observatory claims as CHIP_COMPLETE measurements.",
+  "sources": [
+    {
+      "id": "CMP-PIO-1",
+      "category": "programmable_io_substrate",
+      "name": "Raspberry Pi RP2040 / Pico SDK Programmable I/O (PIO)",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "cross_references": [
+        {
+          "repo_path": "docs/research/source-lock.json",
+          "entry_id": "S9",
+          "repository": "raspberrypi/pico-sdk",
+          "commit": "079c6f39023649b154152db30f1d781e884879bc",
+          "commit_time_utc": "2026-09-04T22:35:16Z",
+          "license_spdx": "BSD-3-Clause",
+          "documents": [
+            "src/rp2_common/hardware_pio/include/hardware/pio.h",
+            "src/rp2_common/hardware_pio/include/hardware/pio_instructions.h"
+          ]
+        },
+        {
+          "repo_path": "evidence/E0055-spi-target-comparison/README.md",
+          "note": "Behavioral single-SM PIO simulation at 50 MHz against a shared externally-timed SPI Mode-0 requester (MEASURED behavioral simulation under E0055, not RP2040 silicon or area parity)."
+        }
+      ],
+      "primary_documents": [
+        {
+          "title": "RP2040 Datasheet (Chapter 3: PIO)",
+          "publisher": "Raspberry Pi Ltd",
+          "url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "observed_date": "2026-12-07"
+        },
+        {
+          "title": "wokwi/rp2040js PIO peripheral implementation (pinned by E0055)",
+          "repository": "wokwi/rp2040js",
+          "commit": "cab5fae8d72f44dc300dc139fb6e600f95e8031e",
+          "path": "src/peripherals/pio.ts",
+          "url": "https://github.com/wokwi/rp2040js/blob/cab5fae8d72f44dc300dc139fb6e600f95e8031e/src/peripherals/pio.ts",
+          "observed_date": "2026-12-07"
+        }
+      ],
+      "architectural_facts_inspected": {
+        "blocks_and_sms": "2 PIO blocks x 4 independent state machines (8 SMs total on RP2040)",
+        "instruction_memory": "32 x 16-bit shared instruction words per PIO block",
+        "instruction_set": "9 major instructions (JMP, WAIT, IN, OUT, PUSH, PULL, MOV, IRQ, SET) plus delay/side-set bits",
+        "fifos_and_dma": "4 x 32-bit TX FIFO and 4 x 32-bit RX FIFO per SM (joinable to 8 x 32-bit), wired to SoC DMA DREQ",
+        "clock_divider": "16-bit integer + 8-bit fractional clock divider per SM",
+        "input_synchronizer": "2-flip-flop synchronizer per GPIO with per-pin INPUT_SYNC_BYPASS register"
+      },
+      "claim_boundary": "UPSTREAM_OTHER_TECH for RP2040 40 nm silicon process, SoC area, DMA throughput, multi-SM cooperation, and shipping silicon behavior. Only E0055's single-SM 50 MHz SPI-target behavioral trace is MEASURED inside this repository; multi-SM or CPU-assisted PIO designs remain NOT_EVALUATED."
+    },
+    {
+      "id": "CMP-FLEXIO-1",
+      "category": "programmable_io_substrate",
+      "name": "NXP FlexIO Configurable Communications and Timing Peripheral",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "primary_documents": [
+        {
+          "document_id": "AN12174",
+          "title": "Using FlexIO to Emulate Communications and Timing Peripherals",
+          "publisher": "NXP Semiconductors",
+          "revision": "Rev. 0",
+          "published": "2018-06",
+          "url": "https://www.nxp.com/docs/en/application-note/AN12174.pdf",
+          "observed_date": "2026-12-07"
+        }
+      ],
+      "architectural_facts_inspected": {
+        "execution_model": "Register-configured hardware shifters + timers + programmable pin/trigger crossbar (not an instruction-fetch sequencer)",
+        "shifters": "Double-buffered 32-bit shift registers supporting transmit, receive, and data-match modes; multi-pin parallel width (1/4/8/16-bit on supporting SoCs)",
+        "timers": "16-bit timers supporting dual 8-bit baud/bit-length mode and 16-bit counter mode with configurable trigger/enable/reset/stop conditions",
+        "dma_and_host_coupling": "SHIFTSTAT flags drive SoC DMA requests and interrupts for continuous multi-byte UART/SPI/I2C/I2S streaming",
+        "pin_ownership": "Dynamic per-pin input, output, open-drain, and bidirectional mapping across FlexIO pins"
+      },
+      "claim_boundary": "UPSTREAM_OTHER_TECH vendor application note for NXP S32K/Kinetis microcontroller subsystems. No FlexIO RTL, IHP 130 nm CMOS5L synthesis/PnR, or E0055 shared-requester simulation has been executed in this repository (CHIP_COMPLETE status: NOT_EVALUATED)."
+    },
+    {
+      "id": "CMP-SAIL-1",
+      "category": "executable_isa_specification_methodology",
+      "name": "RISC-V Sail Formal Architecture Specification",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "repository": "riscv/sail-riscv",
+      "url": "https://github.com/riscv/sail-riscv",
+      "default_branch": "master",
+      "commit": "158417ba843b1053f525efef9c17d3eae6188391",
+      "commit_time_utc": "2026-12-07T02:47:09Z",
+      "latest_release_tag": "0.17",
+      "latest_release_published_utc": "2026-12-06T21:50:33Z",
+      "latest_release_url": "https://github.com/riscv/sail-riscv/releases/tag/0.17",
+      "license_spdx": "BSD-2-Clause",
+      "architectural_facts_inspected": {
+        "purpose": "Official RISC-V International golden reference ISA specification decoupling behavioral semantics from RTL and simulators",
+        "capabilities": "Dependent-typed bitvector language checked with Z3; generates executable C/C++ emulators, documentation snippets, and Isabelle/Rocq/Lean theorem-prover definitions"
+      },
+      "claim_boundary": "UPSTREAM_OTHER_TECH methodology precedent only. docs/specs/od128-isa-reference-v1.json is Sail-inspired (declarative machine-readable JSON + stdlib Python/Node conformance checker); it is NOT compiled by the Sail compiler and does not generate Isabelle, Rocq/Coq, or Lean proofs."
+    },
+    {
+      "id": "CMP-SHOC-1",
+      "category": "astronomy_timing_prior_art",
+      "name": "SAAO SHOC (Sutherland High-Speed Optical Cameras)",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "primary_documents": [
+        {
+          "title": "Characterizing and Commissioning the Sutherland High-Speed Optical Cameras (SHOC)",
+          "authors": [
+            "R. Coppejans",
+            "A. A. S. Gulbis",
+            "M. M. Kotze",
+            "D. L. Coppejans",
+            "H. L. Worters",
+            "P. A. Woudt",
+            "H. Whittal",
+            "J. Cloete",
+            "P. Fourie"
+          ],
+          "journal": "Publications of the Astronomical Society of the Pacific (PASP)",
+          "volume": "125",
+          "issue": "930",
+          "pages": "976-988",
+          "published": "2013-08",
+          "doi": "10.1086/672156",
+          "url": "https://doi.org/10.1086/672156",
+          "observed_date": "2026-12-07"
+        },
+        {
+          "title": "SAAO Telescope Operations Wiki (SHOC technical documentation)",
+          "publisher": "South African Astronomical Observatory (SAAO)",
+          "url": "https://topswiki.saao.ac.za/",
+          "example_page_url": "https://topswiki.saao.ac.za/index.php/SHOCnWonder",
+          "observed_date": "2026-12-07"
+        }
+      ],
+      "claim_boundary": "UPSTREAM_OTHER_TECH scientific domain context for high-speed optical astronomy triggering and GPS-synchronized frame timestamping. Establishes no compatibility, testing, endorsement, or observatory deployment claim for od128-sram-v1."
+    },
+    {
+      "id": "CMP-SEXTA-1",
+      "category": "astronomy_timing_prior_art",
+      "name": "SEXTA (Southern EXposure Timing Array)",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "primary_documents": [
+        {
+          "title": "Verifying Timestamps of Occultation Observation Systems",
+          "authors": [
+            "M. A. Barry",
+            "D. Gault",
+            "G. Bolt",
+            "A. McEwan",
+            "M. D. Filipovic",
+            "G. L. White"
+          ],
+          "journal": "Publications of the Astronomical Society of Australia (PASA)",
+          "volume": "32",
+          "article": "e015",
+          "published": "2015",
+          "doi": "10.1017/pasa.2015.15",
+          "url": "https://doi.org/10.1017/pasa.2015.15",
+          "observed_date": "2026-12-07"
+        }
+      ],
+      "claim_boundary": "UPSTREAM_OTHER_TECH domain precedent for GPS 1-PPS synchronized optical-witness LED arrays (500 LEDs, ~2 ms resolution) used to verify camera exposure timestamps against UTC. od128-sram-v1 has NOT been tested against any camera, GPS receiver, or observatory optical path."
+    },
+    {
+      "id": "CMP-CASPER-1",
+      "category": "astronomy_instrumentation_ecosystem",
+      "name": "CASPER (Collaboration for Astronomy Signal Processing and Electronics Research)",
+      "provenance": "UPSTREAM_OTHER_TECH",
+      "observed_date": "2026-12-07",
+      "organization_url": "https://github.com/casper-astro",
+      "repositories": [
+        {
+          "repository": "casper-astro/mlib_devel",
+          "url": "https://github.com/casper-astro/mlib_devel",
+          "commit": "0b8150e7eac330f9a32a30974579a92c6bc01218",
+          "commit_time_utc": "2026-05-15T04:23:33Z",
+          "role": "FPGA DSP block libraries and CASPER Toolflow"
+        },
+        {
+          "repository": "casper-astro/casperfpga",
+          "url": "https://github.com/casper-astro/casperfpga",
+          "commit": "f083e0baa03804f149ac64c3eabc145da187c1f4",
+          "commit_time_utc": "2026-02-05T17:34:51Z",
+          "role": "Python hardware control and reconfiguration interface"
+        }
+      ],
+      "primary_documents": [
+        {
+          "title": "A Decade of Developing Radio-Astronomy Instrumentation using CASPER Open-Source Technology",
+          "authors": [
+            "Jack Hickish et al."
+          ],
+          "journal": "Journal of Astronomical Instrumentation",
+          "published": "2016",
+          "arxiv": "1611.01826",
+          "doi": "10.48550/arXiv.1611.01826",
+          "url": "https://doi.org/10.48550/arXiv.1611.01826",
+          "observed_date": "2026-12-07"
+        }
+      ],
+      "claim_boundary": "UPSTREAM_OTHER_TECH context for open-source radio-astronomy FPGA instrumentation. od128-sram-v1 is a small 130 nm Tiny Tapeout 8x4 protocol-emulation ASIC with no DSP blocks, high-speed ADC/RFSoC transceivers, or CASPER hardware integration."
+    }
+  ]
+}

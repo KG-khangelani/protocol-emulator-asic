@@ -1,0 +1,1108 @@
+{
+  "schema": "od128-isa-reference-v1",
+  "spec_version": "1.0.0",
+  "date": "2026-12-07",
+  "target": "od128-sram-v1",
+  "runtime_interface_id": "0x22",
+  "runtime_interface_id_int": 34,
+  "frozen_silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+  "methodology": {
+    "inspiration": "RISC-V Sail (riscv/sail-riscv, CMP-SAIL-1)",
+    "purpose": "Machine-readable declarative behavioral ISA reference decoupled from Verilog RTL, Python assembler/simulator, and JavaScript Studio engine to drive automated R3 cross-implementation conformance checks.",
+    "claim_boundary": "Sail-inspired declarative JSON specification verified by stdlib Python and Node.js conformance checks (E0086); not compiled by the Sail compiler and does not generate Isabelle/Rocq/Lean proofs (RTL formal proofs live separately in E0073 and E0077)."
+  },
+  "rtl_authorities": [
+    "src/project.v",
+    "src/m1_engine.v",
+    "src/m1_program_store.v",
+    "src/m1_data_store.v",
+    "src/m1_input_sync.v"
+  ],
+  "hardware_parameters": {
+    "word_width_bits": 32,
+    "byte_order": "little",
+    "logical_program_capacity_words": 128,
+    "physical_sram_macro": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+    "physical_sram_words": 256,
+    "physical_sram_bits": 8192,
+    "loader_banks": 16,
+    "words_per_bank": 8,
+    "gpio_pins": 8,
+    "tx_payload_bytes": 2,
+    "rx_result_bytes": 1,
+    "input_synchronizer_stages": 2,
+    "clock_target_hz": 50000000,
+    "clock_target_note": "50 MHz (20 ns) is the flow constraint target, not a fabricated-silicon Fmax guarantee (post-route OpenSTA Slow Fmax is 69.42 MHz in E0074; fabricated silicon is NOT_EVALUATED)."
+  },
+  "state_encoding": {
+    "0": "RUN",
+    "1": "WAITING",
+    "2": "HALTED",
+    "3": "FAULTED"
+  },
+  "architectural_state": {
+    "engine_registers": [
+      {"name": "pc", "width": 8, "reset": 0, "description": "Current program counter (valid logical instructions occupy 0..127 and pc < program_length)."},
+      {"name": "state", "width": 2, "reset": 0, "description": "Execution FSM state: 0=RUN, 1=WAITING, 2=HALTED, 3=FAULTED."},
+      {"name": "wait_left", "width": 16, "reset": 0, "description": "Remaining accepted edges in WAITING (for WAIT, WAIT_PIN, SHIFT_BURST, or SAMPLE delay)."},
+      {"name": "gpio_value", "width": 8, "reset": 0, "description": "Stored logical output value for uio_out[7:0] when load_mode=0."},
+      {"name": "gpio_oe", "width": 8, "reset": 0, "description": "Stored output-enable mask for uio_oe[7:0] when load_mode=0 (1=drive, 0=Hi-Z)."},
+      {"name": "wait_is_input", "width": 1, "reset": 0, "description": "1 when WAITING for a synchronized pin level (WAIT_PIN)."},
+      {"name": "wait_pin", "width": 3, "reset": 0, "description": "Latched pin index (0..7) for active WAIT_PIN."},
+      {"name": "wait_level", "width": 1, "reset": 0, "description": "Latched target logic level (0/1) for active WAIT_PIN."},
+      {"name": "wait_timeout_skip", "width": 1, "reset": 0, "description": "1 when active WAIT_PIN uses on_timeout=skip."},
+      {"name": "wait_timeout_jump", "width": 1, "reset": 0, "description": "1 when active WAIT_PIN uses absolute aborting on_timeout=<label>."},
+      {"name": "wait_failure_pc", "width": 8, "reset": 0, "description": "Absolute destination PC for active WAIT_PIN timeout jump."},
+      {"name": "loop_active", "width": 1, "reset": 0, "description": "1 while executing inside a nonzero non-nested LOOP body."},
+      {"name": "loop_start", "width": 8, "reset": 0, "description": "Inclusive first word address of active LOOP body (pc_loop + 1)."},
+      {"name": "loop_end", "width": 8, "reset": 0, "description": "Exclusive end word address of active LOOP body (pc_loop + 1 + body_words)."},
+      {"name": "loop_remaining", "width": 8, "reset": 0, "description": "Remaining iterations of active LOOP (1..255)."},
+      {"name": "shift_active", "width": 1, "reset": 0, "description": "1 while an 8-bit serial shift transaction is in progress."},
+      {"name": "shift_bits_done", "width": 3, "reset": 0, "description": "Completed bits in active 8-bit transfer (0..7); bit 7 commits rx_result and rx_valid."},
+      {"name": "shift_msb_first", "width": 1, "reset": 0, "description": "Latched bit order for active shift (0=lsb, 1=msb)."},
+      {"name": "shift_tx_pin", "width": 3, "reset": 0, "description": "Latched TX pin index for active shift (0..7)."},
+      {"name": "shift_rx_pin", "width": 3, "reset": 0, "description": "Latched RX pin index for active shift (0..7, distinct from shift_tx_pin)."},
+      {"name": "shift_tx_data", "width": 8, "reset": 0, "description": "Remaining TX bits shifted toward MSB (msb-first) or LSB (lsb-first)."},
+      {"name": "shift_rx_data", "width": 8, "reset": 0, "description": "Partial received byte accumulated across bits 0..7."},
+      {"name": "shift_period", "width": 16, "reset": 0, "description": "0=ordinary/manual, 1=phased SAMPLE delay wait, >=2=SHIFT_BURST bit period."},
+      {"name": "shift_tx_slot", "width": 1, "reset": 0, "description": "Alternating payload selector for SHIFT_BURST (0=TX0, 1=TX1; toggles after each completed burst)."},
+      {"name": "phase_active", "width": 1, "reset": 0, "description": "1 while a split-phase DRIVE/SAMPLE 8-bit transfer is active."},
+      {"name": "phase_prepared", "width": 1, "reset": 0, "description": "1 after DRIVE has driven a bit and awaits its paired SAMPLE."}
+    ],
+    "data_store_registers": [
+      {"name": "tx_payload", "address": 1, "width": 8, "reset": 0, "description": "TX0 payload byte; loader write clears rx_valid."},
+      {"name": "rx_result", "address": 2, "width": 8, "reset": 0, "description": "Last completed 8-bit serial RX byte (read-only)."},
+      {"name": "rx_valid", "address": 3, "width": 1, "reset": 0, "description": "1 after an 8-bit RX commit; cleared by reset or TX0/TX1 write (read-only)."},
+      {"name": "tx_payload_alt", "address": 4, "width": 8, "reset": 0, "description": "TX1 alternate payload byte; loader write clears rx_valid."}
+    ],
+    "program_store_registers": [
+      {"name": "program_length", "address": 0, "width": 8, "reset": 0, "description": "Committed program length (1..128); invalid write clears length and program_ready."},
+      {"name": "program_ready", "width": 1, "reset": 0, "description": "1 iff a valid length (1..128) was committed after the last bank/byte write."},
+      {"name": "program_bank", "address": 5, "width": 4, "reset": 0, "description": "Selected 8-word loader bank (0..15); writing clears length and program_ready."},
+      {"name": "word_valid", "width": 128, "reset": 0, "description": "Per-word written bitmask for logical words 0..127 (prevents stale SRAM readback)."},
+      {"name": "word_zero", "width": 32, "reset": 0, "description": "Registered mirror of logical word 0 for zero-latency reset-release fetch."}
+    ],
+    "input_synchronizer_registers": [
+      {"name": "metastability_stage", "width": 8, "reset": 0, "description": "First flip-flop stage sampling async uio_in on every rising clk edge while rst_n=1 (regardless of ena)."},
+      {"name": "sampled_inputs", "width": 8, "reset": 0, "description": "Second flip-flop stage observed by WAIT_PIN and serial RX instructions (2-clock latency)."}
+    ]
+  },
+  "public_interface": {
+    "ui_in_layout": {
+      "bit_7": "load_mode (1=loader owns uio and holds engine_rst_n=0; 0=execution mode)",
+      "bit_6": "load_write (in load_mode: 1=write on accepted edge, 0=read; outside load_mode with bit_5=1: runtime register read on uo_out)",
+      "bit_5": "load_register (in load_mode: 1=data/control register, 0=program SRAM byte; outside load_mode with bit_6=1: runtime read)",
+      "bits_4_0": "byte_address (0..31 within selected 8-word bank) or register_address (0..31)"
+    },
+    "uo_out_normal": "{state[1:0], program_ready, pc[4:0]}",
+    "uo_out_runtime_read": "When ui_in[7:5] == 3'b011 (0x60 | addr), uo_out returns register_data_out without disturbing GPIO or engine execution.",
+    "register_map": {
+      "0": {"name": "program_length", "loader_write": "commit 1..128 (else clear ready+length)", "loader_read": "program_length", "runtime_read": "0x00"},
+      "1": {"name": "TX0", "loader_write": "write tx_payload & clear rx_valid", "loader_read": "tx_payload", "runtime_read": "tx_payload"},
+      "2": {"name": "RX", "loader_write": "ignored", "loader_read": "rx_result", "runtime_read": "rx_result"},
+      "3": {"name": "RX_VALID", "loader_write": "ignored", "loader_read": "{7'd0, rx_valid}", "runtime_read": "{7'd0, rx_valid}"},
+      "4": {"name": "TX1", "loader_write": "write tx_payload_alt & clear rx_valid", "loader_read": "tx_payload_alt", "runtime_read": "tx_payload_alt"},
+      "5": {"name": "program_bank", "loader_write": "select bank 0..15 (invalid->0) & clear ready+length", "loader_read": "{4'd0, program_bank}", "runtime_read": "{4'd0, program_bank}"},
+      "6": {"name": "PC", "loader_write": "ignored", "loader_read": "pc[7:0]", "runtime_read": "pc[7:0]"},
+      "7": {"name": "INTERFACE_ID", "loader_write": "ignored", "loader_read": "0x22", "runtime_read": "0x22"}
+    }
+  },
+  "edge_priority_rules": [
+    {
+      "priority": 1,
+      "condition": "!engine_rst_n (where engine_rst_n = rst_n && program_ready && !load_mode)",
+      "behavior": "Synchronous engine reset: clears pc, wait/loop/shift/phase state, gpio_value=0, gpio_oe=0, state=RUN. Has strict priority over ena. If !rst_n, program store, data store, and 2-stage input synchronizer also reset."
+    },
+    {
+      "priority": 2,
+      "condition": "engine_rst_n && !ena",
+      "behavior": "Freeze all engine registers and GPIO outputs without consuming waits or retiring instructions. Input synchronizer continues clocking uio_in -> metastability_stage -> sampled_inputs."
+    },
+    {
+      "priority": 3,
+      "condition": "state == HALTED",
+      "behavior": "Terminal sticky state; holds pc, gpio_value, gpio_oe, and data registers until engine reset."
+    },
+    {
+      "priority": 4,
+      "condition": "state == FAULTED",
+      "behavior": "Terminal fail-closed sticky state; holds faulting pc, gpio_value, gpio_oe, and data registers until engine reset."
+    },
+    {
+      "priority": 5,
+      "condition": "state == WAITING",
+      "behavior": "Sub-priority: (5a) shift_period==1 -> phased SAMPLE delay countdown or capture_phase_sample() on wait_left==1; (5b) shift_period>=2 -> SHIFT_BURST countdown, bit shift on wait_left==1, or final hold completion; (5c) wait_is_input && sampled_inputs[wait_pin]==wait_level -> MATCH WINS OVER TIMEOUT (even when wait_left==1!), advance_pc and return to RUN; (5d) wait_is_input && wait_left==1 -> timeout action (abort_to failure_pc, skip pc+2 if !loop_active && pc<=253, or FAULTED); (5e) wait_left>1 -> decrement; (5f) wait_left<=1 -> advance_pc and return to RUN."
+    },
+    {
+      "priority": 6,
+      "condition": "state == RUN",
+      "behavior": "If !instruction_valid (pc >= program_length or pc >= 128 or SRAM prefetch mismatch), enter FAULTED. Otherwise decode opcode=instruction[31:30] and execute atomically or fail closed into FAULTED without applying partial GPIO/RX updates."
+    }
+  ],
+  "instructions": [
+    {
+      "mnemonic": "SET",
+      "opcode_group": 0,
+      "opcode_group_bits": "2'b00",
+      "subopcode_discriminators": [],
+      "spacing_edges": "1",
+      "assembler_required_operands": ["mask", "value", "oe"],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 0, "description": "OpSet (2'b00)"},
+        {"name": "reserved_zero", "msb": 29, "lsb": 24, "kind": "reserved_zero", "value": 0, "description": "Must be 6'b000000 or FAULT"},
+        {"name": "mask", "msb": 23, "lsb": 16, "kind": "operand", "operand_name": "mask", "min": 0, "max": 255, "description": "8-bit pin update mask"},
+        {"name": "oe", "msb": 15, "lsb": 8, "kind": "operand", "operand_name": "oe", "min": 0, "max": 255, "description": "8-bit output-enable bits for masked pins"},
+        {"name": "value", "msb": 7, "lsb": 0, "kind": "operand", "operand_name": "value", "min": 0, "max": 255, "description": "8-bit output value bits for masked pins"}
+      ],
+      "semantics": "Atomically updates gpio_value = (gpio_value & ~mask) | (value & mask) and gpio_oe = (gpio_oe & ~mask) | (oe & mask), clears wait_left, and advances PC (respecting active LOOP wrap).",
+      "fault_conditions": ["instruction[29:24] != 0"],
+      "encoding_cases": [
+        {
+          "case_id": "SET_basic_mask",
+          "assembly_source": ".target od128-sram-v1\nSET mask=0xFF oe=0xAA value=0x55\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"mask": 255, "oe": 170, "value": 85},
+          "expected_word_hex": "00ffaa55"
+        },
+        {
+          "case_id": "SET_all_zero",
+          "assembly_source": ".target od128-sram-v1\nSET mask=0 oe=0 value=0\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"mask": 0, "oe": 0, "value": 0},
+          "expected_word_hex": "00000000"
+        }
+      ]
+    },
+    {
+      "mnemonic": "WAIT",
+      "opcode_group": 1,
+      "opcode_group_bits": "2'b01",
+      "subopcode_discriminators": [
+        {"name": "subop", "msb": 29, "lsb": 29, "value": 0}
+      ],
+      "spacing_edges": "cycles + 1",
+      "assembler_required_operands": ["cycles"],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 1, "description": "OpWait (2'b01)"},
+        {"name": "subop", "msb": 29, "lsb": 29, "kind": "fixed", "value": 0, "description": "0 selects WAIT (1 selects LOOP)"},
+        {"name": "reserved_zero", "msb": 28, "lsb": 16, "kind": "reserved_zero", "value": 0, "description": "Must be 13'b0 or FAULT"},
+        {"name": "cycles", "msb": 15, "lsb": 0, "kind": "operand", "operand_name": "cycles", "min": 0, "max": 65535, "description": "Additional accepted edges to wait before advancing PC"}
+      ],
+      "semantics": "If cycles==0, advances PC immediately in 1 accepted edge (state stays RUN). If cycles>0, enters WAITING with wait_left=cycles and advances PC when wait_left==1 decrements to 0 (total spacing = cycles + 1 accepted edges).",
+      "fault_conditions": ["instruction[29]==0 && instruction[28:16] != 0"],
+      "encoding_cases": [
+        {
+          "case_id": "WAIT_zero",
+          "assembly_source": ".target od128-sram-v1\nWAIT cycles=0\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"cycles": 0},
+          "expected_word_hex": "40000000"
+        },
+        {
+          "case_id": "WAIT_max",
+          "assembly_source": ".target od128-sram-v1\nWAIT cycles=65535\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"cycles": 65535},
+          "expected_word_hex": "4000ffff"
+        }
+      ]
+    },
+    {
+      "mnemonic": "LOOP",
+      "opcode_group": 1,
+      "opcode_group_bits": "2'b01",
+      "subopcode_discriminators": [
+        {"name": "subop", "msb": 29, "lsb": 29, "value": 1}
+      ],
+      "spacing_edges": "1 (dispatch) + count * body_edges",
+      "assembler_required_operands": ["count", "end"],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 1, "description": "OpWait group (2'b01)"},
+        {"name": "subop", "msb": 29, "lsb": 29, "kind": "fixed", "value": 1, "description": "1 selects LOOP"},
+        {"name": "body_words", "msb": 28, "lsb": 24, "kind": "derived", "operand_name": "body_words", "min": 1, "max": 31, "description": "Loop body length = end - pc - 1 (must be 1..31; 0 faults)"},
+        {"name": "reserved_zero", "msb": 23, "lsb": 8, "kind": "reserved_zero", "value": 0, "description": "Must be 16'b0 or FAULT"},
+        {"name": "count", "msb": 7, "lsb": 0, "kind": "operand", "operand_name": "count", "min": 0, "max": 255, "description": "Iteration count (0 skips body in 1 cycle preserving shift/phase state — Theorem T2)"}
+      ],
+      "semantics": "If count==0, jumps to pc + 1 + body_words in 1 edge without activating loop or altering shift/phase registers (Theorem T2). If count>0, activates loop_active=1, loop_start=pc+1, loop_end=pc+1+body_words, loop_remaining=count, and dispatches pc+1. At body end, advance_pc loops back to loop_start with zero extra cycle overhead.",
+      "fault_conditions": ["body_words == 0", "instruction[23:8] != 0", "pc + 1 + body_words >= 256", "loop_active == 1 (no nested loops)"],
+      "encoding_cases": [
+        {
+          "case_id": "LOOP_zero_skip",
+          "assembly_source": ".target od128-sram-v1\nLOOP count=0 end=done\nSET mask=1 oe=1 value=1\ndone: HALT\n",
+          "target_pc": 0,
+          "field_values": {"body_words": 1, "count": 0},
+          "expected_word_hex": "61000000"
+        },
+        {
+          "case_id": "LOOP_count_255_body_3",
+          "assembly_source": ".target od128-sram-v1\nLOOP count=255 end=done\nSET mask=1 oe=1 value=1\nWAIT cycles=1\nSET mask=1 oe=1 value=0\ndone: HALT\n",
+          "target_pc": 0,
+          "field_values": {"body_words": 3, "count": 255},
+          "expected_word_hex": "630000ff"
+        }
+      ]
+    },
+    {
+      "mnemonic": "HALT",
+      "opcode_group": 2,
+      "opcode_group_bits": "2'b10",
+      "subopcode_discriminators": [
+        {"name": "serial_family", "msb": 29, "lsb": 29, "value": 0}
+      ],
+      "spacing_edges": "terminal",
+      "assembler_required_operands": [],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 2, "description": "OpHalt (2'b10)"},
+        {"name": "serial_family", "msb": 29, "lsb": 29, "kind": "fixed", "value": 0, "description": "0 selects HALT (1 selects serial shift/phase family)"},
+        {"name": "reserved_zero", "msb": 28, "lsb": 0, "kind": "reserved_zero", "value": 0, "description": "Must be 29'b0 or FAULT"}
+      ],
+      "semantics": "Enters sticky HALTED state holding PC and GPIO if instruction[29:0]==0, !loop_active, and !shift_active; otherwise enters sticky FAULTED.",
+      "fault_conditions": ["instruction[28:0] != 0", "loop_active == 1", "shift_active == 1"],
+      "encoding_cases": [
+        {
+          "case_id": "HALT_canonical",
+          "assembly_source": ".target od128-sram-v1\nHALT\n",
+          "target_pc": 0,
+          "field_values": {},
+          "expected_word_hex": "80000000"
+        }
+      ]
+    },
+    {
+      "mnemonic": "SHIFT_STEP",
+      "opcode_group": 2,
+      "opcode_group_bits": "2'b10",
+      "subopcode_discriminators": [
+        {"name": "serial_family", "msb": 29, "lsb": 29, "value": 1},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "value": 0},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "value": 0}
+      ],
+      "spacing_edges": "1",
+      "assembler_required_operands": ["tx", "rx", "order"],
+      "assembler_optional_operands": ["drive", "payload"],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 2, "description": "OpHalt/Serial group (2'b10)"},
+        {"name": "serial_family", "msb": 29, "lsb": 29, "kind": "fixed", "value": 1, "description": "1 selects serial family"},
+        {"name": "order", "msb": 28, "lsb": 28, "kind": "operand", "operand_name": "order", "min": 0, "max": 1, "enum_map": {"lsb": 0, "msb": 1}, "description": "Bit order (0=lsb, 1=msb)"},
+        {"name": "tx", "msb": 27, "lsb": 25, "kind": "operand", "operand_name": "tx", "min": 0, "max": 7, "description": "TX pin index (must differ from rx)"},
+        {"name": "rx", "msb": 24, "lsb": 22, "kind": "operand", "operand_name": "rx", "min": 0, "max": 7, "description": "RX pin index (must differ from tx; forced input oe=0)"},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "kind": "fixed", "value": 0, "description": "0 selects non-burst"},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "kind": "fixed", "value": 0, "description": "2'b00 selects SHIFT_STEP"},
+        {"name": "reserved_zero", "msb": 18, "lsb": 2, "kind": "reserved_zero", "value": 0, "description": "Must be 17'b0 or FAULT"},
+        {"name": "payload", "msb": 1, "lsb": 1, "kind": "operand", "operand_name": "payload", "min": 0, "max": 1, "enum_map": {"TX0": 0, "TX1": 1}, "default": "TX0", "description": "Initial payload selector (0=TX0, 1=TX1; latched on bit 0)"},
+        {"name": "drive", "msb": 0, "lsb": 0, "kind": "operand", "operand_name": "drive", "min": 0, "max": 1, "enum_map": {"push_pull": 0, "open_drain": 1}, "default": "push_pull", "description": "TX pin drive style (0=push_pull, 1=open_drain)"}
+      ],
+      "semantics": "Drives one serial bit on tx (push-pull or open-drain) and simultaneously captures sampled_inputs[rx] into shift_rx_data in 1 accepted edge. Releases rx pin (oe=0). Bit 0 latches payload/order/pins; bit 7 commits rx_result=shift_rx_next, sets rx_valid=1, and clears shift_active.",
+      "fault_conditions": ["tx == rx", "instruction[20:2] != 0", "phase_active == 1", "shift_active && (order/tx/rx mismatch)"],
+      "encoding_cases": [
+        {
+          "case_id": "SHIFT_STEP_lsb_tx0_pp",
+          "assembly_source": ".target od128-sram-v1\nSHIFT_STEP tx=0 rx=1 order=lsb drive=push_pull payload=TX0\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 0, "tx": 0, "rx": 1, "payload": 0, "drive": 0},
+          "expected_word_hex": "a0400000"
+        },
+        {
+          "case_id": "SHIFT_STEP_msb_tx1_od",
+          "assembly_source": ".target od128-sram-v1\nSHIFT_STEP tx=5 rx=2 order=msb drive=open_drain payload=TX1\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 1, "tx": 5, "rx": 2, "payload": 1, "drive": 1},
+          "expected_word_hex": "ba800003"
+        }
+      ]
+    },
+    {
+      "mnemonic": "SHIFT_BURST",
+      "opcode_group": 2,
+      "opcode_group_bits": "2'b10",
+      "subopcode_discriminators": [
+        {"name": "serial_family", "msb": 29, "lsb": 29, "value": 1},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "value": 1}
+      ],
+      "spacing_edges": "8 * period",
+      "assembler_required_operands": ["tx", "rx", "order", "period"],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 2, "description": "OpHalt/Serial group (2'b10)"},
+        {"name": "serial_family", "msb": 29, "lsb": 29, "kind": "fixed", "value": 1, "description": "1 selects serial family"},
+        {"name": "order", "msb": 28, "lsb": 28, "kind": "operand", "operand_name": "order", "min": 0, "max": 1, "enum_map": {"lsb": 0, "msb": 1}, "description": "Bit order (0=lsb, 1=msb)"},
+        {"name": "tx", "msb": 27, "lsb": 25, "kind": "operand", "operand_name": "tx", "min": 0, "max": 7, "description": "TX pin index (push-pull output, must differ from rx)"},
+        {"name": "rx", "msb": 24, "lsb": 22, "kind": "operand", "operand_name": "rx", "min": 0, "max": 7, "description": "RX pin index (input, must differ from tx)"},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "kind": "fixed", "value": 1, "description": "1 selects SHIFT_BURST"},
+        {"name": "period", "msb": 20, "lsb": 5, "kind": "operand", "operand_name": "period", "min": 2, "max": 65535, "description": "Accepted edges per serial bit (must be >= 2)"},
+        {"name": "reserved_zero", "msb": 4, "lsb": 0, "kind": "reserved_zero", "value": 0, "description": "Must be 5'b00000 or FAULT"}
+      ],
+      "semantics": "Executes an autonomous 8-bit push-pull shift burst spaced by period edges per bit (total spacing 8*period). Starts from alternating internal slot shift_tx_slot (TX0 after reset, flipping to TX1/TX0 upon each bit-7 commit). Commits rx_result and rx_valid=1 at bit 7, then holds final bit for remaining period-1 edges before advancing PC.",
+      "fault_conditions": ["tx == rx", "period < 2", "instruction[4:0] != 0", "shift_active == 1", "phase_active == 1"],
+      "encoding_cases": [
+        {
+          "case_id": "SHIFT_BURST_uart_434",
+          "assembly_source": ".target od128-sram-v1\nSHIFT_BURST tx=0 rx=1 order=lsb period=434\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 0, "tx": 0, "rx": 1, "period": 434},
+          "expected_word_hex": "a0603640"
+        },
+        {
+          "case_id": "SHIFT_BURST_min_period_msb",
+          "assembly_source": ".target od128-sram-v1\nSHIFT_BURST tx=3 rx=6 order=msb period=2\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 1, "tx": 3, "rx": 6, "period": 2},
+          "expected_word_hex": "b7a00040"
+        }
+      ]
+    },
+    {
+      "mnemonic": "DRIVE",
+      "opcode_group": 2,
+      "opcode_group_bits": "2'b10",
+      "subopcode_discriminators": [
+        {"name": "serial_family", "msb": 29, "lsb": 29, "value": 1},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "value": 0},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "value": 1}
+      ],
+      "spacing_edges": "1",
+      "assembler_required_operands": ["tx", "rx", "order", "mask", "value"],
+      "assembler_optional_operands": ["drive", "payload"],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 2, "description": "OpHalt/Serial group (2'b10)"},
+        {"name": "serial_family", "msb": 29, "lsb": 29, "kind": "fixed", "value": 1, "description": "1 selects serial family"},
+        {"name": "order", "msb": 28, "lsb": 28, "kind": "operand", "operand_name": "order", "min": 0, "max": 1, "enum_map": {"lsb": 0, "msb": 1}, "description": "Bit order (0=lsb, 1=msb)"},
+        {"name": "tx", "msb": 27, "lsb": 25, "kind": "operand", "operand_name": "tx", "min": 0, "max": 7, "description": "TX pin index (must differ from rx)"},
+        {"name": "rx", "msb": 24, "lsb": 22, "kind": "operand", "operand_name": "rx", "min": 0, "max": 7, "description": "RX pin index (must differ from tx; forced input oe=0)"},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "kind": "fixed", "value": 0, "description": "0 selects non-burst"},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "kind": "fixed", "value": 1, "description": "2'b01 selects split-phase DRIVE"},
+        {"name": "mask", "msb": 18, "lsb": 11, "kind": "operand", "operand_name": "mask", "min": 0, "max": 255, "description": "Auxiliary GPIO output mask (must exclude tx and rx pins; selected pins become outputs)"},
+        {"name": "value", "msb": 10, "lsb": 3, "kind": "operand", "operand_name": "value", "min": 0, "max": 255, "description": "Auxiliary GPIO output values for masked pins"},
+        {"name": "reserved_zero", "msb": 2, "lsb": 2, "kind": "reserved_zero", "value": 0, "description": "Must be 1'b0 or FAULT"},
+        {"name": "payload", "msb": 1, "lsb": 1, "kind": "operand", "operand_name": "payload", "min": 0, "max": 1, "enum_map": {"TX0": 0, "TX1": 1}, "default": "TX0", "description": "Initial payload selector (0=TX0, 1=TX1; latched on bit 0)"},
+        {"name": "drive", "msb": 0, "lsb": 0, "kind": "operand", "operand_name": "drive", "min": 0, "max": 1, "enum_map": {"push_pull": 0, "open_drain": 1}, "default": "push_pull", "description": "TX pin drive style (0=push_pull, 1=open_drain)"}
+      ],
+      "semantics": "Drives the next serial bit onto tx and atomically drives auxiliary pins selected by mask to value (setting their oe=1), releases rx (oe=0), sets phase_active=1 and phase_prepared=1, shifts TX register, and advances PC in 1 edge. Must be paired with a subsequent matching SAMPLE before the next DRIVE.",
+      "fault_conditions": ["tx == rx", "instruction[2] != 0", "(mask & ((1<<tx)|(1<<rx))) != 0", "phase_prepared == 1", "shift_active && (!phase_active || config mismatch)"],
+      "encoding_cases": [
+        {
+          "case_id": "DRIVE_spi_aux_clk",
+          "assembly_source": ".target od128-sram-v1\nDRIVE tx=0 rx=1 order=msb mask=0x04 value=0x04 drive=push_pull payload=TX0\nSAMPLE tx=0 rx=1 order=msb delay=0\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 1, "tx": 0, "rx": 1, "mask": 4, "value": 4, "payload": 0, "drive": 0},
+          "expected_word_hex": "b0482020"
+        },
+        {
+          "case_id": "DRIVE_od_tx1",
+          "assembly_source": ".target od128-sram-v1\nDRIVE tx=2 rx=3 order=lsb mask=0x10 value=0x00 drive=open_drain payload=TX1\nSAMPLE tx=2 rx=3 order=lsb delay=0\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"order": 0, "tx": 2, "rx": 3, "mask": 16, "value": 0, "payload": 1, "drive": 1},
+          "expected_word_hex": "a4c88003"
+        }
+      ]
+    },
+    {
+      "mnemonic": "SAMPLE",
+      "opcode_group": 2,
+      "opcode_group_bits": "2'b10",
+      "subopcode_discriminators": [
+        {"name": "serial_family", "msb": 29, "lsb": 29, "value": 1},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "value": 0},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "value": 2}
+      ],
+      "spacing_edges": "delay + 1",
+      "assembler_required_operands": ["tx", "rx", "order", "delay"],
+      "assembler_optional_operands": [],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 2, "description": "OpHalt/Serial group (2'b10)"},
+        {"name": "serial_family", "msb": 29, "lsb": 29, "kind": "fixed", "value": 1, "description": "1 selects serial family"},
+        {"name": "order", "msb": 28, "lsb": 28, "kind": "operand", "operand_name": "order", "min": 0, "max": 1, "enum_map": {"lsb": 0, "msb": 1}, "description": "Bit order (must match active DRIVE)"},
+        {"name": "tx", "msb": 27, "lsb": 25, "kind": "operand", "operand_name": "tx", "min": 0, "max": 7, "description": "TX pin index (must match active DRIVE)"},
+        {"name": "rx", "msb": 24, "lsb": 22, "kind": "operand", "operand_name": "rx", "min": 0, "max": 7, "description": "RX pin index (must match active DRIVE)"},
+        {"name": "burst_mode", "msb": 21, "lsb": 21, "kind": "fixed", "value": 0, "description": "0 selects non-burst"},
+        {"name": "phase_op", "msb": 20, "lsb": 19, "kind": "fixed", "value": 2, "description": "2'b10 selects split-phase SAMPLE"},
+        {"name": "delay", "msb": 18, "lsb": 3, "kind": "operand", "operand_name": "delay", "min": 0, "max": 65535, "description": "Accepted edges after dispatch before sampling rx (0 samples on dispatch edge)"},
+        {"name": "reserved_zero", "msb": 2, "lsb": 0, "kind": "reserved_zero", "value": 0, "description": "Must be 3'b000 or FAULT"}
+      ],
+      "semantics": "Completes a prepared DRIVE bit by capturing sampled_inputs[rx] after delay accepted edges (delay=0 captures immediately on dispatch; delay>0 enters WAITING with shift_period=1 and wait_left=delay). Clears phase_prepared; on bit 7 commits rx_result/rx_valid=1 and clears shift_active and phase_active.",
+      "fault_conditions": ["tx == rx", "instruction[2:0] != 0", "!phase_active || !phase_prepared || !shift_active", "order/tx/rx mismatch"],
+      "encoding_cases": [
+        {
+          "case_id": "SAMPLE_delay_zero",
+          "assembly_source": ".target od128-sram-v1\nDRIVE tx=0 rx=1 order=msb mask=0 value=0\nSAMPLE tx=0 rx=1 order=msb delay=0\nHALT\n",
+          "target_pc": 1,
+          "field_values": {"order": 1, "tx": 0, "rx": 1, "delay": 0},
+          "expected_word_hex": "b0500000"
+        },
+        {
+          "case_id": "SAMPLE_delay_12",
+          "assembly_source": ".target od128-sram-v1\nDRIVE tx=4 rx=7 order=lsb mask=0 value=0\nSAMPLE tx=4 rx=7 order=lsb delay=12\nHALT\n",
+          "target_pc": 1,
+          "field_values": {"order": 0, "tx": 4, "rx": 7, "delay": 12},
+          "expected_word_hex": "a9d00060"
+        }
+      ]
+    },
+    {
+      "mnemonic": "WAIT_PIN",
+      "opcode_group": 3,
+      "opcode_group_bits": "2'b11",
+      "subopcode_discriminators": [],
+      "spacing_edges": "1 .. timeout + 1",
+      "assembler_required_operands": ["pin", "level", "timeout"],
+      "assembler_optional_operands": ["on_timeout"],
+      "fields": [
+        {"name": "opcode", "msb": 31, "lsb": 30, "kind": "fixed", "value": 3, "description": "OpWaitPin (2'b11)"},
+        {"name": "pin", "msb": 29, "lsb": 27, "kind": "operand", "operand_name": "pin", "min": 0, "max": 7, "description": "Synchronized input pin index (0..7)"},
+        {"name": "level", "msb": 26, "lsb": 26, "kind": "operand", "operand_name": "level", "min": 0, "max": 1, "description": "Target synchronized logic level (0/1)"},
+        {"name": "timeout_skip", "msb": 25, "lsb": 25, "kind": "derived", "operand_name": "timeout_skip", "min": 0, "max": 1, "description": "1 for on_timeout=skip (illegal when timeout_jump=1 on v1.0.0 0x22)"},
+        {"name": "timeout_jump", "msb": 24, "lsb": 24, "kind": "derived", "operand_name": "timeout_jump", "min": 0, "max": 1, "description": "1 for absolute aborting on_timeout=<label> (Theorem T3)"},
+        {"name": "failure_pc", "msb": 23, "lsb": 16, "kind": "derived", "operand_name": "failure_pc", "min": 0, "max": 255, "description": "Absolute failure destination PC when timeout_jump=1; MUST be 0 when timeout_jump=0"},
+        {"name": "timeout", "msb": 15, "lsb": 0, "kind": "operand", "operand_name": "timeout", "min": 0, "max": 65535, "description": "Maximum additional accepted edges to wait after dispatch"}
+      ],
+      "semantics": "Tests sampled_inputs[pin] == level on dispatch; match advances PC in 1 edge. Otherwise timeout=0 takes the timeout action immediately, while timeout>0 enters WAITING for up to timeout edges. Final-edge match (wait_left==1 && matched) WINS over expiry. Timeout actions: (00)=FAULTED; (10)=skip to pc+2 (preserving shift/phase, Theorem T1, requires !loop_active && pc<=253); (01)=abort_to(failure_pc) clearing loop/shift/phase while preserving GPIO and RX (Theorem T3); (11)=RESERVED -> FAULTED on v1.0.0.",
+      "fault_conditions": ["timeout_jump==1 && timeout_skip==1 (2'b11 reserved on v1.0.0)", "timeout_jump==0 && failure_pc != 0", "timeout expiry with on_timeout=fault", "timeout expiry with on_timeout=skip while loop_active or pc > 253"],
+      "encoding_cases": [
+        {
+          "case_id": "WAIT_PIN_fault",
+          "assembly_source": ".target od128-sram-v1\nWAIT_PIN pin=3 level=1 timeout=100 on_timeout=fault\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"pin": 3, "level": 1, "timeout_skip": 0, "timeout_jump": 0, "failure_pc": 0, "timeout": 100},
+          "expected_word_hex": "dc000064"
+        },
+        {
+          "case_id": "WAIT_PIN_skip",
+          "assembly_source": ".target od128-sram-v1\nWAIT_PIN pin=7 level=0 timeout=0 on_timeout=skip\nSET mask=1 oe=1 value=1\nHALT\n",
+          "target_pc": 0,
+          "field_values": {"pin": 7, "level": 0, "timeout_skip": 1, "timeout_jump": 0, "failure_pc": 0, "timeout": 0},
+          "expected_word_hex": "fa000000"
+        },
+        {
+          "case_id": "WAIT_PIN_jump_label",
+          "assembly_source": ".target od128-sram-v1\nWAIT_PIN pin=2 level=1 timeout=5 on_timeout=err\nHALT\nerr: HALT\n",
+          "target_pc": 0,
+          "field_values": {"pin": 2, "level": 1, "timeout_skip": 0, "timeout_jump": 1, "failure_pc": 2, "timeout": 5},
+          "expected_word_hex": "d5020005"
+        }
+      ]
+    }
+  ],
+  "reserved_and_illegal_encodings": [
+    {"id": "ILL_SET_RESERVED_BITS", "word_hex": "01000000", "reason": "SET with nonzero reserved bits [29:24]"},
+    {"id": "ILL_WAIT_RESERVED_BITS", "word_hex": "40010000", "reason": "WAIT with [29]=0 and nonzero reserved bits [28:16]"},
+    {"id": "ILL_LOOP_ZERO_BODY", "word_hex": "60000001", "reason": "LOOP with body_words[28:24] == 0"},
+    {"id": "ILL_LOOP_RESERVED_BITS", "word_hex": "61000101", "reason": "LOOP with nonzero reserved bits [23:8]"},
+    {"id": "ILL_HALT_RESERVED_BITS", "word_hex": "80000001", "reason": "HALT with nonzero reserved bits [28:0]"},
+    {"id": "ILL_SHIFT_SAME_PINS", "word_hex": "a0000000", "reason": "Serial shift with tx == rx (both 0)"},
+    {"id": "ILL_SHIFT_BURST_PERIOD_LT2", "word_hex": "a0600020", "reason": "SHIFT_BURST with period=1 (< 2 minimum)"},
+    {"id": "ILL_SERIAL_PHASE_2B11", "word_hex": "a0580000", "reason": "Serial family with reserved phase_op[20:19] == 2'b11"},
+    {"id": "ILL_WAIT_PIN_2B11", "word_hex": "c3000001", "reason": "WAIT_PIN with reserved mode bits [25:24] == 2'b11 (unsupported on frozen v1.0.0 0x22)"},
+    {"id": "ILL_WAIT_PIN_BAD_DEST", "word_hex": "c0010000", "reason": "WAIT_PIN with timeout_jump=0 and nonzero failure_pc[23:16]"}
+  ],
+  "conformance_vectors": [
+    {
+      "id": "V01_set_mask_and_halt",
+      "description": "Masked atomic SET updates preserving unmasked pins, pin release, and sticky HALTED termination.",
+      "covers": ["SET", "HALT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "SET mask=0x0F oe=0x0F value=0x05",
+        "SET mask=0xF0 oe=0xF0 value=0xA0",
+        "SET mask=0x03 oe=0x00 value=0x03",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 6, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 3,
+        "final_uio_out": 167,
+        "final_uio_oe": 252,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 5, "uio_oe": 15},
+          {"edge": 2, "pc": 2, "state": "RUN", "uio_out": 165, "uio_oe": 255},
+          {"edge": 3, "pc": 3, "state": "RUN", "uio_out": 167, "uio_oe": 252},
+          {"edge": 4, "pc": 3, "state": "HALTED", "uio_out": 167, "uio_oe": 252},
+          {"edge": 6, "pc": 3, "state": "HALTED", "uio_out": 167, "uio_oe": 252}
+        ]
+      }
+    },
+    {
+      "id": "V02_wait_boundaries_and_ena_freeze",
+      "description": "Exact WAIT cycles=0, 1, 3 spacing (cycles+1 accepted edges) and ena=0 freeze mid-wait.",
+      "covers": ["SET", "WAIT", "HALT", "ena_freeze"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "SET mask=0x01 oe=0x01 value=0x01",
+        "WAIT cycles=0",
+        "SET mask=0x01 oe=0x01 value=0x00",
+        "WAIT cycles=1",
+        "SET mask=0x01 oe=0x01 value=0x01",
+        "WAIT cycles=3",
+        "SET mask=0x01 oe=0x01 value=0x00",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 7, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 2, "rst_n": 1, "ena": 0, "ui_in": 0, "uio_in": 0},
+        {"cycles": 7, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 7,
+        "final_uio_out": 0,
+        "final_uio_oe": 1,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 2, "pc": 2, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 3, "pc": 3, "state": "RUN", "uio_out": 0, "uio_oe": 1},
+          {"edge": 4, "pc": 3, "state": "WAITING", "uio_out": 0, "uio_oe": 1},
+          {"edge": 5, "pc": 4, "state": "RUN", "uio_out": 0, "uio_oe": 1},
+          {"edge": 6, "pc": 5, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 7, "pc": 5, "state": "WAITING", "uio_out": 1, "uio_oe": 1},
+          {"edge": 9, "pc": 5, "state": "WAITING", "uio_out": 1, "uio_oe": 1},
+          {"edge": 12, "pc": 6, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 13, "pc": 7, "state": "RUN", "uio_out": 0, "uio_oe": 1},
+          {"edge": 14, "pc": 7, "state": "HALTED", "uio_out": 0, "uio_oe": 1}
+        ]
+      }
+    },
+    {
+      "id": "V03_loop_count_0_1_2",
+      "description": "LOOP boundary counts 0 (1-cycle skip), 1 (single pass), and 2 (two passes with zero loop-back penalty).",
+      "covers": ["LOOP", "SET", "HALT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "LOOP count=0 end=after_zero",
+        "SET mask=0x80 oe=0x80 value=0x80",
+        "after_zero: LOOP count=1 end=after_one",
+        "SET mask=0x01 oe=0x01 value=0x01",
+        "after_one: LOOP count=2 end=done",
+        "SET mask=0x02 oe=0x02 value=0x02",
+        "SET mask=0x02 oe=0x02 value=0x00",
+        "done: HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 10, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 7,
+        "final_uio_out": 1,
+        "final_uio_oe": 3,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 2, "state": "RUN", "uio_out": 0, "uio_oe": 0},
+          {"edge": 2, "pc": 3, "state": "RUN", "uio_out": 0, "uio_oe": 0},
+          {"edge": 3, "pc": 4, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 4, "pc": 5, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 5, "pc": 6, "state": "RUN", "uio_out": 3, "uio_oe": 3},
+          {"edge": 6, "pc": 5, "state": "RUN", "uio_out": 1, "uio_oe": 3},
+          {"edge": 7, "pc": 6, "state": "RUN", "uio_out": 3, "uio_oe": 3},
+          {"edge": 8, "pc": 7, "state": "RUN", "uio_out": 1, "uio_oe": 3},
+          {"edge": 9, "pc": 7, "state": "HALTED", "uio_out": 1, "uio_oe": 3}
+        ]
+      }
+    },
+    {
+      "id": "V04_wait_pin_hit_and_final_edge_wins",
+      "description": "WAIT_PIN immediate hit (timeout=0) and final-edge match winning over timeout=3 expiry across 2-stage synchronizer.",
+      "covers": ["WAIT_PIN", "SET", "HALT", "input_sync"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".idle 0x01",
+        "WAIT_PIN pin=0 level=1 timeout=0 on_timeout=fault",
+        "SET mask=0x04 oe=0x04 value=0x04",
+        "WAIT_PIN pin=1 level=1 timeout=3 on_timeout=fault",
+        "SET mask=0x08 oe=0x08 value=0x08",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 1,
+      "stimulus_steps": [
+        {"cycles": 3, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 1},
+        {"cycles": 6, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 3}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 4,
+        "final_uio_out": 12,
+        "final_uio_oe": 12,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 0, "uio_oe": 0},
+          {"edge": 2, "pc": 2, "state": "RUN", "uio_out": 4, "uio_oe": 4},
+          {"edge": 3, "pc": 2, "state": "WAITING", "uio_out": 4, "uio_oe": 4},
+          {"edge": 5, "pc": 2, "state": "WAITING", "uio_out": 4, "uio_oe": 4},
+          {"edge": 6, "pc": 3, "state": "RUN", "uio_out": 4, "uio_oe": 4},
+          {"edge": 7, "pc": 4, "state": "RUN", "uio_out": 12, "uio_oe": 12},
+          {"edge": 8, "pc": 4, "state": "HALTED", "uio_out": 12, "uio_oe": 12}
+        ]
+      }
+    },
+    {
+      "id": "V05_wait_pin_timeout_fault",
+      "description": "WAIT_PIN on_timeout=fault expires into sticky FAULTED state preserving faulting PC and prior GPIO.",
+      "covers": ["WAIT_PIN", "FAULT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "SET mask=0x01 oe=0x01 value=0x01",
+        "WAIT_PIN pin=2 level=1 timeout=2 on_timeout=fault",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 6, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 1,
+        "final_uio_out": 1,
+        "final_uio_oe": 1,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 2, "pc": 1, "state": "WAITING", "uio_out": 1, "uio_oe": 1},
+          {"edge": 3, "pc": 1, "state": "WAITING", "uio_out": 1, "uio_oe": 1},
+          {"edge": 4, "pc": 1, "state": "FAULTED", "uio_out": 1, "uio_oe": 1},
+          {"edge": 6, "pc": 1, "state": "FAULTED", "uio_out": 1, "uio_oe": 1}
+        ]
+      }
+    },
+    {
+      "id": "V06_wait_pin_timeout_skip",
+      "description": "WAIT_PIN on_timeout=skip for both timeout=0 (immediate skip) and timeout=2 (countdown skip) advancing pc -> pc+2.",
+      "covers": ["WAIT_PIN", "SET", "HALT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "WAIT_PIN pin=2 level=1 timeout=0 on_timeout=skip",
+        "SET mask=0x80 oe=0x80 value=0x80",
+        "SET mask=0x01 oe=0x01 value=0x01",
+        "WAIT_PIN pin=2 level=1 timeout=2 on_timeout=skip",
+        "SET mask=0x40 oe=0x40 value=0x40",
+        "SET mask=0x02 oe=0x02 value=0x02",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 8, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 6,
+        "final_uio_out": 3,
+        "final_uio_oe": 3,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 2, "state": "RUN", "uio_out": 0, "uio_oe": 0},
+          {"edge": 2, "pc": 3, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 3, "pc": 3, "state": "WAITING", "uio_out": 1, "uio_oe": 1},
+          {"edge": 5, "pc": 5, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 6, "pc": 6, "state": "RUN", "uio_out": 3, "uio_oe": 3},
+          {"edge": 7, "pc": 6, "state": "HALTED", "uio_out": 3, "uio_oe": 3}
+        ]
+      }
+    },
+    {
+      "id": "V07_wait_pin_timeout_jump_abort_t3",
+      "description": "WAIT_PIN on_timeout=label executes abort_to: clears active LOOP, shift, and phase state while preserving GPIO (Theorem T3), allowing clean HALT.",
+      "covers": ["WAIT_PIN", "LOOP", "DRIVE", "HALT", "Theorem_T3"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".data TX0 0xA5",
+        "LOOP count=4 end=loop_end",
+        "DRIVE tx=0 rx=1 order=msb mask=0x04 value=0x04",
+        "WAIT_PIN pin=3 level=1 timeout=1 on_timeout=aborted",
+        "SAMPLE tx=0 rx=1 order=msb delay=0",
+        "loop_end: SET mask=0x80 oe=0x80 value=0x80",
+        "aborted: HALT"
+      ],
+      "tx0": 165,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 7, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 5,
+        "final_uio_out": 5,
+        "final_uio_oe": 5,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 0, "uio_oe": 0},
+          {"edge": 2, "pc": 2, "state": "RUN", "uio_out": 5, "uio_oe": 5},
+          {"edge": 3, "pc": 2, "state": "WAITING", "uio_out": 5, "uio_oe": 5},
+          {"edge": 4, "pc": 5, "state": "RUN", "uio_out": 5, "uio_oe": 5},
+          {"edge": 5, "pc": 5, "state": "HALTED", "uio_out": 5, "uio_oe": 5}
+        ]
+      }
+    },
+    {
+      "id": "V08_shift_step_lsb_pushpull_and_msb_opendrain",
+      "description": "8x SHIFT_STEP LSB push-pull from TX0 followed by 8x SHIFT_STEP MSB open-drain from TX1, verifying RX commit on bit 7 for both bytes.",
+      "covers": ["SHIFT_STEP", "LOOP", "HALT", "open_drain"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".data TX0 0x5A",
+        ".data TX1 0xA3",
+        "LOOP count=8 end=part2",
+        "SHIFT_STEP tx=0 rx=1 order=lsb drive=push_pull payload=TX0",
+        "part2: LOOP count=8 end=done",
+        "SHIFT_STEP tx=0 rx=1 order=msb drive=open_drain payload=TX1",
+        "done: HALT"
+      ],
+      "tx0": 90,
+      "tx1": 163,
+      "idle_inputs": 2,
+      "stimulus_steps": [
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 1, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 4, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 4,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 62,
+        "final_rx_valid": 1,
+        "checkpoints": [
+          {"edge": 2, "pc": 1, "state": "RUN", "uio_out": 0, "uio_oe": 1, "rx_valid": 0},
+          {"edge": 3, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 1, "rx_valid": 0},
+          {"edge": 9, "pc": 2, "state": "RUN", "uio_out": 0, "uio_oe": 1, "rx_result": 197, "rx_valid": 1},
+          {"edge": 11, "pc": 3, "state": "RUN", "uio_out": 0, "uio_oe": 0, "rx_result": 197, "rx_valid": 1},
+          {"edge": 12, "pc": 3, "state": "RUN", "uio_out": 0, "uio_oe": 1, "rx_result": 197, "rx_valid": 1},
+          {"edge": 18, "pc": 4, "state": "RUN", "uio_out": 0, "uio_oe": 0, "rx_result": 62, "rx_valid": 1},
+          {"edge": 19, "pc": 4, "state": "HALTED", "uio_out": 0, "uio_oe": 0, "rx_result": 62, "rx_valid": 1}
+        ]
+      }
+    },
+    {
+      "id": "V09_shift_burst_alternating_slots",
+      "description": "Two consecutive SHIFT_BURST (period=2 -> 16 edges each) confirming TX0->TX1 slot alternation and bit-7 RX commit.",
+      "covers": ["SHIFT_BURST", "HALT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".data TX0 0x96",
+        ".data TX1 0x3C",
+        "SHIFT_BURST tx=0 rx=1 order=lsb period=2",
+        "SHIFT_BURST tx=0 rx=1 order=msb period=2",
+        "HALT"
+      ],
+      "tx0": 150,
+      "tx1": 60,
+      "idle_inputs": 2,
+      "stimulus_steps": [
+        {"cycles": 14, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 20, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 2,
+        "final_uio_out": 0,
+        "final_uio_oe": 1,
+        "final_rx_result": 0,
+        "final_rx_valid": 1,
+        "checkpoints": [
+          {"edge": 1, "pc": 0, "state": "WAITING", "uio_out": 0, "uio_oe": 1, "rx_valid": 0},
+          {"edge": 3, "pc": 0, "state": "WAITING", "uio_out": 1, "uio_oe": 1, "rx_valid": 0},
+          {"edge": 15, "pc": 0, "state": "WAITING", "uio_out": 1, "uio_oe": 1, "rx_result": 255, "rx_valid": 1},
+          {"edge": 16, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 1, "rx_result": 255, "rx_valid": 1},
+          {"edge": 17, "pc": 1, "state": "WAITING", "uio_out": 0, "uio_oe": 1, "rx_result": 255, "rx_valid": 1},
+          {"edge": 21, "pc": 1, "state": "WAITING", "uio_out": 1, "uio_oe": 1, "rx_result": 255, "rx_valid": 1},
+          {"edge": 31, "pc": 1, "state": "WAITING", "uio_out": 0, "uio_oe": 1, "rx_result": 0, "rx_valid": 1},
+          {"edge": 32, "pc": 2, "state": "RUN", "uio_out": 0, "uio_oe": 1, "rx_result": 0, "rx_valid": 1},
+          {"edge": 33, "pc": 2, "state": "HALTED", "uio_out": 0, "uio_oe": 1, "rx_result": 0, "rx_valid": 1}
+        ]
+      }
+    },
+    {
+      "id": "V10_drive_sample_phase_delay_0_and_2",
+      "description": "Split-phase DRIVE+SAMPLE covering delay=0 (immediate sample) and delay=2 (shift_period=1 timed wait), auxiliary mask/value, and open-drain mode.",
+      "covers": ["DRIVE", "SAMPLE", "LOOP", "HALT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".data TX0 0xC9",
+        ".data TX1 0x55",
+        "LOOP count=8 end=phase2",
+        "DRIVE tx=0 rx=1 order=msb mask=0x04 value=0x00 drive=push_pull payload=TX0",
+        "SAMPLE tx=0 rx=1 order=msb delay=0",
+        "phase2: LOOP count=8 end=done",
+        "DRIVE tx=0 rx=1 order=lsb mask=0x04 value=0x04 drive=open_drain payload=TX1",
+        "SAMPLE tx=0 rx=1 order=lsb delay=2",
+        "done: HALT"
+      ],
+      "tx0": 201,
+      "tx1": 85,
+      "idle_inputs": 2,
+      "stimulus_steps": [
+        {"cycles": 20, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 2},
+        {"cycles": 33, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "HALTED",
+        "terminal_pc": 6,
+        "final_uio_out": 4,
+        "final_uio_oe": 5,
+        "final_rx_result": 1,
+        "final_rx_valid": 1,
+        "checkpoints": [
+          {"edge": 2, "pc": 2, "state": "RUN", "uio_out": 1, "uio_oe": 5, "rx_valid": 0},
+          {"edge": 3, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 5, "rx_valid": 0},
+          {"edge": 17, "pc": 3, "state": "RUN", "uio_out": 1, "uio_oe": 5, "rx_result": 255, "rx_valid": 1},
+          {"edge": 19, "pc": 5, "state": "RUN", "uio_out": 4, "uio_oe": 4, "rx_result": 255, "rx_valid": 1},
+          {"edge": 20, "pc": 5, "state": "WAITING", "uio_out": 4, "uio_oe": 4, "rx_result": 255, "rx_valid": 1},
+          {"edge": 22, "pc": 4, "state": "RUN", "uio_out": 4, "uio_oe": 4, "rx_result": 255, "rx_valid": 1},
+          {"edge": 50, "pc": 6, "state": "RUN", "uio_out": 4, "uio_oe": 5, "rx_result": 1, "rx_valid": 1},
+          {"edge": 51, "pc": 6, "state": "HALTED", "uio_out": 4, "uio_oe": 5, "rx_result": 1, "rx_valid": 1}
+        ]
+      }
+    },
+    {
+      "id": "V11_reset_and_load_mode_priority",
+      "description": "Verifies load_mode=1 resets engine while preserving SRAM program (even with ena=0), re-runs word 0 on exit, and rst_n=0 overrides ena=0.",
+      "covers": ["SET", "HALT", "reset_priority", "load_mode"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "SET mask=0x0F oe=0x0F value=0x09",
+        "HALT"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 2, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 0, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 1, "ena": 0, "ui_in": 128, "uio_in": 0},
+        {"cycles": 2, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0},
+        {"cycles": 1, "rst_n": 0, "ena": 0, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "RUN",
+        "terminal_pc": 0,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 9, "uio_oe": 15},
+          {"edge": 2, "pc": 1, "state": "HALTED", "uio_out": 9, "uio_oe": 15},
+          {"edge": 3, "pc": 1, "state": "HALTED", "uio_out": 9, "uio_oe": 15},
+          {"edge": 4, "pc": 0, "state": "RUN", "uio_out": 9, "uio_oe": 255, "uo_out": 32},
+          {"edge": 5, "pc": 1, "state": "RUN", "uio_out": 9, "uio_oe": 15},
+          {"edge": 6, "pc": 1, "state": "HALTED", "uio_out": 9, "uio_oe": 15},
+          {"edge": 7, "pc": 0, "state": "RUN", "uio_out": 0, "uio_oe": 0}
+        ]
+      }
+    },
+    {
+      "id": "V12a_illegal_wait_pin_reserved_2b11",
+      "description": "Raw reserved WAIT_PIN[25:24]=2'b11 word (0xC3000001) fails closed into FAULTED on frozen v1.0.0 interface 0x22.",
+      "covers": ["WAIT_PIN", "FAULT", "reserved_opcode"],
+      "program_kind": "raw_words",
+      "words_hex": ["c3000001", "80000000"],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 3, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 0,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0},
+          {"edge": 3, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0}
+        ]
+      }
+    },
+    {
+      "id": "V12b_illegal_serial_phase_2b11",
+      "description": "Raw reserved serial phase_op[20:19]=2'b11 word (0xA0580000) fails closed into FAULTED.",
+      "covers": ["FAULT", "reserved_opcode"],
+      "program_kind": "raw_words",
+      "words_hex": ["a0580000", "80000000"],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 3, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 0,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0},
+          {"edge": 3, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0}
+        ]
+      }
+    },
+    {
+      "id": "V12c_illegal_set_reserved_bits",
+      "description": "Raw SET with reserved bit 24 set (0x01000000) fails closed into FAULTED without mutating GPIO.",
+      "covers": ["SET", "FAULT", "reserved_opcode"],
+      "program_kind": "raw_words",
+      "words_hex": ["01000000", "80000000"],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 3, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 0,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0},
+          {"edge": 3, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0}
+        ]
+      }
+    },
+    {
+      "id": "V12d_illegal_shift_burst_period_1",
+      "description": "Raw SHIFT_BURST with period=1 (< 2) word (0xA0600020) fails closed into FAULTED.",
+      "covers": ["SHIFT_BURST", "FAULT", "reserved_opcode"],
+      "program_kind": "raw_words",
+      "words_hex": ["a0600020", "80000000"],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 3, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 0,
+        "final_uio_out": 0,
+        "final_uio_oe": 0,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0},
+          {"edge": 3, "pc": 0, "state": "FAULTED", "uio_out": 0, "uio_oe": 0}
+        ]
+      }
+    },
+    {
+      "id": "V12e_illegal_halt_during_partial_shift",
+      "description": "HALT executed while shift_active=1 (after 1 SHIFT_STEP) fails closed into FAULTED at pc=1.",
+      "covers": ["SHIFT_STEP", "HALT", "FAULT"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        ".data TX0 0x01",
+        "SHIFT_STEP tx=0 rx=1 order=lsb",
+        "HALT"
+      ],
+      "tx0": 1,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 4, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 1,
+        "final_uio_out": 1,
+        "final_uio_oe": 1,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 1, "uio_oe": 1},
+          {"edge": 2, "pc": 1, "state": "FAULTED", "uio_out": 1, "uio_oe": 1},
+          {"edge": 4, "pc": 1, "state": "FAULTED", "uio_out": 1, "uio_oe": 1}
+        ]
+      }
+    },
+    {
+      "id": "V12f_illegal_fallthrough_beyond_length",
+      "description": "Execution advancing past committed program_length (no HALT) fails closed into FAULTED at pc=1 with no PC wrap.",
+      "covers": ["SET", "FAULT", "fallthrough"],
+      "program_kind": "assembly",
+      "source": [
+        ".target od128-sram-v1",
+        "SET mask=0x03 oe=0x03 value=0x02"
+      ],
+      "tx0": 0,
+      "tx1": 0,
+      "idle_inputs": 0,
+      "stimulus_steps": [
+        {"cycles": 4, "rst_n": 1, "ena": 1, "ui_in": 0, "uio_in": 0}
+      ],
+      "expected": {
+        "terminal_state": "FAULTED",
+        "terminal_pc": 1,
+        "final_uio_out": 2,
+        "final_uio_oe": 3,
+        "final_rx_result": 0,
+        "final_rx_valid": 0,
+        "checkpoints": [
+          {"edge": 1, "pc": 1, "state": "RUN", "uio_out": 2, "uio_oe": 3},
+          {"edge": 2, "pc": 1, "state": "FAULTED", "uio_out": 2, "uio_oe": 3},
+          {"edge": 4, "pc": 1, "state": "FAULTED", "uio_out": 2, "uio_oe": 3}
+        ]
+      }
+    }
+  ]
+}

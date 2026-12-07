@@ -1,0 +1,50 @@
+{
+  "schema": "programme-handoff-v1",
+  "goal_id": "G9",
+  "stage": "Comparative + Sail Spec",
+  "wave": 1,
+  "status": "PASS",
+  "completed_at_utc": "2026-12-07T17:49:54Z",
+  "git_commit": "7a55c8db3836d6f4967a3d57272600243666d200",
+  "decision_path": "docs/decisions/0089-g9-comparative-programmable-io.md",
+  "evidence_result_path": "evidence/E0086-comparative-programmable-io/result.json",
+  "evidence_result_sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04",
+  "evidence_status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+  "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
+  "owned_artifacts": [
+    {
+      "path": "docs/decisions/0089-g9-comparative-programmable-io.md",
+      "sha256": "6e8dc42e541c1352af0f972e57ef4ac4ee678568e1356d4f6e63668524f26485"
+    },
+    {
+      "path": "docs/research/comparative-programmable-io.md",
+      "sha256": "d8436b24f02734ee1a5e4d47524ec5a39e562173fdee287b1a9b714f6018fed8"
+    },
+    {
+      "path": "docs/research/comparative-source-lock.json",
+      "sha256": "b94c5c65d5399e6b3ed37f8c62b9c506615a9c909abc5ec2980a6920d55f1b80"
+    },
+    {
+      "path": "docs/specs/od128-isa-reference-v1.json",
+      "sha256": "dc309bda1faac9239f8de07e5c020af7b6eeb074a14684074f53930ba5f9a4eb"
+    },
+    {
+      "path": "evidence/E0086-comparative-programmable-io/README.md",
+      "sha256": "7f4a091cdc2bbab0abbc14b6d4f32850ac68e4c0a605f59f1d3513486c347ef6"
+    },
+    {
+      "path": "evidence/E0086-comparative-programmable-io/result.json",
+      "sha256": "6e48fdd57fa7d287508961115e4d78ed6b73c803aa5483bc1a994d31ebd7eb04"
+    },
+    {
+      "path": "test/test_isa_spec_conformance.py",
+      "sha256": "a97f22fe74004ca8604fcffda5351707b5093bf310a322cd7682db19b9b49813"
+    },
+    {
+      "path": "tools/check_isa_spec_conformance.py",
+      "sha256": "874d54f456f166e2db394fe64e9db638fd461f17329e08c23b46753edbb42456"
+    }
+  ],
+  "summary": "G9 complete: 6-source comparative lock, 4-axis PIO/FlexIO/Sail study citing E0055, Sail-style 9-opcode ISA spec, 18/18 encoding and 196-edge Py<->JS conformance (0 mismatches, E0086), 7/7 pytest including negative controls.",
+  "open_questions": []
+}

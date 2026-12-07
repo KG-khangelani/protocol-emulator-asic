@@ -1,0 +1,486 @@
+{
+  "schema": "protocol-emulator-g9-conformance-v1",
+  "goal": "G9",
+  "status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+  "executed_at_utc": "2026-12-07T17:49:40Z",
+  "target": "od128-sram-v1",
+  "runtime_interface_id": "0x22",
+  "frozen_silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+  "summary": {
+    "opcodes_verified": 9,
+    "encoding_cases_verified": 18,
+    "conformance_vectors_verified": 17,
+    "total_edges_compared_py_vs_js": 196,
+    "total_py_js_mismatches": 0,
+    "total_checkpoints_verified": 415,
+    "comparative_sources_locked": 6,
+    "error_count": 0
+  },
+  "encoding_checks": [
+    {
+      "case_id": "SET_basic_mask",
+      "mnemonic": "SET",
+      "spec_word_hex": "00ffaa55",
+      "python_assembler_hex": "00ffaa55",
+      "js_assembler_hex": "00ffaa55",
+      "expected_word_hex": "00ffaa55",
+      "match": true
+    },
+    {
+      "case_id": "SET_all_zero",
+      "mnemonic": "SET",
+      "spec_word_hex": "00000000",
+      "python_assembler_hex": "00000000",
+      "js_assembler_hex": "00000000",
+      "expected_word_hex": "00000000",
+      "match": true
+    },
+    {
+      "case_id": "WAIT_zero",
+      "mnemonic": "WAIT",
+      "spec_word_hex": "40000000",
+      "python_assembler_hex": "40000000",
+      "js_assembler_hex": "40000000",
+      "expected_word_hex": "40000000",
+      "match": true
+    },
+    {
+      "case_id": "WAIT_max",
+      "mnemonic": "WAIT",
+      "spec_word_hex": "4000ffff",
+      "python_assembler_hex": "4000ffff",
+      "js_assembler_hex": "4000ffff",
+      "expected_word_hex": "4000ffff",
+      "match": true
+    },
+    {
+      "case_id": "LOOP_zero_skip",
+      "mnemonic": "LOOP",
+      "spec_word_hex": "61000000",
+      "python_assembler_hex": "61000000",
+      "js_assembler_hex": "61000000",
+      "expected_word_hex": "61000000",
+      "match": true
+    },
+    {
+      "case_id": "LOOP_count_255_body_3",
+      "mnemonic": "LOOP",
+      "spec_word_hex": "630000ff",
+      "python_assembler_hex": "630000ff",
+      "js_assembler_hex": "630000ff",
+      "expected_word_hex": "630000ff",
+      "match": true
+    },
+    {
+      "case_id": "HALT_canonical",
+      "mnemonic": "HALT",
+      "spec_word_hex": "80000000",
+      "python_assembler_hex": "80000000",
+      "js_assembler_hex": "80000000",
+      "expected_word_hex": "80000000",
+      "match": true
+    },
+    {
+      "case_id": "SHIFT_STEP_lsb_tx0_pp",
+      "mnemonic": "SHIFT_STEP",
+      "spec_word_hex": "a0400000",
+      "python_assembler_hex": "a0400000",
+      "js_assembler_hex": "a0400000",
+      "expected_word_hex": "a0400000",
+      "match": true
+    },
+    {
+      "case_id": "SHIFT_STEP_msb_tx1_od",
+      "mnemonic": "SHIFT_STEP",
+      "spec_word_hex": "ba800003",
+      "python_assembler_hex": "ba800003",
+      "js_assembler_hex": "ba800003",
+      "expected_word_hex": "ba800003",
+      "match": true
+    },
+    {
+      "case_id": "SHIFT_BURST_uart_434",
+      "mnemonic": "SHIFT_BURST",
+      "spec_word_hex": "a0603640",
+      "python_assembler_hex": "a0603640",
+      "js_assembler_hex": "a0603640",
+      "expected_word_hex": "a0603640",
+      "match": true
+    },
+    {
+      "case_id": "SHIFT_BURST_min_period_msb",
+      "mnemonic": "SHIFT_BURST",
+      "spec_word_hex": "b7a00040",
+      "python_assembler_hex": "b7a00040",
+      "js_assembler_hex": "b7a00040",
+      "expected_word_hex": "b7a00040",
+      "match": true
+    },
+    {
+      "case_id": "DRIVE_spi_aux_clk",
+      "mnemonic": "DRIVE",
+      "spec_word_hex": "b0482020",
+      "python_assembler_hex": "b0482020",
+      "js_assembler_hex": "b0482020",
+      "expected_word_hex": "b0482020",
+      "match": true
+    },
+    {
+      "case_id": "DRIVE_od_tx1",
+      "mnemonic": "DRIVE",
+      "spec_word_hex": "a4c88003",
+      "python_assembler_hex": "a4c88003",
+      "js_assembler_hex": "a4c88003",
+      "expected_word_hex": "a4c88003",
+      "match": true
+    },
+    {
+      "case_id": "SAMPLE_delay_zero",
+      "mnemonic": "SAMPLE",
+      "spec_word_hex": "b0500000",
+      "python_assembler_hex": "b0500000",
+      "js_assembler_hex": "b0500000",
+      "expected_word_hex": "b0500000",
+      "match": true
+    },
+    {
+      "case_id": "SAMPLE_delay_12",
+      "mnemonic": "SAMPLE",
+      "spec_word_hex": "a9d00060",
+      "python_assembler_hex": "a9d00060",
+      "js_assembler_hex": "a9d00060",
+      "expected_word_hex": "a9d00060",
+      "match": true
+    },
+    {
+      "case_id": "WAIT_PIN_fault",
+      "mnemonic": "WAIT_PIN",
+      "spec_word_hex": "dc000064",
+      "python_assembler_hex": "dc000064",
+      "js_assembler_hex": "dc000064",
+      "expected_word_hex": "dc000064",
+      "match": true
+    },
+    {
+      "case_id": "WAIT_PIN_skip",
+      "mnemonic": "WAIT_PIN",
+      "spec_word_hex": "fa000000",
+      "python_assembler_hex": "fa000000",
+      "js_assembler_hex": "fa000000",
+      "expected_word_hex": "fa000000",
+      "match": true
+    },
+    {
+      "case_id": "WAIT_PIN_jump_label",
+      "mnemonic": "WAIT_PIN",
+      "spec_word_hex": "d5020005",
+      "python_assembler_hex": "d5020005",
+      "js_assembler_hex": "d5020005",
+      "expected_word_hex": "d5020005",
+      "match": true
+    }
+  ],
+  "vector_checks": [
+    {
+      "id": "V01_set_mask_and_halt",
+      "program_kind": "assembly",
+      "covers": [
+        "SET",
+        "HALT"
+      ],
+      "edges_compared": 6,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 3,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V02_wait_boundaries_and_ena_freeze",
+      "program_kind": "assembly",
+      "covers": [
+        "SET",
+        "WAIT",
+        "HALT",
+        "ena_freeze"
+      ],
+      "edges_compared": 16,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 7,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V03_loop_count_0_1_2",
+      "program_kind": "assembly",
+      "covers": [
+        "LOOP",
+        "SET",
+        "HALT"
+      ],
+      "edges_compared": 10,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 7,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V04_wait_pin_hit_and_final_edge_wins",
+      "program_kind": "assembly",
+      "covers": [
+        "WAIT_PIN",
+        "SET",
+        "HALT",
+        "input_sync"
+      ],
+      "edges_compared": 9,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 4,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V05_wait_pin_timeout_fault",
+      "program_kind": "assembly",
+      "covers": [
+        "WAIT_PIN",
+        "FAULT"
+      ],
+      "edges_compared": 6,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 1,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V06_wait_pin_timeout_skip",
+      "program_kind": "assembly",
+      "covers": [
+        "WAIT_PIN",
+        "SET",
+        "HALT"
+      ],
+      "edges_compared": 8,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 6,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V07_wait_pin_timeout_jump_abort_t3",
+      "program_kind": "assembly",
+      "covers": [
+        "WAIT_PIN",
+        "LOOP",
+        "DRIVE",
+        "HALT",
+        "Theorem_T3"
+      ],
+      "edges_compared": 7,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 5,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V08_shift_step_lsb_pushpull_and_msb_opendrain",
+      "program_kind": "assembly",
+      "covers": [
+        "SHIFT_STEP",
+        "LOOP",
+        "HALT",
+        "open_drain"
+      ],
+      "edges_compared": 20,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 4,
+      "final_rx_result": 62,
+      "final_rx_valid": 1,
+      "ok": true
+    },
+    {
+      "id": "V09_shift_burst_alternating_slots",
+      "program_kind": "assembly",
+      "covers": [
+        "SHIFT_BURST",
+        "HALT"
+      ],
+      "edges_compared": 34,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 2,
+      "final_rx_result": 0,
+      "final_rx_valid": 1,
+      "ok": true
+    },
+    {
+      "id": "V10_drive_sample_phase_delay_0_and_2",
+      "program_kind": "assembly",
+      "covers": [
+        "DRIVE",
+        "SAMPLE",
+        "LOOP",
+        "HALT"
+      ],
+      "edges_compared": 53,
+      "py_js_mismatches": 0,
+      "terminal_state": "HALTED",
+      "terminal_pc": 6,
+      "final_rx_result": 1,
+      "final_rx_valid": 1,
+      "ok": true
+    },
+    {
+      "id": "V11_reset_and_load_mode_priority",
+      "program_kind": "assembly",
+      "covers": [
+        "SET",
+        "HALT",
+        "reset_priority",
+        "load_mode"
+      ],
+      "edges_compared": 7,
+      "py_js_mismatches": 0,
+      "terminal_state": "RUN",
+      "terminal_pc": 0,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12a_illegal_wait_pin_reserved_2b11",
+      "program_kind": "raw_words",
+      "covers": [
+        "WAIT_PIN",
+        "FAULT",
+        "reserved_opcode"
+      ],
+      "edges_compared": 3,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 0,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12b_illegal_serial_phase_2b11",
+      "program_kind": "raw_words",
+      "covers": [
+        "FAULT",
+        "reserved_opcode"
+      ],
+      "edges_compared": 3,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 0,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12c_illegal_set_reserved_bits",
+      "program_kind": "raw_words",
+      "covers": [
+        "SET",
+        "FAULT",
+        "reserved_opcode"
+      ],
+      "edges_compared": 3,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 0,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12d_illegal_shift_burst_period_1",
+      "program_kind": "raw_words",
+      "covers": [
+        "SHIFT_BURST",
+        "FAULT",
+        "reserved_opcode"
+      ],
+      "edges_compared": 3,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 0,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12e_illegal_halt_during_partial_shift",
+      "program_kind": "assembly",
+      "covers": [
+        "SHIFT_STEP",
+        "HALT",
+        "FAULT"
+      ],
+      "edges_compared": 4,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 1,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    },
+    {
+      "id": "V12f_illegal_fallthrough_beyond_length",
+      "program_kind": "assembly",
+      "covers": [
+        "SET",
+        "FAULT",
+        "fallthrough"
+      ],
+      "edges_compared": 4,
+      "py_js_mismatches": 0,
+      "terminal_state": "FAULTED",
+      "terminal_pc": 1,
+      "final_rx_result": 0,
+      "final_rx_valid": 0,
+      "ok": true
+    }
+  ],
+  "comparative_audit": {
+    "ok": true,
+    "source_lock_ids": [
+      "CMP-PIO-1",
+      "CMP-FLEXIO-1",
+      "CMP-SAIL-1",
+      "CMP-SHOC-1",
+      "CMP-SEXTA-1",
+      "CMP-CASPER-1"
+    ],
+    "errors": []
+  },
+  "errors": [],
+  "inputs_sha256": {
+    "docs/specs/od128-isa-reference-v1.json": "dc309bda1faac9239f8de07e5c020af7b6eeb074a14684074f53930ba5f9a4eb",
+    "docs/research/comparative-source-lock.json": "b94c5c65d5399e6b3ed37f8c62b9c506615a9c909abc5ec2980a6920d55f1b80",
+    "docs/research/comparative-programmable-io.md": "d8436b24f02734ee1a5e4d47524ec5a39e562173fdee287b1a9b714f6018fed8",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "web/src/studio/od128_engine.mjs": "6ef553ca06f13edf2382e4e5a2f96e2809778d4dbb894f4ed857a607bd11c600",
+    "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+    "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+    "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e"
+  }
+}
