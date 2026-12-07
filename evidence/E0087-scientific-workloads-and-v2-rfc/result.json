@@ -1,0 +1,900 @@
+{
+  "schema": "g10-scientific-workloads-and-v2-rfc-v1",
+  "goal_id": "G10",
+  "status": "PASS_G10_WORKLOADS_AND_V2_RFC",
+  "provenance_tiers": {
+    "on_chip_v1_workloads_and_boundary_probes": "MODEL_SIMULATION",
+    "offline_sensor_log_host_adapter": "OFFLINE_SYNTHETIC_FIXTURE",
+    "proposed_v2_deltas_and_fabricated_silicon": "NOT_EVALUATED"
+  },
+  "upstream_handoffs": {
+    "dependencies": {
+      "G7": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G7-status.json",
+        "errors": []
+      },
+      "G8": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G8-status.json",
+        "errors": []
+      },
+      "G9": {
+        "state": "DONE",
+        "handoff_path": "docs/programme/handoffs/G9-status.json",
+        "errors": []
+      }
+    },
+    "all_upstream_done": true,
+    "g10_state": "READY"
+  },
+  "production_lock": {
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM",
+    "profile": "od128-sram",
+    "qualified_run_id": 43348171110,
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e"
+  },
+  "v1_inventory_cross_check": {
+    "inventory_schema": "v1-capability-inventory-v1",
+    "baseline_workload_ids_checked": 21,
+    "baseline_binary_hashes_checked": 28,
+    "zero_duplicate_binaries_verified": true
+  },
+  "r2_registered_adapters": [
+    {
+      "workload_id": "WL_BOUNDARY_CONTINUOUS_RING_STAMPER",
+      "domain": "continuous_autonomous_event_timestamping",
+      "title": "Hard Boundary Probe \u2014 Continuous Autonomous Rearming & Multi-Event Monotonic Ring-Buffer Stamper",
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "continuous-autonomous-rearm+32bit-monotonic-timestamp-counter+16byte-rx-ring-buffer+non-abort-t3-probe",
+      "adapter_class": "ContinuousRingStamperBoundaryWorkload"
+    },
+    {
+      "workload_id": "WL_EDU_PULSE_DELAY_BENCH",
+      "domain": "educational_laboratory_timing_bench",
+      "title": "Educational Lab \u2014 Programmable Pulse-Delay & Logic-Analyzer Stimulus-Response Bench",
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "dual-channel-deadtime-stimulus+dut-echo-watchdog+full-duplex-drive-sample-challenge-rx",
+      "adapter_class": "EduPulseDelayBenchWorkload"
+    },
+    {
+      "workload_id": "WL_SCI_CASPER_SYNC_ADAPTER",
+      "domain": "scientific_sensor_sync_telemetry",
+      "title": "Offline Scientific Sensor-Log \u2014 CASPER-Style Sync-Pulse & Packet-Boundary Adapter",
+      "r1_label": "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "casper-sync-strobe+16bit-alternating-tx0-tx1-frame-header+subgate-cadence+host-epoch-log-verifier",
+      "adapter_class": "CasperSyncAdapterWorkload"
+    }
+  ],
+  "r1_summary": {
+    "total_workloads_evaluated": 3,
+    "distinct_domains": 3,
+    "counts_by_r1_label": {
+      "REPRESENTABLE_ON_V1": 1,
+      "REPRESENTABLE_WITH_HOST_ADAPTER": 1,
+      "UNSUPPORTED_BY_V1_ISA": 1,
+      "INCONCLUSIVE": 0
+    }
+  },
+  "workloads": [
+    {
+      "workload_id": "WL_BOUNDARY_CONTINUOUS_RING_STAMPER",
+      "domain": "continuous_autonomous_event_timestamping",
+      "title": "Hard Boundary Probe \u2014 Continuous Autonomous Rearming & Multi-Event Monotonic Ring-Buffer Stamper",
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "continuous-autonomous-rearm+32bit-monotonic-timestamp-counter+16byte-rx-ring-buffer+non-abort-t3-probe",
+      "adapter_class": "ContinuousRingStamperBoundaryWorkload",
+      "execution_status": "FAIL",
+      "rtl_delta_lines": null,
+      "host_adapter_contract": null,
+      "firmware": null,
+      "requirements_probed": {
+        "monotonic_counter_bits": 32,
+        "rx_ring_buffer_bytes": 16,
+        "continuous_autonomous_rearm_without_reset": true,
+        "non_aborting_in_loop_waitpin": true
+      },
+      "isa_spec_feasibility_audit": {
+        "isa_spec_schema": "od128-isa-reference-v1",
+        "runtime_interface_id": "0x22",
+        "feasible_on_v1": false,
+        "recommended_r1_label": "UNSUPPORTED_BY_V1_ISA",
+        "engine_register_count": 26,
+        "violation_count": 4,
+        "violations": [
+          {
+            "id": "OBST_NO_MONOTONIC_COUNTER",
+            "requirement": "Free-running 32-bit monotonic cycle timestamp counter",
+            "v1_hardware_fact": "0 monotonic timestamp registers in od128-isa-reference-v1.json; WAIT/WAIT_PIN max countdown is 16-bit (65535 cycles = 1.311 ms @ 50 MHz) and wait_left is neither free-running nor host-readable.",
+            "upstream_citations": [
+              "G7:W18",
+              "G8:Track2",
+              "G9:od128-isa-reference-v1.json"
+            ]
+          },
+          {
+            "id": "OBST_SINGLE_BYTE_RX_NO_FIFO",
+            "requirement": "On-chip multi-event ring buffer >= 16 bytes",
+            "v1_hardware_fact": "rx_result_bytes=1 (['tx_payload', 'rx_result', 'rx_valid', 'tx_payload_alt']), tx_payload_bytes=2, FIFO depth=0, DMA=none; new 8-bit RX commit overwrites the sole rx_result register.",
+            "upstream_citations": [
+              "G7:W17",
+              "G9:Axis1-PIO/FlexIO",
+              "G9:od128-isa-reference-v1.json"
+            ]
+          },
+          {
+            "id": "OBST_SINGLE_SHOT_AND_LOAD_MODE_RESET",
+            "requirement": "Continuous autonomous rearming and host parameter update without resetting live engine",
+            "v1_hardware_fact": "HALT is sticky terminal (Enters sticky HALTED state holding PC and GPIO if instruction[29:0]==0, !loop_active, and !shift_active; otherwise enters sticky FAULTED.); public loader bit_7 is 'load_mode (1=loader owns uio and holds engine_rst_n=0; 0=execution mode)', so entering load_mode asserts engine_rst_n=0 and wipes pc, gpio_value, gpio_oe, loop, and shift state (E0070 cold load = 118-126 edges).",
+            "upstream_citations": [
+              "E0070",
+              "G7:W17",
+              "G8:Track2",
+              "G9:od128-isa-reference-v1.json"
+            ]
+          },
+          {
+            "id": "OBST_T3_ABORT_COUPLING",
+            "requirement": "In-loop dual-condition monitoring without clearing active shift/loop state",
+            "v1_hardware_fact": "E0073 Theorem T3a/T3b proves WAIT_PIN(on_timeout=label) unconditionally clears loop_active, shift_active, shift_bits_done, and shift_period; reserved encoding ILL_WAIT_PIN_2B11 (c3000001) faults on 0x22 (timeout_jump==1 && timeout_skip==1 (2'b11 reserved on v1.0.0)).",
+            "upstream_citations": [
+              "E0056",
+              "E0072",
+              "E0073:Theorem-T3",
+              "E0075",
+              "G7:W20"
+            ]
+          }
+        ]
+      },
+      "obstructions": [
+        {
+          "id": "OBST_NO_MONOTONIC_COUNTER",
+          "requirement": "Free-running 32-bit monotonic cycle timestamp counter",
+          "v1_hardware_fact": "0 monotonic timestamp registers in od128-isa-reference-v1.json; WAIT/WAIT_PIN max countdown is 16-bit (65535 cycles = 1.311 ms @ 50 MHz) and wait_left is neither free-running nor host-readable.",
+          "upstream_citations": [
+            "G7:W18",
+            "G8:Track2",
+            "G9:od128-isa-reference-v1.json"
+          ]
+        },
+        {
+          "id": "OBST_SINGLE_BYTE_RX_NO_FIFO",
+          "requirement": "On-chip multi-event ring buffer >= 16 bytes",
+          "v1_hardware_fact": "rx_result_bytes=1 (['tx_payload', 'rx_result', 'rx_valid', 'tx_payload_alt']), tx_payload_bytes=2, FIFO depth=0, DMA=none; new 8-bit RX commit overwrites the sole rx_result register.",
+          "upstream_citations": [
+            "G7:W17",
+            "G9:Axis1-PIO/FlexIO",
+            "G9:od128-isa-reference-v1.json"
+          ]
+        },
+        {
+          "id": "OBST_SINGLE_SHOT_AND_LOAD_MODE_RESET",
+          "requirement": "Continuous autonomous rearming and host parameter update without resetting live engine",
+          "v1_hardware_fact": "HALT is sticky terminal (Enters sticky HALTED state holding PC and GPIO if instruction[29:0]==0, !loop_active, and !shift_active; otherwise enters sticky FAULTED.); public loader bit_7 is 'load_mode (1=loader owns uio and holds engine_rst_n=0; 0=execution mode)', so entering load_mode asserts engine_rst_n=0 and wipes pc, gpio_value, gpio_oe, loop, and shift state (E0070 cold load = 118-126 edges).",
+          "upstream_citations": [
+            "E0070",
+            "G7:W17",
+            "G8:Track2",
+            "G9:od128-isa-reference-v1.json"
+          ]
+        },
+        {
+          "id": "OBST_T3_ABORT_COUPLING",
+          "requirement": "In-loop dual-condition monitoring without clearing active shift/loop state",
+          "v1_hardware_fact": "E0073 Theorem T3a/T3b proves WAIT_PIN(on_timeout=label) unconditionally clears loop_active, shift_active, shift_bits_done, and shift_period; reserved encoding ILL_WAIT_PIN_2B11 (c3000001) faults on 0x22 (timeout_jump==1 && timeout_skip==1 (2'b11 reserved on v1.0.0)).",
+          "upstream_citations": [
+            "E0056",
+            "E0072",
+            "E0073:Theorem-T3",
+            "E0075",
+            "G7:W20"
+          ]
+        }
+      ],
+      "executable_boundary_probes": [
+        {
+          "probe_id": "PROBE_C1_WAIT_16BIT_HORIZON_OVERFLOW",
+          "description": "Single WAIT cycles=100000 (2.0 ms @ 50 MHz) exceeds 16-bit timer ceiling (65,535).",
+          "expected": "AssemblyError fail-closed rejection",
+          "rejected": true,
+          "error_message": "cycles must be 0..65535, got 100000",
+          "ok": true
+        },
+        {
+          "probe_id": "PROBE_C2_WAIT_PIN_2B11_T3_OBSTRUCTION",
+          "description": "Raw word 0xC3000001 (WAIT_PIN[25:24]=2'b11) traps fail-closed into FAULTED on frozen 0x22.",
+          "expected": "FAULTED at pc=0 bit-exact on Python & Node",
+          "terminal_state_python": "FAULTED",
+          "terminal_state_node": "FAULTED",
+          "final_pc": 0,
+          "trace_sha256_python": "160b0e269252de0ae3c8a2ec04b547b562ea6d4c741719bdf7e93804260ec256",
+          "trace_sha256_node": "160b0e269252de0ae3c8a2ec04b547b562ea6d4c741719bdf7e93804260ec256",
+          "bit_exact": true,
+          "ok": true
+        },
+        {
+          "probe_id": "PROBE_C3_STICKY_HALT_AND_LOAD_MODE_RESET_WIPE",
+          "description": "Proves HALT stays sticky across idle clocks without autonomous rearm, and asserting ui_in=0xE1 (load_mode=1 TX0 write) forces engine_rst_n=0, wiping live pc and GPIO state.",
+          "expected": "HALTED sticky on edges 2..5 (pc=1, out=1, oe=1); edge 6 ui_in=0xE1 wipes pc=0, out=0, oe=0; edge 7 restarts from pc=0 bit-exact on Python & Node",
+          "edge2_state": 2,
+          "edge5_state_pc_out_oe": [
+            2,
+            1,
+            1,
+            1
+          ],
+          "edge6_tx0_write_pc_out_oe": [
+            0,
+            0,
+            0
+          ],
+          "edge7_cold_restart_pc_out_oe": [
+            1,
+            1,
+            1
+          ],
+          "trace_sha256_python": "52b10c62d724369acd2e51cb40851d8120da14358cc174beb1d517ad456cc444",
+          "trace_sha256_node": "52b10c62d724369acd2e51cb40851d8120da14358cc174beb1d517ad456cc444",
+          "bit_exact": true,
+          "ok": true
+        }
+      ],
+      "negative_controls": [
+        {
+          "control": "feasibility_checker_accepts_bounded_v1_requirements",
+          "expected_feasible": true,
+          "actual_feasible": true,
+          "actual_label": "REPRESENTABLE_ON_V1",
+          "ok": true
+        },
+        {
+          "control": "executable_boundary_probe:PROBE_C1_WAIT_16BIT_HORIZON_OVERFLOW",
+          "expected": "AssemblyError fail-closed rejection",
+          "ok": true
+        },
+        {
+          "control": "executable_boundary_probe:PROBE_C2_WAIT_PIN_2B11_T3_OBSTRUCTION",
+          "expected": "FAULTED at pc=0 bit-exact on Python & Node",
+          "ok": true
+        },
+        {
+          "control": "executable_boundary_probe:PROBE_C3_STICKY_HALT_AND_LOAD_MODE_RESET_WIPE",
+          "expected": "HALTED sticky on edges 2..5 (pc=1, out=1, oe=1); edge 6 ui_in=0xE1 wipes pc=0, out=0, oe=0; edge 7 restarts from pc=0 bit-exact on Python & Node",
+          "ok": true
+        }
+      ],
+      "r5_rfc_handoff_note": "All 4 architectural obstructions are proved against frozen 0x22 and directly inform docs/research/v2-evolution-rfc.md (Candidate Deltas V2-A, V2-B, V2-C funded by E0075's od128-min 7-op compression headroom).",
+      "all_checks_passed": true
+    },
+    {
+      "workload_id": "WL_EDU_PULSE_DELAY_BENCH",
+      "domain": "educational_laboratory_timing_bench",
+      "title": "Educational Lab \u2014 Programmable Pulse-Delay & Logic-Analyzer Stimulus-Response Bench",
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "dual-channel-deadtime-stimulus+dut-echo-watchdog+full-duplex-drive-sample-challenge-rx",
+      "adapter_class": "EduPulseDelayBenchWorkload",
+      "execution_status": "PASS",
+      "rtl_delta_lines": 0,
+      "host_adapter_contract": null,
+      "firmware": {
+        "target": "od128-sram-v1",
+        "interface_id": "0x22",
+        "asm_path": "experiments/scientific_workloads/firmware/edu_pulse_delay_bench.asm",
+        "source_sha256": "d520e18ef8938466c789632267766996f69ad206d57026a99261293582c65303",
+        "binary_sha256": "cd739e7a914e58e5d51f38d0996c398b55649ec72fc91417019bf5d3c831e6da",
+        "word_count": 34,
+        "capacity_words": 128,
+        "utilization_pct": 26.56,
+        "assembler_warnings": [],
+        "backends_compared": [
+          "tools/od128_sim.py",
+          "web/src/studio/od128_engine.mjs"
+        ],
+        "all_bit_exact": true
+      },
+      "scenarios": [
+        {
+          "name": "nominal_stimulus_and_echo_pass",
+          "description": "Trigger arrives at edge 8; emits 12-clk STIM_A, 6-clk zero-overlap dead-time, 12-clk STIM_B; DUT echoes at edge 50; shifts challenge TX0=0x5A while capturing DUT reply 0xC3 into RX; emits 1x 6-clk PASS status strobe.",
+          "tx0_hex": "0x5a",
+          "terminal_state": "HALTED",
+          "terminal_edge": 141,
+          "runtime_edges": 144,
+          "final_pc": 18,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "e8db0851d42cddfb609e175f0ebcde1ec5c1f57dbc8600330907ee389a178293",
+          "trace_sha256_node": "e8db0851d42cddfb609e175f0ebcde1ec5c1f57dbc8600330907ee389a178293",
+          "analysis": {
+            "stim_a_runs": [
+              {
+                "start_edge": 11,
+                "width_clocks": 12
+              }
+            ],
+            "stim_b_runs": [
+              {
+                "start_edge": 29,
+                "width_clocks": 12
+              }
+            ],
+            "deadtime_clocks": 6,
+            "clk_pulse_count": 8,
+            "decoded_challenge_tx_hex": "0x5a",
+            "captured_dut_rx_hex": "0xc3",
+            "rx_valid": 1,
+            "status_runs": [
+              {
+                "start_edge": 134,
+                "width_clocks": 6
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "stim_a_widths_match": true,
+              "stim_b_widths_match": true,
+              "deadtime_match": true,
+              "zero_stim_ab_overlap": true,
+              "clk_pulse_count_match": true,
+              "clk_duty_and_period_exact": true,
+              "challenge_tx_byte_match": true,
+              "dut_rx_result_match": true,
+              "dut_rx_valid_match": true,
+              "status_code_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        },
+        {
+          "name": "reprogrammed_challenge_0xa5_rx_0x3c",
+          "description": "Same frozen binary reloaded with TX0=0xA5 (0 RTL / 0 program edits); shifts challenge 0xA5 and captures DUT reply 0x3C into RX.",
+          "tx0_hex": "0xa5",
+          "terminal_state": "HALTED",
+          "terminal_edge": 143,
+          "runtime_edges": 146,
+          "final_pc": 18,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "6efd59e5208799a33008888d62545fd9eb9933191195079fa3e13ed633d6f434",
+          "trace_sha256_node": "6efd59e5208799a33008888d62545fd9eb9933191195079fa3e13ed633d6f434",
+          "analysis": {
+            "stim_a_runs": [
+              {
+                "start_edge": 13,
+                "width_clocks": 12
+              }
+            ],
+            "stim_b_runs": [
+              {
+                "start_edge": 31,
+                "width_clocks": 12
+              }
+            ],
+            "deadtime_clocks": 6,
+            "clk_pulse_count": 8,
+            "decoded_challenge_tx_hex": "0xa5",
+            "captured_dut_rx_hex": "0x3c",
+            "rx_valid": 1,
+            "status_runs": [
+              {
+                "start_edge": 136,
+                "width_clocks": 6
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "stim_a_widths_match": true,
+              "stim_b_widths_match": true,
+              "deadtime_match": true,
+              "zero_stim_ab_overlap": true,
+              "clk_pulse_count_match": true,
+              "clk_duty_and_period_exact": true,
+              "challenge_tx_byte_match": true,
+              "dut_rx_result_match": true,
+              "dut_rx_valid_match": true,
+              "status_code_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        },
+        {
+          "name": "trigger_timeout_fault",
+          "description": "TRIG_IN absent within 30-clock bound; suppresses STIM_A/STIM_B and BENCH_CLK, emits 2x 3-clk fault code on BENCH_STATUS, and releases all pins.",
+          "tx0_hex": "0x5a",
+          "terminal_state": "HALTED",
+          "terminal_edge": 43,
+          "runtime_edges": 46,
+          "final_pc": 26,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "2ca637765f00bf5fcec185bb40f3f6995ab283085bec46d185639855b0236bb6",
+          "trace_sha256_node": "2ca637765f00bf5fcec185bb40f3f6995ab283085bec46d185639855b0236bb6",
+          "analysis": {
+            "stim_a_runs": [],
+            "stim_b_runs": [],
+            "deadtime_clocks": null,
+            "clk_pulse_count": 0,
+            "decoded_challenge_tx_hex": null,
+            "captured_dut_rx_hex": "0x00",
+            "rx_valid": 0,
+            "status_runs": [
+              {
+                "start_edge": 33,
+                "width_clocks": 3
+              },
+              {
+                "start_edge": 39,
+                "width_clocks": 3
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "stim_a_widths_match": true,
+              "stim_b_widths_match": true,
+              "deadtime_match": true,
+              "zero_stim_ab_overlap": true,
+              "clk_pulse_count_match": true,
+              "clk_duty_and_period_exact": true,
+              "challenge_tx_byte_match": true,
+              "dut_rx_result_match": true,
+              "dut_rx_valid_match": true,
+              "status_code_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        },
+        {
+          "name": "dut_echo_timeout_fault",
+          "description": "TRIG_IN triggers STIM_A + dead-time + STIM_B, but DUT_ECHO_IN misses 24-clock deadline; suppresses probe clock and emits 3x 3-clk fault code on BENCH_STATUS.",
+          "tx0_hex": "0x5a",
+          "terminal_state": "HALTED",
+          "terminal_edge": 87,
+          "runtime_edges": 90,
+          "final_pc": 33,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "8775c00842934c59b18cd4b9fba79a46feb6a747a42c4d82da9464017fbab3ef",
+          "trace_sha256_node": "8775c00842934c59b18cd4b9fba79a46feb6a747a42c4d82da9464017fbab3ef",
+          "analysis": {
+            "stim_a_runs": [
+              {
+                "start_edge": 11,
+                "width_clocks": 12
+              }
+            ],
+            "stim_b_runs": [
+              {
+                "start_edge": 29,
+                "width_clocks": 12
+              }
+            ],
+            "deadtime_clocks": 6,
+            "clk_pulse_count": 0,
+            "decoded_challenge_tx_hex": null,
+            "captured_dut_rx_hex": "0x00",
+            "rx_valid": 0,
+            "status_runs": [
+              {
+                "start_edge": 68,
+                "width_clocks": 3
+              },
+              {
+                "start_edge": 74,
+                "width_clocks": 3
+              },
+              {
+                "start_edge": 80,
+                "width_clocks": 3
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "stim_a_widths_match": true,
+              "stim_b_widths_match": true,
+              "deadtime_match": true,
+              "zero_stim_ab_overlap": true,
+              "clk_pulse_count_match": true,
+              "clk_duty_and_period_exact": true,
+              "challenge_tx_byte_match": true,
+              "dut_rx_result_match": true,
+              "dut_rx_valid_match": true,
+              "status_code_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        }
+      ],
+      "negative_controls": [
+        {
+          "control": "over_capacity_130_words_rejected",
+          "expected": "AssemblyError fail-closed rejection (> 128 words)",
+          "rejected": true,
+          "error_message": "program exceeds 128 words; no truncation is permitted",
+          "ok": true
+        },
+        {
+          "control": "illegal_reserved_set_traps_faulted_py_and_js",
+          "expected": "Both Python and Node simulators enter FAULTED at pc=0 with bit-exact traces",
+          "terminal_state_python": "FAULTED",
+          "terminal_state_node": "FAULTED",
+          "final_pc": 0,
+          "bit_exact": true,
+          "ok": true
+        }
+      ],
+      "v1_boundary_notes": "Single-shot bounded lab test executes completely on frozen v1.0.0 in 34/128 words (26.56%) with zero RTL changes, exact 6-clock zero-overlap dead-time, 50%-duty 5 MHz synchronous probe clock, and hardware RX byte capture. Multi-trial sweeps or waveform plotting require an external host harness between single-shot runs.",
+      "all_checks_passed": true
+    },
+    {
+      "workload_id": "WL_SCI_CASPER_SYNC_ADAPTER",
+      "domain": "scientific_sensor_sync_telemetry",
+      "title": "Offline Scientific Sensor-Log \u2014 CASPER-Style Sync-Pulse & Packet-Boundary Adapter",
+      "r1_label": "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "provenance_tier": "MODEL_SIMULATION",
+      "distinctness_signature": "casper-sync-strobe+16bit-alternating-tx0-tx1-frame-header+subgate-cadence+host-epoch-log-verifier",
+      "adapter_class": "CasperSyncAdapterWorkload",
+      "execution_status": "PASS",
+      "additional_provenance": [
+        {
+          "scope": "host_offline_sensor_log_adapter",
+          "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE",
+          "execution_status": "PASS"
+        },
+        {
+          "scope": "live_casper_fpga_or_fabricated_silicon",
+          "provenance_tier": "FABRICATED_SILICON",
+          "execution_status": "NOT_EVALUATED"
+        }
+      ],
+      "rtl_delta_lines": 0,
+      "host_adapter_contract": {
+        "on_chip_scope": "Single integration-epoch deterministic 8-clock SYNC_STROBE, 16-bit TX0|TX1 packet-boundary header via hardware alternating SHIFT_BURST, 4 evenly spaced 20-clock SAMPLE_GATE pulses, and bounded ARM_SYNC_IN timeout alarm in 24/128 words.",
+        "host_adapter_scope": "Multi-epoch monotonic wall-clock/cycle timekeeping across 100 ms+ spans (5,000,000 cycles/epoch > v1.0.0's 65,535-cycle 16-bit WAIT limit), reloading TX0 epoch IDs and re-arming the chip between epochs, buffering recorded sensor bursts, and auditing missing syncs and clock slips offline."
+      },
+      "firmware": {
+        "target": "od128-sram-v1",
+        "interface_id": "0x22",
+        "asm_path": "experiments/scientific_workloads/firmware/casper_sync_frame.asm",
+        "source_sha256": "fa3d02589f11da2c8fef2a6b0793f698823eb71db2473a2260d555b67ca8f45a",
+        "binary_sha256": "514c054ab9356a0c65a53dbffb38ea398310760f35399c6b5f2f3f234aae1f12",
+        "word_count": 24,
+        "capacity_words": 128,
+        "utilization_pct": 18.75,
+        "assembler_warnings": [],
+        "backends_compared": [
+          "tools/od128_sim.py",
+          "web/src/studio/od128_engine.mjs"
+        ],
+        "all_bit_exact": true
+      },
+      "firmware_scenarios": [
+        {
+          "name": "nominal_epoch_tx0_0x42_tx1_0xe7",
+          "description": "ARM_SYNC_IN arrives at edge 8; emits 8-clk SYNC_STROBE, 97-clk FRAME_VALID framing 16-bit TX0=0x42 | TX1=0xE7 via alternating SHIFT_BURST, 4x 4-clk SAMPLE_GATE pulses (20-clk cadence), and 4-clk EPOCH_DONE.",
+          "tx0_hex": "0x42",
+          "tx1_hex": "0xe7",
+          "terminal_state": "HALTED",
+          "terminal_edge": 210,
+          "runtime_edges": 213,
+          "final_pc": 19,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "bd4bb2e9ec2dad105034e119be87ffe9e5dac8bb3ec9b72c3ed0c4ee9946b4fe",
+          "trace_sha256_node": "bd4bb2e9ec2dad105034e119be87ffe9e5dac8bb3ec9b72c3ed0c4ee9946b4fe",
+          "analysis": {
+            "sync_runs": [
+              {
+                "start_edge": 11,
+                "width_clocks": 8
+              }
+            ],
+            "frame_valid_runs": [
+              {
+                "start_edge": 23,
+                "width_clocks": 97
+              }
+            ],
+            "decoded_tx0_hex": "0x42",
+            "decoded_tx1_hex": "0xe7",
+            "sample_gate_runs": [
+              {
+                "start_edge": 125,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 145,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 165,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 185,
+                "width_clocks": 4
+              }
+            ],
+            "sample_gate_periods_clocks": [
+              20,
+              20,
+              20
+            ],
+            "status_runs": [
+              {
+                "start_edge": 205,
+                "width_clocks": 4
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "sync_widths_match": true,
+              "frame_valid_widths_match": true,
+              "decoded_tx0_match": true,
+              "decoded_tx1_match": true,
+              "sample_gate_widths_match": true,
+              "sample_gate_periods_match": true,
+              "status_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        },
+        {
+          "name": "reprogrammed_epoch_tx0_0x43_tx1_0x99",
+          "description": "Same frozen binary reloaded with next-epoch ID TX0=0x43 and sub-band mask TX1=0x99 (0 RTL / 0 program edits) proving host-orchestrated multi-epoch stepping.",
+          "tx0_hex": "0x43",
+          "tx1_hex": "0x99",
+          "terminal_state": "HALTED",
+          "terminal_edge": 216,
+          "runtime_edges": 219,
+          "final_pc": 19,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "de84446382b5162232de85b944b98c6a536cc51a1e69da2097694459f4bca564",
+          "trace_sha256_node": "de84446382b5162232de85b944b98c6a536cc51a1e69da2097694459f4bca564",
+          "analysis": {
+            "sync_runs": [
+              {
+                "start_edge": 17,
+                "width_clocks": 8
+              }
+            ],
+            "frame_valid_runs": [
+              {
+                "start_edge": 29,
+                "width_clocks": 97
+              }
+            ],
+            "decoded_tx0_hex": "0x43",
+            "decoded_tx1_hex": "0x99",
+            "sample_gate_runs": [
+              {
+                "start_edge": 131,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 151,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 171,
+                "width_clocks": 4
+              },
+              {
+                "start_edge": 191,
+                "width_clocks": 4
+              }
+            ],
+            "sample_gate_periods_clocks": [
+              20,
+              20,
+              20
+            ],
+            "status_runs": [
+              {
+                "start_edge": 211,
+                "width_clocks": 4
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "sync_widths_match": true,
+              "frame_valid_widths_match": true,
+              "decoded_tx0_match": true,
+              "decoded_tx1_match": true,
+              "sample_gate_widths_match": true,
+              "sample_gate_periods_match": true,
+              "status_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        },
+        {
+          "name": "arm_sync_timeout_alarm",
+          "description": "ARM_SYNC_IN absent within 32-clock bound; suppresses SYNC_STROBE, FRAME_VALID, and SAMPLE_GATE; emits 1x 10-clk fault alarm on EPOCH_STATUS.",
+          "tx0_hex": "0x42",
+          "tx1_hex": "0xe7",
+          "terminal_state": "HALTED",
+          "terminal_edge": 46,
+          "runtime_edges": 49,
+          "final_pc": 23,
+          "interface_id": "0x22",
+          "assembler_words_exact_match": true,
+          "sim_trace_bit_exact_match": true,
+          "trace_sha256_python": "a5bfced88ea36bb682882c61fe89bb2e7a05a50417cc4985d49c36fe32747188",
+          "trace_sha256_node": "a5bfced88ea36bb682882c61fe89bb2e7a05a50417cc4985d49c36fe32747188",
+          "analysis": {
+            "sync_runs": [],
+            "frame_valid_runs": [],
+            "decoded_tx0_hex": null,
+            "decoded_tx1_hex": null,
+            "sample_gate_runs": [],
+            "sample_gate_periods_clocks": [],
+            "status_runs": [
+              {
+                "start_edge": 35,
+                "width_clocks": 10
+              }
+            ],
+            "final_uio_oe": 0,
+            "checks": {
+              "terminal_state_match": true,
+              "sync_widths_match": true,
+              "frame_valid_widths_match": true,
+              "decoded_tx0_match": true,
+              "decoded_tx1_match": true,
+              "sample_gate_widths_match": true,
+              "sample_gate_periods_match": true,
+              "status_widths_match": true,
+              "final_pins_released": true,
+              "input_pins_never_driven": true
+            },
+            "all_checks_passed": true
+          },
+          "ok": true
+        }
+      ],
+      "host_adapter_log_fixtures": [
+        {
+          "fixture": "experiments/scientific_workloads/fixtures/casper_nominal.json",
+          "sha256": "ed2de038467055943419976a1f903040b6dadb91e352794e9251db7592371d99",
+          "expected_verdict": "SYNC_OK",
+          "actual_verdict": "SYNC_OK",
+          "audit": {
+            "dataset_id": "casper-syn-nominal-001",
+            "verdict": "SYNC_OK",
+            "epoch_count": 6,
+            "span_cycles": 25000000,
+            "max_abs_slip_cycles": 6,
+            "missing_epochs": [],
+            "clock_slips": [],
+            "header_faults": [],
+            "errors": []
+          },
+          "ok": true
+        },
+        {
+          "fixture": "experiments/scientific_workloads/fixtures/casper_missing_sync.json",
+          "sha256": "3274adf2bd16e36af4fb998da5f11bf60af8781afe8c6f34004791a5574ff12e",
+          "expected_verdict": "MISSING_SYNC_EPOCH",
+          "actual_verdict": "MISSING_SYNC_EPOCH",
+          "audit": {
+            "dataset_id": "casper-syn-missing-sync-002",
+            "verdict": "MISSING_SYNC_EPOCH",
+            "epoch_count": 4,
+            "span_cycles": 20000000,
+            "max_abs_slip_cycles": 0,
+            "missing_epochs": [
+              2
+            ],
+            "clock_slips": [],
+            "header_faults": [],
+            "errors": []
+          },
+          "ok": true
+        },
+        {
+          "fixture": "experiments/scientific_workloads/fixtures/casper_clock_slip.json",
+          "sha256": "5b7d42dd1f325b28ab7de734022c74c38f2d0d12d41e91921504d270051ebac6",
+          "expected_verdict": "CLOCK_SLIP_DETECTED",
+          "actual_verdict": "CLOCK_SLIP_DETECTED",
+          "audit": {
+            "dataset_id": "casper-syn-clock-slip-003",
+            "verdict": "CLOCK_SLIP_DETECTED",
+            "epoch_count": 4,
+            "span_cycles": 15000422,
+            "max_abs_slip_cycles": 415,
+            "missing_epochs": [],
+            "clock_slips": [
+              {
+                "from_epoch": 1,
+                "to_epoch": 2,
+                "actual_cycles": 5000415,
+                "expected_cycles": 5000000,
+                "slip_cycles": 415
+              }
+            ],
+            "header_faults": [],
+            "errors": []
+          },
+          "ok": true
+        }
+      ],
+      "negative_controls": [
+        {
+          "control": "malformed_sensor_log_out_of_range_tx0_and_non_monotonic_cycle",
+          "fixture": "experiments/scientific_workloads/fixtures/casper_malformed_negative.json",
+          "expected_verdict": "SCHEMA_ERROR",
+          "actual_verdict": "SCHEMA_ERROR",
+          "detected_errors": [
+            "epochs[0].tx0_epoch_id out of 8-bit TX0 range (0..255): 300",
+            "epochs[1].sync_cycle (500) is not strictly monotonic after 1000"
+          ],
+          "ok": true
+        },
+        {
+          "control": "non_object_sensor_log_rejected_fail_closed",
+          "expected_verdict": "SCHEMA_ERROR",
+          "actual_verdict": "SCHEMA_ERROR",
+          "detected_errors": [
+            "Top-level record must be a JSON object"
+          ],
+          "ok": true
+        }
+      ],
+      "all_checks_passed": true
+    }
+  ],
+  "v2_evolution_rfc": {
+    "path": "docs/research/v2-evolution-rfc.md",
+    "exists": true,
+    "sha256": "421b2bc60eac8ef01f92a5225d2dabf7b56c50d758624152c5610c95e67ee279",
+    "line_count": 165,
+    "r5_recommendation": "PROPOSE_BOUNDED_V2_BRANCH",
+    "adopted_candidates_detected": [
+      "PROPOSE_BOUNDED_V2_BRANCH",
+      "KEEP_V1_PLUS_HOST_ADAPTER"
+    ],
+    "required_markers_verified": 15,
+    "required_markers_total": 15,
+    "missing_markers": [],
+    "errors": [],
+    "ok": true
+  },
+  "all_checks_passed": true
+}

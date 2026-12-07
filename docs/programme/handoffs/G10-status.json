@@ -1,0 +1,102 @@
+{
+  "schema": "programme-handoff-v1",
+  "goal_id": "G10",
+  "stage": "Stage C",
+  "wave": 2,
+  "status": "PASS",
+  "completed_at_utc": "2026-12-07T18:08:08Z",
+  "git_commit": "649be87fdde1d8f99406905d2ea818ce5d2b8a7e",
+  "decision_path": "docs/decisions/0090-g10-scientific-workloads-and-v2-rfc.md",
+  "evidence_result_path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
+  "evidence_result_sha256": "797e1e24c85935c48a93f98c41e1f72a26cf0047459235347ec63e3b1e1590ce",
+  "evidence_status": "PASS_G10_WORKLOADS_AND_V2_RFC",
+  "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
+  "owned_artifacts": [
+    {
+      "path": "docs/decisions/0090-g10-scientific-workloads-and-v2-rfc.md",
+      "sha256": "23bc4abaec38536d41f419a24db4cc0586f1310af3170c91937a7dba203eb608"
+    },
+    {
+      "path": "docs/research/v2-evolution-rfc.md",
+      "sha256": "421b2bc60eac8ef01f92a5225d2dabf7b56c50d758624152c5610c95e67ee279"
+    },
+    {
+      "path": "evidence/E0087-scientific-workloads-and-v2-rfc/README.md",
+      "sha256": "266f312db9969425c5aa85d6595f0b5a986221e575e85a0bf96f05c5f8534a46"
+    },
+    {
+      "path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
+      "sha256": "797e1e24c85935c48a93f98c41e1f72a26cf0047459235347ec63e3b1e1590ce"
+    },
+    {
+      "path": "experiments/scientific_workloads/README.md",
+      "sha256": "e49fc2fe0eb558d60a08929a6c241c621772e619c31a3dff2b76be995e050691"
+    },
+    {
+      "path": "experiments/scientific_workloads/__init__.py",
+      "sha256": "892ec3d46c5d72637e4c3a92c396557ae49e49b24b2ed1e0abf3d8e86c91a856"
+    },
+    {
+      "path": "experiments/scientific_workloads/firmware/casper_sync_frame.asm",
+      "sha256": "fa3d02589f11da2c8fef2a6b0793f698823eb71db2473a2260d555b67ca8f45a"
+    },
+    {
+      "path": "experiments/scientific_workloads/firmware/edu_pulse_delay_bench.asm",
+      "sha256": "d520e18ef8938466c789632267766996f69ad206d57026a99261293582c65303"
+    },
+    {
+      "path": "experiments/scientific_workloads/fixtures/casper_clock_slip.json",
+      "sha256": "5b7d42dd1f325b28ab7de734022c74c38f2d0d12d41e91921504d270051ebac6"
+    },
+    {
+      "path": "experiments/scientific_workloads/fixtures/casper_malformed_negative.json",
+      "sha256": "6bf88d95e6e3300ccd8e6e9bb289d7bf3fc486d2b6e58fb2c172eb5cdf9ebf60"
+    },
+    {
+      "path": "experiments/scientific_workloads/fixtures/casper_missing_sync.json",
+      "sha256": "3274adf2bd16e36af4fb998da5f11bf60af8781afe8c6f34004791a5574ff12e"
+    },
+    {
+      "path": "experiments/scientific_workloads/fixtures/casper_nominal.json",
+      "sha256": "ed2de038467055943419976a1f903040b6dadb91e352794e9251db7592371d99"
+    },
+    {
+      "path": "experiments/scientific_workloads/registry.py",
+      "sha256": "e2568809b42687251626a7ec20c85e72f2b0537ae19e3df9b5bde492ac1503c8"
+    },
+    {
+      "path": "experiments/scientific_workloads/run_suite.py",
+      "sha256": "d72d128272e4d685ae2386b14dd12d9cfebf4baf44ba4afa4e8c1dd284886b37"
+    },
+    {
+      "path": "experiments/scientific_workloads/sim_bridge.py",
+      "sha256": "5e66a0e542e44b5e4b1060c69cdeb667eb9530727a3305370aee3a0b83a324b4"
+    },
+    {
+      "path": "experiments/scientific_workloads/sim_cross_check.mjs",
+      "sha256": "a2b957e11208f487a8f4a19ca2d0914ba583a62b54a6f8ca773d05ac41fb29d9"
+    },
+    {
+      "path": "experiments/scientific_workloads/workloads/__init__.py",
+      "sha256": "72aee8ada3122e94c1c3cf3c0d5fea05a335f04e645280670cf13d84ce34d476"
+    },
+    {
+      "path": "experiments/scientific_workloads/workloads/casper_sync_adapter.py",
+      "sha256": "9d9f24bc92e6c73ad37f452fb06137976648ebce3b92633d9c344e69ce404fa8"
+    },
+    {
+      "path": "experiments/scientific_workloads/workloads/continuous_ring_stamper.py",
+      "sha256": "ea45438bcd5b6d6b2d566e3f694ced2ef255539b4b441ef7d37ad791d311e33c"
+    },
+    {
+      "path": "experiments/scientific_workloads/workloads/edu_pulse_delay.py",
+      "sha256": "6fd801e4bc9e0bcd584158f08a0eb7fa919ba302ab64be26c7c4308889fd6ec0"
+    },
+    {
+      "path": "test/test_scientific_workloads.py",
+      "sha256": "cf3395672050e664a64d84fea8c855fad6bca305a60b7d13b599e03bd5feb23d"
+    }
+  ],
+  "summary": "G10 complete: R2 pluggable workload suite evaluates 3 distinct benign domains (edu pulse-delay bench 34/128w REPRESENTABLE_ON_V1, CASPER sync+host-log adapter 24/128w REPRESENTABLE_WITH_HOST_ADAPTER, continuous ring-stamper boundary probe UNSUPPORTED_BY_V1_ISA) bit-exact on od128_sim.py and od128_engine.mjs (0 RTL edits); R5 v2 Evolution RFC recommends PROPOSE_BOUNDED_V2_BRANCH post-submission (0x23 atop E0075 od128-min headroom, v1.0.0 0x22 frozen through 18 Jan 2027); E0087 PASS, 9/9 pytest, PASS_V1_RELEASE_READINESS_AUDIT.",
+  "open_questions": []
+}

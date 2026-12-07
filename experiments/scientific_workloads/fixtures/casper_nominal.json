@@ -1,0 +1,18 @@
+{
+  "schema": "casper-sync-log-v1",
+  "dataset_id": "casper-syn-nominal-001",
+  "provenance": "OFFLINE_SYNTHETIC_FIXTURE",
+  "clock_hz": 50000000,
+  "nominal_epoch_period_cycles": 5000000,
+  "max_cycle_slip": 25,
+  "expected_sub_gates_per_epoch": 4,
+  "expected_subband_mask": 231,
+  "epochs": [
+    {"epoch_seq": 0, "tx0_epoch_id": 64, "tx1_subband_mask": 231, "sync_cycle": 0, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true},
+    {"epoch_seq": 1, "tx0_epoch_id": 65, "tx1_subband_mask": 231, "sync_cycle": 5000002, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true},
+    {"epoch_seq": 2, "tx0_epoch_id": 66, "tx1_subband_mask": 231, "sync_cycle": 10000000, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true},
+    {"epoch_seq": 3, "tx0_epoch_id": 67, "tx1_subband_mask": 231, "sync_cycle": 14999998, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true},
+    {"epoch_seq": 4, "tx0_epoch_id": 68, "tx1_subband_mask": 231, "sync_cycle": 20000004, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true},
+    {"epoch_seq": 5, "tx0_epoch_id": 69, "tx1_subband_mask": 231, "sync_cycle": 25000000, "sub_gate_count": 4, "sync_strobe_clocks": 8, "epoch_done": true}
+  ]
+}
