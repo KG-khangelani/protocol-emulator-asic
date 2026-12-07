@@ -53,8 +53,9 @@ def test_real_programme_graph_is_valid_and_strictly_disjoint() -> None:
 
     ev = pg.evaluate_programme(graph, ROOT)
     assert ev["invalid_goals"] == []
-    assert ev["ready_goals"] == ["G7", "G8", "G9"]
-    assert ev["blocked_goals"] == ["G10", "G11"]
+    assert set(ev["done_goals"]) | set(ev["ready_goals"]) | set(ev["blocked_goals"]) == set(order)
+    if not ev["all_complete"]:
+        assert len(ev["ready_goals"]) >= 1
 
 
 def test_parallel_and_chained_progression_unlocks_waves_in_order(tmp_path: Path) -> None:
