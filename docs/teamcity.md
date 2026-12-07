@@ -1,12 +1,17 @@
 # Monitor the ASIC pipeline
 
-One push to main starts one TeamCity run. Open its graph to see seven named jobs. Select a job for its tests, log, agent and artifacts. TeamCity may display two additional batch builds under the firmware tests. Independent jobs can queue behind each other when only one compatible agent is online.
+One push to main starts one TeamCity run. Open its graph to see eleven named, independently reusable jobs (`allow-reuse: true`). Select a job for its tests, log, agent and artifacts. TeamCity may display two additional batch builds under the firmware tests. Independent jobs can queue behind each other when only one compatible agent is online.
 
 ```mermaid
 flowchart LR
     F["Test firmware and protocol models"] --> P["Package firmware examples"]
     S["Verify frozen SRAM inputs"] -->|"production.json"| P
-    S -->|"production.json"| R["Verify programmability research programme (G7-G11)"]
+    S -->|"production.json"| G7["Verify G7 capability inventory"]
+    G7 -->|"g7-inventory.json"| G10["Verify G10 scientific workloads and R5 RFC"]
+    G8["Verify G8 astronomy timestamp verifier"] -->|"g8-astronomy.json"| G10
+    G9["Verify G9 comparative study and ISA spec"] -->|"g9-comparative.json"| G10
+    G10 -->|"g10-workloads.json"| G11["Verify G11 programme report and rollup"]
+    S -->|"production.json"| G11
     E["Test event compiler"] --> B["Package event programs"]
     X["Reproduce SPI timing experiment"]
 ```
@@ -19,7 +24,13 @@ flowchart LR
 | Test event compiler | A program encoding, pin ownership, capacity or load-plan check failed. | Named compiler tests |
 | Package event programs | Compiling or packaging the detector or feed fixture failed. | `event-programs.tar.gz`, including both loadable images |
 | Reproduce SPI timing experiment | A ranking test failed or the regenerated report differed from the retained result. | Named ranking tests and `spi-selection.json` |
-| Verify programmability research programme (G7-G11) | A `G7`–`G11` DAG/handoff integrity check, cross-platform LF SHA-256 audit, Python↔Node.js R3/ISA check, or programme pytest suite failed. | Named `G7`–`G11` pytest tests (63 cases) and `research-programme.json` |
+| Verify G7 capability inventory | `v1.0.0` inventory audit, release tag check, or `E0084` handoff failed. | Named `G7` pytest tests (8 cases) and `g7-inventory.json` (shared with `G10`) |
+| Verify G8 astronomy timestamp verifier | `astro-ts-v1` R2/R3 dual-reader check, Track 2 witness, or `E0085` handoff failed. | Named `G8` pytest tests (22 cases) and `g8-astronomy.json` (shared with `G10`) |
+| Verify G9 comparative study and ISA spec | Sail ISA conformance (`od128-isa-reference-v1.json`) or `E0086` handoff failed. | Named `G9` pytest tests (7 cases) and `g9-comparative.json` (shared with `G10`) |
+| Verify G10 scientific workloads and R5 RFC | Stage C workload adapter check, R5 RFC check, or `E0087` handoff failed. | Named `G10` pytest tests (9 cases) and `g10-workloads.json` (shared with `G11`) |
+| Verify G11 programme report and rollup | Programme DAG/tamper control, rollup audit, or `E0088` handoff failed. | Named DAG/`G11` pytest tests (17 cases) and `research-programme.json` (shared & published) |
+
+All five programme jobs reuse the same generic helpers ([`tools/ci/teamcity-pytest.sh`](../tools/ci/teamcity-pytest.sh) taking suite paths as `"$@"` and [`tools/ci/teamcity-goal.sh`](../tools/ci/teamcity-goal.sh) / [`tools/ci/run_goal_ci.py`](../tools/ci/run_goal_ci.py) reading [`docs/programme/goal-graph.json`](programme/goal-graph.json) dynamically), so future goals (`G12+` / `v2`) plug directly into `.teamcity.yml` without modifying the CI scripts.
 
 A failed prerequisite stops its dependent job. Reuse is enabled for eligible jobs. The two SPI ranking tests previously appeared only in a script log and now appear in the Tests tab. This pipeline performs software and retained-evidence checks. The separate GitHub `event-program` workflow runs the public-pin simulations.
 
