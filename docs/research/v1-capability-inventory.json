@@ -1,0 +1,1244 @@
+{
+  "schema": "v1-capability-inventory-v1",
+  "programme": "Protocol Emulator ASIC — Programmability Research Programme v0.2 (Stage A / G7)",
+  "adopting_decision": "docs/decisions/0087-g7-v1-capability-inventory.md",
+  "baseline_release": {
+    "tag": "v1.0.0",
+    "tag_object_sha": "d4c6f101c38001aecdbaaf76b741616693570f0f",
+    "tag_commit_sha": "9ed293edfa8f4121d50b93b861c76d496788db1b",
+    "silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+    "g2_qualification_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "profile": "od128-sram",
+    "target": "od128-sram-v1",
+    "runtime_interface_id": "0x22",
+    "capacity_words": 128,
+    "word_bits": 32,
+    "opcode_count": 9,
+    "opcodes": [
+      "SET",
+      "WAIT",
+      "HALT",
+      "WAIT_PIN",
+      "LOOP",
+      "SHIFT_STEP",
+      "SHIFT_BURST",
+      "DRIVE",
+      "SAMPLE"
+    ],
+    "data_registers": {
+      "tx_bytes": 2,
+      "rx_bytes": 1,
+      "fifo_depth": 0,
+      "general_purpose_alu_registers": 0,
+      "monotonic_wall_clock_counters": 0
+    },
+    "clock_target_hz": 50000000,
+    "tile_footprint": "8x4",
+    "pdk": "ihp-sg13cmos5l",
+    "qualified_run_id": 43348171110,
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "release_tags": {
+      "v0.1.0": {
+        "tag_object_sha": "6a17158d6ed11523895ff3a6d9a35aeddb480ba1",
+        "tag_commit_sha": "5bdc0e6b6449a829a5da1f8f9a8060257e974843",
+        "release_notes_path": "docs/releases/v0.1.0.md",
+        "release_notes_sha256": "0ac61e95adf37677d5c7e922a58631fdb283413d16e6d44e289297a7b0a2f081"
+      },
+      "v0.1.1": {
+        "tag_object_sha": "91a731ca5a6238088af83256e64d8ec1796c2b3c",
+        "tag_commit_sha": "022834146efcb5f388a4d6ec23b3b705a0df7ef8",
+        "release_notes_path": "docs/releases/v0.1.1.md",
+        "release_notes_sha256": "def7d4d436969ebfb76809ddf5cb694ce8d94866478ff86b7a00464be4be26c2"
+      },
+      "v1.0.0": {
+        "tag_object_sha": "d4c6f101c38001aecdbaaf76b741616693570f0f",
+        "tag_commit_sha": "9ed293edfa8f4121d50b93b861c76d496788db1b",
+        "release_notes_path": "docs/releases/v1.0.0.md",
+        "release_notes_sha256": "00ec5e05ad836e12794fd187af0ef4d9c6aa96ebf30a514e6e22e8942b55a413"
+      }
+    },
+    "locked_physical_inputs": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    }
+  },
+  "taxonomy_vocabularies": {
+    "r1_classification_labels": [
+      "REPRESENTABLE_ON_V1",
+      "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "UNSUPPORTED_BY_V1_ISA",
+      "INCONCLUSIVE"
+    ],
+    "r4_execution_statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_EVALUATED",
+      "NOT_APPLICABLE"
+    ],
+    "r4_provenance_tiers": [
+      "MODEL_SIMULATION",
+      "POST_ROUTE_SIGNOFF",
+      "FPGA_SURROGATE",
+      "FABRICATED_SILICON",
+      "OFFLINE_SYNTHETIC_FIXTURE",
+      "UPSTREAM_OTHER_TECH"
+    ]
+  },
+  "workloads": [
+    {
+      "workload_id": "W01_UART_8N1_TX_AND_BOUNDED_RX",
+      "name": "UART 8N1 TX and Bounded 2-Frame RX",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 1,
+      "r1_label": "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "rtl_delta_lines": 0,
+      "max_word_count": 8,
+      "behavioral_capability": "Two-frame 8N1 LSB-first UART transmission (115.2 kbaud at 50 MHz, P=434) using TX0/TX1 on-chip, paired with bounded two-frame 8N1 UART reception with start/stop framing validation and explicit D19 host service (H+L <= 10P) to cache byte 1 before byte 2 overwrites the single RX register.",
+      "programs": [
+        {
+          "name": "uart_tx",
+          "source_path": "programs/od128-sram-v1/uart_tx.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "e5cdb1da832d9391897b0e3d5767754185e85ac65d64ae5234204b98686e803d",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "uart_rx",
+          "source_path": "programs/od128-sram-v1/uart_rx.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "47f0f1b86828840ec671579b6042334995267eb6e6167d88e737c499f82c0c39",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0049 manual shift-burst ablations (evidence/E0049-review-council/uart-ablation/manual_tx.asm 17w, manual_rx.asm 18w)",
+        "E0051-E0054 12.5 MHz FabricFox FPGA retimed UART images (exact rate, +/-2% baud offsets, independent oscillators)",
+        "E0076 Z3-synthesized 12.5 MHz and 69.42 MHz 8w UART TX retimings (and 16w 7-op od128-min variant)"
+      ],
+      "host_adapter_dependency": "TX is standalone on-chip for 2 bytes (TX0/TX1); 2-frame RX requires the D19 external host polling contract (H>=1, L>=1, H+L<=10P) because od128-sram-v1 has one raw RX register and no FIFO.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "FPGA_SURROGATE",
+          "execution_status": "PASS",
+          "evidence_ids": ["E0051", "E0052", "E0052_b4", "E0053", "E0054"],
+          "note": "Verified on two live iCE40UP5K FabricFox boards at 12.5 MHz with exact baud, +/-2% offsets, and independent oscillators."
+        }
+      ],
+      "evidence_ids": ["E0045", "E0046", "E0047", "E0050", "E0051", "E0052", "E0052_b4", "E0053", "E0054", "E0076"],
+      "limits": "Bounded to two frames per load/run without FIFO; continuous autonomous UART RX is classified separately as UNSUPPORTED_BY_V1_ISA (W17)."
+    },
+    {
+      "workload_id": "W02_SPI_HOST_4MODE",
+      "name": "SPI Host (All 4 Modes, MSB & LSB)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 2,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 10,
+      "behavioral_capability": "Full-duplex 8-bit SPI controller supporting all four CPOL/CPHA modes (0-3) and both LSB-first and MSB-first bit orders at 1 MHz nominal SCK (25-clock half-period at 50 MHz) using split-phase DRIVE/SAMPLE instructions.",
+      "programs": [
+        {
+          "name": "spi_mode0_lsb",
+          "source_path": "programs/od128-sram-v1/spi_mode0_lsb.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "e2cf7272d751545f8b297314d73529046677bca03d661d38d687c3d4a2e34043",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode0_msb",
+          "source_path": "programs/od128-sram-v1/spi_mode0_msb.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "1a1f7b923ebc7f1d0b6fe3a3866315a5cd4df4e62cd992e5d4e0855902b5aa1a",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode1_lsb",
+          "source_path": "programs/od128-sram-v1/spi_mode1_lsb.asm",
+          "format": "od128_asm",
+          "word_count": 10,
+          "binary_sha256": "9373cc0632eb54baffa53f80ec1aacb701eff0d07b8bf7033953ffd9e172cb33",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode1_msb",
+          "source_path": "programs/od128-sram-v1/spi_mode1_msb.asm",
+          "format": "od128_asm",
+          "word_count": 10,
+          "binary_sha256": "91355bd57d792e1f4813ab64da039709a8c3bcdea06427771f6cbacfe24e1b73",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode2_lsb",
+          "source_path": "programs/od128-sram-v1/spi_mode2_lsb.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "9d4af787ad4d45a90ae14e50fe18ca03e35ec45621055636e1883c2b7bf71efa",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode2_msb",
+          "source_path": "programs/od128-sram-v1/spi_mode2_msb.asm",
+          "format": "od128_asm",
+          "word_count": 8,
+          "binary_sha256": "d8db6dafc02177bb83e0603a343c95ae3f8286745c9fb8763d0116459c50f6be",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode3_lsb",
+          "source_path": "programs/od128-sram-v1/spi_mode3_lsb.asm",
+          "format": "od128_asm",
+          "word_count": 10,
+          "binary_sha256": "c51c6aeba9057c3e301d603aeeedaa3d1ae39cead515808919b26b083d3c352a",
+          "schedule_status": "FIXED_DISPATCH"
+        },
+        {
+          "name": "spi_mode3_msb",
+          "source_path": "programs/od128-sram-v1/spi_mode3_msb.asm",
+          "format": "od128_asm",
+          "word_count": 10,
+          "binary_sha256": "8771970000345ca80010c3e9255b36058d5b315c56e5d71a3d3a7ad3089db5ba",
+          "schedule_status": "FIXED_DISPATCH"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "All 8 CPOL/CPHA/bit-order combinations grouped as one SPI Host family (1,052 scored reference transfers across E0045-E0047)."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0045", "E0046", "E0047", "E0050"],
+      "limits": "Requires declared MISO hold profile across the two-stage input synchronizer; edge-only peripherals are deliberately rejected."
+    },
+    {
+      "workload_id": "W03_SPI_TARGET_ABORT_WATCHDOG",
+      "name": "SPI Externally-Clocked Target (Abort + Reselect + Stalled-Clock Watchdog)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 3,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 126,
+      "behavioral_capability": "Externally clocked SPI Mode-0 target polling CS and SCK with CS-abort MISO release (60-140 ns against 160 ns handoff budget), immediate opposite-command reselection without host reload, and bounded selected-clock stall watchdog timeout (1,383-1,493 ns against 2,000 ns deadline).",
+      "programs": [
+        {
+          "name": "spi_target_watchdog",
+          "source_path": "experiments/spi_target/watchdog/target.asm",
+          "format": "od128_asm",
+          "word_count": 126,
+          "binary_sha256": "e5d25fc51d17684ede5615ece99501084c69380091c61c9ea58aba65b23c9e58",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0049 initial 59w spi_test_target.asm (failed mid-frame CS abort)",
+        "E0055 revised 120w cooperative polling target (passed 384 aborts, missed 2 us stall timeout)",
+        "E0056 123w counted-loop comparison image (160 ns worst abort release; tightened to 126w at 140 ns)"
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "FPGA_SURROGATE",
+          "execution_status": "PASS",
+          "evidence_ids": ["E0057", "E0065"],
+          "note": "Ran on FabricFox board 4 against external RP2350 requester; E0065 documented uncharacterized branch-bias retention on high-Z MISO."
+        }
+      ],
+      "evidence_ids": ["E0055", "E0056", "E0057", "E0065", "E0069"],
+      "limits": "Replies are compiled literals (0x3C / 0xA7) due to the T3 Abort-Coupling Obstruction; dynamic-TX0 SPI target with abort recovery is classified separately as UNSUPPORTED_BY_V1_ISA (W20)."
+    },
+    {
+      "workload_id": "W04_I2C_CONTROLLER_100K",
+      "name": "Standard-Mode I2C Controller (100 kHz Open-Drain)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 4,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 96,
+      "behavioral_capability": "Open-drain 100 kHz Standard-Mode I2C controller supporting 7-bit addressing, single-byte write, read, combined write-repeated-START-read, ACK/NACK handling, bounded target clock stretching (1 ms at 50 MHz / 4 ms at 12.5 MHz), and clean bus release on timeout.",
+      "programs": [
+        {
+          "name": "i2c_write",
+          "source_path": "programs/od128-sram-v1/i2c_write.asm",
+          "format": "od128_asm",
+          "word_count": 54,
+          "binary_sha256": "9a35de7413928c5ec29852112e21239df8aa674c67c1d84b51f97ace1a76d37c",
+          "schedule_status": "INPUT_DEPENDENT"
+        },
+        {
+          "name": "i2c_read",
+          "source_path": "programs/od128-sram-v1/i2c_read.asm",
+          "format": "od128_asm",
+          "word_count": 53,
+          "binary_sha256": "774716ec1a895e362bee918548801fcf0838b140005f530e2abd25f2ceaf0e43",
+          "schedule_status": "INPUT_DEPENDENT"
+        },
+        {
+          "name": "i2c_write_read",
+          "source_path": "programs/od128-sram-v1/i2c_write_read.asm",
+          "format": "od128_asm",
+          "word_count": 96,
+          "binary_sha256": "3cd132492f141fd056d2feae41bb2d6c52dc825d3fe4471cf17bddffffc999c2",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "i2c_write (54w), i2c_read (53w), and i2c_write_read (96w) grouped as one I2C Controller family (1,160 digital cases)",
+        "E0058/E0064 108w 24-clock SDA hold-guard candidate grouped as timing-guard variant (96w image retained as production reference)"
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "FPGA_SURROGATE",
+          "execution_status": "PASS",
+          "evidence_ids": ["E0059", "E0060", "E0064"],
+          "note": "Verified on FabricFox board 4 against native RP2350B I2C1 target including 3.94816 ms clock stretching and 4.00016 ms timeout."
+        }
+      ],
+      "evidence_ids": ["E0045", "E0046", "E0047", "E0058", "E0059", "E0060", "E0064"],
+      "limits": "Digital resolved-bus contract assuming external pull-ups; analog rise-time, spike filtering, multi-controller arbitration, and automatic bus recovery remain outside this scope."
+    },
+    {
+      "workload_id": "W05_ONEWIRE_MASTER_POWER_QUERY",
+      "name": "1-Wire Master (DS18B20 Reset/Presence + CC B4 + 17-Slot Power Query)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 5,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 85,
+      "behavioral_capability": "Open-drain 1-Wire master generating 500 us reset pulse, detecting presence pulse or absent/stuck-low bus faults, issuing 16 write slots (CC B4 Skip-ROM + Read-Power-Supply), and sampling the 17th read slot.",
+      "programs": [
+        {
+          "name": "onewire_power_query_50mhz",
+          "source_path": "evidence/E0049-review-council/onewire/power_query.asm",
+          "format": "od128_asm",
+          "word_count": 85,
+          "binary_sha256": "0e6724b31461a5e1b55c2bb64334199fd83b2f4d62e5ce6543e9e539bf19ecc2",
+          "schedule_status": "INPUT_DEPENDENT"
+        },
+        {
+          "name": "onewire_board_12p5mhz",
+          "source_path": "evidence/E0061-onewire-board-controls/board.asm",
+          "format": "od128_asm",
+          "word_count": 85,
+          "binary_sha256": "a29b2e045146fb1c29121a616f692ebd43142b55ab73baae9f1148b977e14638",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "50 MHz RTL image (power_query.asm, 85w) and 12.5 MHz FabricFox board image (board.asm, 85w) grouped as clock-retimed variants of one 1-Wire Master family."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "FPGA_SURROGATE",
+          "execution_status": "PASS",
+          "evidence_ids": ["E0061", "E0062", "E0066"],
+          "note": "E0061 verified 6/6 absent/stuck-line negative controls on FabricFox; E0062 verified 12/12 trials against an open-drain RP2350 peer; E0066 verified real DS18B20 sensors with a Pico alone."
+        }
+      ],
+      "evidence_ids": ["E0049", "E0061", "E0062", "E0066"],
+      "limits": "Digital RTL and RP2350 peer verified; direct physical DS18B20 parasite-power measurement on the FPGA/ASIC remains INCONCLUSIVE (W21)."
+    },
+    {
+      "workload_id": "W06_WAVEFORM_REPLAY_FAULT_INJECTION",
+      "name": "Triggered Fault-Injection / Arbitrary Waveform Replay",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 6,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 20,
+      "behavioral_capability": "Triggered irregular 3-line digital stimulus generator with bounded wait-for-trigger, clean timeout release, and exact 2-clock (+40 ns at 50 MHz) fault-edge displacement with downstream transition compensation.",
+      "programs": [
+        {
+          "name": "waveform_control",
+          "source_path": "experiments/waveform_replay/control.asm",
+          "format": "od128_asm",
+          "word_count": 20,
+          "binary_sha256": "edb550887203af818320c82e908937020a5306ef5ab60b8b656b145ebd817d7f",
+          "schedule_status": "INPUT_DEPENDENT"
+        },
+        {
+          "name": "waveform_timing_fault",
+          "source_path": "experiments/waveform_replay/timing_fault.asm",
+          "format": "od128_asm",
+          "word_count": 20,
+          "binary_sha256": "09db44950585bdbd64ca4328a67217de94f05ea7aa275d214885a871721d6891",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "control.asm (20w) and timing_fault.asm (20w, differing only in WAIT words 9 and 11) grouped as nominal and fault-injected variants of one waveform-replay family."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0048"],
+      "limits": "Digital single-shot stimulus at assumed 50 MHz target clock; not an analog glitch injector or continuous asynchronous capture engine."
+    },
+    {
+      "workload_id": "W07_WS2812B_NZR_TX",
+      "name": "WS2812B / NeoPixel Pulse-Width NZR TX (800 kHz)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 7,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 18,
+      "behavioral_capability": "800 kHz single-wire pulse-width-modulated NZR transmitter emitting two arbitrary payload bytes (TX0/TX1, 16 bits MSB-first) with datasheet-compliant T0H/T1H/Tbit widths (400/800/1240-1260 ns at 50 MHz) followed by a >50 us reset latch.",
+      "programs": [
+        {
+          "name": "ws2812b_tx",
+          "source_path": "experiments/protocol_pack/ws2812b_tx.asm",
+          "format": "od128_asm",
+          "word_count": 18,
+          "binary_sha256": "049be0ba51ef20205fd415bd1b7021151f16d5d968aea7835873be6e3eba8ff2",
+          "schedule_status": "FIXED_DISPATCH"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0076 Z3-synthesized 18w WS2812B retimings at 5.00 MHz (proved minimum clock), 12.5 MHz, 50.0 MHz, 69.42 MHz, and 89.98 MHz grouped as clock-parameterized variants."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0068", "E0076"],
+      "limits": "Emits 2 arbitrary bytes (16 bits) per run because v1.0.0 has TX0/TX1 only and no streaming TX FIFO; driving a multi-LED RGB string requires host reloads or hardware FIFO."
+    },
+    {
+      "workload_id": "W08_JTAG_TAP_MASTER",
+      "name": "IEEE 1149.1 JTAG 4-Wire TAP Master (1 MHz)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 8,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 60,
+      "behavioral_capability": "Four-wire IEEE 1149.1 TAP master traversing all required 16-state TAP transitions (Reset -> Idle -> Shift-IR -> Update-IR -> Shift-DR -> Update-DR -> Idle), scanning 8-bit IR (TX0) and 8-bit DR (TX1) while capturing 8-bit TDO into RX.",
+      "programs": [
+        {
+          "name": "jtag_tap_scan",
+          "source_path": "experiments/protocol_pack/jtag_tap_scan.asm",
+          "format": "od128_asm",
+          "word_count": 60,
+          "binary_sha256": "b7f12abab11bf1fc0c37f75b4b356ea18ceada5cb4045980ff6982f23b32c190",
+          "schedule_status": "FIXED_DISPATCH"
+        }
+      ],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0068"],
+      "limits": "Scans fixed 8-bit IR and 8-bit DR per transaction; longer multi-byte boundary-scan chains require host-orchestrated pause/reload sequences."
+    },
+    {
+      "workload_id": "W09_PS2_KEYBOARD_RX",
+      "name": "PS/2 Open-Drain Keyboard RX + Host Parity Check (12.5 kHz)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 9,
+      "r1_label": "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "rtl_delta_lines": 0,
+      "max_word_count": 24,
+      "behavioral_capability": "Passive open-drain externally clocked PS/2 receiver (never drives CLK/DATA: uio_oe & 0x07 == 0) checking start bit, capturing 8-bit scancode into RX, latching the received parity bit onto uio[4], checking stop bit, and enforcing a bounded clock-stall watchdog.",
+      "programs": [
+        {
+          "name": "ps2_rx",
+          "source_path": "experiments/protocol_pack/ps2_rx.asm",
+          "format": "od128_asm",
+          "word_count": 24,
+          "binary_sha256": "b41459a665515384887f73d3f883c05564f53ace64ce442d4169887abb6ed5d1",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0075 25w 7-op od128-min PS/2 RX ablation variant grouped (not a v1.0.0 family addition)."
+      ],
+      "host_adapter_dependency": "od128-sram-v1 has no XOR/parity ALU; the chip latches the wire parity bit onto status pin PARITY_BIT (uio[4]) and the external host validates odd parity against rx_result.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0068"],
+      "limits": "Captures one 11-bit PS/2 frame per run; odd parity verification requires the external host adapter reading RX and uio[4]."
+    },
+    {
+      "workload_id": "W10_MANCHESTER_TX_AND_CDR_RX",
+      "name": "Self-Clocking Manchester TX (0-Skew) & Single-Wire Per-Bit CDR RX",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 10,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 92,
+      "behavioral_capability": "Constant-time 0-skew G.E. Thomas Manchester transmitter for arbitrary 8-bit TX0 (1.000 Mbit/s nominal, up to 5.00 Mbit/s at 50 MHz / 6.942 Mbit/s at 69.42 MHz slow Fmax via pad feedback + T1/T2 shift-preserving control flow) paired with a pure Hi-Z single-wire per-bit CDR receiver tracking +19.0% / -13.8% clock drift and rejecting coding violations.",
+      "programs": [
+        {
+          "name": "manchester_tx",
+          "source_path": "experiments/manchester/manchester_tx.asm",
+          "format": "od128_asm",
+          "word_count": 92,
+          "binary_sha256": "c0c678e2ca845521649cd05c9c682e771a60aaad80993e4a0a430c3f58c3730f",
+          "schedule_status": "INPUT_DEPENDENT"
+        },
+        {
+          "name": "manchester_rx",
+          "source_path": "experiments/manchester/manchester_rx.asm",
+          "format": "od128_asm",
+          "word_count": 65,
+          "binary_sha256": "248e445d0a1335a3c636a6bb28cf372b85a5927126c11a85415b1adfe21a07db",
+          "schedule_status": "INPUT_DEPENDENT"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0076 Z3-synthesized 92w 5.00 Mbit/s (50 MHz) and 6.942 Mbit/s (69.42 MHz) Manchester TX retimings",
+        "E0075 73w 7-op od128-min Manchester RX ablation variant"
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0071", "E0073", "E0076"],
+      "limits": "Single arbitrary byte (TX0) per run; TX relies on uncontested bidirectional pad feedback within 420 ns; 10BASE-T 10 Mbit/s is proved UNSAT < 100 MHz (W15)."
+    },
+    {
+      "workload_id": "W11_I2S_STEREO_AUDIO_MASTER",
+      "name": "Philips I2S Stereo Digital Audio Master (1.000 MHz BCLK)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 11,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 30,
+      "behavioral_capability": "Zero-jitter 1.000 MHz BCLK Philips I2S master generating exact 25-clock half-periods, WS framing, exact Philips 1-BCLK WS-to-MSB offset, and arbitrary 8-bit Left (TX0) and Right (TX1) PCM stereo payloads.",
+      "programs": [
+        {
+          "name": "i2s_stereo_tx",
+          "source_path": "experiments/v1_protocols/i2s_stereo_tx.asm",
+          "format": "od128_asm",
+          "word_count": 30,
+          "binary_sha256": "f2c9f9c4f7c1e4a86069d20968b261a30d65c7b4a85e6fad068fc2e542ad1c06",
+          "schedule_status": "FIXED_DISPATCH"
+        }
+      ],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0082"],
+      "limits": "Single stereo frame (Left TX0 + Right TX1) per run; continuous multi-sample PCM audio streaming requires FIFO/DMA hardware outside v1.0.0 (W17)."
+    },
+    {
+      "workload_id": "W12_DMX512A_LIGHTING_TX",
+      "name": "ANSI E1.11 DMX512-A Stage Lighting Frame TX (250 kbaud 8N2)",
+      "category": "qualified_v1_protocol_family",
+      "qualified_v1_family": true,
+      "family_index": 12,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 18,
+      "behavioral_capability": "Exact ANSI E1.11 DMX512-A transmitter emitting a 92.00 us BREAK (4,600 clocks), 12.00 us Mark-After-Break (600 clocks), 250.000 kbaud 8N2 framing (0.000% baud error), Slot 0 Null Start Code (0x00), and arbitrary Dimmer Slots 1-2 (TX0, TX1).",
+      "programs": [
+        {
+          "name": "dmx512_tx",
+          "source_path": "experiments/v1_protocols/dmx512_tx.asm",
+          "format": "od128_asm",
+          "word_count": 18,
+          "binary_sha256": "c3ba6cd267adedbd97f25f1266cce5f598236ab720d9fed2c933cc99f78860e8",
+          "schedule_status": "FIXED_DISPATCH"
+        }
+      ],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0082"],
+      "limits": "Emits Null Start Code plus 2 arbitrary dimmer slots (TX0/TX1) per run; full 512-slot DMX universes require streaming TX FIFO outside v1.0.0 (W17)."
+    },
+    {
+      "workload_id": "W13_EVENT_PROFILE_DETECTOR_FIXTURE",
+      "name": "E0070 Bounded Event Profile — Detector Control Handshake Fixture",
+      "category": "bounded_event_profile",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "REPRESENTABLE_ON_V1",
+      "rtl_delta_lines": 0,
+      "max_word_count": 14,
+      "behavioral_capability": "Single-shot finite input-dependent handshake compiled from event-program-v1 JSON: waits for detector ready level, emits 7-clock exposure marker, waits for readout-done level, emits 2-clock latch marker or alarm on timeout, releasing all outputs at HALT within a proved 28-edge upper bound.",
+      "programs": [
+        {
+          "name": "detector",
+          "source_path": "experiments/event_program/detector.json",
+          "format": "event_program_json",
+          "word_count": 14,
+          "binary_sha256": "c7259bfc806471868c033a735ca95a03b12d676df54ce07a643317bfc4b17c4d",
+          "schedule_status": "INPUT_DEPENDENT",
+          "max_accepted_edges_to_halt": 28,
+          "cold_load_plan_edges": 126
+        }
+      ],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0070"],
+      "limits": "Synthetic single-shot digital handshake only; does not perform detector readout, timestamping, calibration, flight qualification, or continuous autonomous rearming (cold load 126 edges > 28-edge execution bound)."
+    },
+    {
+      "workload_id": "W14_EVENT_PROFILE_FEED_FIXTURE",
+      "name": "E0070 Bounded Event Profile — Redundant Feed Arbitration Fixture",
+      "category": "bounded_event_profile",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "REPRESENTABLE_WITH_HOST_ADAPTER",
+      "rtl_delta_lines": 0,
+      "max_word_count": 13,
+      "behavioral_capability": "Single-shot finite redundant-input arbitration compiled from event-program-v1 JSON: grants primary valid signal first window, falls back to backup window only on primary timeout, emits loss marker if both absent, and prevents late primary preemption within a proved 15-edge bound.",
+      "programs": [
+        {
+          "name": "feed_fixture",
+          "source_path": "experiments/event_program/feed_fixture.json",
+          "format": "event_program_json",
+          "word_count": 13,
+          "binary_sha256": "df2bb67231d0538dd4d7283667caf4b4fe99c79ab371895ab8f72058da43947d",
+          "schedule_status": "INPUT_DEPENDENT",
+          "max_accepted_edges_to_halt": 15,
+          "cold_load_plan_edges": 118
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "E0070 remapped active-low pin-assignment test case (active-low-mixed-outputs) grouped with feed_fixture rather than double-counted."
+      ],
+      "host_adapter_dependency": "Accepts pre-normalized primary/backup valid signals from an external feed adapter; does not parse exchange protocols, route orders, measure market latency, or rearm continuously.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0070"],
+      "limits": "Single-shot bounded arbitration (cold load 118 edges > 15-edge execution bound); continuous autonomous rearming is classified separately as UNSUPPORTED_BY_V1_ISA (W17)."
+    },
+    {
+      "workload_id": "W15_10BASET_ETHERNET_UNDER_100MHZ",
+      "name": "10BASE-T Ethernet 10 Mbit/s Manchester PHY (< 100 MHz Clock)",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "IEEE 802.3 10BASE-T 10 Mbit/s baseband Manchester transmission/reception requiring 50 ns half-bits, differential line driving, preamble/SFD framing, and Ethernet CRC-32.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "FAIL",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "POST_ROUTE_SIGNOFF",
+          "execution_status": "FAIL",
+          "evidence_ids": ["E0074"],
+          "note": "OpenSTA full-chip slow/typ/fast Fmax are 69.42 / 89.98 / 98.94 MHz — all strictly below the Z3-proved 100.0 MHz floor."
+        }
+      ],
+      "evidence_ids": ["E0071", "E0074", "E0076"],
+      "limits": "Z3 SMT formally proved zero-skew Manchester on od128-sram-v1 requires H_min = 5 clocks/half-bit (max 5.00 Mbit/s at 50 MHz, 6.942 Mbit/s at 69.42 MHz slow Fmax; UNSAT < 100.0 MHz). Hardware also lacks differential drivers and CRC-32."
+    },
+    {
+      "workload_id": "W16_DYNAMIC_BIT_STUFFING_AND_CRC",
+      "name": "Dynamic Bit-Stuffing & Online CRC Protocols (CAN 2.0, USB Low-Speed 1.5 Mbit/s)",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "Data-dependent consecutive-bit run tracking for dynamic 5-bit (CAN) or 6-bit (USB-LS) bit-stuffing/destuffing, online CRC-15/CRC-5/CRC-16 polynomial computation, and differential NRZI/dominant-recessive arbitration.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [
+        "CAN 2.0 and USB Low-Speed (1.5 Mbit/s) grouped under one structural ISA obstruction class (missing ALU/run-counter/CRC/differential PHY)."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "NOT_APPLICABLE",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0045", "E0072", "E0073"],
+      "limits": "od128-sram-v1 has zero general-purpose ALU registers, no bit-run counter, no CRC/LFSR unit, no branch-on-register arithmetic, and no differential USB/CAN transceiver."
+    },
+    {
+      "workload_id": "W17_CONTINUOUS_AUTONOMOUS_REARMING_AND_STREAMING",
+      "name": "Continuous Autonomous Rearming & Unbounded Streaming Without Host Reload",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "Continuous multi-frame autonomous UART reception without D19 host polling, continuous multi-event rearming in event-program-v1 fixtures, multi-sample I2S audio streaming, or full 512-slot DMX512-A universes without host intervention.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [
+        "Covers continuous UART RX (E0045/E0047), continuous event-program rearming (E0070), continuous I2S PCM streaming (E0082), and 512-slot DMX512 universes (E0082)."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "FAIL",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0045", "E0047", "E0070", "E0082"],
+      "limits": "v1.0.0 exposes only 2 TX bytes (TX0/TX1), 1 raw RX byte register, zero FIFO/DMA buffering, and single-shot HALT event programs whose cold reload (118-126 edges) exceeds execution length (15-28 edges)."
+    },
+    {
+      "workload_id": "W18_MONOTONIC_UTC_WALL_CLOCK_TIMESTAMPING",
+      "name": "Monotonic Wall-Clock UTC Timestamping & Long-Horizon Timekeeping",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "Continuous multi-second/UTC monotonic cycle counting, 1PPS phase-locked epoch timekeeping, and hardware event-timestamp capture registers required for autonomous observatory/instrument timestamping.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "NOT_APPLICABLE",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [],
+      "evidence_ids": ["E0070", "E0073"],
+      "limits": "v1.0.0 contains no free-running monotonic counter register, no multi-byte capture buffer, and caps any single WAIT/WAIT_PIN timer at 16 bits (65,535 cycles = 1.31 ms at 50 MHz)."
+    },
+    {
+      "workload_id": "W19_FITS_HEADER_PARSING_AND_HOST_ANALYTICS",
+      "name": "FITS Header Parsing & Offline Observation-Record Analytics",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "Parsing structured FITS/JSON/CSV astronomy camera headers, computing floating-point residual regressions, and classifying multi-exposure timestamp drift or dropped frames.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [],
+      "host_adapter_dependency": null,
+      "execution_status": "NOT_APPLICABLE",
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE",
+      "additional_provenance": [],
+      "evidence_ids": ["E0070", "E0083"],
+      "limits": "General-purpose file parsing and statistical regression belong strictly to offline host software (addressed separately in Stage B / G8 Track 1) and cannot run on a 128-word zero-ALU GPIO sequencer."
+    },
+    {
+      "workload_id": "W20_DYNAMIC_TX0_SPI_TARGET_ABORT_WITHOUT_COUNCIL_2B11",
+      "name": "Dynamic-TX0 SPI Externally-Clocked Target with CS-Abort Recovery (Without council 2'b11)",
+      "category": "unsupported_workload_class",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "UNSUPPORTED_BY_V1_ISA",
+      "rtl_delta_lines": null,
+      "max_word_count": null,
+      "behavioral_capability": "Externally clocked SPI Mode-0 target transmitting arbitrary host-loaded TX0 reply bytes while simultaneously polling CS-deassert for rapid mid-frame abort recovery and selected-clock timeout.",
+      "programs": [],
+      "grouped_variants_not_double_counted": [
+        "Non-production experimental council 2'b11 RTL variant in E0072/E0075 (88w dynamic-TX0 target, +5.28% routed stdcell area, 63.82 MHz slow Fmax) is NOT part of frozen v1.0.0."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "FAIL",
+      "provenance_tier": "MODEL_SIMULATION",
+      "additional_provenance": [
+        {
+          "provenance_tier": "POST_ROUTE_SIGNOFF",
+          "execution_status": "NOT_APPLICABLE",
+          "evidence_ids": ["E0072", "E0075", "E0075_gl"],
+          "note": "Unlocked only by experimental RTL variant council 2'b11 (WAIT_PIN[25:24]=2'b11), which suffered +5.28% PnR area sign-inversion in E0075 and is excluded from frozen v1.0.0."
+        }
+      ],
+      "evidence_ids": ["E0056", "E0072", "E0073", "E0075", "E0075_gl"],
+      "limits": "Formally proved obstructed on frozen v1.0.0 by E0073 Theorem T3a/T3b (Abort-Coupling Obstruction): WAIT_PIN(on_timeout=label) unconditionally clears loop_active, shift_active, shift_bits_done, and shift_period."
+    },
+    {
+      "workload_id": "W21_PHYSICAL_DS18B20_AND_ANALOG_BUS_INTEROP",
+      "name": "Direct Physical DS18B20 Parasite-Power & Calibrated Analog Bus Interoperability",
+      "category": "inconclusive_boundary_workload",
+      "qualified_v1_family": false,
+      "family_index": null,
+      "r1_label": "INCONCLUSIVE",
+      "rtl_delta_lines": 0,
+      "max_word_count": 85,
+      "behavioral_capability": "Direct electrical interoperability with physical DS18B20 parasite-powered sensors, calibrated I2C/SPI analog rise-time/threshold compliance, and physical MISO Hi-Z turnoff measurement under known capacitive load.",
+      "programs": [
+        {
+          "name": "onewire_board_12p5mhz_ref",
+          "source_path": "evidence/E0061-onewire-board-controls/board.asm",
+          "format": "od128_asm",
+          "word_count": 85,
+          "binary_sha256": "a29b2e045146fb1c29121a616f692ebd43142b55ab73baae9f1148b977e14638",
+          "schedule_status": "INPUT_DEPENDENT",
+          "shared_source_ref": "W05_ONEWIRE_MASTER_POWER_QUERY"
+        }
+      ],
+      "grouped_variants_not_double_counted": [
+        "Covers open physical analog bench questions across 1-Wire DS18B20 (E0061/E0062/E0066), SPI branch-bias pull retention (E0065), and oscilloscope probe-loading margins (E0067)."
+      ],
+      "host_adapter_dependency": null,
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "FPGA_SURROGATE",
+      "additional_provenance": [],
+      "evidence_ids": ["E0061", "E0062", "E0065", "E0066", "E0067"],
+      "limits": "E0062 tested an RP2350 digital peer and E0066 tested real DS18B20 sensors with a Pico alone; no direct physical DS18B20-to-FPGA/ASIC capture or calibrated analog oscilloscope voltage trace exists yet."
+    }
+  ],
+  "verification_and_signoff_claims": [
+    {
+      "claim_id": "C01_DIGITAL_SIM_12_FAMILIES_AND_EVENT_PROFILES",
+      "domain": "Digital RTL & Functional Gate-Level Netlist Parity",
+      "statement": "All 12 qualified protocol/waveform families and both E0070 bounded event profiles execute with zero RTL changes (20/20 locked v0.1.0 inputs intact) and byte-for-byte identical public-pin traces across Icarus RTL, Verilator RTL, and the submitted v0.1.0 CMOS5L functional gate-level netlist.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "evidence_ids": ["E0045", "E0046", "E0047", "E0048", "E0050", "E0056", "E0058", "E0068", "E0070", "E0071", "E0082"],
+      "claim_boundary": "Zero-delay functional RTL and gate-level simulation at the 50 MHz flow target; excludes physical pad analog electricals and fabricated silicon."
+    },
+    {
+      "claim_id": "C02_FORMAL_ISA_THEOREMS_AND_DIFF_FUZZER",
+      "domain": "Formal ISA Control-Flow Proofs & Differential Simulation",
+      "statement": "SymbiYosys + Z3 unbounded k-induction proved T1, T2, and T3 (Abort-Coupling Obstruction) with 5/5 cover witnesses and mutant falsification on src/m1_engine.v; tools/od128_sim.py matched Icarus RTL (30,053 edges), Verilator RTL (30,053 edges), and submitted netlist (9,087 edges) with 0 mismatches.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "evidence_ids": ["E0073"],
+      "claim_boundary": "Behavioral RTL/functional equivalence only; does not bound post-route electrical delays."
+    },
+    {
+      "claim_id": "C03_Z3_TEMPORAL_COMPILER_THEOREMS",
+      "domain": "SMT-Verified Temporal Compilation",
+      "statement": "Z3 4.15.5 QF_LIA Optimize proved WS2812B minimum feasible clock = 5.00 MHz (12.50 MHz FabricFox SAT), Manchester 0-skew H_min = 5 clocks (5.00 / 6.942 Mbit/s at 50 / 69.42 MHz), and 10BASE-T 10 Mbit/s UNSAT < 100.0 MHz, with 10/10 synthesized images matching Icarus RTL across 35,621 edges.",
+      "execution_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION",
+      "evidence_ids": ["E0076"],
+      "claim_boundary": "Digital cycle-count feasibility proofs assuming ideal clock edges and nominal datasheet timing windows."
+    },
+    {
+      "claim_id": "C04_FORMAL_RTL_TO_ROUTED_EQY",
+      "domain": "Formal RTL-to-Routed Gate-Level Netlist Equivalence",
+      "statement": "Yosys equivalence checking formally proved RTL <-> routed-netlist equivalence on all three CMOS5L chips (v0.1.0 532/532, od128-min 516/516, council 2'b11 532/532, 0 unproven) and caught an injected single-gate mutant (_3780_ inv_1 -> buf_1, 388 unproven).",
+      "execution_status": "PASS",
+      "provenance_tier": "POST_ROUTE_SIGNOFF",
+      "evidence_ids": ["E0077"],
+      "claim_boundary": "Blackboxes the foundry SRAM macro interface; proves combinational and sequential equivalence of all routed standard-cell logic around the SRAM pins."
+    },
+    {
+      "claim_id": "C05_POSTROUTE_TIMING_POWER_PHYSICAL_SIGNOFF",
+      "domain": "IHP 130 nm SG13CMOS5L Post-Route Physical Signoff",
+      "statement": "Twice-reproduced 8x4 CMOS5L GDS (E0045, E0047) with OpenSTA 3-corner Fmax 69.42 / 89.98 / 98.94 MHz (Slow/Typ/Fast), typ 50 MHz power 1.652 mW (E0074), Magic SPICE/CDL 265,850 MOSFETs & Netgen LVS 0 errors (E0078), PDNSim 1.499 mV 100% toggle surge sag & 144 M4 SRAM bridges & 16.7x EM margin (E0079), CTS skew 186.1/121.8/81.3 ps & OCV cliffs +/-13.08% hold / +/-42.24% setup & 0 antenna violations (E0080), 0 CMP overfill violations, 0 KLayout DRC violations across 327 rules on all 3 chips, and pure clock-launched critical-path SDF arrival 12.20 / 7.24 / 4.52 ns (E0081).",
+      "execution_status": "PASS",
+      "provenance_tier": "POST_ROUTE_SIGNOFF",
+      "evidence_ids": ["E0045", "E0045_ci", "E0047", "E0074", "E0078", "E0079", "E0080", "E0081"],
+      "claim_boundary": "Foundry PDK static/extracted signoff models only; not measured fabricated silicon."
+    },
+    {
+      "claim_id": "C06_ROUTED_ISA_PARETO_ABLATION",
+      "domain": "Routed CMOS5L ISA Pareto Ablation (Experimental Non-Production Chips)",
+      "statement": "Full-flow 130 nm SG13CMOS5L PnR characterized experimental od128-min (7-op, -5.75% routed stdcell area, -12.22% wirelength, 71.73 MHz slow Fmax) and council 2'b11 (+5.28% PnR area sign-inversion, 63.82 MHz slow Fmax, 88w dynamic-TX0 SPI target) with 0 DRC / 0 LVS, leaving frozen v1.0.0 production RTL untouched.",
+      "execution_status": "PASS",
+      "provenance_tier": "POST_ROUTE_SIGNOFF",
+      "evidence_ids": ["E0072", "E0075", "E0075_gl"],
+      "claim_boundary": "Experimental comparative Pareto studies only; neither variant replaces the frozen v1.0.0 (v0.1.0) production candidate."
+    },
+    {
+      "claim_id": "C07_FPGA_SURROGATE_BENCH_RUNS",
+      "domain": "Live iCE40UP5K FabricFox FPGA Surrogate Hardware Runs",
+      "statement": "Live remote FabricFox v2 (iCE40UP5K at 12.5 MHz) runs demonstrated cold-loaded UART RX (exact baud, +/-2% offsets, independent oscillators), SPI target abort/reselect/watchdog, I2C controller against native RP2350B target (up to 3.948 ms clock stretching), and 1-Wire master negative controls plus open-drain RP2350 peer.",
+      "execution_status": "PASS",
+      "provenance_tier": "FPGA_SURROGATE",
+      "evidence_ids": ["E0051", "E0052", "E0052_b4", "E0053", "E0054", "E0057", "E0059", "E0060", "E0061", "E0062", "E0063", "E0064"],
+      "claim_boundary": "12.5 MHz Lattice iCE40UP5K FPGA hardware surrogate using digital pin captures; does not substitute for 130 nm IHP CMOS5L silicon or calibrated analog oscilloscope measurements."
+    },
+    {
+      "claim_id": "C08_OFFLINE_RELEASE_VERIFIER_AND_STUDIO_PARITY",
+      "domain": "One-Command Judge Verifier & Web/Studio Parity",
+      "statement": "tools/verify_v1_release.py verified all 20 locked production files, metadata/learning/M0 locks, 16 headline evidence manifests, Studio/Atlas data parity, host Python tests, JS 13-program bit-exact engine, and Playwright UI checks (PASS_V1_RELEASE_READINESS_AUDIT).",
+      "execution_status": "PASS",
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE",
+      "evidence_ids": ["E0083"],
+      "claim_boundary": "Host software and evidence-integrity verification only."
+    },
+    {
+      "claim_id": "C09_UPSTREAM_OTHER_TECH_REFERENCE_LOCK",
+      "domain": "Pinned External Prior-Art & Standards References",
+      "statement": "docs/research/source-lock.json cryptographically pins upstream reference sources (S9 Raspberry Pi PIO, S10 SERV, S11 PicoRV32, S12 OpenTitan, S13 NXP UM10204, C1-C3 competition scans) for context and comparison only.",
+      "execution_status": "NOT_APPLICABLE",
+      "provenance_tier": "UPSTREAM_OTHER_TECH",
+      "evidence_ids": [],
+      "tracking_artifact": "docs/research/source-lock.json",
+      "claim_boundary": "Proves which upstream documents were inspected; reproduces no upstream area, timing, or silicon claim."
+    },
+    {
+      "claim_id": "C10_FABRICATED_SILICON",
+      "domain": "Fabricated 130 nm IHP SG13CMOS5L Silicon Bring-Up",
+      "statement": "Physical silicon tape-out, post-fabrication die bring-up, measured silicon Fmax, measured silicon power, and physical pad electrical compliance.",
+      "mandatory_unverified_boundary": "fabricated_silicon",
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "FABRICATED_SILICON",
+      "evidence_ids": [],
+      "claim_boundary": "No fabricated 130 nm IHP CMOS5L silicon has been manufactured or measured; all physical numbers are post-route PDK signoff models or iCE40UP5K FPGA surrogates."
+    },
+    {
+      "claim_id": "C11_FLIGHT_QUALIFICATION",
+      "domain": "Flight & Space-Environment Qualification",
+      "statement": "Spaceflight, thermal-vacuum, vibration, or mission-assurance qualification of the ASIC or any instrument fixture.",
+      "mandatory_unverified_boundary": "flight_qualification",
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "FABRICATED_SILICON",
+      "evidence_ids": [],
+      "claim_boundary": "No flight qualification has been attempted or claimed."
+    },
+    {
+      "claim_id": "C12_RADIATION_TOLERANCE",
+      "domain": "Radiation Tolerance (TID / SEE / Latch-Up)",
+      "statement": "Total ionizing dose (TID), single-event upset (SEU), or single-event latch-up (SEL) tolerance characterization on 130 nm CMOS5L silicon or SRAM.",
+      "mandatory_unverified_boundary": "radiation_tolerance",
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "FABRICATED_SILICON",
+      "evidence_ids": [],
+      "claim_boundary": "No radiation testing or hardened SRAM mitigation has been performed or claimed."
+    },
+    {
+      "claim_id": "C13_FIELD_ACCURACY",
+      "domain": "Field & Live-Instrument Timing Accuracy",
+      "statement": "Calibrated in-situ field or observatory timing accuracy against live GPS/optical instrumentation and real physical sensors.",
+      "mandatory_unverified_boundary": "field_accuracy",
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "FABRICATED_SILICON",
+      "evidence_ids": [],
+      "claim_boundary": "No live observatory, telescope, or calibrated field accuracy measurement has been performed."
+    },
+    {
+      "claim_id": "C14_OWNER_TEACHBACK_G6",
+      "domain": "Owner Teach-Back & Fluency Milestone (G6)",
+      "statement": "Independent owner walkthrough and defense of milestones M0-M5 tracked in docs/learning/progress.json.",
+      "mandatory_unverified_boundary": "owner_teachback_g6",
+      "execution_status": "NOT_EVALUATED",
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE",
+      "evidence_ids": [],
+      "tracking_artifact": "docs/learning/progress.json",
+      "claim_boundary": "Remains PENDING / NOT_DEMONSTRATED in docs/learning/progress.json; never inferred from automated engineering passes."
+    }
+  ],
+  "evidence_manifests": {
+    "E0045": {
+      "path": "evidence/E0045-g2-sram-qualification/completion-audit.json",
+      "sha256": "9855bf1508b6676ad8d82d5643ac07238176d2d7535e494b65077b2b9ea3e823",
+      "expected_status": "PASS_G2_COMPLETION_REQUIREMENTS",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0045_ci": {
+      "path": "evidence/E0045-g2-sram-qualification/ci-94a3082/result.json",
+      "sha256": "af34f8debf3693461626d45782e6b74ca0390d2c6e8bc2106751a4c1ba1e1532",
+      "expected_status": "PASS_ALL_SRAM_OFFICIAL_PHYSICAL_GATES",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0046": {
+      "path": "evidence/E0046-program-toolchain/completion-audit.json",
+      "sha256": "d17750ab036baabd808a638f7c6027075e0be9cea12ca55ea1f99e4c300bf124",
+      "expected_status": "PASS_G3_COMPLETION_REQUIREMENTS",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0047": {
+      "path": "evidence/E0047-g4-submission-candidate/completion-audit.json",
+      "sha256": "20cc83f06890f5dd6d97dd7aa8b5947b93e96f89ad379bb7bf1a4201c0033f7b",
+      "expected_status": "PASS_G4_COMPLETION_REQUIREMENTS",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0048": {
+      "path": "evidence/E0048-waveform-replay/completion-audit.json",
+      "sha256": "0ab00d38084b92d6df508b999bbc5662720b00ce7ff472940cdeb84aff24c75c",
+      "expected_status": "PASS_G5_COMPLETION_REQUIREMENTS",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0049": {
+      "path": "evidence/E0049-review-council/onewire/result.json",
+      "sha256": "16982eafbb1c6b3c59aa9dd60923879b12bfed116f36bb89a377572a4247c427",
+      "expected_status": null,
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0050": {
+      "path": "evidence/E0050-powered-cold-loader/netlist-qualification.json",
+      "sha256": "da47a750f44ce04ad16823d1bfdfe9f3cb299011874622f23c2291705a24dbd9",
+      "expected_status": "PASS",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0051": {
+      "path": "evidence/E0051-fabricfox-uart/result.json",
+      "sha256": "8b416feab6c021d27ca83d95e4719a27acf7d3c41c12b4405c7aa4b549f51eed",
+      "expected_status": "PASS_FPGA_REHEARSAL",
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0052": {
+      "path": "evidence/E0052-remote-uart/board-1/result.json",
+      "sha256": "299cb22c208fff6739de7e53a0a7a5397de0327759616254bb90607ea7695aef",
+      "expected_status": "PASS_REMOTE_UART_DIGITAL",
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0052_b4": {
+      "path": "evidence/E0052-remote-uart/board-4/result.json",
+      "sha256": "1d3d9c518e2a24f5b20cf135c4ddbd5183c324a0c369be3235715b9eff78a422",
+      "expected_status": "PASS_REMOTE_UART_DIGITAL",
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0053": {
+      "path": "evidence/E0053-uart-baud-offsets/README.md",
+      "sha256": "e856a315428b2a4e782194ed3d43bc47f2a8ebd3ae7ad816d38250d6e0179f0c",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0054": {
+      "path": "evidence/E0054-separate-oscillators/isolated-a.json",
+      "sha256": "fc14c62c798f978bed4730c40de325317642bc6872ffc07f265629480839d771",
+      "expected_status": "PASS_OSCILLATOR_BUILD",
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0055": {
+      "path": "evidence/E0055-spi-target-comparison/summary.json",
+      "sha256": "bfc20c7591990abeeb7b966154bc0552a771f6f4f24c393957a9b5637ad6c96f",
+      "expected_status": null,
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0056": {
+      "path": "evidence/E0056-spi-target-watchdog/manifest.json",
+      "sha256": "27cf9d0e548c8b7fad0ce4feb4930b3bc706c1d36443224a761d2ad73b79ba03",
+      "expected_status": null,
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0057": {
+      "path": "evidence/E0057-remote-spi/summary.json",
+      "sha256": "1be2bfe96adbf9c547932d545c09435d76f8aaae515673b3ae1e10095e5839d1",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0058": {
+      "path": "evidence/E0058-i2c-guard/manifest.json",
+      "sha256": "db464353ae51bd43a35fb260026013013879f467835916610bbaee63be517065",
+      "expected_status": null,
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0059": {
+      "path": "evidence/E0059-remote-i2c/manifest.json",
+      "sha256": "dc307bf655929a1fc210038966f3a2c65d9d6509832c584f567ad8b91c39182e",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0060": {
+      "path": "evidence/E0060-i2c-receiver/manifest.json",
+      "sha256": "41f323d22261ad95a605aefd72a790098e6e60dec629875b0865967ad6e56ee7",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0061": {
+      "path": "evidence/E0061-onewire-board-controls/manifest.json",
+      "sha256": "4091e6328272202abe90e9150ee3fa70a5e1abe0393bf21596132369e4f59d4d",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0062": {
+      "path": "evidence/E0062-onewire-peer/manifest.json",
+      "sha256": "b067649fab97bd34a29b3c71f3d3ca18cb68ad746ff842437140bb07b2704218",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0063": {
+      "path": "evidence/E0063-local-breakout/manifest.json",
+      "sha256": "797f2ce0c8b6dfaed46a89f05065b9dd8ee965d440c1264ae6bd67444d14d2f5",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0064": {
+      "path": "evidence/E0064-i2c-target-stretch/manifest.json",
+      "sha256": "a3396a71aa8f9d41e76bbf09890e887bee2160d651e9aa4a90ac10d1cf71e3a2",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0065": {
+      "path": "evidence/E0065-spi-branch-bias/manifest.json",
+      "sha256": "8872a401ea8e7160fa5cd3e3def9d115c292ea39721f28de288fb33d5111723f",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0066": {
+      "path": "evidence/E0066-pico-sensor-reference/manifest.json",
+      "sha256": "abc7d129e73c5e05259f83c73699e02fefcabafca612c9979e6e017b17cdd715",
+      "expected_status": null,
+      "provenance_tier": "FPGA_SURROGATE"
+    },
+    "E0067": {
+      "path": "evidence/E0067-probe-loading/README.md",
+      "sha256": "fa0bb9aa5499f1fb2adea03a4e02182e8774ba2b089af69b5c5815b56ac56f84",
+      "expected_status": null,
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+    },
+    "E0068": {
+      "path": "evidence/E0068-protocol-versatility-pack/result.json",
+      "sha256": "e3973e0810802025696f6c7318b6b33731c8b9c2f2e77dcf84ebc599714b5de7",
+      "expected_status": "PASS_PATH1_RTL_AND_SUBMITTED_NETLIST",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0069": {
+      "path": "evidence/E0069-spi-test-selection/result.json",
+      "sha256": "af5434e9b8a84a59cc7b09c474adc89974200b7a512e5c89cc726288fdbd8cda",
+      "expected_status": null,
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+    },
+    "E0070": {
+      "path": "evidence/E0070-event-program/report.json",
+      "sha256": "a00542223467cf52262222e759bbed86c6b67123cd707a037b8347f1c99ad62d",
+      "expected_status": null,
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0071": {
+      "path": "evidence/E0071-manchester-cdr/result.json",
+      "sha256": "ae60479d676e05dfec50c87c2e4fc4d2d5d69546e5ca2d58f7025cc016896577",
+      "expected_status": "PASS_MANCHESTER_RTL_AND_SUBMITTED_NETLIST",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0072": {
+      "path": "evidence/E0072-isa-pareto-ablation/pareto_report.json",
+      "sha256": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+      "expected_status": "PASS_MATCHED_CMOS5L_ISA_PARETO",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0073": {
+      "path": "evidence/E0073-full-isa-sim-and-formal/result.json",
+      "sha256": "92c22e4577a0e04a1e4182f876c53bad26a99504628fd544355fa3bd59942c2a",
+      "expected_status": "PASS_FULL_ISA_SIM_DIFF_AND_FORMAL",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0074": {
+      "path": "evidence/E0074-postroute-silicon-characterization/result.json",
+      "sha256": "6f8459635076aaf8fac462138a8acb1c1ced145ebb161389f315d55fb6ed92b1",
+      "expected_status": null,
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0075": {
+      "path": "evidence/E0075-routed-cmos5l-pareto/result.json",
+      "sha256": "9cdbfd2eed17690065b685de63d302fe498e6558399c185250de9c2e04805826",
+      "expected_status": null,
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0075_gl": {
+      "path": "evidence/E0075-routed-cmos5l-pareto/gl_verification.json",
+      "sha256": "8f8c902171bdd988647df039188d149c07331659ef459ef3be4e9ffba23d2fb6",
+      "expected_status": "PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0076": {
+      "path": "evidence/E0076-z3-temporal-compiler/result.json",
+      "sha256": "c86c9ffdb1a3d96fe7a950e205fd8c065211f4316318403ebb4c8e11597b3f17",
+      "expected_status": "PASS_Z3_TEMPORAL_COMPILER_AND_RTL",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0077": {
+      "path": "evidence/E0077-formal-rtl-to-routed-eqy/result.json",
+      "sha256": "2b1ad4b1fa3a4b3acc361b0b58b4b6f37aa8774e236226b634653d7cd6dd35f0",
+      "expected_status": "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0078": {
+      "path": "evidence/E0078-gds-spice-spef-sdf-audit/result.json",
+      "sha256": "e880ee60b800bda020e657980199bede9286c92ea16d4c0106a873475f81248f",
+      "expected_status": "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0079": {
+      "path": "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json",
+      "sha256": "80f79530fa17782a6b71ad2c88aac5ee44d35ab9f932e947f1ffd860a5ff61bc",
+      "expected_status": "PASS_E0079_PDN_IR_AND_EM_SIGNOFF",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0080": {
+      "path": "evidence/E0080-cts-ocv-si-antenna-signoff/result.json",
+      "sha256": "5d625f370066c9bc70daf00b1c759c504d7abf6791d0ae1cb17e81f6ce70f779",
+      "expected_status": "PASS_E0080_CTS_OCV_SI_SIGNOFF",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0081": {
+      "path": "evidence/E0081-cmp-density-critpath-sdf-drc/result.json",
+      "sha256": "8009a19942c43f517c8936d86dc36c2fc30c8c20b3a2b94410546d3a5336c439",
+      "expected_status": "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF",
+      "provenance_tier": "POST_ROUTE_SIGNOFF"
+    },
+    "E0082": {
+      "path": "evidence/E0082-v1-audio-lighting-protocols/result.json",
+      "sha256": "f9cea18c8511574ab6362484a343fe764f37af1df0fd713fd6526b8ae22039a6",
+      "expected_status": "PASS_E0082_I2S_AND_DMX512_QUALIFIED",
+      "provenance_tier": "MODEL_SIMULATION"
+    },
+    "E0083": {
+      "path": "evidence/E0083-v1-release-readiness-audit/result.json",
+      "sha256": "6e54c9d511875331ff3d94f19c935be489026f61006c7533a090275196e03f60",
+      "expected_status": "PASS_V1_RELEASE_READINESS_AUDIT",
+      "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+    }
+  },
+  "release_artifacts": {
+    "v0.1.0_release_notes": {
+      "path": "docs/releases/v0.1.0.md",
+      "sha256": "0ac61e95adf37677d5c7e922a58631fdb283413d16e6d44e289297a7b0a2f081"
+    },
+    "v0.1.1_release_notes": {
+      "path": "docs/releases/v0.1.1.md",
+      "sha256": "def7d4d436969ebfb76809ddf5cb694ce8d94866478ff86b7a00464be4be26c2"
+    },
+    "v1.0.0_release_notes": {
+      "path": "docs/releases/v1.0.0.md",
+      "sha256": "00ec5e05ad836e12794fd187af0ef4d9c6aa96ebf30a514e6e22e8942b55a413"
+    },
+    "learning_progress": {
+      "path": "docs/learning/progress.json",
+      "sha256": "953e5e8102733b224147ebf13460c131d9ffdef2b30e3c535ba267d1695c065e"
+    },
+    "source_lock": {
+      "path": "docs/research/source-lock.json",
+      "sha256": "d9cb03ca931c9b53d4b7640cd8bf3e4961f83965015b8fa624745f38e96e4571"
+    },
+    "evaluation_contract": {
+      "path": "docs/research/evaluation-contract.json",
+      "sha256": "b817845af6250df20c336f0b5f1a7a9368df471230677a677a26fec236ac7c01"
+    }
+  }
+}

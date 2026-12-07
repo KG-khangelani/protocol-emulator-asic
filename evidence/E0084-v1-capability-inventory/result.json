@@ -1,0 +1,360 @@
+{
+  "schema": "g7-v1-capability-inventory-audit-v1",
+  "status": "PASS_G7_V1_CAPABILITY_INVENTORY",
+  "inventory_schema": "v1-capability-inventory-v1",
+  "baseline_tag": "v1.0.0",
+  "baseline_tag_object_sha": "d4c6f101c38001aecdbaaf76b741616693570f0f",
+  "baseline_tag_commit_sha": "9ed293edfa8f4121d50b93b861c76d496788db1b",
+  "silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+  "runtime_interface_id": "0x22",
+  "git_tags_verified": {
+    "v0.1.0": {
+      "tag_object_sha": "6a17158d6ed11523895ff3a6d9a35aeddb480ba1",
+      "tag_commit_sha": "5bdc0e6b6449a829a5da1f8f9a8060257e974843",
+      "verified": true
+    },
+    "v0.1.1": {
+      "tag_object_sha": "91a731ca5a6238088af83256e64d8ec1796c2b3c",
+      "tag_commit_sha": "022834146efcb5f388a4d6ec23b3b705a0df7ef8",
+      "verified": true
+    },
+    "v1.0.0": {
+      "tag_object_sha": "d4c6f101c38001aecdbaaf76b741616693570f0f",
+      "tag_commit_sha": "9ed293edfa8f4121d50b93b861c76d496788db1b",
+      "verified": true
+    }
+  },
+  "production_lock": {
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM",
+    "profile": "od128-sram",
+    "qualified_run_id": 43348171110,
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "locked_physical_input_count": 20,
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8"
+  },
+  "workload_summary": {
+    "total_workloads": 21,
+    "qualified_v1_families": 12,
+    "event_profiles_verified": [
+      "detector",
+      "feed_fixture"
+    ],
+    "r1_counts": {
+      "REPRESENTABLE_ON_V1": 11,
+      "REPRESENTABLE_WITH_HOST_ADAPTER": 3,
+      "UNSUPPORTED_BY_V1_ISA": 6,
+      "INCONCLUSIVE": 1
+    },
+    "assembled_programs_verified": 27,
+    "max_program_words_used": 126,
+    "capacity_words": 128
+  },
+  "claims_summary": {
+    "total_claims": 14,
+    "provenance_tier_counts": {
+      "MODEL_SIMULATION": 3,
+      "POST_ROUTE_SIGNOFF": 3,
+      "FPGA_SURROGATE": 1,
+      "FABRICATED_SILICON": 4,
+      "OFFLINE_SYNTHETIC_FIXTURE": 2,
+      "UPSTREAM_OTHER_TECH": 1
+    },
+    "mandatory_unverified_boundaries": {
+      "fabricated_silicon": "NOT_EVALUATED",
+      "flight_qualification": "NOT_EVALUATED",
+      "radiation_tolerance": "NOT_EVALUATED",
+      "field_accuracy": "NOT_EVALUATED",
+      "owner_teachback_g6": "NOT_EVALUATED"
+    },
+    "g6_m0_fluency_gate_status": "PENDING"
+  },
+  "immutability_audit": {
+    "evidence_manifests_verified": 42,
+    "e0083_headline_parity_count": 16,
+    "release_artifacts_verified": 6,
+    "evidence_manifests": {
+      "E0045": {
+        "path": "evidence/E0045-g2-sram-qualification/completion-audit.json",
+        "sha256": "9855bf1508b6676ad8d82d5643ac07238176d2d7535e494b65077b2b9ea3e823",
+        "status": "PASS_G2_COMPLETION_REQUIREMENTS",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0045_ci": {
+        "path": "evidence/E0045-g2-sram-qualification/ci-94a3082/result.json",
+        "sha256": "af34f8debf3693461626d45782e6b74ca0390d2c6e8bc2106751a4c1ba1e1532",
+        "status": "PASS_ALL_SRAM_OFFICIAL_PHYSICAL_GATES",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0046": {
+        "path": "evidence/E0046-program-toolchain/completion-audit.json",
+        "sha256": "d17750ab036baabd808a638f7c6027075e0be9cea12ca55ea1f99e4c300bf124",
+        "status": "PASS_G3_COMPLETION_REQUIREMENTS",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0047": {
+        "path": "evidence/E0047-g4-submission-candidate/completion-audit.json",
+        "sha256": "20cc83f06890f5dd6d97dd7aa8b5947b93e96f89ad379bb7bf1a4201c0033f7b",
+        "status": "PASS_G4_COMPLETION_REQUIREMENTS",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0048": {
+        "path": "evidence/E0048-waveform-replay/completion-audit.json",
+        "sha256": "0ab00d38084b92d6df508b999bbc5662720b00ce7ff472940cdeb84aff24c75c",
+        "status": "PASS_G5_COMPLETION_REQUIREMENTS",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0049": {
+        "path": "evidence/E0049-review-council/onewire/result.json",
+        "sha256": "16982eafbb1c6b3c59aa9dd60923879b12bfed116f36bb89a377572a4247c427",
+        "status": null,
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0050": {
+        "path": "evidence/E0050-powered-cold-loader/netlist-qualification.json",
+        "sha256": "da47a750f44ce04ad16823d1bfdfe9f3cb299011874622f23c2291705a24dbd9",
+        "status": "PASS",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0051": {
+        "path": "evidence/E0051-fabricfox-uart/result.json",
+        "sha256": "8b416feab6c021d27ca83d95e4719a27acf7d3c41c12b4405c7aa4b549f51eed",
+        "status": "PASS_FPGA_REHEARSAL",
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0052": {
+        "path": "evidence/E0052-remote-uart/board-1/result.json",
+        "sha256": "299cb22c208fff6739de7e53a0a7a5397de0327759616254bb90607ea7695aef",
+        "status": "PASS_REMOTE_UART_DIGITAL",
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0052_b4": {
+        "path": "evidence/E0052-remote-uart/board-4/result.json",
+        "sha256": "1d3d9c518e2a24f5b20cf135c4ddbd5183c324a0c369be3235715b9eff78a422",
+        "status": "PASS_REMOTE_UART_DIGITAL",
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0053": {
+        "path": "evidence/E0053-uart-baud-offsets/README.md",
+        "sha256": "e856a315428b2a4e782194ed3d43bc47f2a8ebd3ae7ad816d38250d6e0179f0c",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0054": {
+        "path": "evidence/E0054-separate-oscillators/isolated-a.json",
+        "sha256": "fc14c62c798f978bed4730c40de325317642bc6872ffc07f265629480839d771",
+        "status": "PASS_OSCILLATOR_BUILD",
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0055": {
+        "path": "evidence/E0055-spi-target-comparison/summary.json",
+        "sha256": "bfc20c7591990abeeb7b966154bc0552a771f6f4f24c393957a9b5637ad6c96f",
+        "status": null,
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0056": {
+        "path": "evidence/E0056-spi-target-watchdog/manifest.json",
+        "sha256": "27cf9d0e548c8b7fad0ce4feb4930b3bc706c1d36443224a761d2ad73b79ba03",
+        "status": null,
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0057": {
+        "path": "evidence/E0057-remote-spi/summary.json",
+        "sha256": "1be2bfe96adbf9c547932d545c09435d76f8aaae515673b3ae1e10095e5839d1",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0058": {
+        "path": "evidence/E0058-i2c-guard/manifest.json",
+        "sha256": "db464353ae51bd43a35fb260026013013879f467835916610bbaee63be517065",
+        "status": null,
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0059": {
+        "path": "evidence/E0059-remote-i2c/manifest.json",
+        "sha256": "dc307bf655929a1fc210038966f3a2c65d9d6509832c584f567ad8b91c39182e",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0060": {
+        "path": "evidence/E0060-i2c-receiver/manifest.json",
+        "sha256": "41f323d22261ad95a605aefd72a790098e6e60dec629875b0865967ad6e56ee7",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0061": {
+        "path": "evidence/E0061-onewire-board-controls/manifest.json",
+        "sha256": "4091e6328272202abe90e9150ee3fa70a5e1abe0393bf21596132369e4f59d4d",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0062": {
+        "path": "evidence/E0062-onewire-peer/manifest.json",
+        "sha256": "b067649fab97bd34a29b3c71f3d3ca18cb68ad746ff842437140bb07b2704218",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0063": {
+        "path": "evidence/E0063-local-breakout/manifest.json",
+        "sha256": "797f2ce0c8b6dfaed46a89f05065b9dd8ee965d440c1264ae6bd67444d14d2f5",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0064": {
+        "path": "evidence/E0064-i2c-target-stretch/manifest.json",
+        "sha256": "a3396a71aa8f9d41e76bbf09890e887bee2160d651e9aa4a90ac10d1cf71e3a2",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0065": {
+        "path": "evidence/E0065-spi-branch-bias/manifest.json",
+        "sha256": "8872a401ea8e7160fa5cd3e3def9d115c292ea39721f28de288fb33d5111723f",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0066": {
+        "path": "evidence/E0066-pico-sensor-reference/manifest.json",
+        "sha256": "abc7d129e73c5e05259f83c73699e02fefcabafca612c9979e6e017b17cdd715",
+        "status": null,
+        "provenance_tier": "FPGA_SURROGATE"
+      },
+      "E0067": {
+        "path": "evidence/E0067-probe-loading/README.md",
+        "sha256": "fa0bb9aa5499f1fb2adea03a4e02182e8774ba2b089af69b5c5815b56ac56f84",
+        "status": null,
+        "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+      },
+      "E0068": {
+        "path": "evidence/E0068-protocol-versatility-pack/result.json",
+        "sha256": "e3973e0810802025696f6c7318b6b33731c8b9c2f2e77dcf84ebc599714b5de7",
+        "status": "PASS_PATH1_RTL_AND_SUBMITTED_NETLIST",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0069": {
+        "path": "evidence/E0069-spi-test-selection/result.json",
+        "sha256": "af5434e9b8a84a59cc7b09c474adc89974200b7a512e5c89cc726288fdbd8cda",
+        "status": null,
+        "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+      },
+      "E0070": {
+        "path": "evidence/E0070-event-program/report.json",
+        "sha256": "a00542223467cf52262222e759bbed86c6b67123cd707a037b8347f1c99ad62d",
+        "status": null,
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0071": {
+        "path": "evidence/E0071-manchester-cdr/result.json",
+        "sha256": "ae60479d676e05dfec50c87c2e4fc4d2d5d69546e5ca2d58f7025cc016896577",
+        "status": "PASS_MANCHESTER_RTL_AND_SUBMITTED_NETLIST",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0072": {
+        "path": "evidence/E0072-isa-pareto-ablation/pareto_report.json",
+        "sha256": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+        "status": "PASS_MATCHED_CMOS5L_ISA_PARETO",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0073": {
+        "path": "evidence/E0073-full-isa-sim-and-formal/result.json",
+        "sha256": "92c22e4577a0e04a1e4182f876c53bad26a99504628fd544355fa3bd59942c2a",
+        "status": "PASS_FULL_ISA_SIM_DIFF_AND_FORMAL",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0074": {
+        "path": "evidence/E0074-postroute-silicon-characterization/result.json",
+        "sha256": "6f8459635076aaf8fac462138a8acb1c1ced145ebb161389f315d55fb6ed92b1",
+        "status": null,
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0075": {
+        "path": "evidence/E0075-routed-cmos5l-pareto/result.json",
+        "sha256": "9cdbfd2eed17690065b685de63d302fe498e6558399c185250de9c2e04805826",
+        "status": null,
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0075_gl": {
+        "path": "evidence/E0075-routed-cmos5l-pareto/gl_verification.json",
+        "sha256": "8f8c902171bdd988647df039188d149c07331659ef459ef3be4e9ffba23d2fb6",
+        "status": "PASS_ROUTED_GATE_LEVEL_NETLIST_VERIFICATION",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0076": {
+        "path": "evidence/E0076-z3-temporal-compiler/result.json",
+        "sha256": "c86c9ffdb1a3d96fe7a950e205fd8c065211f4316318403ebb4c8e11597b3f17",
+        "status": "PASS_Z3_TEMPORAL_COMPILER_AND_RTL",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0077": {
+        "path": "evidence/E0077-formal-rtl-to-routed-eqy/result.json",
+        "sha256": "2b1ad4b1fa3a4b3acc361b0b58b4b6f37aa8774e236226b634653d7cd6dd35f0",
+        "status": "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0078": {
+        "path": "evidence/E0078-gds-spice-spef-sdf-audit/result.json",
+        "sha256": "e880ee60b800bda020e657980199bede9286c92ea16d4c0106a873475f81248f",
+        "status": "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0079": {
+        "path": "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json",
+        "sha256": "80f79530fa17782a6b71ad2c88aac5ee44d35ab9f932e947f1ffd860a5ff61bc",
+        "status": "PASS_E0079_PDN_IR_AND_EM_SIGNOFF",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0080": {
+        "path": "evidence/E0080-cts-ocv-si-antenna-signoff/result.json",
+        "sha256": "5d625f370066c9bc70daf00b1c759c504d7abf6791d0ae1cb17e81f6ce70f779",
+        "status": "PASS_E0080_CTS_OCV_SI_SIGNOFF",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0081": {
+        "path": "evidence/E0081-cmp-density-critpath-sdf-drc/result.json",
+        "sha256": "8009a19942c43f517c8936d86dc36c2fc30c8c20b3a2b94410546d3a5336c439",
+        "status": "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF",
+        "provenance_tier": "POST_ROUTE_SIGNOFF"
+      },
+      "E0082": {
+        "path": "evidence/E0082-v1-audio-lighting-protocols/result.json",
+        "sha256": "f9cea18c8511574ab6362484a343fe764f37af1df0fd713fd6526b8ae22039a6",
+        "status": "PASS_E0082_I2S_AND_DMX512_QUALIFIED",
+        "provenance_tier": "MODEL_SIMULATION"
+      },
+      "E0083": {
+        "path": "evidence/E0083-v1-release-readiness-audit/result.json",
+        "sha256": "6e54c9d511875331ff3d94f19c935be489026f61006c7533a090275196e03f60",
+        "status": "PASS_V1_RELEASE_READINESS_AUDIT",
+        "provenance_tier": "OFFLINE_SYNTHETIC_FIXTURE"
+      }
+    },
+    "release_artifacts": {
+      "evaluation_contract": {
+        "path": "docs/research/evaluation-contract.json",
+        "sha256": "b817845af6250df20c336f0b5f1a7a9368df471230677a677a26fec236ac7c01"
+      },
+      "learning_progress": {
+        "path": "docs/learning/progress.json",
+        "sha256": "953e5e8102733b224147ebf13460c131d9ffdef2b30e3c535ba267d1695c065e"
+      },
+      "source_lock": {
+        "path": "docs/research/source-lock.json",
+        "sha256": "d9cb03ca931c9b53d4b7640cd8bf3e4961f83965015b8fa624745f38e96e4571"
+      },
+      "v0.1.0_release_notes": {
+        "path": "docs/releases/v0.1.0.md",
+        "sha256": "0ac61e95adf37677d5c7e922a58631fdb283413d16e6d44e289297a7b0a2f081"
+      },
+      "v0.1.1_release_notes": {
+        "path": "docs/releases/v0.1.1.md",
+        "sha256": "def7d4d436969ebfb76809ddf5cb694ce8d94866478ff86b7a00464be4be26c2"
+      },
+      "v1.0.0_release_notes": {
+        "path": "docs/releases/v1.0.0.md",
+        "sha256": "00ec5e05ad836e12794fd187af0ef4d9c6aa96ebf30a514e6e22e8942b55a413"
+      }
+    }
+  },
+  "errors": [],
+  "inventory_path": "docs/research/v1-capability-inventory.json",
+  "inventory_sha256": "d7e32ef75080e9288731e1a6230b15e635009a6f16d35bd5e68bfa39c9027ee2"
+}
