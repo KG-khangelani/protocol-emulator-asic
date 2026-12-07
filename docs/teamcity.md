@@ -1,6 +1,6 @@
 # Monitor the ASIC pipeline
 
-One push to main starts one TeamCity run. Open its graph to see eleven named, independently reusable jobs (`allow-reuse: true`). Select a job for its tests, log, agent and artifacts. TeamCity may display two additional batch builds under the firmware tests. Independent jobs can queue behind each other when only one compatible agent is online.
+One push to main starts one TeamCity run. Open its graph to see twelve named, independently reusable jobs (`allow-reuse: true`). Select a job for its tests, log, agent and artifacts. TeamCity may display two additional batch builds under the firmware tests. Independent jobs can queue behind each other when only one compatible agent is online.
 
 ```mermaid
 flowchart LR
@@ -12,6 +12,7 @@ flowchart LR
     G9["Verify G9 comparative study and ISA spec"] -->|"g9-comparative.json"| G10
     G10 -->|"g10-workloads.json"| G11["Verify G11 programme report and rollup"]
     S -->|"production.json"| G11
+    S -->|"production.json"| DV["Verify DV mutation matrix and coverage audits (E0089-E0090)"]
     E["Test event compiler"] --> B["Package event programs"]
     X["Reproduce SPI timing experiment"]
 ```
@@ -29,6 +30,7 @@ flowchart LR
 | Verify G9 comparative study and ISA spec | Sail ISA conformance (`od128-isa-reference-v1.json`) or `E0086` handoff failed. | Named `G9` pytest tests (7 cases) and `g9-comparative.json` (shared with `G10`) |
 | Verify G10 scientific workloads and R5 RFC | Stage C workload adapter check, R5 RFC check, or `E0087` handoff failed. | Named `G10` pytest tests (9 cases) and `g10-workloads.json` (shared with `G11`) |
 | Verify G11 programme report and rollup | Programme DAG/tamper control, rollup audit, or `E0088` handoff failed. | Named DAG/`G11` pytest tests (17 cases) and `research-programme.json` (shared & published) |
+| Verify DV mutation matrix and coverage audits (E0089-E0090) | `E0089` RTL mutation hook/audit check or `E0090` 282,271-edge bus-fuzzer/covergroup host replay failed. | Named DV pytest tests (15 cases) and `dv-signoff.json` (shared & published) |
 
 All five programme jobs reuse the same generic helpers ([`tools/ci/teamcity-pytest.sh`](../tools/ci/teamcity-pytest.sh) taking suite paths as `"$@"` and [`tools/ci/teamcity-goal.sh`](../tools/ci/teamcity-goal.sh) / [`tools/ci/run_goal_ci.py`](../tools/ci/run_goal_ci.py) reading [`docs/programme/goal-graph.json`](programme/goal-graph.json) dynamically), so future goals (`G12+` / `v2`) plug directly into `.teamcity.yml` without modifying the CI scripts.
 

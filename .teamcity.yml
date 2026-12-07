@@ -449,3 +449,48 @@ jobs:
       - path: build/teamcity/research-programme.json
         publish-artifact: true
         share-with-jobs: true
+
+  DVSignoffAudits:
+    name: Verify DV mutation matrix and coverage audits (E0089-E0090)
+    allow-reuse: true
+    dependencies:
+      - ProductionInputs:
+          run-job-if-upstream-fails: false
+          files:
+            - production.json
+    runs-on:
+      self-hosted:
+        - requirement: equals
+          name: Linux
+          parameter: teamcity.agent.jvm.os.name
+          value: Linux
+        - requirement: matches
+          name: 64-bit x86
+          parameter: teamcity.agent.jvm.os.arch
+          value: '^(amd64|x86_64)$'
+    steps:
+      - type: script
+        name: Clear previous outputs
+        script-content: |
+          rm -f build/teamcity/dv-signoff.json
+      - type: script
+        name: Prepare pinned Python
+        script-content: |
+          sh tools/ci/teamcity-python.sh
+      - type: script
+        name: Run E0089 mutation and E0090 coverage host audits
+        script-content: |
+          sh tools/ci/teamcity-pytest.sh test/test_rtl_mutation.py test/test_dv_coverage_fuzzer.py
+      - type: script
+        name: Replay retained E0089 and E0090 verifiers
+        script-content: |
+          set -eu
+          test -s production.json
+          "$TMPDIR/asic/python/bin/python3" -B experiments/rtl_mutation/run_mutation_audit.py --verify-retained
+          "$TMPDIR/asic/python/bin/python3" -B experiments/dv_coverage_fuzzer/run_dv_coverage.py --verify-retained
+          mkdir -p build/teamcity
+          "$TMPDIR/asic/python/bin/python3" -B -c "import json; from pathlib import Path; e89=json.loads(Path('evidence/E0089-rtl-mutation-kill-matrix/result.json').read_text(encoding='utf-8')); e90=json.loads(Path('evidence/E0090-verilator-coverage-and-bus-fuzzer/result.json').read_text(encoding='utf-8')); Path('build/teamcity/dv-signoff.json').write_text(json.dumps({'e0089_status':e89['status'],'e0089_killed':e89['summary']['killed_by_any'],'e0089_total':e89['summary']['total_mutants'],'e0090_status':e90['status'],'e0090_edges':e90['verilator_simulation']['total_edges'],'e0090_mismatches':e90['verilator_simulation']['mismatches'],'e0090_covergroups_hit':e90['functional_coverage']['total_bins_hit'],'e0090_covergroups_total':e90['functional_coverage']['total_bins']}, indent=2)+'\n', encoding='utf-8', newline='\n')"
+    files-publication:
+      - path: build/teamcity/dv-signoff.json
+        publish-artifact: true
+        share-with-jobs: true

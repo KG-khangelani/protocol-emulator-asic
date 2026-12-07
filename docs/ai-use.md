@@ -54,8 +54,11 @@ mapped → `+5.28%` routed stdcells), and a direct critical-path SDF audit
 (`E0081`) caught and eliminated a half-cycle `negedge ena` stimulus artifact
 before locking pure clock-launched arrivals (`12.20 ns` slow). Every later
 verification suite includes deliberate negative controls and mutation checks
-(e.g., catching a single-gate `inv_1→buf_1` netlist mutant in `E0077` and
-severing 75% of the 144 custom Metal4 SRAM bridges in `E0079`). The
+(e.g., catching a single-gate `inv_1→buf_1` netlist mutant in `E0077`,
+severing 75% of the 144 custom Metal4 SRAM bridges in `E0079`, killing `30/30`
+curated RTL bugs across directed/fuzzer/formal layers in `E0089`, auditing
+`99.78%` Verilator toggle coverage and `282,271` zero-mismatch bus-fuzzer edges
+in `E0090`, and exposing live in-browser RTL fault injection in `D94`). The
 documentation distinguishes generic counts, mapped cost, routed timing,
 zero-delay netlist simulation, timed SDF propagation, and actual hardware
 observations.
