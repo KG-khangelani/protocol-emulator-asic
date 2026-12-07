@@ -183,6 +183,61 @@ async function main() {
     await page.locator('.atlas-subbar').getByRole('tab', { name: 'Progress' }).click();
     await page.getByRole('heading', { name: 'Progress without a percentage' }).waitFor();
 
+    // 7d. Brand-new Tab: Verification & DV Proof Lab (D94 / E0089 Mutation Kill Matrix / E0090 Verilator Coverage)
+    await page.getByRole('tab', { name: /Verification & DV/ }).click();
+    await page.waitForTimeout(250);
+    await page.getByText('30/30 (100%)').waitFor();
+    await page.getByText('99.78% Toggle').waitFor();
+    await page.getByText('63/63 (100%)').waitFor();
+    await page.getByText('532/532 EQY').waitFor();
+    await page.getByText('0 Unexplained Gaps', { exact: true }).waitFor();
+    await page.getByText(/282,271 Verilator↔Python Edges/).waitFor();
+
+    // Baseline starts golden with 0 diffs
+    const baseVerdict = await page.textContent('#dv-verdict-badge');
+    assert.match(baseVerdict, /BASELINE GOLDEN — 0 DIFFS/, `Expected golden baseline badge, got ${baseVerdict}`);
+
+    // Verify all 30 E0089 mutants render and filters work cleanly
+    const allMutantRows = await page.locator('#dv-mutation-matrix tbody tr').count();
+    assert.equal(allMutantRows, 30, `Expected 30 E0089 mutants in table, got ${allMutantRows}`);
+    await page.locator('#dv-mutation-matrix').getByRole('button', { name: /Formal-Only/ }).click();
+    assert.equal(await page.locator('#dv-mutation-matrix tbody tr').count(), 1, 'Formal-Only filter should isolate M27');
+    await page.locator('#dv-mutation-matrix').getByRole('button', { name: 'All', exact: true }).click();
+    assert.equal(await page.locator('#dv-mutation-matrix tbody tr').count(), 30, 'Reset filter should restore all 30 mutants');
+
+    // Inject M04 (SET value/oe swapped) and assert KILLED badge appears
+    await page.selectOption('#dv-fault-select', 'M04_SET_OE_VAL_SWAP');
+    await page.waitForSelector('#dv-verdict-badge.badge-err');
+    const m04Verdict = await page.textContent('#dv-verdict-badge');
+    assert.match(m04Verdict, /KILLED AT CYCLE #/, `Expected KILLED badge for M04, got ${m04Verdict}`);
+
+    // Inject M01 (WAIT countdown off-by-one) and assert KILLED badge appears
+    await page.selectOption('#dv-fault-select', 'M01_WAIT_OFF_BY_ONE');
+    await page.waitForSelector('#dv-verdict-badge.badge-err');
+    const m01Verdict = await page.textContent('#dv-verdict-badge');
+    assert.match(m01Verdict, /KILLED AT CYCLE #/, `Expected KILLED badge for M01, got ${m01Verdict}`);
+
+    // Inject M06 (Z3 T1 formal skip mutant) on Manchester TX
+    await page.selectOption('#dv-preset-select', 'manchester_tx_1m');
+    await page.selectOption('#dv-fault-select', 'M06_WAIT_PIN_SKIP_CLEARS_SHIFT');
+    await page.waitForSelector('#dv-verdict-badge.badge-err');
+    const m06Verdict = await page.textContent('#dv-verdict-badge');
+    assert.match(m06Verdict, /KILLED AT CYCLE #139/, `Expected M06 killed at cycle #139 on Manchester TX, got ${m06Verdict}`);
+
+    // Expand honest uncovered-point audit and verify all 18 points render
+    await page.locator('.dv-audit-details > summary').click();
+    const auditRows = await page.locator('.dv-audit-details tbody tr').count();
+    assert.equal(auditRows, 18, `Expected 18 audited uncovered points, got ${auditRows}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: resolve(SHOTS_DIR, '10-react-verification-dv-dark.png'), fullPage: true });
+
+    // Light theme snapshot of Verification & DV tab
+    await page.click('#theme-toggle');
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: resolve(SHOTS_DIR, '11-react-verification-dv-light.png'), fullPage: true });
+    await page.click('#theme-toggle');
+
     // 8. Round-trip "Open in Lab" from Z3 table back to Live Lab
     await page.getByRole('tab', { name: /PVT Fmax/ }).click();
     await page.getByRole('button', { name: 'Open in Lab' }).first().click();
@@ -192,7 +247,7 @@ async function main() {
 
     assert.deepEqual(errors, [], `Browser errors encountered:\n${errors.join('\n')}`);
     console.log(
-      `PASS_REACT19_STUDIO_PLAYWRIGHT_UI (${dieOptCount} routed dies w/ Metal2-4 + PDN/CTS/CMP overlays, ${z3Rows} Z3 programs, E0077-E0081 verified, 0 console errors, 8 screenshots saved)`,
+      `PASS_REACT19_STUDIO_PLAYWRIGHT_UI (${dieOptCount} routed dies w/ Metal2-4 + PDN/CTS/CMP overlays, ${z3Rows} Z3 programs, E0077-E0081 + E0089/E0090 DV Lab verified, 0 console errors, 11 screenshots saved)`,
     );
   } finally {
     await browser.close();

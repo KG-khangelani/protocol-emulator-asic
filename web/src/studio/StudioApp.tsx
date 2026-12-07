@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
 import { AtlasEmbeddedView } from './AtlasEmbeddedView';
+import { VerificationDVView } from './components/VerificationDVView';
 import { DieXRay } from './DieXRay';
 import { LiveLab } from './LiveLab';
 import { LowerLevelsView } from './LowerLevelsView';
@@ -8,9 +9,9 @@ import { PhysicsView } from './PhysicsView';
 import { SignoffView } from './SignoffView';
 import type { StudioData } from './types';
 
-type TabKey = 'lab' | 'die' | 'physics' | 'lower' | 'signoff' | 'atlas';
+type TabKey = 'lab' | 'dv' | 'die' | 'physics' | 'lower' | 'signoff' | 'atlas';
 
-const STUDIO_TABS: readonly TabKey[] = ['lab', 'die', 'physics', 'lower', 'signoff', 'atlas'];
+const STUDIO_TABS: readonly TabKey[] = ['lab', 'dv', 'die', 'physics', 'lower', 'signoff', 'atlas'];
 const THEME_STORAGE_KEY = 'protocol-atlas-theme';
 
 function readInitialTab(): TabKey {
@@ -120,6 +121,15 @@ export function StudioApp() {
           </button>
           <button
             type="button"
+            className={`tab-btn ${tab === 'dv' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={tab === 'dv'}
+            onClick={() => switchTab('dv')}
+          >
+            Verification &amp; DV
+          </button>
+          <button
+            type="button"
             className={`tab-btn ${tab === 'die' ? 'active' : ''}`}
             role="tab"
             aria-selected={tab === 'die'}
@@ -189,8 +199,10 @@ export function StudioApp() {
             themeKey={theme}
             presetId={selectedPresetId || data.presets[0].id}
             onSelectPresetId={setSelectedPresetId}
+            onOpenDvTab={() => switchTab('dv')}
           />
         )}
+        {data && tab === 'dv' && <VerificationDVView data={data} themeKey={theme} />}
         {data && tab === 'die' && <DieXRay data={data} themeKey={theme} />}
         {data && tab === 'physics' && (
           <PhysicsView data={data} themeKey={theme} onOpenPresetInLab={handleOpenPresetInLab} />
@@ -201,7 +213,8 @@ export function StudioApp() {
         <footer className="honest-footer">
           <span>
             <strong>Qualification Boundary:</strong> Live simulator cross-verified 0-mismatch against production RTL (
-            <code>src/*.v</code>) and <code>v0.1.0</code> submitted netlist (E0073). Formal EQY proves RTL↔routed-netlist
+            <code>src/*.v</code>), Verilator 5.051 (282,271 edges, E0090), and <code>v0.1.0</code> submitted netlist (E0073).
+            3-layer RTL mutation matrix kills 30/30 mutants (E0089); formal EQY proves RTL↔routed-netlist
             equivalence (blackbox SRAM, E0077). OpenSTA <code>Fmax</code>/OCV (E0074/E0080), PDNSim static IR/EM (E0079),
             KLayout DRC/CMP (E0081), and SDF IOPATH timed sim (E0078/E0081) are post-route signoff models — not measured fabricated silicon.
           </span>

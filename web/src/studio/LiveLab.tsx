@@ -10,6 +10,7 @@ interface Props {
   themeKey: string;
   presetId: string;
   onSelectPresetId: (id: string) => void;
+  onOpenDvTab?: () => void;
 }
 
 const DEFAULT_PEER_CONFIG: PeerConfig = {
@@ -37,7 +38,7 @@ const CLOCK_OPTIONS: [string, string][] = [
   ['89.98', '89.98 MHz (Typ STA Fmax)'],
 ];
 
-export function LiveLab({ data, themeKey, presetId, onSelectPresetId }: Props) {
+export function LiveLab({ data, themeKey, presetId, onSelectPresetId, onOpenDvTab }: Props) {
   const preset: Preset = useMemo(
     () => data.presets.find((p) => p.id === presetId) ?? data.presets[0],
     [data.presets, presetId],
@@ -417,10 +418,20 @@ export function LiveLab({ data, themeKey, presetId, onSelectPresetId }: Props) {
 
         <div className="field" style={{ marginLeft: 'auto' }}>
           <label>Execution</label>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <button type="button" className="btn" onClick={() => moveCursor(clampedCursor + 1, true)}>
               Step +1
             </button>
+            {onOpenDvTab && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                title="Open Verification & DV Proof Lab to inject real E0089 RTL faults"
+                onClick={onOpenDvTab}
+              >
+                Inject RTL Bug →
+              </button>
+            )}
             <span id="run-badge" className={`badge ${runBadge.cls}`}>{runBadge.text}</span>
           </div>
         </div>

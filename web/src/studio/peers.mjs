@@ -4,7 +4,7 @@
  * Zero mocked results: every LED color, JTAG state, Manchester lock, PS/2 scancode,
  * UART byte, SPI reply, and I2C transaction is decoded live from simulated pin traces.
  */
-import { Od128Chip, HALTED, FAULTED } from './od128_engine.mjs';
+import { assemble, Od128Chip, HALTED, FAULTED, runFaultComparison } from './od128_engine.mjs';
 
 export const WS2812B_LIMITS = {
   T0H: [250, 550],
@@ -49,6 +49,7 @@ export const PS2_KEYMAP = {
 export function runWithPeer(image, opts = {}) {
   const {
     isaVariant = 'v0.1.0',
+    fault = 'NONE',
     clockMhz = 50.0,
     tx0 = image.payloads.TX0 ?? 0xA5,
     tx1 = image.payloads.TX1 ?? 0x3C,
@@ -57,7 +58,7 @@ export function runWithPeer(image, opts = {}) {
     peerConfig = {},
   } = opts;
 
-  const chip = new Od128Chip(isaVariant);
+  const chip = new Od128Chip(isaVariant, fault);
   const idleInputs = peerMode === 'i2c' ? 0x03 : peerMode === 'ps2_rx' ? 0x03 : (image.idleInputs ?? 0);
   const loadEdges = chip.loadWordsPublic(image.words, { tx0, tx1, idleInputs });
 
@@ -649,4 +650,70 @@ function decodePeerSummary(mode, trace, chip, clockMhz, ctx) {
   }
 
   return { kind: 'generic', rx: chip.rxResult, rxValid: chip.rxValid === 1 };
+}
+
+/**
+ * Run golden vs. mutated RTL on a real hardware peer workload:
+ * - Captures identical wire-level stimulus from goldenPeer and runs runFaultComparison()
+ * - Also evaluates mutatedPeer so the UI can show protocol-decoder impact alongside cycle pin diffs.
+ */
+export function runPeerFaultComparison(asmSourceOrImage, opts = {}, faultId = 'NONE') {
+  const image = typeof asmSourceOrImage === 'string' ? assemble(asmSourceOrImage) : asmSourceOrImage;
+  const resolvedFault = faultId || 'NONE';
+  const {
+    isaVariant = 'v0.1.0',
+    clockMhz = 50.0,
+    tx0 = image.payloads.TX0 ?? 0xA5,
+    tx1 = image.payloads.TX1 ?? 0x3C,
+    peerMode = 'generic',
+    maxCycles = 12000,
+    peerConfig = {},
+    maxDiffs = 256,
+  } = opts;
+
+  const goldenPeer = runWithPeer(image, {
+    isaVariant,
+    fault: 'NONE',
+    clockMhz,
+    tx0,
+    tx1,
+    peerMode,
+    maxCycles,
+    peerConfig,
+  });
+  const idleInputs = peerMode === 'i2c' ? 0x03 : peerMode === 'ps2_rx' ? 0x03 : (image.idleInputs ?? 0);
+  const uioInTrace = goldenPeer.trace.map((r) => r.uioIn);
+
+  const comparison = runFaultComparison(
+    image,
+    {
+      isaVariant,
+      tx0,
+      tx1,
+      idleInputs,
+      maxCycles,
+      uioInTrace,
+      maxDiffs,
+    },
+    resolvedFault,
+  );
+
+  const mutatedPeer = resolvedFault === 'NONE'
+    ? goldenPeer
+    : runWithPeer(image, {
+        isaVariant,
+        fault: resolvedFault,
+        clockMhz,
+        tx0,
+        tx1,
+        peerMode,
+        maxCycles,
+        peerConfig,
+      });
+
+  return {
+    ...comparison,
+    goldenPeer,
+    mutatedPeer,
+  };
 }

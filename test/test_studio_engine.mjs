@@ -10,7 +10,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assemble, Od128Chip, HALTED, FAULTED } from '../web/src/studio/od128_engine.mjs';
+import {
+  assemble,
+  FAULT_CATALOG,
+  Od128Chip,
+  HALTED,
+  FAULTED,
+  runFaultComparison,
+} from '../web/src/studio/od128_engine.mjs';
+import { runPeerFaultComparison } from '../web/src/studio/peers.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const VENV_PYTHON = resolve(ROOT, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python');
@@ -170,4 +178,84 @@ test('JS Od128Chip supports ISA variant switching: od128-min faults SHIFT_BURST 
   assert.equal(chip2b11.phaseActive, 1);
   chip2b11.tick({ rstN: 1, ena: 1 }); // SAMPLE succeeds (bits_done=1, no fault!)
   assert.equal(chip2b11.shiftBitsDone, 1);
+});
+
+test('Opt-in E0089 RTL fault injection: fault=NONE is 0-diff across all 13 programs and all 6 faults diverge deterministically', () => {
+  assert.equal(FAULT_CATALOG.length, 7, 'Expected NONE + 6 E0089 RTL faults');
+
+  // 1. Verify fault='NONE' produces 0 diffs on every one of the 13 repo programs
+  for (const rel of REAL_PROGRAMS) {
+    const src = readFileSync(resolve(ROOT, rel), 'utf8');
+    const base = runFaultComparison(src, { maxCycles: 400 }, 'NONE');
+    assert.equal(base.killed, false, `${rel} fault=NONE must not diverge`);
+    assert.equal(base.firstMismatchCycle, null, `${rel} fault=NONE firstMismatchCycle must be null`);
+    assert.equal(base.mismatchCount, 0, `${rel} fault=NONE mismatchCount must be 0`);
+    assert.equal(base.diffs.length, 0, `${rel} fault=NONE diffs must be empty`);
+  }
+
+  // 2. Verify all 6 real E0089 faults diverge deterministically on their matching presets
+  const faultChecks = [
+    {
+      faultId: 'M01_WAIT_OFF_BY_ONE',
+      rel: 'experiments/protocol_pack/ws2812b_tx.asm',
+      opts: { tx0: 0xA5, tx1: 0x3C, peerMode: 'ws2812b', maxCycles: 4200, clockMhz: 50.0 },
+      expectField: 'uoOut',
+    },
+    {
+      faultId: 'M04_SET_OE_VAL_SWAP',
+      rel: 'programs/od128-sram-v1/uart_tx.asm',
+      opts: { tx0: 0x55, tx1: 0xAA, peerMode: 'uart_tx', maxCycles: 10000, clockMhz: 50.0, peerConfig: { bitClks: 434 } },
+      expectField: 'uioOe',
+    },
+    {
+      faultId: 'M06_WAIT_PIN_SKIP_CLEARS_SHIFT',
+      rel: 'experiments/manchester/manchester_tx.asm',
+      opts: { tx0: 0xA5, tx1: 0x00, peerMode: 'manchester_tx', maxCycles: 900, clockMhz: 50.0 },
+      expectField: 'state',
+    },
+    {
+      faultId: 'M10_SHIFT_BIT_ORDER_FLIP',
+      rel: 'programs/od128-sram-v1/uart_tx.asm',
+      opts: { tx0: 0x55, tx1: 0xAA, peerMode: 'uart_tx', maxCycles: 10000, clockMhz: 50.0, peerConfig: { bitClks: 434 } },
+      expectField: 'uioOut',
+    },
+    {
+      faultId: 'M11_OPEN_DRAIN_OE_BROKEN',
+      rel: 'programs/od128-sram-v1/i2c_write_read.asm',
+      opts: { tx0: 0xA5, tx1: 0x3C, peerMode: 'i2c', maxCycles: 20000, clockMhz: 50.0 },
+      expectField: 'uioOe',
+    },
+    {
+      faultId: 'M26_SYNC_SINGLE_STAGE',
+      rel: 'programs/od128-sram-v1/i2c_write_read.asm',
+      opts: { tx0: 0xA5, tx1: 0x3C, peerMode: 'i2c', maxCycles: 20000, clockMhz: 50.0 },
+      expectField: 'pc',
+    },
+  ];
+
+  for (const fc of faultChecks) {
+    const src = readFileSync(resolve(ROOT, fc.rel), 'utf8');
+    const r1 = runPeerFaultComparison(src, fc.opts, fc.faultId);
+    const r2 = runPeerFaultComparison(src, fc.opts, fc.faultId);
+    assert.equal(r1.killed, true, `${fc.faultId} must be killed on ${fc.rel}`);
+    assert.ok(r1.firstMismatchCycle !== null && r1.firstMismatchCycle >= 0, `${fc.faultId} needs valid firstMismatchCycle`);
+    assert.ok(r1.mismatchCount > 0, `${fc.faultId} mismatchCount must be > 0`);
+    assert.ok(r1.diffs.length > 0, `${fc.faultId} diffs must be non-empty`);
+    assert.equal(r1.firstMismatchCycle, r2.firstMismatchCycle, `${fc.faultId} must be deterministic`);
+    assert.equal(r1.mismatchCount, r2.mismatchCount, `${fc.faultId} mismatchCount must be deterministic`);
+    assert.ok(
+      r1.diffs[0].changedFields.includes(fc.expectField),
+      `${fc.faultId} first diff expected field '${fc.expectField}', got [${r1.diffs[0].changedFields.join(', ')}]`,
+    );
+  }
+
+  // 3. Direct standalone runFaultComparison check on M06 (no peer helper needed)
+  const manSrc = readFileSync(resolve(ROOT, 'experiments/manchester/manchester_tx.asm'), 'utf8');
+  const m06Direct = runFaultComparison(manSrc, { tx0: 0xA5, tx1: 0x00, maxCycles: 900 }, 'M06_WAIT_PIN_SKIP_CLEARS_SHIFT');
+  assert.equal(m06Direct.killed, true);
+  assert.equal(m06Direct.mutated.terminalState, 'FAULTED', 'M06 must fault on subsequent SAMPLE after shiftActive cleared');
+  assert.equal(m06Direct.golden.terminalState, 'HALTED');
+
+  // 4. Unknown fault ID fails closed
+  assert.throws(() => new Od128Chip('v0.1.0', 'M99_DOES_NOT_EXIST'), /Unknown RTL fault id/);
 });

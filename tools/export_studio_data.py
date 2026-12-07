@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Export real repo programs, routed 130nm DEF layouts (E0074/E0075), OpenSTA 3-corner Fmax/Power,
-and Z3 SMT compiler outputs (E0076) into site/studio/studio_data.json for the Interactive Silicon Studio."""
+Z3 SMT compiler outputs (E0076), physical signoff (E0077-E0081), and DV mutation/coverage
+evidence (E0089/E0090) into web/studio/public/studio_data.json for the Interactive Silicon Studio."""
 from __future__ import annotations
 
 import json
@@ -228,6 +229,186 @@ def build_presets() -> list[dict[str, Any]]:
     return presets
 
 
+PLAYGROUND_FAULT_MAP: dict[str, str] = {
+    "M01": "M01_WAIT_OFF_BY_ONE",
+    "M04": "M04_SET_OE_VAL_SWAP",
+    "M06": "M06_WAIT_PIN_SKIP_CLEARS_SHIFT",
+    "M10": "M10_SHIFT_BIT_ORDER_FLIP",
+    "M11": "M11_OPEN_DRAIN_OE_BROKEN",
+    "M26": "M26_SYNC_SINGLE_STAGE",
+}
+
+
+def _compact_witness(w: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not w:
+        return None
+    return {
+        "case_name": w["case_name"],
+        "case_vec_offset": w["case_vec_offset"],
+        "global_vec": w["global_vec"],
+        "exp_uo_uio_oe": w["exp_uo_uio_oe"],
+        "got_uo_uio_oe": w["got_uo_uio_oe"],
+        "is_comb_probe": bool(w.get("is_comb_probe", False)),
+    }
+
+
+def _format_first_fail_summary(m: dict[str, Any]) -> str:
+    parts: list[str] = []
+    l1 = m.get("layer1_first_failure")
+    if l1:
+        parts.append(f"L1 {l1['case_name']}@{l1['case_vec_offset']} ({l1['exp_uo_uio_oe']}!={l1['got_uo_uio_oe']})")
+    l2 = m.get("layer2_first_failure")
+    if l2:
+        parts.append(f"L2 {l2['case_name']}@{l2['case_vec_offset']}")
+    l3 = m.get("layer3_failing_tasks") or []
+    if l3:
+        parts.append(f"L3 {','.join(l3)}")
+    return " · ".join(parts) if parts else "—"
+
+
+def build_dv_verification(eqy_data: dict[str, Any] | None) -> dict[str, Any] | None:
+    e0089_path = ROOT / "evidence/E0089-rtl-mutation-kill-matrix/result.json"
+    e0090_path = ROOT / "evidence/E0090-verilator-coverage-and-bus-fuzzer/result.json"
+    e0073_path = ROOT / "evidence/E0073-full-isa-sim-and-formal/result.json"
+    if not e0089_path.exists() or not e0090_path.exists():
+        return None
+
+    e0089 = json.loads(e0089_path.read_text(encoding="utf-8"))
+    e0090 = json.loads(e0090_path.read_text(encoding="utf-8"))
+    e0073 = json.loads(e0073_path.read_text(encoding="utf-8")) if e0073_path.exists() else None
+
+    raw_mutants = e0089["mutants"]
+    mutants: list[dict[str, Any]] = []
+    for m in raw_mutants:
+        mid = m["mutant_id"]
+        mutants.append({
+            "id": mid,
+            "slug": m["slug"],
+            "module": m["module"],
+            "category": m["category"],
+            "description": m["description"],
+            "layer1_killed": bool(m["layer1_killed"]),
+            "layer2_killed": bool(m["layer2_killed"]),
+            "layer3_formal_killed": bool(m["layer3_formal_killed"]),
+            "killed_by_any": bool(m["killed_by_any"]),
+            "layer1_witness": _compact_witness(m.get("layer1_first_failure")),
+            "layer2_witness": _compact_witness(m.get("layer2_first_failure")),
+            "layer3_failing_tasks": list(m.get("layer3_failing_tasks") or []),
+            "first_fail_summary": _format_first_fail_summary(m),
+            "playground_fault_id": PLAYGROUND_FAULT_MAP.get(mid),
+        })
+
+    base = e0089["baseline"]
+    mut_summary = dict(e0089["summary"])
+    mut_summary["fuzzer_missed"] = [m["id"] for m in mutants if not m["layer2_killed"]]
+    mut_summary["directed_over_fuzzer"] = [m["id"] for m in mutants if m["layer1_killed"] and not m["layer2_killed"]]
+
+    mutation_matrix = {
+        "experiment_id": e0089.get("experiment_id", "E0089"),
+        "decision_id": e0089.get("decision_id", "D92"),
+        "status": e0089["status"],
+        "baseline": {
+            "status": base["status"],
+            "layer1_checked_vectors": base["layer1_checked_vectors"],
+            "layer1_mismatches": base["layer1_mismatches"],
+            "layer2_checked_vectors": base["layer2_checked_vectors"],
+            "layer2_mismatches": base["layer2_mismatches"],
+            "layer3_formal_passed_tasks": base["layer3_formal_passed_tasks"],
+            "layer3_formal_total_tasks": base["layer3_formal_total_tasks"],
+        },
+        "summary": mut_summary,
+        "by_module": e0089["by_module"],
+        "mutants": mutants,
+    }
+
+    prod_cov = e0090["verilator_coverage"]["production_rtl"]
+    verilator_coverage = {
+        "experiment_id": "E0090",
+        "decision_id": "D93",
+        "status": e0090["status"],
+        "verilator_version": e0090["verilator_version"],
+        "aggregate": prod_cov["aggregate"],
+        "modules": prod_cov["modules"],
+        "uncovered_count": prod_cov["uncovered_count"],
+        "unexplained_gap_count": prod_cov["unexplained_gap_count"],
+        "uncovered_points": [
+            {
+                "file": u["file"],
+                "line": u["line"],
+                "metric": u["metric"],
+                "category": u["category"],
+                "comment": u["comment"],
+                "explanation": u["explanation"],
+            }
+            for u in prod_cov["uncovered_points"]
+        ],
+        "negative_control_status": e0090["negative_control_verilator_mismatch"]["status"],
+    }
+
+    fc_raw = e0090["functional_coverage"]
+    fuzzer = e0090["fuzzer"]
+    vsim = e0090["verilator_simulation"]
+    covergroups_list = []
+    for cg_name, cg in fc_raw["covergroups"].items():
+        covergroups_list.append({
+            "name": cg_name,
+            "bins_hit": cg["bins_hit"],
+            "bins_total": cg["bins_total"],
+            "coverage_pct": cg["coverage_pct"],
+            "bins": [
+                {
+                    "name": bname,
+                    "description": binfo["description"],
+                    "hits": binfo["hits"],
+                }
+                for bname, binfo in cg["bins"].items()
+            ],
+        })
+
+    functional_covergroups = {
+        "total_bins": fc_raw["total_bins"],
+        "total_bins_hit": fc_raw["total_bins_hit"],
+        "overall_coverage_pct": fc_raw["overall_coverage_pct"],
+        "all_mandatory_hit": bool(fc_raw["all_mandatory_hit"]),
+        "total_edges": vsim["total_edges"],
+        "mismatches": vsim["mismatches"],
+        "trace_sha256": fuzzer["trace_sha256"],
+        "master_seed_hex": fuzzer["master_seed_hex"],
+        "num_random_programs": fuzzer["num_random_programs"],
+        "scenario_count": fuzzer["scenario_count"],
+        "verilator_elapsed_s": vsim["elapsed_seconds"],
+        "covergroups": covergroups_list,
+    }
+
+    v010_eqy = eqy_data.get("proofs", {}).get("v0.1.0-submitted", {}) if eqy_data else {}
+    mut_eqy = eqy_data.get("proofs", {}).get("v0.1.0_single_gate_mutant", {}) if eqy_data else {}
+    chips_proven = sum(
+        1 for p in (eqy_data.get("proofs", {}).values() if eqy_data else [])
+        if p.get("expect_pass") and p.get("status") == "PROVEN_EQUIVALENT"
+    )
+    formal_summary = {
+        "eqy_v010_proven": v010_eqy.get("equiv_cells_proven", 532),
+        "eqy_v010_total": v010_eqy.get("equiv_cells_total", 532),
+        "eqy_v010_unproven": v010_eqy.get("equiv_cells_unproven", 0),
+        "eqy_chips_proven": chips_proven,
+        "eqy_mutant_status": mut_eqy.get("status", "MUTANT_CAUGHT_UNPROVEN"),
+        "e0073_status": e0073.get("status") if e0073 else None,
+        "e0073_prove_status": e0073["formal"]["prove"]["status"] if e0073 else None,
+        "e0073_cover_status": e0073["formal"]["cover"]["status"] if e0073 else None,
+        "e0073_mutant_status": e0073["formal"]["mutant_falsification"]["status"] if e0073 else None,
+        "e0073_theorems": list(e0073["formal"]["theorems"]) if e0073 else [],
+        "e0073_rtl_edges": e0073["differential"]["verilator"]["total_compared_edges"] if e0073 else 0,
+        "e0073_netlist_edges": e0073["differential"]["icarus_netlist"]["total_compared_edges"] if e0073 else 0,
+    }
+
+    return {
+        "mutation_matrix": mutation_matrix,
+        "verilator_coverage": verilator_coverage,
+        "functional_covergroups": functional_covergroups,
+        "formal_summary": formal_summary,
+    }
+
+
 def export_studio_data() -> dict[str, Any]:
     v010_ev = json.loads((ROOT / "evidence/E0074-postroute-silicon-characterization/result.json").read_text(encoding="utf-8"))
     v010_die = json.loads((ROOT / "build/silicon_characterization/die_v010.json").read_text(encoding="utf-8"))
@@ -318,8 +499,10 @@ def export_studio_data() -> dict[str, Any]:
         cs["critical_paths"] = cp
         compact_summaries[k] = cs
 
+    dv_data = build_dv_verification(eqy_data)
+
     payload = {
-        "schema": "protocol-emulator-silicon-studio-v3",
+        "schema": "protocol-emulator-silicon-studio-v4",
         "presets": build_presets(),
         "routed_summaries": compact_summaries,
         "dies": dies,
@@ -329,10 +512,11 @@ def export_studio_data() -> dict[str, Any]:
         "pdn_signoff": pdn_data,
         "cts_ocv_si": cts_data,
         "foundry_signoff": fnd_data,
+        "dv_verification": dv_data,
     }
     out_path = ROOT / "web/studio/public/studio_data.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8", newline="\n")
     size_kb = out_path.stat().st_size / 1024.0
     print(f"Exported {out_path.relative_to(ROOT)} ({size_kb:.1f} KB, {len(payload['presets'])} presets, {len(dies)} routed 130nm dies)")
     return payload

@@ -454,6 +454,170 @@ export interface FoundrySignoffData {
   };
 }
 
+export interface MutationWitness {
+  case_name: string;
+  case_vec_offset: number;
+  global_vec: number;
+  exp_uo_uio_oe: string;
+  got_uo_uio_oe: string;
+  is_comb_probe: boolean;
+}
+
+export interface MutantRow {
+  id: string;
+  slug: string;
+  module: string;
+  category: string;
+  description: string;
+  layer1_killed: boolean;
+  layer2_killed: boolean;
+  layer3_formal_killed: boolean;
+  killed_by_any: boolean;
+  layer1_witness: MutationWitness | null;
+  layer2_witness: MutationWitness | null;
+  layer3_failing_tasks: string[];
+  first_fail_summary: string;
+  playground_fault_id: string | null;
+}
+
+export interface MutationModuleSummary {
+  total: number;
+  killed_by_any: number;
+  layer1_killed: number;
+  layer1_kill_rate_pct: number;
+  layer2_killed: number;
+  layer2_kill_rate_pct: number;
+  layer3_formal_killed: number;
+  layer3_formal_kill_rate_pct: number;
+  overall_kill_rate_pct: number;
+  survivors: string[];
+  formal_tasks: string[];
+}
+
+export interface MutationMatrixData {
+  experiment_id: string;
+  decision_id: string;
+  status: string;
+  baseline: {
+    status: string;
+    layer1_checked_vectors: number;
+    layer1_mismatches: number;
+    layer2_checked_vectors: number;
+    layer2_mismatches: number;
+    layer3_formal_passed_tasks: number;
+    layer3_formal_total_tasks: number;
+  };
+  summary: {
+    total_mutants: number;
+    killed_by_any: number;
+    overall_kill_rate_pct: number;
+    survivor_count: number;
+    survivors: string[];
+    layer1_killed: number;
+    layer1_kill_rate_pct: number;
+    layer2_killed: number;
+    layer2_kill_rate_pct: number;
+    layer3_formal_killed: number;
+    layer3_formal_kill_rate_pct: number;
+    formal_only_kill_count: number;
+    formal_only_kills: string[];
+    simulation_only_kill_count: number;
+    simulation_only_kills: string[];
+    both_sim_and_formal_kill_count: number;
+    both_sim_and_formal_kills: string[];
+    fuzzer_missed: string[];
+    directed_over_fuzzer: string[];
+  };
+  by_module: Record<string, MutationModuleSummary>;
+  mutants: MutantRow[];
+}
+
+export interface CoverageMetricStat {
+  covered: number;
+  total: number;
+  pct: number | null;
+}
+
+export interface ModuleCoverageStats {
+  line: CoverageMetricStat;
+  branch: CoverageMetricStat;
+  toggle: CoverageMetricStat;
+  expr: CoverageMetricStat;
+}
+
+export interface UncoveredPoint {
+  file: string;
+  line: number;
+  metric: string;
+  category: string;
+  comment: string;
+  explanation: string;
+}
+
+export interface VerilatorCoverageData {
+  experiment_id: string;
+  decision_id: string;
+  status: string;
+  verilator_version: string;
+  aggregate: ModuleCoverageStats;
+  modules: Record<string, ModuleCoverageStats>;
+  uncovered_count: number;
+  unexplained_gap_count: number;
+  uncovered_points: UncoveredPoint[];
+  negative_control_status: string;
+}
+
+export interface FunctionalCovergroupBin {
+  name: string;
+  description: string;
+  hits: number;
+}
+
+export interface FunctionalCovergroup {
+  name: string;
+  bins_hit: number;
+  bins_total: number;
+  coverage_pct: number;
+  bins: FunctionalCovergroupBin[];
+}
+
+export interface FunctionalCovergroupsData {
+  total_bins: number;
+  total_bins_hit: number;
+  overall_coverage_pct: number;
+  all_mandatory_hit: boolean;
+  total_edges: number;
+  mismatches: number;
+  trace_sha256: string;
+  master_seed_hex: string;
+  num_random_programs: number;
+  scenario_count: number;
+  verilator_elapsed_s: number;
+  covergroups: FunctionalCovergroup[];
+}
+
+export interface FormalSummaryData {
+  eqy_v010_proven: number;
+  eqy_v010_total: number;
+  eqy_v010_unproven: number;
+  eqy_chips_proven: number;
+  eqy_mutant_status: string;
+  e0073_status: string | null;
+  e0073_prove_status: string | null;
+  e0073_cover_status: string | null;
+  e0073_mutant_status: string | null;
+  e0073_theorems: string[];
+  e0073_rtl_edges: number;
+  e0073_netlist_edges: number;
+}
+
+export interface DvVerificationData {
+  mutation_matrix: MutationMatrixData;
+  verilator_coverage: VerilatorCoverageData;
+  functional_covergroups: FunctionalCovergroupsData;
+  formal_summary: FormalSummaryData;
+}
+
 export interface StudioData {
   presets: Preset[];
   dies: Record<string, DieData>;
@@ -464,6 +628,7 @@ export interface StudioData {
   pdn_signoff?: PdnSignoffData;
   cts_ocv_si?: CtsOcvSiData;
   foundry_signoff?: FoundrySignoffData;
+  dv_verification?: DvVerificationData;
 }
 
 export interface PeerConfig {

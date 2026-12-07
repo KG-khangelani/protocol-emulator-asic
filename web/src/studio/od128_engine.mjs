@@ -13,6 +13,88 @@ export const HALTED = 2;
 export const FAULTED = 3;
 export const STATE_NAMES = ['RUN', 'WAITING', 'HALTED', 'FAULTED'];
 
+export const FAULT_CATALOG = [
+  {
+    id: 'NONE',
+    mutantId: 'BASELINE',
+    module: 'src/*.v',
+    category: 'baseline',
+    label: 'NONE — Golden v1.0.0 Silicon',
+    shortLabel: 'NONE (Golden)',
+    description: 'Unmodified frozen v1.0.0 od128-sram-v1 (interface 0x22) RTL model.',
+    recommendedPresetId: 'uart_tx_115200',
+    killedLayers: 'Baseline (0 mismatches)',
+  },
+  {
+    id: 'M01_WAIT_OFF_BY_ONE',
+    mutantId: 'M01',
+    module: 'src/m1_engine.v',
+    category: 'timing',
+    label: 'M01 — WAIT Countdown Off-by-One',
+    shortLabel: 'M01: WAIT −1 clk',
+    description: 'WAIT countdown terminates 1 cycle early (wait_left > 2 instead of > 1).',
+    recommendedPresetId: 'ws2812b_50mhz',
+    killedLayers: 'L1 + L2 (Sim-Only)',
+  },
+  {
+    id: 'M04_SET_OE_VAL_SWAP',
+    mutantId: 'M04',
+    module: 'src/m1_engine.v',
+    category: 'gpio',
+    label: 'M04 — SET Value/OE Swapped',
+    shortLabel: 'M04: SET val↔oe',
+    description: 'SET swaps value [7:0] and oe [15:8] bit-fields (also matches real E0071 bring-up bug).',
+    recommendedPresetId: 'uart_tx_115200',
+    killedLayers: 'L1 + L2 (Sim-Only)',
+  },
+  {
+    id: 'M06_WAIT_PIN_SKIP_CLEARS_SHIFT',
+    mutantId: 'M06',
+    module: 'src/m1_engine.v',
+    category: 'branch_wait',
+    label: 'M06 — WAIT_PIN(skip) Clears Shift',
+    shortLabel: 'M06: T1 Skip Fault',
+    description: 'Immediate WAIT_PIN(on_timeout=skip) erroneously clears shift_active (E0073 Z3 T1 mutant).',
+    recommendedPresetId: 'manchester_tx_1m',
+    killedLayers: 'L1 + L2 + L3 Formal (Z3 T1)',
+  },
+  {
+    id: 'M10_SHIFT_BIT_ORDER_FLIP',
+    mutantId: 'M10',
+    module: 'src/m1_engine.v',
+    category: 'serial_shift',
+    label: 'M10 — Shift MSB/LSB Order Flipped',
+    shortLabel: 'M10: MSB↔LSB Flip',
+    description: 'Serial TX bit extraction inverts MSB-first vs LSB-first order.',
+    recommendedPresetId: 'uart_tx_115200',
+    killedLayers: 'L1 + L2 + L3 Formal',
+  },
+  {
+    id: 'M11_OPEN_DRAIN_OE_BROKEN',
+    mutantId: 'M11',
+    module: 'src/m1_engine.v',
+    category: 'serial_shift',
+    label: 'M11 — Open-Drain OE Drives High',
+    shortLabel: 'M11: OD OE Contention',
+    description: 'Open-drain serial drive leaves TX output-enable asserted on logic-1 bits.',
+    recommendedPresetId: 'i2c_write_read',
+    killedLayers: 'L1 + L2 + L3 Formal',
+  },
+  {
+    id: 'M26_SYNC_SINGLE_STAGE',
+    mutantId: 'M26',
+    module: 'src/m1_input_sync.v',
+    category: 'cdc_sync',
+    label: 'M26 — Single-Stage CDC Sync Bypass',
+    shortLabel: 'M26: 1-Cycle Sync',
+    description: 'Bypasses 2nd synchronizer stage (1-cycle latency instead of 2-cycle CDC sync).',
+    recommendedPresetId: 'i2c_write_read',
+    killedLayers: 'L1 + L2 + L3 Formal',
+  },
+];
+
+export const VALID_FAULTS = new Set(FAULT_CATALOG.map((f) => f.id));
+
 const OP_SET = 0;
 const OP_WAIT = 1;
 const OP_HALT = 2;
@@ -370,8 +452,15 @@ export function assemble(source) {
 
 /** Cycle-exact full-chip model of tt_um_khangelani_protocol_emulator (interface 0x22). */
 export class Od128Chip {
-  constructor(isaVariant = 'v0.1.0') {
+  constructor(isaVariant = 'v0.1.0', fault = 'NONE') {
     this.isaVariant = isaVariant; // 'v0.1.0' | 'od128-min' | 'council-2b11'
+    const resolvedFault = (typeof fault === 'object' && fault !== null)
+      ? (fault.fault ?? 'NONE')
+      : (fault || 'NONE');
+    if (!VALID_FAULTS.has(resolvedFault)) {
+      throw new Error(`Unknown RTL fault id: ${resolvedFault}`);
+    }
+    this.fault = resolvedFault;
     this.resetState();
   }
 
@@ -485,9 +574,10 @@ export class Od128Chip {
     const serialOpenDrain = (!instShiftBurst && ((instruction & 1) !== 0)) ? 1 : 0;
     const selPayloadAlt = instShiftBurst ? this.shiftTxSlot : ((instruction >>> 1) & 1);
     const selPayload = selPayloadAlt ? this.txPayloadAlt : this.txPayload;
+    const flipBitOrder = this.fault === 'M10_SHIFT_BIT_ORDER_FLIP';
     const selTxBit = this.shiftActive
-      ? ((this.shiftTxData >>> (this.shiftMsbFirst ? 7 : 0)) & 1)
-      : ((selPayload >>> (instOrder ? 7 : 0)) & 1);
+      ? ((this.shiftTxData >>> ((Boolean(this.shiftMsbFirst) !== flipBitOrder) ? 7 : 0)) & 1)
+      : ((selPayload >>> ((Boolean(instOrder) !== flipBitOrder) ? 7 : 0)) & 1);
     const selRxBit = (this.sampledInputs >>> selRxPin) & 1;
     const txMask = 1 << selTxPin;
     const rxMask = 1 << selRxPin;
@@ -543,7 +633,9 @@ export class Od128Chip {
     const shiftResultData = engineRstN ? rxNext : 0;
 
     const serialDriveValue = (selTxBit && !serialOpenDrain) ? txMask : 0;
-    const serialDriveOe = (!serialOpenDrain || !selTxBit) ? txMask : 0;
+    const serialDriveOe = this.fault === 'M11_OPEN_DRAIN_OE_BROKEN'
+      ? txMask
+      : ((!serialOpenDrain || !selTxBit) ? txMask : 0);
 
     const nxt = {
       gpioOe: this.gpioOe,
@@ -681,7 +773,7 @@ export class Od128Chip {
           } else {
             nxt.state = FAULTED;
           }
-        } else if (this.waitLeft > 1) {
+        } else if (this.waitLeft > (this.fault === 'M01_WAIT_OFF_BY_ONE' ? 2 : 1)) {
           nxt.waitLeft = this.waitLeft - 1;
         } else {
           nxt.waitLeft = 0;
@@ -701,8 +793,13 @@ export class Od128Chip {
             const m = (instruction >>> 16) & 0xFF;
             const e = (instruction >>> 8) & 0xFF;
             const v = instruction & 0xFF;
-            nxt.gpioValue = ((this.gpioValue & ~m) | (v & m)) & 0xFF;
-            nxt.gpioOe = ((this.gpioOe & ~m) | (e & m)) & 0xFF;
+            if (this.fault === 'M04_SET_OE_VAL_SWAP') {
+              nxt.gpioValue = ((this.gpioValue & ~m) | (e & m)) & 0xFF;
+              nxt.gpioOe = ((this.gpioOe & ~m) | (v & m)) & 0xFF;
+            } else {
+              nxt.gpioValue = ((this.gpioValue & ~m) | (v & m)) & 0xFF;
+              nxt.gpioOe = ((this.gpioOe & ~m) | (e & m)) & 0xFF;
+            }
             advancePc();
             nxt.waitLeft = 0;
           }
@@ -820,6 +917,9 @@ export class Od128Chip {
               abortTo((instruction >>> 16) & 0xFF, isCouncil2b11 && bit25 !== 0);
             } else if (bit25 && !this.loopActive && this.pc <= 253) {
               nxt.pc = (this.pc + 2) & 0xFF;
+              if (this.fault === 'M06_WAIT_PIN_SKIP_CLEARS_SHIFT') {
+                nxt.shiftActive = 0;
+              }
             } else {
               nxt.state = FAULTED;
             }
@@ -896,7 +996,9 @@ export class Od128Chip {
     const writeData = (uioIn << byteShift) >>> 0;
 
     const syncMetaNext = rstN ? uioIn : 0;
-    const syncSampNext = rstN ? this.metastabilityStage : 0;
+    const syncSampNext = rstN
+      ? (this.fault === 'M26_SYNC_SINGLE_STAGE' ? uioIn : this.metastabilityStage)
+      : 0;
 
     let tx0Next = 0, tx1Next = 0, rxNext = 0, rxvNext = 0;
     if (rstN) {
@@ -1034,4 +1136,181 @@ export class Od128Chip {
       programLength: this.programLength,
     };
   }
+}
+
+/** Run an od128-sram-v1 program (source or assembled image) with optional RTL fault injection. */
+export function runProgram(asmSourceOrImage, opts = {}) {
+  const image = typeof asmSourceOrImage === 'string' ? assemble(asmSourceOrImage) : asmSourceOrImage;
+  const {
+    isaVariant = 'v0.1.0',
+    fault = 'NONE',
+    tx0 = image.payloads.TX0 ?? 0,
+    tx1 = image.payloads.TX1 ?? 0,
+    idleInputs = image.idleInputs ?? 0,
+    maxCycles = 12000,
+    uioInTrace = null,
+    stimulusFn = null,
+    uiInTrace = null,
+  } = opts;
+
+  const chip = new Od128Chip(isaVariant, fault);
+  const loadEdges = chip.loadWordsPublic(image.words, { tx0, tx1, idleInputs });
+  const trace = [];
+  let haltEdge = null;
+  let faultEdge = null;
+
+  for (let cyc = 0; cyc < maxCycles; cyc++) {
+    const uiIn = (uiInTrace && cyc < uiInTrace.length) ? (uiInTrace[cyc] & 0xFF) : 0x00;
+    let uioIn;
+    if (uioInTrace && cyc < uioInTrace.length) {
+      uioIn = uioInTrace[cyc] & 0xFF;
+    } else if (typeof stimulusFn === 'function') {
+      uioIn = stimulusFn(cyc, chip) & 0xFF;
+    } else {
+      uioIn = (chip.gpioValue & chip.gpioOe) & 0xFF;
+    }
+
+    const prePc = chip.pc;
+    const preState = chip.state;
+    const out = chip.tick({ rstN: 1, ena: 1, uiIn, uioIn });
+    trace.push({
+      cycle: cyc,
+      pc: prePc,
+      nextPc: chip.pc,
+      state: preState,
+      nextState: chip.state,
+      uoOut: out.uoOut,
+      uioOut: out.uioOut,
+      uioOe: out.uioOe,
+      uioIn,
+      rx: chip.rxResult,
+      rxValid: chip.rxValid,
+      waitLeft: chip.waitLeft,
+      loopActive: chip.loopActive,
+      loopRemaining: chip.loopRemaining,
+      shiftActive: chip.shiftActive,
+      shiftBitsDone: chip.shiftBitsDone,
+    });
+
+    if (chip.state === HALTED) { haltEdge = cyc; break; }
+    if (chip.state === FAULTED) { faultEdge = cyc; break; }
+  }
+
+  return {
+    image,
+    isaVariant,
+    fault: chip.fault,
+    loadEdges,
+    cycles: trace.length,
+    haltEdge,
+    faultEdge,
+    terminalState: STATE_NAMES[chip.state],
+    finalSnap: chip.snapshot(),
+    trace,
+  };
+}
+
+/**
+ * Run BOTH the golden chip (fault='NONE') and a mutated chip (fault=faultId) on identical stimulus,
+ * returning { faultId, killed, golden, mutated, firstMismatchCycle, mismatchCount, diffs }.
+ */
+export function runFaultComparison(asmSource, opts = {}, faultId = 'NONE') {
+  const image = typeof asmSource === 'string' ? assemble(asmSource) : asmSource;
+  const resolvedFault = faultId || 'NONE';
+  if (!VALID_FAULTS.has(resolvedFault)) {
+    throw new Error(`Unknown RTL fault id: ${resolvedFault}`);
+  }
+  const maxDiffs = opts.maxDiffs ?? 256;
+
+  const golden = runProgram(image, { ...opts, fault: 'NONE' });
+  const identicalUioIn = opts.uioInTrace ?? golden.trace.map((r) => r.uioIn);
+  const mutated = runProgram(image, {
+    ...opts,
+    fault: resolvedFault,
+    uioInTrace: identicalUioIn,
+  });
+
+  const gTrace = golden.trace;
+  const mTrace = mutated.trace;
+  const maxLen = Math.max(gTrace.length, mTrace.length);
+  const gLast = gTrace[gTrace.length - 1] ?? null;
+  const mLast = mTrace[mTrace.length - 1] ?? null;
+
+  let firstMismatchCycle = null;
+  let mismatchCount = 0;
+  const diffs = [];
+
+  for (let c = 0; c < maxLen; c++) {
+    const gRow = c < gTrace.length ? gTrace[c] : gLast;
+    const mRow = c < mTrace.length ? mTrace[c] : mLast;
+    const gEnded = c >= gTrace.length;
+    const mEnded = c >= mTrace.length;
+
+    const changedFields = [];
+    if (!gRow || !mRow) {
+      changedFields.push('traceLength');
+    } else {
+      if (gRow.uoOut !== mRow.uoOut) changedFields.push('uoOut');
+      if (gRow.uioOut !== mRow.uioOut) changedFields.push('uioOut');
+      if (gRow.uioOe !== mRow.uioOe) changedFields.push('uioOe');
+      if (gRow.nextPc !== mRow.nextPc) changedFields.push('pc');
+      if (gRow.nextState !== mRow.nextState) changedFields.push('state');
+      if (gRow.rx !== mRow.rx) changedFields.push('rx');
+      if (gRow.rxValid !== mRow.rxValid) changedFields.push('rxValid');
+      if (gEnded !== mEnded && changedFields.length === 0) changedFields.push('traceLength');
+    }
+
+    if (changedFields.length > 0) {
+      if (firstMismatchCycle === null) firstMismatchCycle = c;
+      mismatchCount++;
+      if (diffs.length < maxDiffs && gRow && mRow) {
+        diffs.push({
+          cycle: c,
+          changedFields,
+          changedUioOutMask: (gRow.uioOut ^ mRow.uioOut) & 0xFF,
+          changedUioOeMask: (gRow.uioOe ^ mRow.uioOe) & 0xFF,
+          golden: {
+            pc: gRow.pc,
+            nextPc: gRow.nextPc,
+            state: gRow.nextState,
+            stateName: STATE_NAMES[gRow.nextState],
+            uoOut: gRow.uoOut,
+            uioOut: gRow.uioOut,
+            uioOe: gRow.uioOe,
+            uioIn: gRow.uioIn,
+            rx: gRow.rx,
+            rxValid: gRow.rxValid,
+            shiftActive: gRow.shiftActive,
+            waitLeft: gRow.waitLeft,
+            ended: gEnded,
+          },
+          mutated: {
+            pc: mRow.pc,
+            nextPc: mRow.nextPc,
+            state: mRow.nextState,
+            stateName: STATE_NAMES[mRow.nextState],
+            uoOut: mRow.uoOut,
+            uioOut: mRow.uioOut,
+            uioOe: mRow.uioOe,
+            uioIn: mRow.uioIn,
+            rx: mRow.rx,
+            rxValid: mRow.rxValid,
+            shiftActive: mRow.shiftActive,
+            waitLeft: mRow.waitLeft,
+            ended: mEnded,
+          },
+        });
+      }
+    }
+  }
+
+  return {
+    faultId: resolvedFault,
+    killed: firstMismatchCycle !== null,
+    golden,
+    mutated,
+    firstMismatchCycle,
+    mismatchCount,
+    diffs,
+  };
 }

@@ -287,6 +287,105 @@ table.data-table td.num, table.data-table th.num { text-align: right; font-famil
 .sdf-dot.pass { background: var(--ok-soft); color: var(--ok); }
 .sdf-dot.fail { background: var(--err-soft); color: var(--err); }
 
+/* Verification & DV Proof Lab (D94 / E0089 / E0090) */
+.dv-pill-row {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.dv-fault-pill {
+  appearance: none;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--region); color: var(--ink);
+  cursor: pointer; transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.dv-fault-pill:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+.dv-fault-pill.active-golden {
+  background: var(--ok-soft); color: var(--ok); border-color: var(--ok);
+}
+.dv-fault-pill.active-fault {
+  background: var(--err-soft); color: var(--err); border-color: var(--err);
+}
+.dv-filter-pill {
+  appearance: none;
+  padding: 4px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; font-family: var(--mono);
+  border: 1px solid var(--border); background: var(--region); color: var(--muted);
+  cursor: pointer; transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.dv-filter-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+.dv-filter-pill.active {
+  background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+}
+.dv-playground-grid {
+  display: grid; grid-template-columns: minmax(340px, 460px) minmax(0, 1fr); gap: 14px; align-items: start;
+}
+@media (max-width: 1120px) { .dv-playground-grid { grid-template-columns: 1fr; } }
+.dv-diff-canvas {
+  display: block; width: 100%; height: 300px; background: var(--bg); cursor: crosshair;
+}
+.dv-diff-cell-changed {
+  background: var(--err-soft); color: var(--err); font-weight: 700;
+}
+.dv-bit-strip {
+  display: inline-flex; gap: 1px; font-family: var(--mono); font-size: 11px; margin-left: 6px;
+}
+.dv-bit-diff {
+  background: var(--err); color: #ffffff; border-radius: 2px; padding: 0 2px; font-weight: 700;
+}
+.dv-bit-same { color: var(--muted); padding: 0 1px; }
+.dv-meta-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 8px 12px; margin-bottom: 12px;
+  background: var(--region); border: 1px solid var(--border); border-radius: 6px;
+  font-size: 12px;
+}
+.dv-cov-cell {
+  display: flex; flex-direction: column; gap: 3px; min-width: 110px;
+}
+.dv-cov-top {
+  display: flex; justify-content: space-between; gap: 6px; font-family: var(--mono); font-size: 11.5px;
+}
+.dv-cov-track {
+  height: 8px; background: var(--region); border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
+}
+.dv-cov-fill { height: 100%; border-radius: 999px; }
+.dv-cg-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px;
+}
+.dv-cg-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px;
+}
+.dv-cg-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px;
+}
+.dv-bin-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.dv-bin-chip {
+  font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 4px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+}
+.dv-bin-chip span { color: var(--ok); font-weight: 700; margin-left: 4px; }
+.dv-audit-details {
+  margin-top: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg);
+}
+.dv-audit-details > summary {
+  cursor: pointer; padding: 9px 12px; font-weight: 700; font-size: 12px;
+  background: var(--region); list-style-position: inside;
+}
+.dv-module-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
+  padding: 10px 13px; border-bottom: 1px solid var(--border); background: var(--bg);
+}
+.dv-module-chip {
+  padding: 6px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+  font-size: 11.5px;
+}
+.dv-layer-pill {
+  display: inline-block; padding: 2px 6px; border-radius: 4px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+}
+.dv-layer-pill.killed { background: var(--ok-soft); color: var(--ok); }
+.dv-layer-pill.missed { background: var(--warn-soft); color: var(--warn); }
+
 .honest-footer {
   margin-top: 18px; padding: 11px 14px; border-radius: var(--radius);
   background: var(--region); border: 1px solid var(--border);
