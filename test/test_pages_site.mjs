@@ -33,7 +33,7 @@ test('Pages assembler produces root showcase and /atlas/ bundle with valid local
   const result = assemblePages();
   assert.equal(result.qualification, 'E0045');
   assert.equal(result.matchCount, 5);
-  for (const rel of ['index.html', '404.html', 'styles.css', 'app.js', 'favicon.svg', '.nojekyll', 'atlas/index.html']) {
+  for (const rel of ['index.html', '404.html', 'styles.css', 'app.js', 'favicon.svg', '.nojekyll', 'atlas/index.html', 'studio/index.html']) {
     assert.equal(existsSync(resolve(outDir, rel)), true, `missing built file: ${rel}`);
   }
   const atlasHtml = readFileSync(resolve(outDir, 'atlas/index.html'), 'utf8');
@@ -73,6 +73,7 @@ test('Landing page links all four Atlas views, shares theme storage key, and pre
   assert.match(html, /protocol-atlas-theme/);
   assert.match(js, /'protocol-atlas-theme'/);
   for (const href of [
+    './studio/',
     './atlas/',
     './atlas/#view=architecture',
     './atlas/#view=cycles',

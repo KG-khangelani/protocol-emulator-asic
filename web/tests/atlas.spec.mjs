@@ -21,6 +21,8 @@ test('architecture is real source-backed UI; search, layers, zoom and source lin
   await page.goto('/');
   await expect(page).toHaveTitle('Protocol atlas');
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
+  await expect(page.locator('.app-switcher').getByRole('link', { name: /Silicon Studio/ })).toHaveAttribute('href', '../studio/');
+  await expect(page.locator('.app-switcher').getByRole('link', { name: 'Showcase' })).toHaveAttribute('href', '../');
   await expect(page.getByRole('heading', { name: 'Chip architecture' })).toBeVisible();
   await expect(page.getByText(`5/5 source hashes match ${buildAtlas().source.qualification}`)).toBeVisible();
   await page.getByRole('searchbox').fill('synchronizer');

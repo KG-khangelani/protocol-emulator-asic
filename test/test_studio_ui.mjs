@@ -164,6 +164,25 @@ async function main() {
     await page.getByText(/7 → 0 Viol/).waitFor();
     await page.screenshot({ path: resolve(SHOTS_DIR, '08-react-tapeout-signoff-dark.png'), fullPage: true });
 
+    // 7c. Brand-new Tab 6: Unified React 19 Protocol Atlas inside Silicon Studio
+    await page.getByRole('tab', { name: 'Protocol Atlas' }).click();
+    await page.waitForTimeout(250);
+    await page.getByRole('heading', { name: 'Chip architecture' }).waitFor();
+    await page.locator('.atlas-embed .outline [data-relation="sync-engine"]').click();
+    await page.locator('.atlas-embed .trace-summary').getByText(/Pinned relationship/).waitFor();
+    await page.screenshot({ path: resolve(SHOTS_DIR, '09-react-studio-embedded-atlas.png'), fullPage: true });
+
+    await page.locator('.atlas-subbar').getByRole('tab', { name: 'Cycles' }).click();
+    await page.getByRole('heading', { name: 'Reference cycles' }).waitFor();
+    await page.getByRole('button', { name: 'Step clock edge' }).click();
+    await page.locator('.atlas-embed .cycle-table tbody tr').nth(1).waitFor();
+
+    await page.locator('.atlas-subbar').getByRole('tab', { name: 'Evidence' }).click();
+    await page.getByRole('heading', { name: /Evidence index/ }).waitFor();
+
+    await page.locator('.atlas-subbar').getByRole('tab', { name: 'Progress' }).click();
+    await page.getByRole('heading', { name: 'Progress without a percentage' }).waitFor();
+
     // 8. Round-trip "Open in Lab" from Z3 table back to Live Lab
     await page.getByRole('tab', { name: /PVT Fmax/ }).click();
     await page.getByRole('button', { name: 'Open in Lab' }).first().click();

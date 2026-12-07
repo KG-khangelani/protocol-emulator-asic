@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
+import { AtlasEmbeddedView } from './AtlasEmbeddedView';
 import { DieXRay } from './DieXRay';
 import { LiveLab } from './LiveLab';
 import { LowerLevelsView } from './LowerLevelsView';
@@ -7,16 +8,43 @@ import { PhysicsView } from './PhysicsView';
 import { SignoffView } from './SignoffView';
 import type { StudioData } from './types';
 
-type TabKey = 'lab' | 'die' | 'physics' | 'lower' | 'signoff';
+type TabKey = 'lab' | 'die' | 'physics' | 'lower' | 'signoff' | 'atlas';
 
+const STUDIO_TABS: readonly TabKey[] = ['lab', 'die', 'physics', 'lower', 'signoff', 'atlas'];
 const THEME_STORAGE_KEY = 'protocol-atlas-theme';
+
+function readInitialTab(): TabKey {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (params.has('view')) return 'atlas';
+  const requested = params.get('tab');
+  if (requested && (STUDIO_TABS as readonly string[]).includes(requested)) {
+    return requested as TabKey;
+  }
+  return 'lab';
+}
 
 export function StudioApp() {
   const [data, setData] = useState<StudioData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabKey>('lab');
+  const [tab, setTab] = useState<TabKey>(readInitialTab);
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [theme, setTheme] = useState<string>(() => document.documentElement.dataset.theme || 'light');
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      if (params.has('view')) {
+        setTab('atlas');
+        return;
+      }
+      const requested = params.get('tab');
+      if (requested && (STUDIO_TABS as readonly string[]).includes(requested)) {
+        setTab(requested as TabKey);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +86,14 @@ export function StudioApp() {
 
   const switchTab = (next: TabKey) => {
     setTab(next);
+    if (next === 'atlas') {
+      if (!window.location.hash.includes('view=')) {
+        window.history.replaceState(null, '', '#view=architecture');
+      }
+    } else if (window.location.hash) {
+      const nextUrl = next === 'lab' ? window.location.pathname + window.location.search : `#tab=${next}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -68,9 +104,7 @@ export function StudioApp() {
           <div className="brand-mark">0x22</div>
           <div>
             <div className="brand-title">Protocol Emulator ASIC · Silicon Studio</div>
-            <div className="brand-sub">
-              React 19 · od128-sram-v1 · 130 nm CMOS5L · OpenSTA · Z3 · EQY · SDF · GDSII
-            </div>
+            <div className="brand-sub">React 19 · od128-sram-v1 · 130 nm CMOS5L · Atlas</div>
           </div>
         </div>
 
@@ -109,7 +143,7 @@ export function StudioApp() {
             aria-selected={tab === 'lower'}
             onClick={() => switchTab('lower')}
           >
-            Lower Levels (EQY · SDF)
+            Lower Levels
           </button>
           <button
             type="button"
@@ -118,13 +152,21 @@ export function StudioApp() {
             aria-selected={tab === 'signoff'}
             onClick={() => switchTab('signoff')}
           >
-            Tape-Out Signoff (PDN · CTS · OCV)
+            Tape-Out Signoff
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${tab === 'atlas' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={tab === 'atlas'}
+            onClick={() => switchTab('atlas')}
+          >
+            Protocol Atlas
           </button>
         </nav>
 
         <div className="top-actions">
           <a className="pill-link" href="../">Showcase</a>
-          <a className="pill-link" href="../atlas/">Atlas</a>
           <button type="button" className="btn" id="theme-toggle" onClick={toggleTheme} title="Toggle light/dark theme">
             {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
@@ -132,8 +174,10 @@ export function StudioApp() {
       </header>
 
       <main className="shell">
-        {loadError && <div className="asm-error">Failed to load studio_data.json: {loadError}</div>}
-        {!data && !loadError && (
+        {tab === 'atlas' && <AtlasEmbeddedView />}
+
+        {tab !== 'atlas' && loadError && <div className="asm-error">Failed to load studio_data.json: {loadError}</div>}
+        {tab !== 'atlas' && !data && !loadError && (
           <div className="card">
             <div className="card-body mono">Loading 130 nm CMOS5L silicon datasets &amp; verified firmware presets…</div>
           </div>

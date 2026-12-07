@@ -12,6 +12,7 @@ on:
       - 'tools/production-profile.json'
       - 'test/test_pages_site.mjs'
       - 'test/test_atlas*.mjs'
+      - 'test/test_studio*.mjs'
       - 'src/**'
       - 'info.yaml'
       - 'docs/learning/progress.json'
@@ -44,11 +45,14 @@ jobs:
       - name: Install locked Protocol Atlas dependencies
         working-directory: web
         run: npm ci --ignore-scripts --no-fund --no-audit
-      - name: Build and verify Protocol Atlas
+      - name: Build and verify Protocol Atlas and Silicon Studio
         working-directory: web
         run: |
           npm run build
+          npm run build:studio
           npm test
+      - name: Verify Silicon Studio bit-exact simulator engine
+        run: node test/test_studio_engine.mjs
       - name: Assemble GitHub Pages site bundle
         run: node tools/build_pages.mjs
       - name: Verify Pages bundle, links, contrast, and claim boundaries
