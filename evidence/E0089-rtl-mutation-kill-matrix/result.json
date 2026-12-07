@@ -1,0 +1,2184 @@
+{
+  "baseline": {
+    "compile_elapsed_s": 0.0582,
+    "compile_ok": true,
+    "layer1_checked_vectors": 26046,
+    "layer1_elapsed_s": 0.3238,
+    "layer1_mismatches": 0,
+    "layer2_checked_vectors": 8951,
+    "layer2_elapsed_s": 0.1819,
+    "layer2_mismatches": 0,
+    "layer3_formal_passed_tasks": 7,
+    "layer3_formal_total_tasks": 7,
+    "layer3_tasks": {
+      "formal_isa_theorems": {
+        "elapsed_s": 4.1688,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "formal_isa_theorems"
+      },
+      "general_properties": {
+        "elapsed_s": 31.293,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "general_properties"
+      },
+      "m1_data_store": {
+        "elapsed_s": 1.4698,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "m1_data_store"
+      },
+      "m1_input_sync": {
+        "elapsed_s": 0.7152,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "m1_input_sync"
+      },
+      "m1_public_readout": {
+        "elapsed_s": 2.5285,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "m1_public_readout"
+      },
+      "prefetch_invariant": {
+        "elapsed_s": 2.3468,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "prefetch_invariant"
+      },
+      "sram_store_formal": {
+        "elapsed_s": 6.3728,
+        "induction": true,
+        "killed": false,
+        "returncode": 0,
+        "status": "PASS",
+        "task": "sram_store_formal"
+      }
+    },
+    "status": "PASS"
+  },
+  "by_category": {
+    "branch_wait": {
+      "killed_by_any": 3,
+      "layer1_killed": 3,
+      "layer2_killed": 3,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "total": 3
+    },
+    "cdc_sync": {
+      "killed_by_any": 2,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 2,
+      "overall_kill_rate_pct": 100.0,
+      "total": 2
+    },
+    "control_flow": {
+      "killed_by_any": 2,
+      "layer1_killed": 2,
+      "layer2_killed": 2,
+      "layer3_formal_killed": 2,
+      "overall_kill_rate_pct": 100.0,
+      "total": 2
+    },
+    "control_reset": {
+      "killed_by_any": 2,
+      "layer1_killed": 2,
+      "layer2_killed": 2,
+      "layer3_formal_killed": 2,
+      "overall_kill_rate_pct": 100.0,
+      "total": 2
+    },
+    "data_registers": {
+      "killed_by_any": 3,
+      "layer1_killed": 3,
+      "layer2_killed": 3,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "total": 3
+    },
+    "fault_safety": {
+      "killed_by_any": 2,
+      "layer1_killed": 2,
+      "layer2_killed": 2,
+      "layer3_formal_killed": 0,
+      "overall_kill_rate_pct": 100.0,
+      "total": 2
+    },
+    "gpio": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 0,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "loader_control": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 1,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "loader_readback": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 1,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "memory_addressing": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 1,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "memory_fetch": {
+      "killed_by_any": 2,
+      "layer1_killed": 2,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 2,
+      "overall_kill_rate_pct": 100.0,
+      "total": 2
+    },
+    "memory_reset": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 1,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "serial_shift": {
+      "killed_by_any": 5,
+      "layer1_killed": 5,
+      "layer2_killed": 5,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "total": 5
+    },
+    "timing": {
+      "killed_by_any": 1,
+      "layer1_killed": 1,
+      "layer2_killed": 1,
+      "layer3_formal_killed": 0,
+      "overall_kill_rate_pct": 100.0,
+      "total": 1
+    },
+    "top_interface": {
+      "killed_by_any": 3,
+      "layer1_killed": 3,
+      "layer2_killed": 3,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "total": 3
+    }
+  },
+  "by_module": {
+    "src/m1_data_store.v": {
+      "formal_tasks": [
+        "m1_data_store"
+      ],
+      "killed_by_any": 3,
+      "layer1_kill_rate_pct": 100.0,
+      "layer1_killed": 3,
+      "layer2_kill_rate_pct": 100.0,
+      "layer2_killed": 3,
+      "layer3_formal_kill_rate_pct": 100.0,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "survivors": [],
+      "total": 3
+    },
+    "src/m1_engine.v": {
+      "formal_tasks": [
+        "formal_isa_theorems",
+        "general_properties",
+        "prefetch_invariant"
+      ],
+      "killed_by_any": 16,
+      "layer1_kill_rate_pct": 100.0,
+      "layer1_killed": 16,
+      "layer2_kill_rate_pct": 100.0,
+      "layer2_killed": 16,
+      "layer3_formal_kill_rate_pct": 62.5,
+      "layer3_formal_killed": 10,
+      "overall_kill_rate_pct": 100.0,
+      "survivors": [],
+      "total": 16
+    },
+    "src/m1_input_sync.v": {
+      "formal_tasks": [
+        "m1_input_sync"
+      ],
+      "killed_by_any": 2,
+      "layer1_kill_rate_pct": 50.0,
+      "layer1_killed": 1,
+      "layer2_kill_rate_pct": 50.0,
+      "layer2_killed": 1,
+      "layer3_formal_kill_rate_pct": 100.0,
+      "layer3_formal_killed": 2,
+      "overall_kill_rate_pct": 100.0,
+      "survivors": [],
+      "total": 2
+    },
+    "src/m1_program_store.v": {
+      "formal_tasks": [
+        "sram_store_formal"
+      ],
+      "killed_by_any": 6,
+      "layer1_kill_rate_pct": 100.0,
+      "layer1_killed": 6,
+      "layer2_kill_rate_pct": 83.33,
+      "layer2_killed": 5,
+      "layer3_formal_kill_rate_pct": 100.0,
+      "layer3_formal_killed": 6,
+      "overall_kill_rate_pct": 100.0,
+      "survivors": [],
+      "total": 6
+    },
+    "src/project.v": {
+      "formal_tasks": [
+        "m1_public_readout"
+      ],
+      "killed_by_any": 3,
+      "layer1_kill_rate_pct": 100.0,
+      "layer1_killed": 3,
+      "layer2_kill_rate_pct": 100.0,
+      "layer2_killed": 3,
+      "layer3_formal_kill_rate_pct": 100.0,
+      "layer3_formal_killed": 3,
+      "overall_kill_rate_pct": 100.0,
+      "survivors": [],
+      "total": 3
+    }
+  },
+  "decision_id": "D92",
+  "experiment_id": "E0089",
+  "finished_utc": "2026-12-07T22:10:17.110050+00:00",
+  "formal_suite_mapping": {
+    "by_module": {
+      "src/m1_data_store.v": [
+        "m1_data_store"
+      ],
+      "src/m1_engine.v": [
+        "formal_isa_theorems",
+        "general_properties",
+        "prefetch_invariant"
+      ],
+      "src/m1_input_sync.v": [
+        "m1_input_sync"
+      ],
+      "src/m1_program_store.v": [
+        "sram_store_formal"
+      ],
+      "src/project.v": [
+        "m1_public_readout"
+      ]
+    },
+    "note": "Frozen production RTL targets od128-sram (interface 0x22, 8-bit PC, 128-word IHP SRAM). Legacy 5-bit-PC formal/m1_engine.sby and formal/m1_program_store.sby belong to the archived legacy8 profile; Layer 3 executes the active od128-sram SymbiYosys + Z3 suite from experiments/full_isa_sim/formal_isa_theorems.sv, experiments/i2c/general_properties.vh, experiments/i2c/run_prefetch_invariant.py, experiments/i2c/sram_store_properties.vh, formal/m1_data_store.sby, formal/m1_input_sync.sby, and formal/m1_public_readout.sby."
+  },
+  "git_head": "4187542f9ab7d2a1b4ed5ce4b980de2da7f90fc9",
+  "mutants": [
+    {
+      "category": "timing",
+      "compile_elapsed_s": 0.1209,
+      "compile_ok": true,
+      "description": "WAIT countdown terminates 1 cycle early (wait_left > 2 instead of > 1).",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.1221,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 515,
+        "exp_uo_uio_oe": "63,00,01",
+        "global_vec": 590,
+        "got_uo_uio_oe": "24,00,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.2231,
+      "layer2_first_failure": {
+        "case_id": 25,
+        "case_name": "fuzz_seed_25",
+        "case_vec_offset": 70,
+        "exp_uo_uio_oe": "60,00,00",
+        "global_vec": 5890,
+        "got_uo_uio_oe": "21,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.9294,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 72.4224,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.7755,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M01",
+      "mutated_file_sha256": "75c32fe56702ec9804ac22dfe2be6c7c3da80b52de08cbf1f9d7c70086eff8c2",
+      "replacement_sha256": "8dd279764ee2d50ef905c6d4308786c55da2472922332dd29d83c9edaa4d70a0",
+      "slug": "wait_countdown_off_by_one",
+      "target_sha256": "300baf3eef32e14a3248bc8ec8f20a0f425ef74a4adfb7e923a2100088fb637b",
+      "total_elapsed_s": 80.8625
+    },
+    {
+      "category": "control_reset",
+      "compile_elapsed_s": 0.119,
+      "compile_ok": true,
+      "description": "Engine ignores ena=0 freeze and continues stepping while deselected.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0993,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 74,
+        "exp_uo_uio_oe": "20,00,00",
+        "global_vec": 149,
+        "got_uo_uio_oe": "21,01,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0765,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 53,
+        "exp_uo_uio_oe": "20,00,00",
+        "global_vec": 53,
+        "got_uo_uio_oe": "a0,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.7851,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 2.9834,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 3.2722,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M02",
+      "mutated_file_sha256": "4f311d4f483198a530902f672e4c4dc1d196c8ba7917736195f856f484a814b1",
+      "replacement_sha256": "81c570c2f654321dadca9eab7981e26692dfb0b73128adabf9dc9cfe7145fd26",
+      "slug": "ena_freeze_bypassed",
+      "target_sha256": "ec47c3811725a39cc95fcc3ac71a0263e1380146d98effe80229abfda767bdfc",
+      "total_elapsed_s": 11.5956
+    },
+    {
+      "category": "control_reset",
+      "compile_elapsed_s": 0.122,
+      "compile_ok": true,
+      "description": "Synchronous reset omits clearing gpio_value and gpio_oe outputs.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.1075,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 0,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 0,
+        "got_uo_uio_oe": "00,xx,xx",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0609,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 0,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 0,
+        "got_uo_uio_oe": "00,xx,xx",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.7828,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 3.0958,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 3.3981,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M03",
+      "mutated_file_sha256": "d68195f51055c85069c9269c369c0eda257a18bbaa6c12622d1d7c9f9bee1184",
+      "replacement_sha256": "541d2b80fdc078d935db7d4b643c7044c808531d403dc2d60e28c930074754d1",
+      "slug": "rst_n_gpio_not_cleared",
+      "target_sha256": "ebec47c30532ec5f804167b25fa2ef230733c0fe1900c0359b372366b4bff1ff",
+      "total_elapsed_s": 11.7991
+    },
+    {
+      "category": "gpio",
+      "compile_elapsed_s": 0.1212,
+      "compile_ok": true,
+      "description": "SET instruction swaps value [7:0] and oe [15:8] bit-fields.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.108,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 60,
+        "exp_uo_uio_oe": "21,a5,ff",
+        "global_vec": 60,
+        "got_uo_uio_oe": "21,ff,a5",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.1525,
+      "layer2_first_failure": {
+        "case_id": 11,
+        "case_name": "fuzz_seed_11",
+        "case_vec_offset": 297,
+        "exp_uo_uio_oe": "22,b8,11",
+        "global_vec": 2623,
+        "got_uo_uio_oe": "22,10,b9",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.8497,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 59.6237,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.8974,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M04",
+      "mutated_file_sha256": "346c14bed039fab182ab8ae85e88e3fd9d9bd44452c86eb7230ffc58b63098ee",
+      "replacement_sha256": "e3015fda531f9cc0cdd2207f8e46e8c66d000d61f3e5e2d879a3bd812d3997fc",
+      "slug": "set_value_oe_swapped",
+      "target_sha256": "6adaefd5d5d961f4b847ee3f985d9ac5d258ef7182ced610ecd7e6d6270aaec2",
+      "total_elapsed_s": 67.9607
+    },
+    {
+      "category": "branch_wait",
+      "compile_elapsed_s": 0.1207,
+      "compile_ok": true,
+      "description": "WAIT_PIN checks timeout expiry before pin match on the final wait cycle.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.5223,
+      "layer1_first_failure": {
+        "case_id": 7,
+        "case_name": "wait_pin_final_edge_skip_jump_abort",
+        "case_vec_offset": 158,
+        "exp_uo_uio_oe": "25,01,05",
+        "global_vec": 25911,
+        "got_uo_uio_oe": "2f,01,05",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.2105,
+      "layer2_first_failure": {
+        "case_id": 31,
+        "case_name": "fuzz_seed_31",
+        "case_vec_offset": 187,
+        "exp_uo_uio_oe": "29,02,02",
+        "global_vec": 7348,
+        "got_uo_uio_oe": "2a,02,02",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 5.1475,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 3.977,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.5316,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M05",
+      "mutated_file_sha256": "f2f9f6c475afbed781c62a7ad9189ca41c65676703c4d402aa622e631f062029",
+      "replacement_sha256": "abe0154ca79b60705e1096735fa81f241677cf51eb249e6b50f66973b2dae5d2",
+      "slug": "wait_pin_final_edge_priority",
+      "target_sha256": "f2c816aaeb69209c618d1139a53f0d3d8d160221c1d60e6a194cd6a3fc6b342e",
+      "total_elapsed_s": 12.8852
+    },
+    {
+      "category": "branch_wait",
+      "compile_elapsed_s": 0.1225,
+      "compile_ok": true,
+      "description": "Immediate WAIT_PIN(on_timeout=skip) erroneously clears shift_active.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.5395,
+      "layer1_first_failure": {
+        "case_id": 6,
+        "case_name": "manchester_tx_self_sense",
+        "case_vec_offset": 909,
+        "exp_uo_uio_oe": "71,00,01",
+        "global_vec": 25340,
+        "got_uo_uio_oe": "f1,00,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.2388,
+      "layer2_first_failure": {
+        "case_id": 31,
+        "case_name": "fuzz_seed_31",
+        "case_vec_offset": 173,
+        "exp_uo_uio_oe": "26,02,02",
+        "global_vec": 7334,
+        "got_uo_uio_oe": "e5,02,02",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "formal_isa_theorems"
+      ],
+      "layer3_first_failing_task": "formal_isa_theorems",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.67,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 66.6594,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 3.0528,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M06",
+      "mutated_file_sha256": "1cb2b763d4410afb02ebe51ad1877572fc667bbf6d501a55eb26fb7810b996c4",
+      "replacement_sha256": "41c512b87f676850ce08295419e227123cca5d2df756eb5b4c63ab4520df5a58",
+      "slug": "wait_pin_skip_clears_shift",
+      "target_sha256": "f68bb6d9cb720ed3a533f21df8feb01beb35a5f6a6aa067d5fa444a8f3cc4c6d",
+      "total_elapsed_s": 75.6067
+    },
+    {
+      "category": "branch_wait",
+      "compile_elapsed_s": 0.0938,
+      "compile_ok": true,
+      "description": "WAIT_PIN timeout jump (abort_to) fails to clear active loop and shift state.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.5226,
+      "layer1_first_failure": {
+        "case_id": 7,
+        "case_name": "wait_pin_final_edge_skip_jump_abort",
+        "case_vec_offset": 173,
+        "exp_uo_uio_oe": "b0,0c,1d",
+        "global_vec": 25926,
+        "got_uo_uio_oe": "f0,0c,1d",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.2418,
+      "layer2_first_failure": {
+        "case_id": 34,
+        "case_name": "fuzz_seed_34",
+        "case_vec_offset": 132,
+        "exp_uo_uio_oe": "aa,01,01",
+        "global_vec": 7890,
+        "got_uo_uio_oe": "ea,01,01",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "formal_isa_theorems",
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "formal_isa_theorems",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.2115,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 3.3394,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 3.083,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M07",
+      "mutated_file_sha256": "294c4b020ca9d70ba4d00cc22caa688f4c8a0c26309748ca90ff23c2d505c09f",
+      "replacement_sha256": "bf151de3585f69017e022172e167f24288bb6ae14c4fa696eaad74aa182b4a94",
+      "slug": "wait_pin_jump_keeps_loop_shift",
+      "target_sha256": "3850ce3b2944337019fb74819ef955ed088c84e886fe91807fc83dc06bdbf980",
+      "total_elapsed_s": 11.6914
+    },
+    {
+      "category": "control_flow",
+      "compile_elapsed_s": 0.0641,
+      "compile_ok": true,
+      "description": "LOOP(count=0) falls through to pc+1 instead of jumping over loop body.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.5055,
+      "layer1_first_failure": {
+        "case_id": 6,
+        "case_name": "manchester_tx_self_sense",
+        "case_vec_offset": 908,
+        "exp_uo_uio_oe": "31,00,01",
+        "global_vec": 25339,
+        "got_uo_uio_oe": "2f,00,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.085,
+      "layer2_first_failure": {
+        "case_id": 9,
+        "case_name": "fuzz_seed_09",
+        "case_vec_offset": 99,
+        "exp_uo_uio_oe": "27,18,19",
+        "global_vec": 2044,
+        "got_uo_uio_oe": "22,18,19",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "formal_isa_theorems"
+      ],
+      "layer3_first_failing_task": "formal_isa_theorems",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 3.0951,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 64.1215,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.5649,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M08",
+      "mutated_file_sha256": "a57fd39e55a1d558e5861fbe1b6c68e2db36fdd8a6dafa3c382919c1d2c5d8bf",
+      "replacement_sha256": "8e1c8c83bcfebfd82c41fcab9b7b9a74a326c8826d6204ae9e89b7e49b060764",
+      "slug": "loop_zero_count_no_jump",
+      "target_sha256": "24c581f2b80f8bc99a83009badebdc499099959d1b19beb43821c95d533e0c0f",
+      "total_elapsed_s": 70.6437
+    },
+    {
+      "category": "control_flow",
+      "compile_elapsed_s": 0.0695,
+      "compile_ok": true,
+      "description": "LOOP end condition checks loop_remaining > 0 instead of > 1 (extra iteration).",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2952,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 8762,
+        "exp_uo_uio_oe": "27,01,01",
+        "global_vec": 8837,
+        "got_uo_uio_oe": "22,01,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.1062,
+      "layer2_first_failure": {
+        "case_id": 12,
+        "case_name": "fuzz_seed_12",
+        "case_vec_offset": 83,
+        "exp_uo_uio_oe": "25,00,20",
+        "global_vec": 2837,
+        "got_uo_uio_oe": "24,00,20",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.3016,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 6.189,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.5794,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M09",
+      "mutated_file_sha256": "aec57bf51dbca8c79f2029ed096adbdfec758bbb4805adbcf6cb683081f9cda4",
+      "replacement_sha256": "97f0e53dbeaa717b1573c9b6603d46a454e11353f98bc30f9a33f1c870584984",
+      "slug": "loop_off_by_one_iterations",
+      "target_sha256": "349bf79602ca1d74bb219147b0020d15f954017c243c666fc4ba833e69b644a3",
+      "total_elapsed_s": 13.7122
+    },
+    {
+      "category": "serial_shift",
+      "compile_elapsed_s": 0.0913,
+      "compile_ok": true,
+      "description": "Serial TX bit extraction inverts MSB-first vs LSB-first order.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.111,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 517,
+        "exp_uo_uio_oe": "64,01,01",
+        "global_vec": 592,
+        "got_uo_uio_oe": "64,00,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0643,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 106,
+        "exp_uo_uio_oe": "60,40,40",
+        "global_vec": 710,
+        "got_uo_uio_oe": "60,00,40",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.0477,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 3.2192,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.7595,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M10",
+      "mutated_file_sha256": "6ef8b3f8479f13cac3d65d6562b1bc4c6fa244bdd6e355ee29de4867508b503c",
+      "replacement_sha256": "1b325a8040f14aa658e86d133dac251c6968a471397698ac3c494464223d9b5a",
+      "slug": "shift_msb_lsb_flipped",
+      "target_sha256": "8ef492e56cb00d1986f9f1037d424f52e703d5d2d87a26e34eac89d512369cec",
+      "total_elapsed_s": 10.4812
+    },
+    {
+      "category": "serial_shift",
+      "compile_elapsed_s": 0.0758,
+      "compile_ok": true,
+      "description": "Open-drain serial drive leaves TX output-enable asserted on logic-1 bits.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.3395,
+      "layer1_first_failure": {
+        "case_id": 4,
+        "case_name": "i2c_write_open_drain",
+        "case_vec_offset": 897,
+        "exp_uo_uio_oe": "27,00,1d",
+        "global_vec": 10795,
+        "got_uo_uio_oe": "27,00,1f",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.1489,
+      "layer2_first_failure": {
+        "case_id": 11,
+        "case_name": "fuzz_seed_11",
+        "case_vec_offset": 296,
+        "exp_uo_uio_oe": "21,00,21",
+        "global_vec": 2622,
+        "got_uo_uio_oe": "21,00,31",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.4079,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 2.6897,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.6156,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M11",
+      "mutated_file_sha256": "8040c46e42943138686ffaf04897cfe2a943c2ae2e9fd3828fabfe44d803c2c8",
+      "replacement_sha256": "0f2188d7e23faa162a3bc33ea4372efc000edffb5e99c98bb07dec0af0016767",
+      "slug": "open_drain_drives_high_oe",
+      "target_sha256": "7430539e1a31124bd92700e931ce21c1228c1878150a9a08f742ebcaeca0a774",
+      "total_elapsed_s": 10.5088
+    },
+    {
+      "category": "serial_shift",
+      "compile_elapsed_s": 0.0712,
+      "compile_ok": true,
+      "description": "SHIFT_BURST completes after 7 bits (shift_bits_done == 6) instead of 8 bits.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.1143,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 3554,
+        "exp_uo_uio_oe": "64,01,01",
+        "global_vec": 3629,
+        "got_uo_uio_oe": "25,01,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0604,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 116,
+        "exp_uo_uio_oe": "60,40,40",
+        "global_vec": 720,
+        "got_uo_uio_oe": "21,40,40",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.1708,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 73.0522,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 1.9171,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M12",
+      "mutated_file_sha256": "4bc374e969ceb0cae2f4cfcb764ea83f109c9a67fcca670124a70355e1a39690",
+      "replacement_sha256": "820c477b7a2a509b4b068b4b7046b1ef854ba90abad53384d2a41c86b99f6a27",
+      "slug": "shift_burst_seven_bits",
+      "target_sha256": "42b260f6b75f16adaf5624a7270c463ca3a201b7a1ce04668a69a0fafd69d0a4",
+      "total_elapsed_s": 79.5904
+    },
+    {
+      "category": "serial_shift",
+      "compile_elapsed_s": 0.0732,
+      "compile_ok": true,
+      "description": "DRIVE omits serial_drive_value when updating gpio_value_next.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2062,
+      "layer1_first_failure": {
+        "case_id": 2,
+        "case_name": "spi_mode0_msb_rx",
+        "case_vec_offset": 78,
+        "exp_uo_uio_oe": "23,01,0d",
+        "global_vec": 8932,
+        "got_uo_uio_oe": "23,00,0d",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0706,
+      "layer2_first_failure": {
+        "case_id": 4,
+        "case_name": "fuzz_seed_04",
+        "case_vec_offset": 20,
+        "exp_uo_uio_oe": "21,08,b8",
+        "global_vec": 827,
+        "got_uo_uio_oe": "21,00,b8",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "general_properties"
+      ],
+      "layer3_first_failing_task": "general_properties",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.3969,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 3.2686,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 2.5408,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M13",
+      "mutated_file_sha256": "1ff71b324f4099493b346df942f859a5e2300109b0e413aae2e2deb8df6e9382",
+      "replacement_sha256": "ccc160a843477808d383d27f1ddf9f5b8b55d2c8c03cffeee80780425602f6e4",
+      "slug": "drive_drops_tx_pin_value",
+      "target_sha256": "8777aa195ae2c9290198e1169c8381998d9e2dfea1f90977fe94cfea6e6e278b",
+      "total_elapsed_s": 10.748
+    },
+    {
+      "category": "serial_shift",
+      "compile_elapsed_s": 0.0733,
+      "compile_ok": true,
+      "description": "SAMPLE fails to latch shift_rx_next into shift_rx_data_next.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2114,
+      "layer1_first_failure": {
+        "case_id": 2,
+        "case_name": "spi_mode0_msb_rx",
+        "case_vec_offset": 481,
+        "exp_uo_uio_oe": "c5,08,0d",
+        "global_vec": 9335,
+        "got_uo_uio_oe": "01,08,0d",
+        "is_comb_probe": true
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.1918,
+      "layer2_first_failure": {
+        "case_id": 30,
+        "case_name": "fuzz_seed_30",
+        "case_vec_offset": 114,
+        "exp_uo_uio_oe": "b0,06,06",
+        "global_vec": 7088,
+        "got_uo_uio_oe": "80,06,06",
+        "is_comb_probe": true
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 5.5555,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 44.9232,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 3.2806,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M14",
+      "mutated_file_sha256": "e46bccc09319b4c946172f3aec2eca0e7e7a0ed264876df264ccfa44bd2953d6",
+      "replacement_sha256": "330d02b6cb345048075d9334966cb0e5b716fcb7143de30c3dde89117b9dc320",
+      "slug": "sample_drops_rx_latch",
+      "target_sha256": "3496ce5882dc332a7265ab721124096f0a1f0de91e1cf4050f47eab073c9e42d",
+      "total_elapsed_s": 54.4414
+    },
+    {
+      "category": "fault_safety",
+      "compile_elapsed_s": 0.0714,
+      "compile_ok": true,
+      "description": "SET silently executes words with nonzero reserved bits [29:24] instead of faulting.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.4522,
+      "layer1_first_failure": {
+        "case_id": 8,
+        "case_name": "ena_freeze_rst_gpio_illegal_fault",
+        "case_vec_offset": 93,
+        "exp_uo_uio_oe": "e0,00,00",
+        "global_vec": 26033,
+        "got_uo_uio_oe": "21,55,ff",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0515,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 124,
+        "exp_uo_uio_oe": "e2,04,65",
+        "global_vec": 728,
+        "got_uo_uio_oe": "23,24,27",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.2617,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 48.9118,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 1.4252,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M15",
+      "mutated_file_sha256": "d9fd977bd48c450d28626c0088417213a263b2a1c2f4b6966f05eac498fb1bac",
+      "replacement_sha256": "2a6fb23461ef3be16452e99936889ab42198a18a12601e072a7c85a237b6d3e8",
+      "slug": "reserved_set_bits_no_fault",
+      "target_sha256": "295327e5aef9dd7daaf91483dd00feaf9c6f1e3d7c57c059c3dc220dc785a16c",
+      "total_elapsed_s": 55.4102
+    },
+    {
+      "category": "fault_safety",
+      "compile_elapsed_s": 0.0856,
+      "compile_ok": true,
+      "description": "HALT fails to remain sticky and transitions back to Run on the next cycle.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2538,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 8764,
+        "exp_uo_uio_oe": "a7,01,01",
+        "global_vec": 8839,
+        "got_uo_uio_oe": "27,01,01",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0396,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 56,
+        "exp_uo_uio_oe": "a0,00,00",
+        "global_vec": 56,
+        "got_uo_uio_oe": "20,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [],
+      "layer3_first_failing_task": null,
+      "layer3_formal_killed": false,
+      "layer3_tasks": {
+        "formal_isa_theorems": {
+          "elapsed_s": 4.2588,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "formal_isa_theorems"
+        },
+        "general_properties": {
+          "elapsed_s": 39.0342,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "general_properties"
+        },
+        "prefetch_invariant": {
+          "elapsed_s": 1.4598,
+          "induction": true,
+          "killed": false,
+          "returncode": 0,
+          "status": "PASS",
+          "task": "prefetch_invariant"
+        }
+      },
+      "module": "src/m1_engine.v",
+      "mutant_id": "M16",
+      "mutated_file_sha256": "5d4e96731b7c1d577a43e0d46c3cc229429112a6865e7f086f5e42675f038edf",
+      "replacement_sha256": "47d99a550a03f738b18d3c5f57415835436252b34fb93c16de0bed4bf972a266",
+      "slug": "halt_not_sticky",
+      "target_sha256": "36b8ddebc9fa2e84a129bb8cc1f366f48b1292aa7972d891a4856a0059fdcfd0",
+      "total_elapsed_s": 45.3208
+    },
+    {
+      "category": "memory_fetch",
+      "compile_elapsed_s": 0.067,
+      "compile_ok": true,
+      "description": "Bypasses word_zero shadow register so pc==0 relies on stale SRAM read_address.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0646,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 60,
+        "exp_uo_uio_oe": "21,a5,ff",
+        "global_vec": 60,
+        "got_uo_uio_oe": "21,00,00",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.3142,
+      "layer2_first_failure": null,
+      "layer2_killed": false,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 1.5778,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M17",
+      "mutated_file_sha256": "767d74785ca547f4b3f5838ae1b682ea9184dd4670dd5c4275b61a4b51c2a277",
+      "replacement_sha256": "5d78288206fb99bac9302a57e3bfbdfc4badc928026034ccf0dbafffffda8418",
+      "slug": "word_zero_shadow_bypassed",
+      "target_sha256": "14b608540042cd264145875fe9de007e6f14151c4fc2d203e2f551fc07573d0d",
+      "total_elapsed_s": 2.1895
+    },
+    {
+      "category": "memory_addressing",
+      "compile_elapsed_s": 0.0866,
+      "compile_ok": true,
+      "description": "Drops program_bank[0] in SRAM address formation, aliasing odd and even banks.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0677,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 30,
+        "exp_uo_uio_oe": "00,a5,ff",
+        "global_vec": 30,
+        "got_uo_uio_oe": "00,44,ff",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0746,
+      "layer2_first_failure": {
+        "case_id": 2,
+        "case_name": "fuzz_seed_02",
+        "case_vec_offset": 68,
+        "exp_uo_uio_oe": "00,57,ff",
+        "global_vec": 442,
+        "got_uo_uio_oe": "00,00,ff",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 2.0443,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M18",
+      "mutated_file_sha256": "3da4416b20e7305e4895f253dd3719f7e85499d219255074bdbb54066dcf7dcb",
+      "replacement_sha256": "3e25a4cb6ac5cfbc0b193eda6a21c27cad7ac5abba43ad8819962de2285f5fa8",
+      "slug": "wrong_bank_address_bit",
+      "target_sha256": "4b9bf0e2bba8e4be8819e42768f9cebb110671b8f26e713c425507488aab85a6",
+      "total_elapsed_s": 2.471
+    },
+    {
+      "category": "memory_reset",
+      "compile_elapsed_s": 0.1584,
+      "compile_ok": true,
+      "description": "Synchronous reset fails to clear word_valid bitmap, exposing stale SRAM contents.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0978,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 58,
+        "exp_uo_uio_oe": "20,00,ff",
+        "global_vec": 58,
+        "got_uo_uio_oe": "20,xx,ff",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0721,
+      "layer2_first_failure": {
+        "case_id": 4,
+        "case_name": "fuzz_seed_04",
+        "case_vec_offset": 1,
+        "exp_uo_uio_oe": "00,00,ff",
+        "global_vec": 808,
+        "got_uo_uio_oe": "00,69,ff",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 1.651,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M19",
+      "mutated_file_sha256": "8d5d915e1d5886d8414bb1e29f888b6596e13ff8a7da6e67e6c76c74769e4928",
+      "replacement_sha256": "d3024c62e46715aab2b8eaf957a9b16eebd3facbf84efe36cf17970b8611dd07",
+      "slug": "stale_word_valid_across_reset",
+      "target_sha256": "c8669d2d1e9d6ca2870946a39c2b142967003f872faec7106a36d8c14dc00f20",
+      "total_elapsed_s": 2.2104
+    },
+    {
+      "category": "loader_control",
+      "compile_elapsed_s": 0.1008,
+      "compile_ok": true,
+      "description": "Drops lower-bound check (data_in >= 1), wrongly marking 0-length commit ready.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0664,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 49,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 49,
+        "got_uo_uio_oe": "20,00,00",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0988,
+      "layer2_first_failure": {
+        "case_id": 7,
+        "case_name": "fuzz_seed_07",
+        "case_vec_offset": 14,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 1379,
+        "got_uo_uio_oe": "20,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 2.122,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M20",
+      "mutated_file_sha256": "fb680f47cc12c3c1f6237444f947bb77260a3ccb2b0335c7e1b97ceb292740ed",
+      "replacement_sha256": "9b6c4c3daa888d61320b39fc2551dcd0930a08ed6c1f6d43380484fd8c2e5dcc",
+      "slug": "program_ready_accepts_zero_length",
+      "target_sha256": "c5a4adb8de2a6fabe3119fcd8b810a3be15853aae980259665cf21af87025a86",
+      "total_elapsed_s": 2.5746
+    },
+    {
+      "category": "loader_readback",
+      "compile_elapsed_s": 0.0629,
+      "compile_ok": true,
+      "description": "Swaps byte lanes 1 and 2 in clocked program-byte readback mux.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0536,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 6,
+        "exp_uo_uio_oe": "00,ff,00",
+        "global_vec": 6,
+        "got_uo_uio_oe": "00,00,00",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0451,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 11,
+        "exp_uo_uio_oe": "00,77,00",
+        "global_vec": 11,
+        "got_uo_uio_oe": "00,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 1.5529,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M21",
+      "mutated_file_sha256": "177bddc92a4e52a3dd99b25e211c741683b92f521ad6cb0d4f8a83229d1b1ee1",
+      "replacement_sha256": "bfcd72b13284acdbaf5c2d50a25cfc899384de532f5463a445787cab5a289ccb",
+      "slug": "readback_byte_lanes_swapped",
+      "target_sha256": "8d02b30244dc1e45fd0f11c6ddcaab8908318c52cfbe959274579a3c1ea9c63e",
+      "total_elapsed_s": 1.9334
+    },
+    {
+      "category": "memory_fetch",
+      "compile_elapsed_s": 0.1242,
+      "compile_ok": true,
+      "description": "Drives SRAM address from current pc instead of lookahead prefetch_pc.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0696,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 61,
+        "exp_uo_uio_oe": "a1,a5,ff",
+        "global_vec": 61,
+        "got_uo_uio_oe": "e1,a5,ff",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0498,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 122,
+        "exp_uo_uio_oe": "22,04,65",
+        "global_vec": 726,
+        "got_uo_uio_oe": "e1,00,40",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "sram_store_formal"
+      ],
+      "layer3_first_failing_task": "sram_store_formal",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "sram_store_formal": {
+          "elapsed_s": 1.5785,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "sram_store_formal"
+        }
+      },
+      "module": "src/m1_program_store.v",
+      "mutant_id": "M22",
+      "mutated_file_sha256": "f4962308a1d55f1aba5c0c3992050b6cbed69dd031f624d2ed72c836089b0863",
+      "replacement_sha256": "6be05c6f1e09821cc96701e21730a53bdb17a0ba3e72547c0097136a11e32762",
+      "slug": "current_pc_instead_of_prefetch",
+      "target_sha256": "4b9bf0e2bba8e4be8819e42768f9cebb110671b8f26e713c425507488aab85a6",
+      "total_elapsed_s": 2.0078
+    },
+    {
+      "category": "data_registers",
+      "compile_elapsed_s": 0.075,
+      "compile_ok": true,
+      "description": "Writing TX1 (register 4) overwrites tx_payload (TX0) instead of tx_payload_alt.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0586,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 53,
+        "exp_uo_uio_oe": "20,c3,00",
+        "global_vec": 53,
+        "got_uo_uio_oe": "20,00,00",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0417,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 52,
+        "exp_uo_uio_oe": "20,be,00",
+        "global_vec": 52,
+        "got_uo_uio_oe": "20,00,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_data_store"
+      ],
+      "layer3_first_failing_task": "m1_data_store",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_data_store": {
+          "elapsed_s": 1.4258,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_data_store"
+        }
+      },
+      "module": "src/m1_data_store.v",
+      "mutant_id": "M23",
+      "mutated_file_sha256": "974175c6a05f4d26ea166bb1135a1e4cb50b64185e8ae676de94e39334deba70",
+      "replacement_sha256": "3f2df420da7a33acf6c45598cf562774559f716330bcc858ed4cbe6168eb92cf",
+      "slug": "tx1_write_overwrites_tx0",
+      "target_sha256": "3cb64a9bbe8b66aff8309222ef7d0a11e14d24084805ef51c8a5d740e98a6f04",
+      "total_elapsed_s": 1.7275
+    },
+    {
+      "category": "data_registers",
+      "compile_elapsed_s": 0.0923,
+      "compile_ok": true,
+      "description": "Completing an 8-bit shift fails to assert rx_valid.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2265,
+      "layer1_first_failure": {
+        "case_id": 1,
+        "case_name": "uart_tx_dual_payload",
+        "case_vec_offset": 8773,
+        "exp_uo_uio_oe": "01,01,01",
+        "global_vec": 8848,
+        "got_uo_uio_oe": "00,01,01",
+        "is_comb_probe": true
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0505,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 131,
+        "exp_uo_uio_oe": "01,04,65",
+        "global_vec": 735,
+        "got_uo_uio_oe": "00,04,65",
+        "is_comb_probe": true
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_data_store"
+      ],
+      "layer3_first_failing_task": "m1_data_store",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_data_store": {
+          "elapsed_s": 1.5061,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_data_store"
+        }
+      },
+      "module": "src/m1_data_store.v",
+      "mutant_id": "M24",
+      "mutated_file_sha256": "47373bb4d9c375726a453d79d2a841da71d7522400791888ba37a13dca7c765b",
+      "replacement_sha256": "9c9de3b44e461114ae383481ee1b397b318f56bf910e957f0fda1638fcae86c7",
+      "slug": "rx_valid_not_set_on_shift_done",
+      "target_sha256": "73e2fd03e891766c022bb95daad8b96fe1c5c48a6e869c65124065b7d19dd3e0",
+      "total_elapsed_s": 2.0259
+    },
+    {
+      "category": "data_registers",
+      "compile_elapsed_s": 0.1293,
+      "compile_ok": true,
+      "description": "Clears rx_result to 0 on the cycle after shift_result_write instead of holding it.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2146,
+      "layer1_first_failure": {
+        "case_id": 2,
+        "case_name": "spi_mode0_msb_rx",
+        "case_vec_offset": 481,
+        "exp_uo_uio_oe": "c5,08,0d",
+        "global_vec": 9335,
+        "got_uo_uio_oe": "00,08,0d",
+        "is_comb_probe": true
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0555,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 130,
+        "exp_uo_uio_oe": "6d,04,65",
+        "global_vec": 734,
+        "got_uo_uio_oe": "00,04,65",
+        "is_comb_probe": true
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_data_store"
+      ],
+      "layer3_first_failing_task": "m1_data_store",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_data_store": {
+          "elapsed_s": 1.6591,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_data_store"
+        }
+      },
+      "module": "src/m1_data_store.v",
+      "mutant_id": "M25",
+      "mutated_file_sha256": "4406127a18154ddc93dbccc8ad40bcaa497ea194cc24852a3c04c2c10ab78b58",
+      "replacement_sha256": "5460e22f4fa4af01233a6a76c3778105d48bb55e563fcd5399cdcd047d21e96b",
+      "slug": "rx_result_not_held_after_capture",
+      "target_sha256": "73e2fd03e891766c022bb95daad8b96fe1c5c48a6e869c65124065b7d19dd3e0",
+      "total_elapsed_s": 2.1752
+    },
+    {
+      "category": "cdc_sync",
+      "compile_elapsed_s": 0.0723,
+      "compile_ok": true,
+      "description": "Bypasses 2nd synchronizer stage (1-cycle latency instead of 2-cycle CDC sync).",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.2396,
+      "layer1_first_failure": {
+        "case_id": 4,
+        "case_name": "i2c_write_open_drain",
+        "case_vec_offset": 1161,
+        "exp_uo_uio_oe": "69,00,1c",
+        "global_vec": 11059,
+        "got_uo_uio_oe": "2a,00,1c",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0748,
+      "layer2_first_failure": {
+        "case_id": 3,
+        "case_name": "fuzz_seed_03",
+        "case_vec_offset": 130,
+        "exp_uo_uio_oe": "6d,04,65",
+        "global_vec": 734,
+        "got_uo_uio_oe": "58,04,65",
+        "is_comb_probe": true
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_input_sync"
+      ],
+      "layer3_first_failing_task": "m1_input_sync",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_input_sync": {
+          "elapsed_s": 0.8208,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_input_sync"
+        }
+      },
+      "module": "src/m1_input_sync.v",
+      "mutant_id": "M26",
+      "mutated_file_sha256": "2ee8ba9df7a9cc70076570bd565333726b7bd5517bf016e99c0adb62a192cd24",
+      "replacement_sha256": "cf1162cd06bd55a6fc67eb65537bb7600be28f53657508161c485f57a8cf6cdb",
+      "slug": "sync_single_stage_bypass",
+      "target_sha256": "4c9e8801bc20723cd5f392f1a1a3562c42ac6292d48976db183015004434316c",
+      "total_elapsed_s": 1.3341
+    },
+    {
+      "category": "cdc_sync",
+      "compile_elapsed_s": 0.0621,
+      "compile_ok": true,
+      "description": "Omits rst_n=0 clear on both synchronizer stages (shifts async_in during reset).",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.4876,
+      "layer1_first_failure": null,
+      "layer1_killed": false,
+      "layer2_elapsed_s": 0.2643,
+      "layer2_first_failure": null,
+      "layer2_killed": false,
+      "layer3_failing_tasks": [
+        "m1_input_sync"
+      ],
+      "layer3_first_failing_task": "m1_input_sync",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_input_sync": {
+          "elapsed_s": 1.0343,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_input_sync"
+        }
+      },
+      "module": "src/m1_input_sync.v",
+      "mutant_id": "M27",
+      "mutated_file_sha256": "b7bde9d8923625727f1b77ca9cc3eca996f52a4080562902d98d4b2f247f1be8",
+      "replacement_sha256": "9aad2051069fba2bb7c8cf072bd7ec8a336dab34f1e07f2f5f7b003e6c779924",
+      "slug": "sync_rst_n_clear_omitted",
+      "target_sha256": "e9e3c086ea73c1be367ed7cb91f9fbb0cd8cc8878e3da2c75da5c530962a8dbb",
+      "total_elapsed_s": 1.9676
+    },
+    {
+      "category": "top_interface",
+      "compile_elapsed_s": 0.0896,
+      "compile_ok": true,
+      "description": "Reports stale runtime interface ID 0x21 instead of frozen 0x22 at register 7.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.059,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 1,
+        "exp_uo_uio_oe": "22,00,00",
+        "global_vec": 1,
+        "got_uo_uio_oe": "21,00,00",
+        "is_comb_probe": true
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.041,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 81,
+        "exp_uo_uio_oe": "22,00,00",
+        "global_vec": 81,
+        "got_uo_uio_oe": "21,00,00",
+        "is_comb_probe": true
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_public_readout"
+      ],
+      "layer3_first_failing_task": "m1_public_readout",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_public_readout": {
+          "elapsed_s": 3.2987,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_public_readout"
+        }
+      },
+      "module": "src/project.v",
+      "mutant_id": "M28",
+      "mutated_file_sha256": "a1871368e0f13db5fb9a19179a57ec3f866f88b403084dbd462804962abc5249",
+      "replacement_sha256": "ce7c41023078863b5305d2c4fb870523e60e8f44b0ee732b91e39339aa56d3b4",
+      "slug": "wrong_runtime_interface_id",
+      "target_sha256": "d51d6943af9d1a8fa6dba334752a612232e510cb9870c5254317c3f7582ee86b",
+      "total_elapsed_s": 3.6115
+    },
+    {
+      "category": "top_interface",
+      "compile_elapsed_s": 0.0698,
+      "compile_ok": true,
+      "description": "Drives uio_oe=0xff during load_mode writes instead of tri-stating (0x00).",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.1495,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 4,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 4,
+        "got_uo_uio_oe": "00,00,ff",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0525,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 1,
+        "exp_uo_uio_oe": "00,00,00",
+        "global_vec": 1,
+        "got_uo_uio_oe": "00,00,ff",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_public_readout"
+      ],
+      "layer3_first_failing_task": "m1_public_readout",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_public_readout": {
+          "elapsed_s": 3.1541,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_public_readout"
+        }
+      },
+      "module": "src/project.v",
+      "mutant_id": "M29",
+      "mutated_file_sha256": "d1adec789240ee5ccbd3e440387c4e9e205ac43bf7f6aea8984a475344945302",
+      "replacement_sha256": "8b89ffc2588d7c790b42886186537c7ef53e77eca05a289ee1dfb6a61b5d5ad1",
+      "slug": "load_mode_uio_oe_contention",
+      "target_sha256": "ce7707813b6046f7aa2ca2444bc6786c36958660bd65afac86e90f9e15e6d3ab",
+      "total_elapsed_s": 3.5951
+    },
+    {
+      "category": "top_interface",
+      "compile_elapsed_s": 0.0892,
+      "compile_ok": true,
+      "description": "Omits !load_mode from engine_rst_n, letting engine run during load_mode=1.",
+      "killed_by_any": true,
+      "layer1_elapsed_s": 0.0946,
+      "layer1_first_failure": {
+        "case_id": 0,
+        "case_name": "loader_bank_wordzero_id_reset",
+        "case_vec_offset": 52,
+        "exp_uo_uio_oe": "20,3c,00",
+        "global_vec": 52,
+        "got_uo_uio_oe": "21,3c,00",
+        "is_comb_probe": false
+      },
+      "layer1_killed": true,
+      "layer2_elapsed_s": 0.0534,
+      "layer2_first_failure": {
+        "case_id": 0,
+        "case_name": "fuzz_seed_00",
+        "case_vec_offset": 51,
+        "exp_uo_uio_oe": "20,5f,00",
+        "global_vec": 51,
+        "got_uo_uio_oe": "a0,5f,00",
+        "is_comb_probe": false
+      },
+      "layer2_killed": true,
+      "layer3_failing_tasks": [
+        "m1_public_readout"
+      ],
+      "layer3_first_failing_task": "m1_public_readout",
+      "layer3_formal_killed": true,
+      "layer3_tasks": {
+        "m1_public_readout": {
+          "elapsed_s": 2.5618,
+          "induction": false,
+          "killed": true,
+          "returncode": 2,
+          "status": "FAIL",
+          "task": "m1_public_readout"
+        }
+      },
+      "module": "src/project.v",
+      "mutant_id": "M30",
+      "mutated_file_sha256": "ee4ed90f72d588bab33f66a28a066000e91baf51ac670baae99c4a06f061177a",
+      "replacement_sha256": "d16583aa6c2b2491632ff884b9c3604a05ef6e687cca9c298c762d25bb0f735a",
+      "slug": "engine_rst_n_omits_load_mode",
+      "target_sha256": "b76bdb6133ff6649d31dc705e9cf049d869f81cdc254dabf019fef3f0401aa65",
+      "total_elapsed_s": 2.9524
+    }
+  ],
+  "mutants_catalog_sha256": "dd73c6308a19255a4830f1480fc04d8e028686dc438f628ed6662a96d1003043",
+  "od128_sim_sha256": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+  "production_files_sha256": {
+    "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+    "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+    "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+    "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+    "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+    "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+    "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+    "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+    "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+    "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+    "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+    "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+    "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+    "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+    "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+    "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+    "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+  },
+  "production_profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+  "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+  "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+  "schema": "protocol-emulator-rtl-mutation-kill-matrix-v1",
+  "source_sha256": {
+    "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+    "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+  },
+  "started_utc": "2026-12-07T22:07:40.642983+00:00",
+  "status": "PASS_E0089_RTL_MUTATION_KILL_MATRIX",
+  "summary": {
+    "both_sim_and_formal_kill_count": 23,
+    "both_sim_and_formal_kills": [
+      "M02",
+      "M03",
+      "M05",
+      "M06",
+      "M07",
+      "M08",
+      "M09",
+      "M10",
+      "M11",
+      "M13",
+      "M17",
+      "M18",
+      "M19",
+      "M20",
+      "M21",
+      "M22",
+      "M23",
+      "M24",
+      "M25",
+      "M26",
+      "M28",
+      "M29",
+      "M30"
+    ],
+    "formal_only_kill_count": 1,
+    "formal_only_kills": [
+      "M27"
+    ],
+    "killed_by_any": 30,
+    "layer1_kill_rate_pct": 96.67,
+    "layer1_killed": 29,
+    "layer2_kill_rate_pct": 93.33,
+    "layer2_killed": 28,
+    "layer3_formal_kill_rate_pct": 80.0,
+    "layer3_formal_killed": 24,
+    "overall_kill_rate_pct": 100.0,
+    "simulation_only_kill_count": 6,
+    "simulation_only_kills": [
+      "M01",
+      "M04",
+      "M12",
+      "M14",
+      "M15",
+      "M16"
+    ],
+    "survivor_count": 0,
+    "survivors": [],
+    "total_mutants": 30
+  },
+  "tb_vector_replay_sha256": "7a7a90530757b80afb7a69cc26e6e3041ef0c6b84ea2acaa052ed0777ad56585",
+  "tools": {
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.16",
+    "sby": "SBY v0.67-4-gfea6e46",
+    "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "total_elapsed_s": 156.4671,
+  "workers": 6,
+  "workloads": {
+    "layer1": {
+      "case_count": 9,
+      "cases": [
+        "loader_bank_wordzero_id_reset",
+        "uart_tx_dual_payload",
+        "spi_mode0_msb_rx",
+        "spi_mode3_lsb_rx",
+        "i2c_write_open_drain",
+        "ws2812b_tx_nzr",
+        "manchester_tx_self_sense",
+        "wait_pin_final_edge_skip_jump_abort",
+        "ena_freeze_rst_gpio_illegal_fault"
+      ],
+      "clock_edges": 25955,
+      "comb_probes": 91,
+      "kind": "directed_protocol_and_loader",
+      "sha256": "e173df16eb7c2ab5a7f5118143b9a793b9e4d806d9a9ee49daddf1c94b440cd4",
+      "vector_count": 26046
+    },
+    "layer2": {
+      "clock_edges": 7671,
+      "comb_probes": 1280,
+      "kind": "constrained_random_full_isa_fuzzer",
+      "num_programs": 40,
+      "seed": "0x20261207",
+      "sha256": "f2c282b67b64255b7dbeaf5a1b826cdc274be59eda6740ed9a167961062145d4",
+      "vector_count": 8951
+    }
+  }
+}
