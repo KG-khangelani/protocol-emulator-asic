@@ -1,0 +1,1143 @@
+{
+  "claim_boundary": "RTL simulation line/branch/toggle/expr coverage and cycle-exact Od128Chip-vs-Verilator differential equivalence on unchanged frozen v1.0.0 (od128-sram-v1, interface 0x22) RTL with hash-verified IHP behavioral SRAM models; zero RTL edits; no fabricated-silicon claim.",
+  "finished_utc": "2026-12-07T22:10:59.699721+00:00",
+  "functional_coverage": {
+    "all_mandatory_hit": true,
+    "covergroups": {
+      "CG_ADVERSARIAL_BUS": {
+        "bins": {
+          "i2c_stretch_pass": {
+            "description": "I2C controller completes cleanly across randomized target SCL clock stretching",
+            "hits": 2
+          },
+          "i2c_stretch_timeout": {
+            "description": "I2C controller hits CLOCK_TIMEOUT and halts with timeout status 0x0c",
+            "hits": 1
+          },
+          "manchester_fast_drift": {
+            "description": "Manchester CDR RX decodes randomized payload at fast drift (H=21..24)",
+            "hits": 2
+          },
+          "manchester_slow_drift": {
+            "description": "Manchester CDR RX decodes randomized payload at slow drift (H=26..29)",
+            "hits": 2
+          },
+          "manchester_violation": {
+            "description": "Manchester CDR RX detects missing mid-bit transition coding violation",
+            "hits": 1
+          },
+          "ps2_clk_stall": {
+            "description": "PS/2 RX detects external clock stall timeout and flags FRAME_ERR",
+            "hits": 1
+          },
+          "spi_mid_bit_abort": {
+            "description": "SPI target watchdog rearms cleanly after mid-transaction CS abort",
+            "hits": 3
+          },
+          "uart_bad_stop": {
+            "description": "UART RX detects injected bad stop bit (0) and faults",
+            "hits": 1
+          },
+          "uart_phase_jitter": {
+            "description": "UART RX decodes randomized byte under start-edge phase jitter",
+            "hits": 2
+          }
+        },
+        "bins_hit": 9,
+        "bins_total": 9,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_ENGINE_STATE_X_ENA": {
+        "bins": {
+          "FAULT_ena0": {
+            "description": "Active engine cycle in FAULTED stalled with ena=0",
+            "hits": 2409
+          },
+          "FAULT_ena1": {
+            "description": "Active engine cycle in FAULTED with ena=1",
+            "hits": 14273
+          },
+          "HALT_ena0": {
+            "description": "Active engine cycle in HALTED stalled with ena=0",
+            "hits": 435
+          },
+          "HALT_ena1": {
+            "description": "Active engine cycle in HALTED with ena=1",
+            "hits": 1622
+          },
+          "RUN_ena0": {
+            "description": "Active engine cycle in RUN stalled with ena=0",
+            "hits": 761
+          },
+          "RUN_ena1": {
+            "description": "Active engine cycle in RUN with ena=1",
+            "hits": 4665
+          },
+          "WAIT_ena0": {
+            "description": "Active engine cycle in WAITING stalled with ena=0",
+            "hits": 185
+          },
+          "WAIT_ena1": {
+            "description": "Active engine cycle in WAITING with ena=1",
+            "hits": 206467
+          }
+        },
+        "bins_hit": 8,
+        "bins_total": 8,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_LOADER_AND_SRAM": {
+        "bins": {
+          "bank_0": {
+            "description": "Loader writes SRAM bank 0 (words 0..7)",
+            "hits": 8969
+          },
+          "bank_15": {
+            "description": "Loader writes SRAM top bank 15 (words 120..127)",
+            "hits": 328
+          },
+          "bank_mid": {
+            "description": "Loader writes SRAM middle banks 1..14 (words 8..119)",
+            "hits": 25216
+          },
+          "clocked_readback": {
+            "description": "Clocked SRAM program-byte readback (load_mode=1, write=0, reg=0)",
+            "hits": 10434
+          },
+          "invalid_length_zero": {
+            "description": "Committing length=0 clears program_ready=0",
+            "hits": 4
+          },
+          "tx0_tx1_write": {
+            "description": "Both TX0 (addr 1) and TX1 (addr 4) written via loader registers",
+            "hits": 4917
+          },
+          "warm_rearm_load_mode": {
+            "description": "Asserting load_mode=1 while program_ready=1 resets engine without SRAM reload",
+            "hits": 49
+          },
+          "word_zero_shadow": {
+            "description": "Write to word 0 updates word_zero shadow and pc=0 executes from it",
+            "hits": 383
+          }
+        },
+        "bins_hit": 8,
+        "bins_total": 8,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_LOOP_BOUNDARIES": {
+        "bins": {
+          "count=0_jump": {
+            "description": "LOOP with count=0 jumps directly to loop end",
+            "hits": 90
+          },
+          "count=1": {
+            "description": "LOOP with count=1 executes body once and exits cleanly",
+            "hits": 12
+          },
+          "count>=2": {
+            "description": "LOOP with count>=2 branches back from loop_end to loop_start",
+            "hits": 963
+          },
+          "loop_aborted_by_wait_pin": {
+            "description": "WAIT_PIN timeout jump aborts an active LOOP cleanly",
+            "hits": 112
+          },
+          "nested_loop_fault": {
+            "description": "Nested LOOP while loop_active=1 triggers FAULTED",
+            "hits": 4
+          }
+        },
+        "bins_hit": 5,
+        "bins_total": 5,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_OPCODE_EXECUTION": {
+        "bins": {
+          "DRIVE": {
+            "description": "Valid compact phase DRIVE instruction executed",
+            "hits": 280
+          },
+          "HALT": {
+            "description": "Valid HALT instruction enters HALTED cleanly",
+            "hits": 77
+          },
+          "ILLEGAL_FAULT": {
+            "description": "Illegal/reserved encoding or disallowed active-context instruction triggers FAULTED",
+            "hits": 283
+          },
+          "LOOP": {
+            "description": "Valid LOOP instruction (count=0 jump or count>=1 loop entry)",
+            "hits": 279
+          },
+          "SAMPLE": {
+            "description": "Valid compact phase SAMPLE instruction executed",
+            "hits": 205
+          },
+          "SET": {
+            "description": "Valid SET instruction updates gpio_value/gpio_oe",
+            "hits": 927
+          },
+          "SHIFT_BURST": {
+            "description": "Valid autonomous SHIFT_BURST instruction started",
+            "hits": 48
+          },
+          "SHIFT_STEP": {
+            "description": "Valid manual SHIFT_STEP instruction executed",
+            "hits": 183
+          },
+          "WAIT": {
+            "description": "Valid WAIT instruction (cycles=0 or cycles>0)",
+            "hits": 463
+          },
+          "WAIT_PIN": {
+            "description": "Valid WAIT_PIN instruction decoded in RUN",
+            "hits": 1920
+          }
+        },
+        "bins_hit": 10,
+        "bins_total": 10,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_SHIFT_MODES": {
+        "bins": {
+          "drive_sample_pair": {
+            "description": "Matched DRIVE -> SAMPLE pair captures serial RX bit",
+            "hits": 204
+          },
+          "rx_valid_latched": {
+            "description": "8th shifted bit asserts shift_result_write and latches rx_valid=1",
+            "hits": 80
+          },
+          "shift_burst_open_drain_rejected": {
+            "description": "Frozen 0x22 ISA rejects SHIFT_BURST with bit[0]=1 as FAULTED",
+            "hits": 4
+          },
+          "shift_burst_push_pull": {
+            "description": "SHIFT_BURST completes 8-bit push-pull burst and trailing period",
+            "hits": 43
+          },
+          "shift_open_drain": {
+            "description": "Open-drain serial drive (SHIFT_STEP or DRIVE with drive=open_drain)",
+            "hits": 226
+          },
+          "shift_step_lsb": {
+            "description": "SHIFT_STEP executed in LSB-first order",
+            "hits": 81
+          },
+          "shift_step_msb": {
+            "description": "SHIFT_STEP executed in MSB-first order",
+            "hits": 102
+          }
+        },
+        "bins_hit": 7,
+        "bins_total": 7,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_V1_PROTOCOL_BREADTH": {
+        "bins": {
+          "dmx512_tx": {
+            "description": "ANSI E1.11 DMX512-A lighting frame emits BREAK/MAB + randomized slots",
+            "hits": 1
+          },
+          "i2s_stereo_tx": {
+            "description": "Philips I2S stereo audio master shifts randomized TX0/TX1 channels",
+            "hits": 1
+          },
+          "jtag_tap_scan": {
+            "description": "IEEE 1149.1 JTAG TAP IR/DR scan verified against 16-state target",
+            "hits": 1
+          },
+          "manchester_tx": {
+            "description": "Manchester TX emits verified G.E. Thomas frame for randomized TX0",
+            "hits": 2
+          },
+          "optical_witness_trigger": {
+            "description": "G8 optical witness trigger verified across pass + PPS/shutter timeouts",
+            "hits": 1
+          },
+          "spi_host_modes_0_3": {
+            "description": "All 4 SPI host modes (0..3) exercised in both MSB and LSB order",
+            "hits": 1
+          },
+          "spi_target_watchdog_pass": {
+            "description": "SPI target watchdog completes valid command/reply transaction",
+            "hits": 2
+          },
+          "uart_tx_8n1": {
+            "description": "UART 8N1 TX emits randomized TX0/TX1 payload bytes",
+            "hits": 1
+          },
+          "ws2812b_tx": {
+            "description": "WS2812B NZR TX verified by independent pulse-width decoder",
+            "hits": 1
+          }
+        },
+        "bins_hit": 9,
+        "bins_total": 9,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      },
+      "CG_WAIT_PIN_OUTCOMES": {
+        "bins": {
+          "exact_final_edge_match": {
+            "description": "WAIT_PIN matches sampled input on exact final edge wait_left == 1",
+            "hits": 6
+          },
+          "immediate_match": {
+            "description": "WAIT_PIN matches sampled input on decode cycle in RUN",
+            "hits": 1367
+          },
+          "timeout_fault": {
+            "description": "WAIT_PIN timeout transitions to FAULTED",
+            "hits": 5
+          },
+          "timeout_jump_abort": {
+            "description": "WAIT_PIN timeout executes abort_to(failure_pc)",
+            "hits": 140
+          },
+          "timeout_skip": {
+            "description": "WAIT_PIN timeout executes legacy skip (pc + 2)",
+            "hits": 35
+          },
+          "timeout_zero": {
+            "description": "WAIT_PIN decoded with timeout == 0 on mismatching input",
+            "hits": 161
+          },
+          "wait_match": {
+            "description": "WAIT_PIN matches sampled input while WAITING with wait_left > 1",
+            "hits": 365
+          }
+        },
+        "bins_hit": 7,
+        "bins_total": 7,
+        "coverage_pct": 100.0,
+        "unhit_bins": []
+      }
+    },
+    "overall_coverage_pct": 100.0,
+    "total_bins": 63,
+    "total_bins_hit": 63
+  },
+  "fuzzer": {
+    "elapsed_seconds": 4.4369,
+    "master_seed": 539365895,
+    "master_seed_hex": "0x20261207",
+    "num_random_programs": 240,
+    "random_isa": {
+      "edges": 52876,
+      "first_10_seeds": [
+        3047171691,
+        3468157906,
+        1926381783,
+        3091444190,
+        2831921035,
+        1898963905,
+        1973220654,
+        3604452799,
+        4239498401,
+        4044521524
+      ],
+      "name": "constrained_random_isa_240_programs",
+      "num_programs": 240,
+      "section": "random_full_isa",
+      "seed_sha256": "b07310f479fe254dc255f197ced9c5a1a74938e0728392d6a7c3b4111fce93c8",
+      "steps_per_program": 90
+    },
+    "scenario_count": 42,
+    "scenarios": [
+      {
+        "edges": 21086,
+        "name": "i2c_wr_short_stretch_pass",
+        "rx_byte": 45,
+        "section": "adversarial_bus",
+        "status": 4,
+        "tx0": 164,
+        "tx1": 58
+      },
+      {
+        "edges": 11905,
+        "name": "i2c_wr_medium_stretch_nack_data",
+        "rx_byte": 0,
+        "section": "adversarial_bus",
+        "status": 8,
+        "tx0": 164,
+        "tx1": 78
+      },
+      {
+        "edges": 60738,
+        "name": "i2c_rd_near_timeout_stretch_pass",
+        "rx_byte": 95,
+        "section": "adversarial_bus",
+        "status": 4,
+        "tx0": 165,
+        "tx1": 0
+      },
+      {
+        "edges": 51669,
+        "name": "i2c_rd_timeout_expiry",
+        "rx_byte": 90,
+        "section": "adversarial_bus",
+        "status": 12,
+        "tx0": 165,
+        "tx1": 0
+      },
+      {
+        "edges": 487,
+        "miso_byte": 199,
+        "name": "spi_mode0_msb",
+        "section": "v1_protocols",
+        "tx0": 3
+      },
+      {
+        "edges": 487,
+        "miso_byte": 80,
+        "name": "spi_mode0_lsb",
+        "section": "v1_protocols",
+        "tx0": 119
+      },
+      {
+        "edges": 529,
+        "miso_byte": 31,
+        "name": "spi_mode1_msb",
+        "section": "v1_protocols",
+        "tx0": 58
+      },
+      {
+        "edges": 529,
+        "miso_byte": 206,
+        "name": "spi_mode1_lsb",
+        "section": "v1_protocols",
+        "tx0": 188
+      },
+      {
+        "edges": 487,
+        "miso_byte": 27,
+        "name": "spi_mode2_msb",
+        "section": "v1_protocols",
+        "tx0": 130
+      },
+      {
+        "edges": 487,
+        "miso_byte": 186,
+        "name": "spi_mode2_lsb",
+        "section": "v1_protocols",
+        "tx0": 195
+      },
+      {
+        "edges": 529,
+        "miso_byte": 4,
+        "name": "spi_mode3_msb",
+        "section": "v1_protocols",
+        "tx0": 0
+      },
+      {
+        "edges": 529,
+        "miso_byte": 215,
+        "name": "spi_mode3_lsb",
+        "section": "v1_protocols",
+        "tx0": 202
+      },
+      {
+        "captured": 60,
+        "edges": 1459,
+        "name": "spi_target_pass_a4",
+        "section": "v1_protocols"
+      },
+      {
+        "captured": 167,
+        "edges": 1459,
+        "name": "spi_target_pass_a5",
+        "section": "v1_protocols"
+      },
+      {
+        "abort_bit": 0,
+        "edges": 1683,
+        "name": "spi_target_cs_abort_bit0",
+        "recovery_captured": 167,
+        "section": "adversarial_bus"
+      },
+      {
+        "abort_bit": 4,
+        "edges": 1779,
+        "name": "spi_target_cs_abort_bit4",
+        "recovery_captured": 167,
+        "section": "adversarial_bus"
+      },
+      {
+        "abort_bit": 7,
+        "edges": 1851,
+        "name": "spi_target_cs_abort_bit7",
+        "recovery_captured": 167,
+        "section": "adversarial_bus"
+      },
+      {
+        "edges": 1372,
+        "marker": 48,
+        "name": "spi_target_sck_stall_watchdog",
+        "section": "adversarial_bus"
+      },
+      {
+        "edges": 8759,
+        "name": "uart_tx_random_pair",
+        "section": "v1_protocols",
+        "tx0": 196,
+        "tx1": 176
+      },
+      {
+        "bytes": [
+          33,
+          92
+        ],
+        "edges": 8650,
+        "jitter": -14,
+        "name": "uart_rx_jitter_0",
+        "section": "adversarial_bus"
+      },
+      {
+        "bytes": [
+          235,
+          125
+        ],
+        "edges": 8680,
+        "jitter": 15,
+        "name": "uart_rx_jitter_1",
+        "section": "adversarial_bus"
+      },
+      {
+        "byte": 128,
+        "edges": 4232,
+        "name": "uart_rx_bad_stop",
+        "section": "adversarial_bus"
+      },
+      {
+        "edges": 1309,
+        "name": "manchester_tx_0",
+        "section": "v1_protocols",
+        "tx0": 9
+      },
+      {
+        "edges": 1309,
+        "name": "manchester_tx_1",
+        "section": "v1_protocols",
+        "tx0": 95
+      },
+      {
+        "edges": 990,
+        "half_clocks": 21,
+        "name": "manchester_rx_fast_21",
+        "payload": 245,
+        "section": "adversarial_bus",
+        "violate_bit": null
+      },
+      {
+        "edges": 1027,
+        "half_clocks": 23,
+        "name": "manchester_rx_fast_23",
+        "payload": 78,
+        "section": "adversarial_bus",
+        "violate_bit": null
+      },
+      {
+        "edges": 1066,
+        "half_clocks": 25,
+        "name": "manchester_rx_nom_25",
+        "payload": 53,
+        "section": "adversarial_bus",
+        "violate_bit": null
+      },
+      {
+        "edges": 1104,
+        "half_clocks": 27,
+        "name": "manchester_rx_slow_27",
+        "payload": 145,
+        "section": "adversarial_bus",
+        "violate_bit": null
+      },
+      {
+        "edges": 1141,
+        "half_clocks": 29,
+        "name": "manchester_rx_slow_29",
+        "payload": 62,
+        "section": "adversarial_bus",
+        "violate_bit": null
+      },
+      {
+        "edges": 727,
+        "half_clocks": 25,
+        "name": "manchester_rx_violation",
+        "payload": 143,
+        "section": "adversarial_bus",
+        "violate_bit": 0
+      },
+      {
+        "edges": 3757,
+        "name": "ws2812b_tx",
+        "section": "v1_protocols",
+        "tx": [
+          41,
+          192
+        ]
+      },
+      {
+        "dr_in": 237,
+        "dr_out": 104,
+        "edges": 2148,
+        "name": "jtag_tap_scan",
+        "section": "v1_protocols"
+      },
+      {
+        "edges": 1535,
+        "name": "ps2_valid_even_pop",
+        "scancode": 90,
+        "section": "v1_protocols"
+      },
+      {
+        "edges": 1535,
+        "name": "ps2_valid_odd_pop",
+        "scancode": 28,
+        "section": "v1_protocols"
+      },
+      {
+        "edges": 4696,
+        "name": "ps2_clk_stall_timeout",
+        "scancode": 115,
+        "section": "adversarial_bus"
+      },
+      {
+        "edges": 1185,
+        "name": "i2s_stereo_tx",
+        "section": "v1_protocols",
+        "tx": [
+          92,
+          140
+        ]
+      },
+      {
+        "edges": 12162,
+        "name": "dmx512_tx",
+        "section": "v1_protocols",
+        "tx": [
+          73,
+          68
+        ]
+      },
+      {
+        "edges": 367,
+        "name": "optical_witness_pass",
+        "section": "v1_protocols",
+        "tag": 178
+      },
+      {
+        "edges": 270,
+        "name": "optical_witness_pps_timeout",
+        "section": "v1_protocols",
+        "tag": 183
+      },
+      {
+        "edges": 263,
+        "name": "optical_witness_shutter_timeout",
+        "section": "v1_protocols",
+        "tag": 199
+      },
+      {
+        "edges": 3418,
+        "name": "architectural_and_toggle_closure_suite",
+        "section": "targeted_closure"
+      },
+      {
+        "edges": 52876,
+        "first_10_seeds": [
+          3047171691,
+          3468157906,
+          1926381783,
+          3091444190,
+          2831921035,
+          1898963905,
+          1973220654,
+          3604452799,
+          4239498401,
+          4044521524
+        ],
+        "name": "constrained_random_isa_240_programs",
+        "num_programs": 240,
+        "section": "random_full_isa",
+        "seed_sha256": "b07310f479fe254dc255f197ced9c5a1a74938e0728392d6a7c3b4111fce93c8",
+        "steps_per_program": 90
+      }
+    ],
+    "steps_per_program": 90,
+    "total_edges": 282271,
+    "trace_sha256": "1ec359b155ec7bbf200e236062d9fecf89a13989f1682aed96c87344fc1c6f3d"
+  },
+  "negative_control_verilator_mismatch": {
+    "detected_edge": 10,
+    "mismatches": 1,
+    "mutated_edge": 10,
+    "returncode": 1,
+    "sample_edges": 256,
+    "status": "PASS_MISMATCH_DETECTED"
+  },
+  "production": {
+    "locked_file_count": 20,
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    }
+  },
+  "runtime": {
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.16 (main, Sep 19 2026, 01:05:51) [GCC 12.2.0]"
+  },
+  "schema": "protocol-emulator-e0090-verilator-coverage-and-bus-fuzzer-v1",
+  "source_commit": "4187542f9ab7d2a1b4ed5ce4b980de2da7f90fc9",
+  "started_utc": "2026-12-07T22:10:46.287878+00:00",
+  "status": "PASS_E0090_VERILATOR_COVERAGE_AND_BUS_FUZZER",
+  "total_wall_seconds": 13.4118,
+  "verilator_compile_seconds": 8.0413,
+  "verilator_coverage": {
+    "production_rtl": {
+      "aggregate": {
+        "branch": {
+          "covered": 116,
+          "pct": 98.31,
+          "total": 118
+        },
+        "expr": {
+          "covered": 173,
+          "pct": 96.11,
+          "total": 180
+        },
+        "line": {
+          "covered": 67,
+          "pct": 95.71,
+          "total": 70
+        },
+        "toggle": {
+          "covered": 2750,
+          "pct": 99.78,
+          "total": 2756
+        }
+      },
+      "modules": {
+        "src/m1_data_store.v": {
+          "branch": {
+            "covered": 8,
+            "pct": 100.0,
+            "total": 8
+          },
+          "expr": {
+            "covered": 8,
+            "pct": 100.0,
+            "total": 8
+          },
+          "line": {
+            "covered": 7,
+            "pct": 100.0,
+            "total": 7
+          },
+          "toggle": {
+            "covered": 120,
+            "pct": 100.0,
+            "total": 120
+          }
+        },
+        "src/m1_engine.v": {
+          "branch": {
+            "covered": 68,
+            "pct": 97.14,
+            "total": 70
+          },
+          "expr": {
+            "covered": 111,
+            "pct": 94.87,
+            "total": 117
+          },
+          "line": {
+            "covered": 49,
+            "pct": 96.08,
+            "total": 51
+          },
+          "toggle": {
+            "covered": 1106,
+            "pct": 100.0,
+            "total": 1106
+          }
+        },
+        "src/m1_input_sync.v": {
+          "branch": {
+            "covered": 2,
+            "pct": 100.0,
+            "total": 2
+          },
+          "expr": {
+            "covered": 2,
+            "pct": 100.0,
+            "total": 2
+          },
+          "line": {
+            "covered": 1,
+            "pct": 100.0,
+            "total": 1
+          },
+          "toggle": {
+            "covered": 52,
+            "pct": 100.0,
+            "total": 52
+          }
+        },
+        "src/m1_program_store.v": {
+          "branch": {
+            "covered": 22,
+            "pct": 100.0,
+            "total": 22
+          },
+          "expr": {
+            "covered": 32,
+            "pct": 96.97,
+            "total": 33
+          },
+          "line": {
+            "covered": 10,
+            "pct": 90.91,
+            "total": 11
+          },
+          "toggle": {
+            "covered": 868,
+            "pct": 99.31,
+            "total": 874
+          }
+        },
+        "src/project.v": {
+          "branch": {
+            "covered": 16,
+            "pct": 100.0,
+            "total": 16
+          },
+          "expr": {
+            "covered": 20,
+            "pct": 100.0,
+            "total": 20
+          },
+          "line": {
+            "covered": 0,
+            "pct": null,
+            "total": 0
+          },
+          "toggle": {
+            "covered": 604,
+            "pct": 100.0,
+            "total": 604
+          }
+        }
+      },
+      "uncovered_count": 18,
+      "uncovered_points": [
+        {
+          "category": "COMPILE_TIME_PARAMETER",
+          "comment": "cond_else",
+          "count": 0,
+          "explanation": "Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 118,
+          "metric": "branch",
+          "page": "v_branch/m1_engine"
+        },
+        {
+          "category": "COMPILE_TIME_PARAMETER",
+          "comment": "cond_else",
+          "count": 0,
+          "explanation": "Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 119,
+          "metric": "branch",
+          "page": "v_branch/m1_engine"
+        },
+        {
+          "category": "COMPILE_TIME_PARAMETER",
+          "comment": "(COMPACT_PHASE==0) => 0",
+          "count": 0,
+          "explanation": "Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 118,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "COMPILE_TIME_PARAMETER",
+          "comment": "(COMPACT_PHASE==0) => 0",
+          "count": 0,
+          "explanation": "Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 119,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "DEFENSIVE_DEAD_GUARD",
+          "comment": "(phase_active==0) => 1",
+          "count": 0,
+          "explanation": "shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 279,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "DEFENSIVE_DEAD_GUARD",
+          "comment": "(phase_prepared==0) => 1",
+          "count": 0,
+          "explanation": "shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 279,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "DEFENSIVE_DEAD_GUARD",
+          "comment": "(shift_active==0) => 1",
+          "count": 0,
+          "explanation": "shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 279,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "CAPACITY_BOUND_INVARIANT",
+          "comment": "(loop_target_valid==0) => 1",
+          "count": 0,
+          "explanation": "instruction_valid enforces pc < 128 on od128-sram-v1 and LOOP body <= 31, so loop_target_wide = pc + 1 + body <= 159 < 256 (bit [8] is structurally 0).",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 347,
+          "metric": "expr",
+          "page": "v_expr/m1_engine"
+        },
+        {
+          "category": "DEFENSIVE_DEAD_GUARD",
+          "comment": "elsif",
+          "count": 0,
+          "explanation": "shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 279,
+          "metric": "line",
+          "page": "v_line/m1_engine"
+        },
+        {
+          "category": "EXHAUSTIVE_2STATE_DEFAULT",
+          "comment": "case",
+          "count": 0,
+          "explanation": "case (opcode) exhaustively covers all 4 encodings of 2-bit opcode (OpSet, OpWait, OpHalt, OpWaitPin); default is defensive X/synthesis arm.",
+          "file": "src/m1_engine.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.engine",
+          "line": 474,
+          "metric": "line",
+          "page": "v_line/m1_engine"
+        },
+        {
+          "category": "ARCHITECTURAL_INVARIANT",
+          "comment": "((read_address == pc)==0) => 0",
+          "count": 0,
+          "explanation": "Prefetch pipeline latches read_address <= pc_next and pc <= pc_next in lockstep when load_mode=0; when load_mode=1, engine_rst_n resets pc=0 (bypassing line 91 via line 89).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 91,
+          "metric": "expr",
+          "page": "v_expr/m1_program_store"
+        },
+        {
+          "category": "EXHAUSTIVE_2STATE_DEFAULT",
+          "comment": "case",
+          "count": 0,
+          "explanation": "case (read_lane) exhaustively covers all 4 values of 2-bit reg read_lane (2'd0..2'd3); default is synthesis/X-guard.",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 84,
+          "metric": "line",
+          "page": "v_line/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[0]:0->1",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[0]:1->0",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[1]:0->1",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[1]:1->0",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[2]:0->1",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        },
+        {
+          "category": "STRUCTURALLY_CONSTANT_TIE",
+          "comment": "byte_shift[2]:1->0",
+          "count": 0,
+          "explanation": "byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment).",
+          "file": "src/m1_program_store.v",
+          "hier": "TOP.tt_um_khangelani_protocol_emulator.store",
+          "line": 24,
+          "metric": "toggle",
+          "page": "v_toggle/m1_program_store"
+        }
+      ],
+      "unexplained_gap_count": 0
+    },
+    "total_points_parsed": 4104,
+    "vendor_sram_models": {
+      "aggregate": {
+        "branch": {
+          "covered": 10,
+          "pct": 55.56,
+          "total": 18
+        },
+        "expr": {
+          "covered": 0,
+          "pct": null,
+          "total": 0
+        },
+        "line": {
+          "covered": 2,
+          "pct": 100.0,
+          "total": 2
+        },
+        "toggle": {
+          "covered": 647,
+          "pct": 67.4,
+          "total": 960
+        }
+      },
+      "modules": {
+        "RM_IHPSG13_1P_256x32_c2_bm_bist.v": {
+          "branch": {
+            "covered": 0,
+            "pct": null,
+            "total": 0
+          },
+          "expr": {
+            "covered": 0,
+            "pct": null,
+            "total": 0
+          },
+          "line": {
+            "covered": 0,
+            "pct": null,
+            "total": 0
+          },
+          "toggle": {
+            "covered": 216,
+            "pct": 58.06,
+            "total": 372
+          }
+        },
+        "RM_IHPSG13_1P_core_behavioral_bm_bist.v": {
+          "branch": {
+            "covered": 10,
+            "pct": 55.56,
+            "total": 18
+          },
+          "expr": {
+            "covered": 0,
+            "pct": null,
+            "total": 0
+          },
+          "line": {
+            "covered": 2,
+            "pct": 100.0,
+            "total": 2
+          },
+          "toggle": {
+            "covered": 431,
+            "pct": 73.3,
+            "total": 588
+          }
+        }
+      }
+    }
+  },
+  "verilator_simulation": {
+    "annotated_rtl_files": [
+      "project.v",
+      "m1_program_store.v",
+      "m1_data_store.v",
+      "m1_input_sync.v",
+      "m1_engine.v"
+    ],
+    "coverage_dat_sha256": "b102c3c98a470d191687a2e3ed6d20244cc54f2d5537a0a727cebf51fe3d716d",
+    "coverage_info_sha256": "22bcbec8f40552c5fb56c4be459f7912c1db4f5ced1a53d1a91282bb23816c77",
+    "elapsed_seconds": 0.123,
+    "mismatches": 0,
+    "status": "PASS_VERILATOR_EDGE_EXACT",
+    "total_edges": 282271
+  },
+  "verilator_version": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)"
+}
