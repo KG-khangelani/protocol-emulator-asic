@@ -86,6 +86,11 @@ The external deadline is 2027-01-18; aim to have the submission package ready on
 | G4 | Deliver a reproducible final chip release and submission package | **COMPLETE 2026-11-14**; two fresh physical runs, final release and public package verified | Candidate freeze 2027-01-04; package 2027-01-11 | M5-T01 |
 | G5 | Demonstrate one useful capability beyond the initial protocol set | **COMPLETE 2026-11-15**; firmware-only waveform, clean reproduction and v0.1.1 publication verified | Within D50's two-working-day cap | G5-T01 |
 | G6 | Make the design and its limits explainable by the owner | Deferred by owner under D52 | Resume upon explicit request | M0-T01 and later learning gates |
+| G7 | Stage A: Versioned `v1.0.0` capability inventory & immutability audit | **READY (Wave 1A, parallel)** under [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md) | Post-`v1.0.0` Wave 1 | `G7-INV-T01` (`E0084` / `D87`) |
+| G8 | Stage B: Offline astronomy timestamp verifier, dual-reader portability & `v1.0.0` trigger boundary | **READY (Wave 1B, parallel)** under [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md) | Post-`v1.0.0` Wave 1 | `G8-ASTRO-T01` (`E0085` / `D88`) |
+| G9 | Comparative programmable-I/O study (PIO, FlexIO, Sail) & executable ISA reference spec | **READY (Wave 1C, parallel)** under [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md) | Post-`v1.0.0` Wave 1 | `G9-COMP-T01` (`E0086` / `D89`) |
+| G10 | Stage C: Multi-domain scientific/educational workloads & R5 `v2` evolution RFC | **BLOCKED on G7+G8+G9 (Wave 2, chained)** | Post-`v1.0.0` Wave 2 | `G10-WORK-T01` (`E0087` / `D90`) |
+| G11 | Stage D: Version-specific research report, programme verifier & shared-index rollup | **BLOCKED on G10 (Wave 3, chained)** | Post-`v1.0.0` Wave 3 | `G11-REP-T01` (`E0088` / `D91`) |
 
 ```mermaid
 flowchart LR
@@ -96,6 +101,13 @@ flowchart LR
     G2 -. bounded optional experiment .-> G5["G5: Novel capability"]
     G5 -. include only if qualified .-> G4
     G6["G6: Deferred until requested"]
+    G4 --> G7["G7: v1.0.0 capability inventory (Wave 1A)"]
+    G4 --> G8["G8: Astronomy timestamp demo (Wave 1B)"]
+    G4 --> G9["G9: PIO/FlexIO + Sail ISA spec (Wave 1C)"]
+    G7 --> G10["G10: Stage C workloads & R5 RFC (Wave 2)"]
+    G8 --> G10
+    G9 --> G10
+    G10 --> G11["G11: Stage D report & rollup (Wave 3)"]
 ```
 
 ## G1 - Establish physical feasibility before more optimization
@@ -488,6 +500,19 @@ fluency:
 Automation may prepare lessons and validate records. Only the owner's
 explanation and follow-up reasoning can satisfy these checks. Pending fluency
 does not stop engineering under [D8](decisions/0008-decouple-engineering-learning.md).
+
+## G7–G11 - Post-`v1.0.0` Programmability Research Programme (`v0.2`)
+
+Adopted on **2026-12-07** under [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md) from [Programmability as a research substrate — Research specification v0.2](https://docs.google.com/document/d/1s6fgl5HiN8o1RkjdIvv0A8agxz9ShSYYFK5fIGMyyNg/edit?tab=t.0). All five goals preserve `v1.0.0` (`45c55f7`, `0x22`, `20/20` locked physical inputs) as an immutable historical baseline and are coordinated via [`docs/programme/goal-graph.json`](programme/goal-graph.json), [`docs/programme/README.md`](programme/README.md), and [`tools/programme_goals.py`](../tools/programme_goals.py).
+
+- **Wave 1 (Parallel, zero-overlap — runnable simultaneously across 3 separate sessions or chained):**
+  - **G7 (Stage A):** [g7-v1-capability-inventory.md](specs/g7-v1-capability-inventory.md) — versioned `v1.0.0` R1/R4 capability inventory & immutability audit (`E0084` / `D87`, handoff `G7-status.json`).
+  - **G8 (Stage B):** [g8-astronomy-timestamp-demo.md](specs/g8-astronomy-timestamp-demo.md) — offline SHOC/SEXTA-inspired astronomy timestamp verifier (Track 1 + clean-room dual-reader R3) & frozen `v1.0.0` optical-witness trigger boundary (Track 2) (`E0085` / `D88`, handoff `G8-status.json`).
+  - **G9 (Comparative + Sail Spec):** [g9-comparative-programmable-io.md](specs/g9-comparative-programmable-io.md) — 4-axis Raspberry Pi PIO / NXP FlexIO / RISC-V Sail comparison & machine-readable `od128-isa-reference-v1.json` conformance checker (`E0086` / `D89`, handoff `G9-status.json`).
+- **Wave 2 (Chained after `G7` + `G8` + `G9` handoffs pass):**
+  - **G10 (Stage C):** [g10-scientific-workloads-and-v2-rfc.md](specs/g10-scientific-workloads-and-v2-rfc.md) — at least two additional distinct benign scientific/educational workloads, boundary failure catalog, and R5 `v2` architectural evolution RFC (`E0087` / `D90`, handoff `G10-status.json`).
+- **Wave 3 (Chained after `G10` handoff passes):**
+  - **G11 (Stage D):** [g11-programmability-research-report.md](specs/g11-programmability-research-report.md) — version-specific research report, negative-results dossier, one-command `tools/verify_research_programme.py`, external collaboration gate, and single conflict-free rollup into shared repo index files (`E0088` / `D91`, handoff `G11-status.json`).
 
 ## Keeping the goals honest
 

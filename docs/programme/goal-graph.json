@@ -1,0 +1,211 @@
+{
+  "schema": "programmability-programme-graph-v1",
+  "programme": "Protocol Emulator ASIC — Programmability Research Programme v0.2",
+  "spec_version": "v0.2-revised-2026-12-07",
+  "spec_google_doc_url": "https://docs.google.com/document/d/1s6fgl5HiN8o1RkjdIvv0A8agxz9ShSYYFK5fIGMyyNg/edit?tab=t.0",
+  "adopting_decision": "docs/decisions/0086-adopt-programmability-research-programme-v0.2.md",
+  "baseline_release": {
+    "tag": "v1.0.0",
+    "silicon_commit": "45c55f7cd95db2a883b0ffb5e864decd62d53601",
+    "runtime_interface_id": "0x22",
+    "verifier_command": "python tools/verify_v1_release.py"
+  },
+  "protected_v1_paths": [
+    "src/",
+    "info.yaml",
+    "tools/production-profile.json",
+    "tools/production_sram.py",
+    "tools/verify_v1_release.py",
+    "docs/releases/v1.0.0.md",
+    "docs/research/source-lock.json",
+    "docs/research/evaluation-contract.json",
+    "docs/learning/progress.json",
+    "evidence/E0045-g2-sram-qualification/",
+    "evidence/E0047-g4-submission-candidate/",
+    "evidence/E0048-waveform-replay/",
+    "evidence/E0068-protocol-versatility-pack/",
+    "evidence/E0071-manchester-cdr/",
+    "evidence/E0072-isa-pareto-ablation/",
+    "evidence/E0073-full-isa-sim-and-formal/",
+    "evidence/E0074-postroute-silicon-characterization/",
+    "evidence/E0075-routed-cmos5l-pareto/",
+    "evidence/E0076-z3-temporal-compiler/",
+    "evidence/E0077-formal-rtl-to-routed-eqy/",
+    "evidence/E0078-gds-spice-spef-sdf-audit/",
+    "evidence/E0079-pdn-ir-drop-and-em-signoff/",
+    "evidence/E0080-cts-ocv-si-antenna-signoff/",
+    "evidence/E0081-cmp-density-critpath-sdf-drc/",
+    "evidence/E0082-v1-audio-lighting-protocols/",
+    "evidence/E0083-v1-release-readiness-audit/"
+  ],
+  "shared_index_paths": [
+    "docs/state.md",
+    "docs/goals.md",
+    "docs/backlog.md",
+    "docs/research-ledger.md",
+    "evidence/README.md"
+  ],
+  "goals": [
+    {
+      "id": "G7",
+      "stage": "Stage A",
+      "wave": 1,
+      "parallel_group": "wave-1",
+      "title": "Versioned v1.0.0 capability inventory and immutability audit",
+      "requirements": ["R1", "R4"],
+      "depends_on": [],
+      "spec_path": "docs/specs/g7-v1-capability-inventory.md",
+      "recommended_branch": "prog/g7-v1-capability-inventory",
+      "reserved_evidence_dir": "evidence/E0084-v1-capability-inventory",
+      "reserved_decision_path": "docs/decisions/0087-g7-v1-capability-inventory.md",
+      "handoff_path": "docs/programme/handoffs/G7-status.json",
+      "expected_result_path": "evidence/E0084-v1-capability-inventory/result.json",
+      "expected_status": "PASS_G7_V1_CAPABILITY_INVENTORY",
+      "allow_shared_index_edits": false,
+      "owned_paths": [
+        "docs/research/v1-capability-inventory.md",
+        "docs/research/v1-capability-inventory.json",
+        "tools/audit_v1_inventory.py",
+        "test/test_v1_inventory.py",
+        "evidence/E0084-v1-capability-inventory/",
+        "docs/decisions/0087-g7-v1-capability-inventory.md",
+        "docs/programme/handoffs/G7-status.json"
+      ],
+      "verification_commands": [
+        "python tools/audit_v1_inventory.py --write-evidence",
+        "python -m pytest -q test/test_v1_inventory.py",
+        "python tools/verify_v1_release.py",
+        "python tools/programme_goals.py check-scope G7",
+        "python tools/programme_goals.py status"
+      ]
+    },
+    {
+      "id": "G8",
+      "stage": "Stage B",
+      "wave": 1,
+      "parallel_group": "wave-1",
+      "title": "Offline astronomy timestamp verifier, dual-reader portability, and v1.0.0 trigger boundary",
+      "requirements": ["R1", "R2", "R3", "R4"],
+      "depends_on": [],
+      "spec_path": "docs/specs/g8-astronomy-timestamp-demo.md",
+      "recommended_branch": "prog/g8-astronomy-timestamp-demo",
+      "reserved_evidence_dir": "evidence/E0085-astronomy-timestamp-demo",
+      "reserved_decision_path": "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
+      "handoff_path": "docs/programme/handoffs/G8-status.json",
+      "expected_result_path": "evidence/E0085-astronomy-timestamp-demo/result.json",
+      "expected_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
+      "allow_shared_index_edits": false,
+      "owned_paths": [
+        "experiments/astronomy_timestamp/",
+        "test/test_astronomy_timestamp.py",
+        "evidence/E0085-astronomy-timestamp-demo/",
+        "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
+        "docs/programme/handoffs/G8-status.json"
+      ],
+      "verification_commands": [
+        "python experiments/astronomy_timestamp/run_demo.py --write-evidence",
+        "python -m pytest -q test/test_astronomy_timestamp.py",
+        "python tools/verify_v1_release.py",
+        "python tools/programme_goals.py check-scope G8",
+        "python tools/programme_goals.py status"
+      ]
+    },
+    {
+      "id": "G9",
+      "stage": "Comparative + Sail Spec",
+      "wave": 1,
+      "parallel_group": "wave-1",
+      "title": "Comparative programmable-I/O study (PIO, FlexIO, Sail) and executable ISA reference spec",
+      "requirements": ["R1", "R3", "R4"],
+      "depends_on": [],
+      "spec_path": "docs/specs/g9-comparative-programmable-io.md",
+      "recommended_branch": "prog/g9-comparative-programmable-io",
+      "reserved_evidence_dir": "evidence/E0086-comparative-programmable-io",
+      "reserved_decision_path": "docs/decisions/0089-g9-comparative-programmable-io.md",
+      "handoff_path": "docs/programme/handoffs/G9-status.json",
+      "expected_result_path": "evidence/E0086-comparative-programmable-io/result.json",
+      "expected_status": "PASS_G9_COMPARATIVE_AND_ISA_SPEC",
+      "allow_shared_index_edits": false,
+      "owned_paths": [
+        "docs/research/comparative-programmable-io.md",
+        "docs/research/comparative-source-lock.json",
+        "docs/specs/od128-isa-reference-v1.json",
+        "tools/check_isa_spec_conformance.py",
+        "test/test_isa_spec_conformance.py",
+        "evidence/E0086-comparative-programmable-io/",
+        "docs/decisions/0089-g9-comparative-programmable-io.md",
+        "docs/programme/handoffs/G9-status.json"
+      ],
+      "verification_commands": [
+        "python tools/check_isa_spec_conformance.py --write-evidence",
+        "python -m pytest -q test/test_isa_spec_conformance.py",
+        "python tools/verify_v1_release.py",
+        "python tools/programme_goals.py check-scope G9",
+        "python tools/programme_goals.py status"
+      ]
+    },
+    {
+      "id": "G10",
+      "stage": "Stage C",
+      "wave": 2,
+      "parallel_group": null,
+      "title": "Multi-domain scientific/educational workload evaluation and R5 v2 evolution RFC",
+      "requirements": ["R1", "R2", "R4", "R5"],
+      "depends_on": ["G7", "G8", "G9"],
+      "spec_path": "docs/specs/g10-scientific-workloads-and-v2-rfc.md",
+      "recommended_branch": "prog/g10-scientific-workloads-v2-rfc",
+      "reserved_evidence_dir": "evidence/E0087-scientific-workloads-and-v2-rfc",
+      "reserved_decision_path": "docs/decisions/0090-g10-scientific-workloads-and-v2-rfc.md",
+      "handoff_path": "docs/programme/handoffs/G10-status.json",
+      "expected_result_path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
+      "expected_status": "PASS_G10_WORKLOADS_AND_V2_RFC",
+      "allow_shared_index_edits": false,
+      "owned_paths": [
+        "experiments/scientific_workloads/",
+        "docs/research/v2-evolution-rfc.md",
+        "test/test_scientific_workloads.py",
+        "evidence/E0087-scientific-workloads-and-v2-rfc/",
+        "docs/decisions/0090-g10-scientific-workloads-and-v2-rfc.md",
+        "docs/programme/handoffs/G10-status.json"
+      ],
+      "verification_commands": [
+        "python experiments/scientific_workloads/run_suite.py --write-evidence",
+        "python -m pytest -q test/test_scientific_workloads.py",
+        "python tools/verify_v1_release.py",
+        "python tools/programme_goals.py check-scope G10",
+        "python tools/programme_goals.py status"
+      ]
+    },
+    {
+      "id": "G11",
+      "stage": "Stage D",
+      "wave": 3,
+      "parallel_group": null,
+      "title": "Version-specific research report, one-command programme verifier, and shared-index rollup",
+      "requirements": ["R1", "R2", "R3", "R4", "R5"],
+      "depends_on": ["G10"],
+      "spec_path": "docs/specs/g11-programmability-research-report.md",
+      "recommended_branch": "prog/g11-programmability-report",
+      "reserved_evidence_dir": "evidence/E0088-programmability-research-report",
+      "reserved_decision_path": "docs/decisions/0091-g11-programmability-research-report.md",
+      "handoff_path": "docs/programme/handoffs/G11-status.json",
+      "expected_result_path": "evidence/E0088-programmability-research-report/result.json",
+      "expected_status": "PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT",
+      "allow_shared_index_edits": true,
+      "owned_paths": [
+        "docs/reports/programmability-research-v0.2-report.md",
+        "tools/verify_research_programme.py",
+        "test/test_research_programme.py",
+        "evidence/E0088-programmability-research-report/",
+        "docs/decisions/0091-g11-programmability-research-report.md",
+        "docs/programme/handoffs/G11-status.json"
+      ],
+      "verification_commands": [
+        "python tools/verify_research_programme.py --write-evidence",
+        "python -m pytest -q test/test_research_programme.py",
+        "python tools/verify_v1_release.py",
+        "python tools/programme_goals.py status"
+      ]
+    }
+  ]
+}
