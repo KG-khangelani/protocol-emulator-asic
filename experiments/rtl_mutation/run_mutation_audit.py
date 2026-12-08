@@ -650,10 +650,20 @@ def verify_retained(evidence_dir: Path = DEFAULT_EVIDENCE_DIR, root: Path = ROOT
     if len(rows) != len(MUTANTS):
         raise ValueError(f"Expected {len(MUTANTS)} mutant rows, found {len(rows)}")
     expected_by_id = {m.mutant_id: m.to_metadata() for m in MUTANTS}
+    seen_ids: set[str] = set()
+    for row in rows:
+        mid = row.get("mutant_id")
+        if not isinstance(mid, str) or mid not in expected_by_id:
+            raise ValueError(f"Unknown mutant_id in evidence: {mid}")
+        if mid in seen_ids:
+            raise ValueError(f"Duplicate mutant_id in evidence: {mid}")
+        seen_ids.add(mid)
+    missing_ids = sorted(set(expected_by_id) - seen_ids)
+    if missing_ids:
+        raise ValueError(f"Missing mutant_id entries in evidence: {missing_ids}")
+
     for row in rows:
         mid = row["mutant_id"]
-        if mid not in expected_by_id:
-            raise ValueError(f"Unknown mutant_id in evidence: {mid}")
         exp_m = expected_by_id[mid]
         for field in ("slug", "module", "category", "target_sha256", "replacement_sha256"):
             if row.get(field) != exp_m[field]:

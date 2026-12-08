@@ -30,6 +30,7 @@ from experiments.rtl_mutation.run_mutation_audit import (
     DEFAULT_EVIDENCE_DIR,
     EXPECTED_STATUS,
     SCHEMA_VERSION,
+    compute_rollups,
     verify_retained,
 )
 
@@ -134,6 +135,17 @@ def test_negative_control_rejects_tampered_kill_rate_arithmetic(tmp_path: Path) 
         lambda d: d["summary"].__setitem__("overall_kill_rate_pct", 99.99),
     )
     with pytest.raises(ValueError, match="Summary kill-rate arithmetic"):
+        verify_retained(ev_dir, ROOT)
+
+
+def test_negative_control_rejects_duplicate_mutant_rows(tmp_path: Path) -> None:
+    """Duplicating a valid row with recomputed rollups must fail the completeness audit."""
+    def duplicate_first_row(d: dict) -> None:
+        d["mutants"] = [copy.deepcopy(d["mutants"][0]) for _ in MUTANTS]
+        d["summary"], d["by_module"], d["by_category"] = compute_rollups(d["mutants"])
+
+    ev_dir = _write_tampered_evidence(tmp_path, duplicate_first_row)
+    with pytest.raises(ValueError, match="Duplicate mutant_id in evidence: M01"):
         verify_retained(ev_dir, ROOT)
 
 
