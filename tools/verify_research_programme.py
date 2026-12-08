@@ -140,6 +140,39 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def git_head_file_reader(root: Path) -> pg.FileBytesReader:
+    """Return a reader for canonical committed bytes from this repository's HEAD tree."""
+    resolved_root = root.resolve()
+    top = subprocess.run(
+        ["git", "-C", str(resolved_root), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if top.returncode != 0:
+        detail = top.stderr.strip() or "not a Git repository"
+        raise ValueError(f"canonical Git HEAD is unavailable: {detail}")
+    if Path(top.stdout.strip()).resolve() != resolved_root:
+        raise ValueError("verification root must be the Git repository root")
+
+    def read_committed(path: Path) -> bytes:
+        try:
+            rel = path.resolve().relative_to(resolved_root).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"path escapes verification root: {path}") from exc
+        blob = subprocess.run(
+            ["git", "-C", str(resolved_root), "cat-file", "blob", f"HEAD:{rel}"],
+            capture_output=True,
+            check=False,
+        )
+        if blob.returncode != 0:
+            detail = blob.stderr.decode("utf-8", errors="replace").strip()
+            raise ValueError(f"{rel} has no canonical blob in Git HEAD: {detail}")
+        return blob.stdout
+
+    return read_committed
+
+
 def run_subprocess_step(name: str, cmd: list[str], cwd: Path) -> dict[str, Any]:
     t0 = time.monotonic()
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
@@ -164,6 +197,7 @@ def verify_programme_graph_and_handoffs(
     *,
     min_protected_paths: int = 51,
     require_g11_done: bool = False,
+    canonical_git: bool = True,
 ) -> dict[str, Any]:
     """Validate goal-graph DAG, protected v1.0.0 locks, G7-G10 (and G11 if present) handoffs, and E0084-E0087."""
     gpath = graph_path if graph_path is not None else (root / "docs/programme/goal-graph.json")
@@ -177,7 +211,21 @@ def verify_programme_graph_and_handoffs(
             "upstream_evidence": {},
         }
 
-    graph = pg.load_graph(gpath)
+    try:
+        committed_bytes = git_head_file_reader(root) if canonical_git else None
+        graph = (
+            json.loads(committed_bytes(gpath).decode("utf-8"))
+            if committed_bytes is not None
+            else pg.load_graph(gpath)
+        )
+    except Exception as exc:
+        return {
+            "ok": False,
+            "errors": [f"CANONICAL_GIT: {exc}"],
+            "protected_path_count": 0,
+            "handoffs": {},
+            "upstream_evidence": {},
+        }
     graph_errors = pg.validate_graph(graph, root, check_specs_exist=True)
     errors.extend(f"GRAPH: {e}" for e in graph_errors)
 
@@ -187,7 +235,7 @@ def verify_programme_graph_and_handoffs(
             f"GRAPH: expected >= {min_protected_paths} protected v1.0.0 paths, got {len(protected)}"
         )
 
-    evaluation = pg.evaluate_programme(graph, root)
+    evaluation = pg.evaluate_programme(graph, root, read_bytes=committed_bytes)
     if evaluation["invalid_goals"]:
         for gid in evaluation["invalid_goals"]:
             gerrs = evaluation["goals"][gid]["errors"]
@@ -207,7 +255,10 @@ def verify_programme_graph_and_handoffs(
             "errors": list(ginfo["errors"]),
         }
         if hpath.is_file():
-            handoff_record["handoff_sha256"] = sha256_file(hpath)
+            try:
+                handoff_record["handoff_sha256"] = pg.sha256_file(hpath, committed_bytes)
+            except Exception as exc:
+                errors.append(f"HANDOFF[{gid}]: canonical Git read failed: {exc}")
         handoffs_summary[gid] = handoff_record
 
         if gid in UPSTREAM_GOALS:
@@ -218,11 +269,15 @@ def verify_programme_graph_and_handoffs(
             if not res_file.is_file():
                 errors.append(f"EVIDENCE[{gid}]: missing {res_rel}")
             else:
-                res_sha = sha256_file(res_file)
                 try:
-                    rdata = json.loads(res_file.read_text(encoding="utf-8"))
+                    result_bytes = pg.read_file_bytes(res_file, committed_bytes)
+                    res_sha = hashlib.sha256(result_bytes).hexdigest()
+                    rdata = json.loads(result_bytes.decode("utf-8"))
                 except Exception as exc:
-                    errors.append(f"EVIDENCE[{gid}]: invalid JSON in {res_rel}: {exc}")
+                    errors.append(
+                        f"EVIDENCE[{gid}]: canonical Git content unavailable or invalid in {res_rel}: {exc}"
+                    )
+                    res_sha = "UNAVAILABLE"
                     rdata = {}
                 actual_status = rdata.get("status")
                 expected_status = goal["expected_status"]
@@ -232,8 +287,11 @@ def verify_programme_graph_and_handoffs(
                     )
                 if hpath.is_file():
                     try:
-                        hdata = json.loads(hpath.read_text(encoding="utf-8"))
-                    except Exception:
+                        hdata = json.loads(
+                            pg.read_file_bytes(hpath, committed_bytes).decode("utf-8")
+                        )
+                    except Exception as exc:
+                        errors.append(f"HANDOFF[{gid}]: canonical Git content unavailable or invalid: {exc}")
                         hdata = {}
                     recorded_sha = hdata.get("evidence_result_sha256")
                     if recorded_sha != res_sha:
@@ -260,6 +318,7 @@ def verify_programme_graph_and_handoffs(
         "all_upstream_done": all(handoffs_summary.get(g, {}).get("state") == "DONE" for g in UPSTREAM_GOALS),
         "g11_state": handoffs_summary.get("G11", {}).get("state", "UNKNOWN"),
         "all_complete": evaluation["all_complete"],
+        "hash_source": "git:HEAD" if canonical_git else "working-tree",
         "handoffs": handoffs_summary,
         "upstream_evidence": upstream_evidence,
         "errors": errors,
@@ -548,10 +607,13 @@ def verify_research_programme(
     write_evidence: bool = False,
     evidence_dir: Path | None = None,
     verbose: bool = False,
+    canonical_git: bool = True,
 ) -> dict[str, Any]:
     """Run the full G11 programme verification pipeline and optionally emit E0088 artifacts."""
     errors: list[str] = []
 
+    if write_evidence and not canonical_git:
+        raise ValueError("Refusing --write-evidence without canonical Git HEAD verification.")
     if write_evidence and not (run_live_checks and run_pytest and run_v1_release):
         raise ValueError(
             "Refusing --write-evidence with skipped verification gates; all live, pytest, and v1 release checks must run."
@@ -561,6 +623,7 @@ def verify_research_programme(
         root,
         min_protected_paths=min_protected_paths,
         require_g11_done=require_g11_done,
+        canonical_git=canonical_git,
     )
     errors.extend(gh["errors"])
     if verbose:
