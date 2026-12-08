@@ -48,13 +48,13 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def docker_run_librelane(command: str) -> str:
+def docker_run_librelane(command: list[str]) -> str:
     cmd = [
         "docker", "run", "--rm",
         "-v", f"{ROOT}:/workspace",
         "--mount", f"type=volume,source={PDK_VOLUME},target=/pdk,readonly",
         LIBRELANE_IMAGE,
-        "bash", "-lc", command,
+        *command,
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
@@ -417,7 +417,7 @@ def extract_lef_sizes(work_dir: Path) -> dict[str, list[float]]:
         encoding="utf-8",
     )
     rel = helper.resolve().relative_to(ROOT).as_posix()
-    out = docker_run_librelane(f"python3 /workspace/{rel}")
+    out = docker_run_librelane(["python3", f"/workspace/{rel}"])
     return json.loads(out.strip())
 
 
@@ -624,7 +624,7 @@ def analyze_design(
         tcl_path.write_text(build_sta_tcl(nl_rel, spef_rel, sdc_rel, corner, info), encoding="utf-8")
         tcl_rel = tcl_path.resolve().relative_to(ROOT).as_posix()
         t0 = time.monotonic()
-        raw = docker_run_librelane(f"sta -no_init -exit /workspace/{tcl_rel}")
+        raw = docker_run_librelane(["sta", "-no_init", "-exit", f"/workspace/{tcl_rel}"])
         elapsed = round(time.monotonic() - t0, 2)
         (work_dir / f"sta_{corner}.log").write_text(raw, encoding="utf-8")
         parsed = parse_sta_output(raw)
