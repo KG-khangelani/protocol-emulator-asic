@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 import pytest
@@ -15,18 +16,29 @@ if str(ROOT) not in sys.path:
 
 from experiments.astronomy_timestamp.adapters import (
     AdapterError,
+    MAX_RECORD_BYTES as ADAPTER_MAX_RECORD_BYTES,
     ObservationAdapter,
+    get_adapter,
     list_adapters,
     load_observation_record,
     register_adapter,
 )
 from experiments.astronomy_timestamp.conventional_baseline import evaluate_conventional_baseline
 from experiments.astronomy_timestamp.r3_compare import (
+    NODE_READER_TIMEOUT_SECONDS,
     compare_reports,
+    run_node_reader_on_json_text,
     verify_dual_reader_json_text,
     verify_dual_reader_record,
 )
-from experiments.astronomy_timestamp.ref_verifier import verify_json_text, verify_record
+from experiments.astronomy_timestamp.ref_verifier import (
+    MAX_COLLECTION_ITEMS,
+    MAX_MISSING_FRAME_SEQS,
+    MAX_RECORD_BYTES,
+    MAX_SAFE_INTEGER,
+    verify_json_text,
+    verify_record,
+)
 from experiments.astronomy_timestamp.run_demo import PRIMARY_FIXTURES, run_all
 from experiments.astronomy_timestamp.track2_verify import ASM_PATH, run_track2_verification
 from tools.assembler import CAPACITY, assemble
@@ -192,6 +204,68 @@ def test_negative_control_boolean_masquerading_as_int_or_float_rejected() -> Non
     rep = verify_record(rec)
     assert rep["verdict"] == "SCHEMA_ERROR"
     assert rep["valid_schema"] is False
+
+
+def test_frame_sequence_resource_limits_fail_closed_before_expansion() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+
+    unsafe_integer = copy.deepcopy(rec)
+    unsafe_integer["camera_frames"][-1]["frame_seq"] = MAX_SAFE_INTEGER + 1
+    unsafe_cmp = verify_dual_reader_record(unsafe_integer)
+    assert unsafe_cmp["agree"] is True
+    assert unsafe_cmp["verdict_python"] == "SCHEMA_ERROR"
+    assert all(
+        any("safe integer" in err for err in report["schema_errors"])
+        for report in (unsafe_cmp["python_report"], unsafe_cmp["node_report"])
+    )
+
+    oversized_gap = copy.deepcopy(rec)
+    for index, frame in enumerate(oversized_gap["camera_frames"]):
+        frame["frame_seq"] = index * (MAX_MISSING_FRAME_SEQS + 2)
+    gap_cmp = verify_dual_reader_record(oversized_gap)
+    assert gap_cmp["agree"] is True
+    assert gap_cmp["verdict_python"] == "SCHEMA_ERROR"
+    assert all(
+        any("missing frame sequence count exceeds" in err for err in report["schema_errors"])
+        for report in (gap_cmp["python_report"], gap_cmp["node_report"])
+    )
+
+
+def test_bounded_missing_frame_diagnostic_remains_exact() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "missing_frame.json")
+    cmp = verify_dual_reader_record(rec)
+    assert cmp["agree"] is True
+    assert cmp["verdict_python"] == "MISSING_FRAME"
+    assert cmp["python_report"]["missing_frame_seqs"] == [4]
+    assert cmp["node_report"]["missing_frame_seqs"] == [4]
+
+
+def test_record_size_and_collection_limits_fail_closed() -> None:
+    assert ADAPTER_MAX_RECORD_BYTES == MAX_RECORD_BYTES
+    oversized_text = " " * (MAX_RECORD_BYTES + 1)
+    with pytest.raises(AdapterError, match="input exceeds"):
+        get_adapter(".json").parse_text(oversized_text)
+    assert verify_json_text(oversized_text)["verdict"] == "SCHEMA_ERROR"
+    with pytest.raises(ValueError, match="Input exceeds"):
+        verify_dual_reader_json_text(oversized_text)
+
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    rec["camera_frames"] = [rec["camera_frames"][0]] * (MAX_COLLECTION_ITEMS + 1)
+    report = verify_record(rec)
+    assert report["verdict"] == "SCHEMA_ERROR"
+    assert any("camera_frames must contain at most" in err for err in report["schema_errors"])
+    with pytest.raises(ValueError, match="Record collection contains more than"):
+        verify_dual_reader_record(rec)
+
+
+def test_node_reader_timeout_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    def expire(*args, **kwargs):
+        assert kwargs["timeout"] == NODE_READER_TIMEOUT_SECONDS
+        raise subprocess.TimeoutExpired(args[0], timeout=kwargs["timeout"])
+
+    monkeypatch.setattr("experiments.astronomy_timestamp.r3_compare.subprocess.run", expire)
+    with pytest.raises(RuntimeError, match="Node reader exceeded"):
+        run_node_reader_on_json_text("{}")
 
 
 def test_track2_optical_witness_trigger_word_budget_and_dual_sim_parity() -> None:

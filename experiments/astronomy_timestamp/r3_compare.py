@@ -11,10 +11,17 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
-from experiments.astronomy_timestamp.ref_verifier import verify_json_text, verify_record
+from experiments.astronomy_timestamp.ref_verifier import (
+    MAX_COLLECTION_ITEMS,
+    MAX_RECORD_BYTES,
+    verify_json_text,
+    verify_record,
+)
 
 HERE = Path(__file__).resolve().parent
 NODE_READER = HERE / "independent_reader.mjs"
+NODE_READER_TIMEOUT_SECONDS = 10
+MAX_RECORD_NODES = 250_000
 
 CATEGORICAL_FIELDS = (
     "schema",
@@ -45,21 +52,54 @@ METRIC_KEYS = (
 
 
 def run_node_reader_on_json_text(raw_json_text: str) -> dict[str, Any]:
-    proc = subprocess.run(
-        ["node", str(NODE_READER), "--stdin"],
-        input=raw_json_text,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    if len(raw_json_text) > MAX_RECORD_BYTES or len(raw_json_text.encode("utf-8")) > MAX_RECORD_BYTES:
+        raise ValueError(f"Input exceeds {MAX_RECORD_BYTES} UTF-8 bytes")
+    try:
+        proc = subprocess.run(
+            ["node", str(NODE_READER), "--stdin"],
+            input=raw_json_text,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=NODE_READER_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"Node reader exceeded {NODE_READER_TIMEOUT_SECONDS}-second timeout") from exc
     if not proc.stdout.strip():
         raise RuntimeError(f"Node reader produced empty stdout (rc={proc.returncode}, stderr={proc.stderr!r})")
     return json.loads(proc.stdout)
 
 
+def _bounded_record_json(record: dict[str, Any]) -> str:
+    stack: list[Any] = [record]
+    node_count = 0
+    string_bytes = 0
+    while stack:
+        value = stack.pop()
+        node_count += 1
+        if node_count > MAX_RECORD_NODES:
+            raise ValueError(f"Record contains more than {MAX_RECORD_NODES} values")
+        if isinstance(value, str):
+            if len(value) > MAX_RECORD_BYTES:
+                raise ValueError(f"Record strings exceed {MAX_RECORD_BYTES} UTF-8 bytes")
+            string_bytes += len(value.encode("utf-8"))
+            if string_bytes > MAX_RECORD_BYTES:
+                raise ValueError(f"Record strings exceed {MAX_RECORD_BYTES} UTF-8 bytes")
+        elif isinstance(value, dict):
+            if len(value) > MAX_COLLECTION_ITEMS:
+                raise ValueError(f"Record object contains more than {MAX_COLLECTION_ITEMS} fields")
+            stack.extend(value.keys())
+            stack.extend(value.values())
+        elif isinstance(value, (list, tuple)):
+            if len(value) > MAX_COLLECTION_ITEMS:
+                raise ValueError(f"Record collection contains more than {MAX_COLLECTION_ITEMS} entries")
+            stack.extend(value)
+    return json.dumps(record)
+
+
 def run_node_reader_on_record(record: dict[str, Any]) -> dict[str, Any]:
-    return run_node_reader_on_json_text(json.dumps(record))
+    return run_node_reader_on_json_text(_bounded_record_json(record))
 
 
 def compare_reports(
@@ -133,6 +173,7 @@ def verify_dual_reader_json_text(raw_json_text: str, *, metric_abs_tol: float = 
 
 
 def verify_dual_reader_record(record: dict[str, Any], *, metric_abs_tol: float = 1e-6) -> dict[str, Any]:
+    raw_json_text = _bounded_record_json(record)
     py_report = verify_record(record)
-    js_report = run_node_reader_on_record(record)
+    js_report = run_node_reader_on_json_text(raw_json_text)
     return compare_reports(py_report, js_report, metric_abs_tol=metric_abs_tol)

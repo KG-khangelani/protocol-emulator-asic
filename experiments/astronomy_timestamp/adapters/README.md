@@ -6,7 +6,7 @@ This directory implements the `R2` extensibility boundary for `G8` (`astro-ts-v1
 
 1. Every external camera/reference log format implements `ObservationAdapter` in `adapters/__init__.py` (`parse_text(text) -> dict` returning a canonical `astro-ts-v1` object) and registers its `format_id` and file `extensions` via `register_adapter(...)`.
 2. Core verification logic (`ref_verifier.py` and `independent_reader.mjs`) operates **solely** on canonical `astro-ts-v1` dictionaries/JSON and NEVER branches on external file formats.
-3. Adapters MUST fail closed with `AdapterError` on missing metadata, non-finite numbers (`NaN`/`Inf`), malformed rows, or unknown record types.
+3. Adapters MUST fail closed with `AdapterError` on inputs over 1,048,576 UTF-8 bytes, missing metadata, non-finite numbers (`NaN`/`Inf`), malformed rows, or unknown record types.
 
 ## Registered Formats
 
