@@ -256,7 +256,7 @@ jobs:
       - type: script
         name: Verify G7 handoff and live audit
         script-content: |
-          sh tools/ci/teamcity-goal.sh G7 g7-inventory.json --upstream production.json
+          sh tools/ci/teamcity-goal.sh G7 g7-inventory.json
     files-publication:
       - path: g7-inventory.json
         publish-artifact: true
@@ -380,9 +380,9 @@ jobs:
         script-content: |
           sh tools/ci/teamcity-node.sh
       - type: script
-        name: Test G10 scientific workloads and RFC
+        name: Test G10 workloads, RFC, and receipt authentication
         script-content: |
-          sh tools/ci/teamcity-pytest.sh test/test_scientific_workloads.py
+          sh tools/ci/teamcity-pytest.sh test/test_scientific_workloads.py test/test_run_goal_ci.py
       - type: script
         name: Verify G10 handoff and live suite
         script-content: |
@@ -443,7 +443,6 @@ jobs:
         name: Verify G11 rollup and publish programme receipt
         script-content: |
           sh tools/ci/teamcity-goal.sh G11 build/teamcity/research-programme.json \
-            --upstream production.json \
             --upstream g10-workloads.json
     files-publication:
       - path: build/teamcity/research-programme.json
