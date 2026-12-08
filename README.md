@@ -6,11 +6,12 @@
 An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). One 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`) implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
 
 **Start here (reviewers & judges):**
-- **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) · [Interactive Protocol Atlas](/atlas/ → live at [GitHub Pages](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/)) · [5-Tab React 19 Silicon & Protocol Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
+- **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
 - **One-command judge audit:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md))
 - [Submission packet](docs/submission.md) · [`v1.0.0` release notes](docs/releases/v1.0.0.md) · [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md)
 - [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough (`od128-sram-v1`)](docs/learning/od128-sram-defense.md)
-- **Releases:** [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) (frozen physical chip + standalone assembler/examples) · [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1) (G5 triggered waveform-replay bundle) · [`v1.0.0` candidate notes](docs/releases/v1.0.0.md)
+- **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) (published release) | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1).
+- **Research programme v0.2:** [Research report](docs/reports/programmability-research-v0.2-report.md) | [Programme overview](docs/programme/README.md) | [Current state](docs/state.md) | [TeamCity job graph](docs/teamcity.md).
 
 > **Lightweight download note:** This repository commits original CI verification archives under `evidence/` (~918 MB in full Git history) for offline auditability. To inspect or run the assembler and examples without cloning ~1 GB, download the standalone **14.9 MB** [v0.1.0 submission bundle](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) or **245 KB** [v0.1.1 starter](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), or use `git clone --depth 1 --filter=blob:none --sparse`.
 
@@ -20,7 +21,7 @@ Monitor firmware checks and downloads in the [TeamCity job graph and artifact gu
 
 Build your own input-dependent firmware with the [event program compiler and examples](experiments/event_program/README.md). The detector and redundant-feed fixtures exercise deadlines, pulse generation and recovery on the same chip.
 
-## Key verified metrics (`v0.1.0`)
+## Physical baseline and subsequent verification evidence
 
 | Property | Measured value | Source |
 |---|---|---|
