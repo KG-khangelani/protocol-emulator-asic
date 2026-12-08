@@ -44,10 +44,15 @@ from experiments.protocol_pack.oracles import (
     decode_ws2812b,
 )
 from tools.assembler import assemble, load_plan
-from tools.od128_sim import FAULTED, HALTED, RUN, Od128Chip
+from tools.od128_sim import FAULTED, HALTED, RUN, WAITING, Od128Chip
 
 DEFAULT_SEED = 0x20261207
 EDGE_STRUCT = struct.Struct('<BBBBBBBB')  # rst_n, ena, ui_in, uio_in, exp_uo, exp_uio, exp_oe, flags
+
+
+def _spi_abort_is_clean(uio_oe: int, state: int) -> bool:
+    """Require released MISO and a live engine state before recording abort coverage."""
+    return (uio_oe & 0x08) == 0 and state in (RUN, WAITING)
 
 
 class TraceRecorder:
@@ -559,7 +564,7 @@ def _run_spi_host_and_target(rec: TraceRecorder, rng: random.Random, manifest: l
                 # Mid-bit CS abort! Pull CS high -> target must release MISO (oe[3]==0) and rearm
                 for _ in range(12):
                     out = tick_bus(0, 0, 1)
-                cs_aborted_cleanly = (out['uio_oe'] & 0x08) == 0 and rec.chip.state == RUN or rec.chip.state != HALTED
+                cs_aborted_cleanly = _spi_abort_is_clean(out['uio_oe'], rec.chip.state)
                 return captured_miso, out['uio_out'] & 0x30, cs_aborted_cleanly
             if stall_after_reply_bits is not None and bit_i == stall_after_reply_bits:
                 # Freeze SCK low while CS stays active -> watchdog must expire and drive 0x30 + HALT!
