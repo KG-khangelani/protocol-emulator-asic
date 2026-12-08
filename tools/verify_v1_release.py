@@ -26,23 +26,24 @@ sys.path.insert(0, str(ROOT))
 from tools.production_sram import verify as verify_production  # noqa: E402
 
 
-REQUIRED_EVIDENCE: list[tuple[str, str, str | None]] = [
-    ("E0045", "evidence/E0045-g2-sram-qualification/completion-audit.json", None),
-    ("E0047", "evidence/E0047-g4-submission-candidate/completion-audit.json", None),
-    ("E0048", "evidence/E0048-waveform-replay/completion-audit.json", None),
-    ("E0068", "evidence/E0068-protocol-versatility-pack/result.json", None),
-    ("E0071", "evidence/E0071-manchester-cdr/result.json", None),
-    ("E0072", "evidence/E0072-isa-pareto-ablation/pareto_report.json", None),
-    ("E0073", "evidence/E0073-full-isa-sim-and-formal/result.json", None),
-    ("E0074", "evidence/E0074-postroute-silicon-characterization/result.json", None),
-    ("E0075", "evidence/E0075-routed-cmos5l-pareto/result.json", None),
-    ("E0076", "evidence/E0076-z3-temporal-compiler/result.json", None),
-    ("E0077", "evidence/E0077-formal-rtl-to-routed-eqy/result.json", "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE"),
-    ("E0078", "evidence/E0078-gds-spice-spef-sdf-audit/result.json", "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT"),
-    ("E0079", "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json", "PASS_E0079_PDN_IR_AND_EM_SIGNOFF"),
-    ("E0080", "evidence/E0080-cts-ocv-si-antenna-signoff/result.json", "PASS_E0080_CTS_OCV_SI_SIGNOFF"),
-    ("E0081", "evidence/E0081-cmp-density-critpath-sdf-drc/result.json", "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF"),
-    ("E0082", "evidence/E0082-v1-audio-lighting-protocols/result.json", "PASS_E0082_I2S_AND_DMX512_QUALIFIED"),
+# Trusted release lock: update a digest or status only after explicitly requalifying that evidence record.
+REQUIRED_EVIDENCE: list[tuple[str, str, str, str | None]] = [
+    ("E0045", "evidence/E0045-g2-sram-qualification/completion-audit.json", "9855bf1508b6676ad8d82d5643ac07238176d2d7535e494b65077b2b9ea3e823", "PASS_G2_COMPLETION_REQUIREMENTS"),
+    ("E0047", "evidence/E0047-g4-submission-candidate/completion-audit.json", "20cc83f06890f5dd6d97dd7aa8b5947b93e96f89ad379bb7bf1a4201c0033f7b", "PASS_G4_COMPLETION_REQUIREMENTS"),
+    ("E0048", "evidence/E0048-waveform-replay/completion-audit.json", "0ab00d38084b92d6df508b999bbc5662720b00ce7ff472940cdeb84aff24c75c", "PASS_G5_COMPLETION_REQUIREMENTS"),
+    ("E0068", "evidence/E0068-protocol-versatility-pack/result.json", "e3973e0810802025696f6c7318b6b33731c8b9c2f2e77dcf84ebc599714b5de7", "PASS_PATH1_RTL_AND_SUBMITTED_NETLIST"),
+    ("E0071", "evidence/E0071-manchester-cdr/result.json", "ae60479d676e05dfec50c87c2e4fc4d2d5d69546e5ca2d58f7025cc016896577", "PASS_MANCHESTER_RTL_AND_SUBMITTED_NETLIST"),
+    ("E0072", "evidence/E0072-isa-pareto-ablation/pareto_report.json", "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624", "PASS_MATCHED_CMOS5L_ISA_PARETO"),
+    ("E0073", "evidence/E0073-full-isa-sim-and-formal/result.json", "92c22e4577a0e04a1e4182f876c53bad26a99504628fd544355fa3bd59942c2a", "PASS_FULL_ISA_SIM_DIFF_AND_FORMAL"),
+    ("E0074", "evidence/E0074-postroute-silicon-characterization/result.json", "6e0772636bd526e12f230fc61e7128ad45da8b2525578e0ddf0413a8dd7d1940", None),
+    ("E0075", "evidence/E0075-routed-cmos5l-pareto/result.json", "2e5c483cd14f4b0ff7cd04cd0863b6df1cbf55ae5b61c58b2f67496bd986279e", None),
+    ("E0076", "evidence/E0076-z3-temporal-compiler/result.json", "e79453c3c6005ff9332e34f1d79f3bda9e85bd37401412cf2f868b06051aa6f5", "PASS_Z3_TEMPORAL_COMPILER_AND_RTL"),
+    ("E0077", "evidence/E0077-formal-rtl-to-routed-eqy/result.json", "cfd0a500d98319abccd35c5e8bb891a35db2f9176b2d92b10c5ed28439c64248", "PASS_FORMAL_RTL_TO_ROUTED_EQUIVALENCE"),
+    ("E0078", "evidence/E0078-gds-spice-spef-sdf-audit/result.json", "cf3c0dbb90c29b7e30fd43a0be553d358c57451e73fb80ab64f417e8cea52411", "PASS_E0078_LOWER_LEVEL_PHYSICAL_AUDIT"),
+    ("E0079", "evidence/E0079-pdn-ir-drop-and-em-signoff/result.json", "0f7c9486780d430f80817b77c993bd192558e4138969604dddb697a6449215d5", "PASS_E0079_PDN_IR_AND_EM_SIGNOFF"),
+    ("E0080", "evidence/E0080-cts-ocv-si-antenna-signoff/result.json", "f12d578135c09d974e04e26d74099fa172e7d5d9a428920df1bf20d4dcfb1c48", "PASS_E0080_CTS_OCV_SI_SIGNOFF"),
+    ("E0081", "evidence/E0081-cmp-density-critpath-sdf-drc/result.json", "fdefaf02012cb228c8f265b98be98ae412cc2a32947fc637415b7334ab2b1724", "PASS_E0081_CMP_CRITPATH_DRC_SIGNOFF"),
+    ("E0082", "evidence/E0082-v1-audio-lighting-protocols/result.json", "72f6592f5c5d9b4c0cc8104a588b25831f08ecc1df0ab58a9485b948fae8613c", "PASS_E0082_I2S_AND_DMX512_QUALIFIED"),
 ]
 
 
@@ -65,16 +66,21 @@ def run_step(name: str, cmd: list[str], cwd: Path = ROOT) -> dict[str, Any]:
 def audit_evidence_and_studio() -> dict[str, Any]:
     records: dict[str, Any] = {}
     errors: list[str] = []
-    for eid, rel, expected_status in REQUIRED_EVIDENCE:
+    for eid, rel, expected_sha256, expected_status in REQUIRED_EVIDENCE:
         p = ROOT / rel
         if not p.is_file():
             errors.append(f"Missing {eid}: {rel}")
             continue
+        actual_sha256 = sha256_file(p)
+        if actual_sha256 != expected_sha256:
+            errors.append(
+                f"{eid} SHA-256 mismatch: got {actual_sha256!r}, expected {expected_sha256!r}"
+            )
         data = json.loads(p.read_text(encoding="utf-8"))
         status = data.get("status")
         if expected_status is not None and status != expected_status:
             errors.append(f"{eid} status mismatch: got {status!r}, expected {expected_status!r}")
-        records[eid] = {"path": rel, "sha256": sha256_file(p), "status": status}
+        records[eid] = {"path": rel, "sha256": actual_sha256, "status": status}
 
     # Verify site/studio/studio_data.json matches web/studio/public/studio_data.json & E0074..E0081
     pub_sd = ROOT / "web/studio/public/studio_data.json"
