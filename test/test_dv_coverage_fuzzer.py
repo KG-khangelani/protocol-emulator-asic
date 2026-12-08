@@ -37,13 +37,13 @@ from experiments.dv_coverage_fuzzer.covergroups import (
     CoverageIncompleteError,
     FunctionalCoverageTracker,
 )
-from experiments.dv_coverage_fuzzer.fuzzer import DEFAULT_SEED, EDGE_STRUCT, generate_corpus
+from experiments.dv_coverage_fuzzer.fuzzer import DEFAULT_SEED, EDGE_STRUCT, _spi_abort_is_clean, generate_corpus
 from experiments.dv_coverage_fuzzer.run_dv_coverage import (
     EVIDENCE_DIR,
     PASS_STATUS,
     verify_retained_evidence,
 )
-from tools.od128_sim import Od128Chip
+from tools.od128_sim import FAULTED, HALTED, RUN, WAITING, Od128Chip
 
 
 def _replay_trace_on_sim(trace_bytes: bytes) -> tuple[int, int]:
@@ -60,6 +60,22 @@ def _replay_trace_on_sim(trace_bytes: bytes) -> tuple[int, int]:
         if (out['uo_out'], out['uio_out'], out['uio_oe']) != (exp_uo, exp_uio, exp_oe):
             mismatches += 1
     return edges, mismatches
+
+
+@pytest.mark.parametrize(
+    ('uio_oe', 'state', 'expected'),
+    (
+        (0x00, RUN, True),
+        (0x30, WAITING, True),
+        (0x08, RUN, False),
+        (0x38, WAITING, False),
+        (0x00, HALTED, False),
+        (0x00, FAULTED, False),
+    ),
+)
+def test_spi_abort_requires_miso_release_and_live_rearm(uio_oe: int, state: int, expected: bool) -> None:
+    """Abort coverage requires tri-stated MISO plus RUN/WAITING, while ignoring unrelated output enables."""
+    assert _spi_abort_is_clean(uio_oe, state) is expected
 
 
 def test_fuzzer_determinism_and_seed_sensitivity(tmp_path: Path) -> None:
