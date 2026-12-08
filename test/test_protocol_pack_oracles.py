@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.assembler import assemble
+from experiments.protocol_pack import run as protocol_run
 from experiments.protocol_pack.oracles import (
     JtagTapTarget,
     WS_RESET_MIN,
@@ -46,6 +50,55 @@ def _synth_ws2812b_trace(b0: int, b1: int, *, t0h: int = 20, t1h: int = 40,
 
 
 class ProtocolPackOracleTests(unittest.TestCase):
+    def test_netlist_reader_accepts_bounded_member_without_reinterpretation(self):
+        expected = b'module tt_um_khangelani_protocol_emulator; endmodule\n'
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'netlist.zip'
+            with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr(protocol_run.NETLIST_MEMBER, expected)
+            self.assertEqual(protocol_run.read_bounded_netlist(archive), expected)
+
+    def test_netlist_reader_rejects_unsafe_metadata_before_decompression(self):
+        cases = (
+            ('compressed netlist size', protocol_run.MAX_NETLIST_BYTES,
+             protocol_run.MAX_NETLIST_COMPRESSED_BYTES + 1),
+            ('netlist size', protocol_run.MAX_NETLIST_BYTES + 1,
+             protocol_run.MAX_NETLIST_COMPRESSED_BYTES),
+            ('compression ratio', protocol_run.MAX_NETLIST_COMPRESSION_RATIO + 1, 1),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / 'netlist.zip'
+            archive_path.write_bytes(b'placeholder')
+            for message, file_size, compress_size in cases:
+                with self.subTest(message=message):
+                    info = mock.Mock(file_size=file_size, compress_size=compress_size)
+                    info.is_dir.return_value = False
+                    archive = mock.MagicMock()
+                    archive.__enter__.return_value = archive
+                    archive.getinfo.return_value = info
+                    with mock.patch.object(protocol_run.zipfile, 'ZipFile', return_value=archive):
+                        with self.assertRaisesRegex(ValueError, message):
+                            protocol_run.read_bounded_netlist(archive_path)
+                    archive.open.assert_not_called()
+
+    def test_netlist_reader_caps_output_even_when_metadata_understates_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / 'netlist.zip'
+            archive_path.write_bytes(b'placeholder')
+            info = mock.Mock(file_size=1, compress_size=1)
+            info.is_dir.return_value = False
+            stream = mock.MagicMock()
+            stream.__enter__.return_value = stream
+            stream.read.return_value = b'x' * (protocol_run.MAX_NETLIST_BYTES + 1)
+            archive = mock.MagicMock()
+            archive.__enter__.return_value = archive
+            archive.getinfo.return_value = info
+            archive.open.return_value = stream
+            with mock.patch.object(protocol_run.zipfile, 'ZipFile', return_value=archive):
+                with self.assertRaisesRegex(ValueError, 'does not match ZIP metadata'):
+                    protocol_run.read_bounded_netlist(archive_path)
+            stream.read.assert_called_once_with(protocol_run.MAX_NETLIST_BYTES + 1)
+
     def test_all_three_programs_assemble_cleanly_within_128_words(self):
         expected = {
             'ws2812b_tx': (18, 'FIXED_DISPATCH'),

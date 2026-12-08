@@ -26,6 +26,10 @@ PROGRAMS = ('ws2812b_tx', 'jtag_tap_scan', 'ps2_rx')
 TEST_GROUPS = ('ws2812b_public_suite', 'jtag_tap_public_suite', 'ps2_rx_public_suite')
 DEFAULT_G4_ZIP = ROOT / 'evidence/E0047-g4-submission-candidate/ci-43543626249/14094673928.zip'
 NETLIST_MEMBER = 'tt_submission/tt_um_khangelani_protocol_emulator.v'
+MAX_NETLIST_ARCHIVE_BYTES = 16 * 1024 * 1024
+MAX_NETLIST_COMPRESSED_BYTES = 4 * 1024 * 1024
+MAX_NETLIST_BYTES = 8 * 1024 * 1024
+MAX_NETLIST_COMPRESSION_RATIO = 100
 
 
 def require(cond: bool, msg: str) -> None:
@@ -35,6 +39,26 @@ def require(cond: bool, msg: str) -> None:
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_bounded_netlist(path: Path) -> bytes:
+    with path.open('rb') as archive:
+        archive_size = os.fstat(archive.fileno()).st_size
+        require(0 < archive_size <= MAX_NETLIST_ARCHIVE_BYTES,
+                f'netlist archive size exceeds limit: {archive_size}')
+        with zipfile.ZipFile(archive) as zf:
+            info = zf.getinfo(NETLIST_MEMBER)
+            require(not info.is_dir(), f'netlist member is not a file: {NETLIST_MEMBER}')
+            require(0 < info.compress_size <= MAX_NETLIST_COMPRESSED_BYTES,
+                    f'compressed netlist size exceeds limit: {info.compress_size}')
+            require(0 < info.file_size <= MAX_NETLIST_BYTES,
+                    f'netlist size exceeds limit: {info.file_size}')
+            require(info.file_size <= info.compress_size * MAX_NETLIST_COMPRESSION_RATIO,
+                    'netlist compression ratio exceeds limit')
+            with zf.open(info) as stream:
+                raw = stream.read(MAX_NETLIST_BYTES + 1)
+    require(len(raw) == info.file_size, 'netlist member size does not match ZIP metadata')
+    return raw
 
 
 def fresh_output(path: Path) -> Path:
@@ -204,8 +228,7 @@ def main() -> int:
 
         if args.with_netlist:
             netlist_path = out / 'tt_um_khangelani_protocol_emulator.v'
-            with zipfile.ZipFile(args.netlist_zip) as zf:
-                raw_netlist = zf.read(NETLIST_MEMBER)
+            raw_netlist = read_bounded_netlist(args.netlist_zip)
             actual_sha = hashlib.sha256(raw_netlist).hexdigest()
             require(actual_sha == production['qualified_netlist_sha256'],
                     f'submitted netlist digest mismatch: {actual_sha}')
