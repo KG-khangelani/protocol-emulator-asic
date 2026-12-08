@@ -29,6 +29,21 @@ function extractTokens(cssBlock) {
   return Object.fromEntries([...cssBlock.matchAll(/(--[a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
 }
 
+test('Pages deployment accepts only main and scopes publication permissions', () => {
+  const workflow = readFileSync(resolve(repoRoot, '.github/workflows/pages.yaml'), 'utf8');
+  const [workflowConfig, jobs = ''] = workflow.split('\njobs:\n');
+  const build = jobs.match(/^  build:\n([\s\S]*?)(?=^  deploy:\n)/m)?.[1] ?? '';
+  const deploy = jobs.match(/^  deploy:\n([\s\S]*)$/m)?.[1] ?? '';
+
+  assert.match(workflowConfig, /^permissions:\n  contents: read$/m);
+  assert.doesNotMatch(workflowConfig, /^  (?:pages|id-token): write$/m);
+  assert.match(build, /^    if: github\.ref == 'refs\/heads\/main'$/m);
+  assert.match(build, /^    permissions:\n      contents: read\n      pages: read$/m);
+  assert.doesNotMatch(build, /^      (?:pages|id-token): write$/m);
+  assert.match(deploy, /^    if: github\.ref == 'refs\/heads\/main'$/m);
+  assert.match(deploy, /^    permissions:\n      pages: write\n      id-token: write$/m);
+});
+
 test('Pages assembler produces root showcase and /atlas/ bundle with valid local links', () => {
   const result = assemblePages();
   assert.equal(result.qualification, 'E0045');
