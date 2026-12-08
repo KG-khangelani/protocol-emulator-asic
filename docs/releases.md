@@ -6,7 +6,11 @@ page contains versioned research snapshots. The linked
 contains the pinned Linux amd64 verification tools. A release is not a tapeout,
 silicon result, new physical qualification or owner fluency sign-off.
 
-Current research snapshot: [v0.1.0-alpha.6](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0-alpha.6),
+Current published release: [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0). See the [release notes](releases/v1.0.0.md) and [current research programme report](reports/programmability-research-v0.2-report.md).
+
+## Historical release record
+
+Earlier research snapshot: [v0.1.0-alpha.6](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0-alpha.6),
 [D48](decisions/0048-adopt-qualified-sram-production.md) and
 [E0045](../evidence/E0045-g2-sram-qualification/README.md). The qualified SRAM
 production core runs the declared UART TX/bounded RX, held-input four-mode SPI
