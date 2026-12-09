@@ -9,6 +9,13 @@ Linux workbench is unavailable on this host; no RTL/physical rerun is claimed.
 
 **2026-12-09 G11 verifier maintenance.** Canonical audits read report, decision, index and handoff bytes from one Git revision. Use `--working-tree` for draft checks. Draft runs cannot publish E0088.
 
+**2026-12-09 PR #21 lone-surrogate follow-up.** Adapted records now preserve
+escaped lone surrogates through compact UTF-8 handoff, with escaped bytes counted
+against both resource limits. Four new regressions failed before repair; all
+47 astronomy tests and a fresh G8 demo now pass. Earlier evidence is archived
+unchanged and the G8 handoff is refreshed. Next: review the published repair;
+the inherited G10 requalification remains a separate follow-up.
+
 **2026-12-09 PR #21 merge sync with `main` (`038dfd2`).** Resolved the sole
 text conflict by retaining both the astronomy repair and G11 verifier notes.
 All 78 focused tests across astronomy and the incoming security fixes pass;

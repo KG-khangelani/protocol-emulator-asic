@@ -61,3 +61,24 @@ Atlas resolved that prerequisite, after which the full release audit passed.
 
 These are offline software and model-simulation results. No RTL or physical
 inputs changed, and no fabricated-silicon or live-observatory result is claimed.
+
+## Lone-surrogate follow-up on base `8c7eb0e` (2026-12-09)
+
+An adapter can parse escaped lone surrogates accepted by both text readers,
+but the record handoff's strict UTF-8 encoding raised `UnicodeEncodeError`.
+Four new regressions reproduced that failure before repair. The preflight
+byte count and compact JSON transport now use `backslashreplace` when encoding
+UTF-8: lone surrogates retain their six-byte JSON escapes while ordinary Unicode
+remains compact. The final transport byte limit and child timeout remain intact.
+
+All **47 astronomy tests pass**. Coverage includes high and low lone surrogates
+in identifiers, descriptions, and nested flags; supplementary Unicode and literal
+backslash sequences in the same values; parity between text, JSON-adapted, and
+direct Node-record entry points; and rejection at both string and final transport
+byte budgets. The fresh `run_demo.py --write-evidence` run passes both tracks with
+zero numeric delta. The fresh release audit and Docker `make doctor` / `make check`
+also pass. The preceding result, README, and G8 receipt were archived
+unchanged under `history/2026-12-09-compact-utf8/` before generating this run.
+The new handoff binds the patched sources and fresh output; its Git commit is
+the base of this follow-up. The separate G10 stale-hash issue inherited from
+`main` is outside this repair; no G10 or historical E0087 result was rewritten.

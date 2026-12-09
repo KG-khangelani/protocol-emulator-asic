@@ -4,11 +4,11 @@
   "stage": "Stage B",
   "wave": 1,
   "status": "PASS",
-  "completed_at_utc": "2026-12-09T07:51:36Z",
-  "git_commit": "f86b36d40e159675535e890a919ffbb510e30419",
+  "completed_at_utc": "2026-12-09T16:45:36Z",
+  "git_commit": "8c7eb0e90817b057c0012be2c97bb17d3cbcc49f",
   "decision_path": "docs/decisions/0088-g8-astronomy-timestamp-demo.md",
   "evidence_result_path": "evidence/E0085-astronomy-timestamp-demo/result.json",
-  "evidence_result_sha256": "37cf3fc535f89a954deeb2370ccae43886d2d0c03aacf9d3025349031ec5a3d8",
+  "evidence_result_sha256": "f77776ec760b678135016b6db53848b3da816f0029abf308b0b3067da568316c",
   "evidence_status": "PASS_G8_ASTRONOMY_TIMESTAMP_DEMO",
   "v1_regression_check": "PASS_V1_RELEASE_READINESS_AUDIT",
   "owned_artifacts": [
@@ -18,7 +18,7 @@
     },
     {
       "path": "evidence/E0085-astronomy-timestamp-demo/README.md",
-      "sha256": "8b6e1ff5b02b9117bd8f39c8e41f7711bd3de48ad0327a7595dc377627637853"
+      "sha256": "c77cbe7119d0986a125e46f67cc18e800f67380f8edf2dca2e2729efc7b1b28c"
     },
     {
       "path": "evidence/E0085-astronomy-timestamp-demo/history/2026-12-07/G8-status.json",
@@ -33,12 +33,24 @@
       "sha256": "1dec290af0a29bed340c4fcb1ec7a25e03fdb4b09af8857c1b77c470a89c9398"
     },
     {
+      "path": "evidence/E0085-astronomy-timestamp-demo/history/2026-12-09-compact-utf8/G8-status.json",
+      "sha256": "f7ca6cb8e0e346527f1c0752aea3c0447f11dc83dc20b1a695f3d94eabf05b0c"
+    },
+    {
+      "path": "evidence/E0085-astronomy-timestamp-demo/history/2026-12-09-compact-utf8/README.md",
+      "sha256": "8b6e1ff5b02b9117bd8f39c8e41f7711bd3de48ad0327a7595dc377627637853"
+    },
+    {
+      "path": "evidence/E0085-astronomy-timestamp-demo/history/2026-12-09-compact-utf8/result.json",
+      "sha256": "37cf3fc535f89a954deeb2370ccae43886d2d0c03aacf9d3025349031ec5a3d8"
+    },
+    {
       "path": "evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-09.md",
-      "sha256": "410176a3d4d13345a40e7cc2731dd65e75c1fbd49cb40b54b034c595506b10d0"
+      "sha256": "177b1469bcfa5c49700bd798f44f6c67f29a6a3a9e7e76ef4f0c5315d9219270"
     },
     {
       "path": "evidence/E0085-astronomy-timestamp-demo/result.json",
-      "sha256": "37cf3fc535f89a954deeb2370ccae43886d2d0c03aacf9d3025349031ec5a3d8"
+      "sha256": "f77776ec760b678135016b6db53848b3da816f0029abf308b0b3067da568316c"
     },
     {
       "path": "experiments/astronomy_timestamp/README.md",
@@ -138,7 +150,7 @@
     },
     {
       "path": "experiments/astronomy_timestamp/r3_compare.py",
-      "sha256": "b05ba54ea601588fa322a38878c71738ed0f4e7bfbd01db3ff59b54ecf64b93c"
+      "sha256": "ea142019e7e3681d220df491379d81bbdb14c7b2dff3cbed4ea87e714d737395"
     },
     {
       "path": "experiments/astronomy_timestamp/ref_verifier.py",
@@ -166,9 +178,9 @@
     },
     {
       "path": "test/test_astronomy_timestamp.py",
-      "sha256": "5e5ab1c528d06dc63bfdd8210effd08c57b2dacd2f7ac1e3d03bc7690cc70c94"
+      "sha256": "88e99e26df673d74c0ca85556dfd00eead395293b631c624f383677bd8856885"
     }
   ],
-  "summary": "G8 requalified after PR #21: 43 astronomy tests pass; Unicode code-point limits and compact UTF-8 transport preserve parity and resource bounds; fresh E0085 run passes both tracks; original 2026-12-07 evidence archived unchanged.",
+  "summary": "G8 requalified after PR #21 lone-surrogate repair: 47 astronomy tests and fresh demo pass; escaped high/low surrogates retain adapter/text/Node parity and bounded byte counts; release audit and Docker doctor/check pass; prior E0085 runs archived unchanged.",
   "open_questions": []
 }

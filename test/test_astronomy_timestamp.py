@@ -28,6 +28,7 @@ from experiments.astronomy_timestamp.r3_compare import (
     NODE_READER_TIMEOUT_SECONDS,
     compare_reports,
     run_node_reader_on_json_text,
+    run_node_reader_on_record,
     verify_dual_reader_json_text,
     verify_dual_reader_record,
 )
@@ -328,6 +329,44 @@ def test_compact_record_transport_still_rejects_oversized_input() -> None:
     assert len(compact.encode("utf-8")) > MAX_RECORD_BYTES
     with pytest.raises(ValueError, match="Input exceeds"):
         verify_dual_reader_record(rec)
+
+
+@pytest.mark.parametrize("surrogate", ["\ud800", "\udfff"], ids=["high", "low"])
+def test_escaped_lone_surrogates_preserve_adapter_and_text_reader_parity(surrogate: str) -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    value = "prefix" + surrogate + "\U0001f31f" + r"\ud800" + "suffix"
+    rec["dataset_id"] = value
+    rec["description"] = value
+    rec["reference_events"][0]["flags"] = [value]
+    rec["camera_frames"][0]["flags"] = [value]
+    raw = json.dumps(rec, separators=(",", ":"))
+    parsed = get_adapter(".json").parse_text(raw)
+
+    direct = verify_dual_reader_json_text(raw)
+    assert direct["agree"] is True
+    assert direct["verdict_python"] == "CONSISTENT"
+    adapted = verify_dual_reader_record(parsed)
+    assert adapted["agree"] is True, adapted["disagreements"]
+    for reader in ("python_report", "node_report"):
+        assert adapted[reader]["dataset_id"] == value
+        assert compare_reports(direct[reader], adapted[reader])["agree"] is True
+    node = run_node_reader_on_record(parsed)
+    assert compare_reports(direct["node_report"], node)["agree"] is True
+
+
+def test_surrogate_escapes_count_toward_string_byte_budget() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    rec["description"] = "\ud800" * (MAX_RECORD_BYTES // 6 + 1)
+    with pytest.raises(ValueError, match="Record strings exceed"):
+        verify_dual_reader_record(rec)
+
+
+def test_surrogate_escapes_count_toward_final_transport_byte_budget() -> None:
+    rec = _large_consistent_record(MAX_COLLECTION_ITEMS, "\ud800" * 16)
+    raw = json.dumps(rec, separators=(",", ":"))
+    assert len(raw.encode("utf-8")) > MAX_RECORD_BYTES
+    with pytest.raises(ValueError, match="Input exceeds"):
+        run_node_reader_on_record(rec)
 
 
 def test_node_reader_timeout_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:

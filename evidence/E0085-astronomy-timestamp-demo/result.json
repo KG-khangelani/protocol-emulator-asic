@@ -92,8 +92,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.12,
         "baseline_comparison_note": "Baseline agrees (OK); lacks uncertainty bounds & drift fit.",
-        "runtime_ms_python_verifier": 0.0568,
-        "runtime_ms_conventional_baseline": 0.0035,
+        "runtime_ms_python_verifier": 0.0843,
+        "runtime_ms_conventional_baseline": 0.0046,
         "ok": true
       },
       {
@@ -125,8 +125,8 @@
         "baseline_verdict": "OFFSET_EXCEEDED",
         "baseline_mean_offset_ms": 100.12,
         "baseline_comparison_note": "Baseline detects offset (OFFSET_EXCEEDED); lacks drift separation & 1-sigma bounds.",
-        "runtime_ms_python_verifier": 0.0614,
-        "runtime_ms_conventional_baseline": 0.0034,
+        "runtime_ms_python_verifier": 0.0776,
+        "runtime_ms_conventional_baseline": 0.0049,
         "ok": true
       },
       {
@@ -158,7 +158,7 @@
         "baseline_verdict": "OFFSET_EXCEEDED",
         "baseline_mean_offset_ms": 9.01,
         "baseline_comparison_note": "Baseline conflates monotonic +200 ppm drift with constant offset (OFFSET_EXCEEDED).",
-        "runtime_ms_python_verifier": 0.0588,
+        "runtime_ms_python_verifier": 0.0938,
         "runtime_ms_conventional_baseline": 0.0034,
         "ok": true
       },
@@ -191,7 +191,7 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": -0.0,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK on zero-mean +200 ppm drift (-9 to +9 ms).",
-        "runtime_ms_python_verifier": 0.0587,
+        "runtime_ms_python_verifier": 0.0694,
         "runtime_ms_conventional_baseline": 0.0034,
         "ok": true
       },
@@ -228,8 +228,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.11,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite dropped frame_seq=4 and unmatched flash.",
-        "runtime_ms_python_verifier": 0.0577,
-        "runtime_ms_conventional_baseline": 0.0031,
+        "runtime_ms_python_verifier": 0.0699,
+        "runtime_ms_conventional_baseline": 0.0049,
         "ok": true
       },
       {
@@ -255,8 +255,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.13125,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite GPS holdover, low quality, and non-monotonic ref tick.",
-        "runtime_ms_python_verifier": 0.028,
-        "runtime_ms_conventional_baseline": 0.003,
+        "runtime_ms_python_verifier": 0.0368,
+        "runtime_ms_conventional_baseline": 0.0031,
         "ok": true
       },
       {
@@ -277,7 +277,7 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.11,
         "baseline_comparison_note": "Baseline FALSE CONFIDENCE: reports OK on N=2 (< min_valid_matches=4).",
-        "runtime_ms_python_verifier": 0.0121,
+        "runtime_ms_python_verifier": 0.0127,
         "runtime_ms_conventional_baseline": 0.0016,
         "ok": true
       }

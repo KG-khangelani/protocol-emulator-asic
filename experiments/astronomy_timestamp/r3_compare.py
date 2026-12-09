@@ -83,7 +83,7 @@ def _bounded_record_json(record: dict[str, Any]) -> str:
         if isinstance(value, str):
             if len(value) > MAX_RECORD_BYTES:
                 raise ValueError(f"Record strings exceed {MAX_RECORD_BYTES} UTF-8 bytes")
-            string_bytes += len(value.encode("utf-8"))
+            string_bytes += len(value.encode("utf-8", errors="backslashreplace"))
             if string_bytes > MAX_RECORD_BYTES:
                 raise ValueError(f"Record strings exceed {MAX_RECORD_BYTES} UTF-8 bytes")
         elif isinstance(value, dict):
@@ -95,7 +95,9 @@ def _bounded_record_json(record: dict[str, Any]) -> str:
             if len(value) > MAX_COLLECTION_ITEMS:
                 raise ValueError(f"Record collection contains more than {MAX_COLLECTION_ITEMS} entries")
             stack.extend(value)
-    return json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    raw_json = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    # Preserve lone surrogates as JSON escapes while keeping other Unicode compact.
+    return raw_json.encode("utf-8", errors="backslashreplace").decode("utf-8")
 
 
 def run_node_reader_on_record(record: dict[str, Any]) -> dict[str, Any]:
