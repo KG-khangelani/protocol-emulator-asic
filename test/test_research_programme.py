@@ -2,10 +2,12 @@
 """Positive verification and fail-closed tamper negative controls for Wave 3 (G11 / E0088)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -79,6 +81,7 @@ def test_real_programme_graph_and_upstream_handoffs_pass() -> None:
     assert gh["protected_path_count"] >= 51
     assert gh["all_upstream_done"] is True
     assert gh["g11_state"] in ("READY", "DONE")
+    assert gh["hash_source"] == "git:HEAD"
     for gid in ("G7", "G8", "G9", "G10"):
         assert gh["handoffs"][gid]["state"] == "DONE"
         assert gh["upstream_evidence"][gid]["ok"] is True
@@ -120,6 +123,7 @@ def test_negative_control_tampered_upstream_handoff_fails_closed(tmp_path: Path)
         run_live_checks=False,
         run_pytest=False,
         run_v1_release=False,
+        canonical_git=False,
     )
     assert clean["status"] == vrp.PASS_STATUS, f"Clean mirror unexpectedly failed: {clean['errors']}"
 
@@ -134,6 +138,7 @@ def test_negative_control_tampered_upstream_handoff_fails_closed(tmp_path: Path)
         run_live_checks=False,
         run_pytest=False,
         run_v1_release=False,
+        canonical_git=False,
     )
     assert tampered["status"] == vrp.FAIL_STATUS
     assert tampered["graph_and_handoffs"]["ok"] is False
@@ -142,14 +147,14 @@ def test_negative_control_tampered_upstream_handoff_fails_closed(tmp_path: Path)
     # Tamper 2: corrupt JSON syntax in G9-status.json
     g9_handoff = mirror / "docs/programme/handoffs/G9-status.json"
     g9_handoff.write_text("{not valid json", encoding="utf-8", newline="\n")
-    tampered_json = vrp.verify_programme_graph_and_handoffs(mirror)
+    tampered_json = vrp.verify_programme_graph_and_handoffs(mirror, canonical_git=False)
     assert tampered_json["ok"] is False
     assert tampered_json["handoffs"]["G9"]["state"] == "INVALID_HANDOFF"
 
 
 def test_negative_control_tampered_upstream_evidence_bytes_and_status_fail_closed(tmp_path: Path) -> None:
     mirror = _build_isolated_programme_mirror(tmp_path)
-    assert vrp.verify_programme_graph_and_handoffs(mirror)["ok"] is True
+    assert vrp.verify_programme_graph_and_handoffs(mirror, canonical_git=False)["ok"] is True
 
     # Case A: mutate byte content of E0084/result.json while keeping PASS status string intact
     e84 = mirror / "evidence/E0084-v1-capability-inventory/result.json"
@@ -162,6 +167,7 @@ def test_negative_control_tampered_upstream_evidence_bytes_and_status_fail_close
         run_live_checks=False,
         run_pytest=False,
         run_v1_release=False,
+        canonical_git=False,
     )
     assert res_bytes["status"] == vrp.FAIL_STATUS
     assert res_bytes["graph_and_handoffs"]["ok"] is False
@@ -183,7 +189,7 @@ def test_negative_control_tampered_upstream_evidence_bytes_and_status_fail_close
             item["sha256"] = new_sha
     g10_h.write_text(json.dumps(g10_data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
-    res_status = vrp.verify_programme_graph_and_handoffs(mirror)
+    res_status = vrp.verify_programme_graph_and_handoffs(mirror, canonical_git=False)
     assert res_status["ok"] is False
     assert res_status["handoffs"]["G10"]["state"] == "INVALID_HANDOFF"
     assert any("FAIL_G10_WORKLOADS_AND_V2_RFC" in err for err in res_status["errors"])
@@ -235,6 +241,17 @@ def test_negative_control_refuses_write_evidence_when_v1_release_skipped(tmp_pat
     assert vrp.main(["--write-evidence", "--skip-v1-release"]) == 2
 
 
+def test_negative_control_refuses_noncanonical_evidence_write(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="canonical Git HEAD"):
+        vrp.verify_research_programme(
+            tmp_path,
+            write_evidence=True,
+            evidence_dir=tmp_path / "E0088-should-not-exist",
+            canonical_git=False,
+        )
+    assert not (tmp_path / "E0088-should-not-exist").exists()
+
+
 def test_negative_control_duplicate_h_row_in_ledger_rejected(tmp_path: Path) -> None:
     mirror = _build_isolated_programme_mirror(tmp_path)
     assert vrp.verify_shared_index_rollup(mirror)["ok"] is True
@@ -248,3 +265,80 @@ def test_negative_control_duplicate_h_row_in_ledger_rejected(tmp_path: Path) -> 
     bad = vrp.verify_shared_index_rollup(mirror)
     assert bad["ok"] is False
     assert any("expected exactly 1 row starting with '| H1 |'" in err for err in bad["errors"])
+
+
+def test_git_head_reader_uses_committed_lf_bytes(tmp_path: Path) -> None:
+    artifact = tmp_path / "result.json"
+    committed = b'{\n  "status": "PASS"\n}\n'
+    artifact.write_bytes(committed)
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "result.json"], check=True)
+    subprocess.run(
+        [
+            "git", "-C", str(tmp_path), "-c", "user.name=Verifier Test",
+            "-c", "user.email=verifier@example.invalid", "commit", "-qm", "fixture",
+        ],
+        check=True,
+    )
+
+    artifact.write_bytes(committed.replace(b"\n", b"\r\n"))
+    read_committed = vrp.git_head_file_reader(tmp_path)
+    assert read_committed(artifact) == committed
+    assert read_committed(artifact) != artifact.read_bytes()
+
+
+def test_canonical_verification_requires_git_repository(tmp_path: Path) -> None:
+    graph_path = tmp_path / "goal-graph.json"
+    graph_path.write_text("{}\n", encoding="utf-8", newline="\n")
+    result = vrp.verify_programme_graph_and_handoffs(tmp_path, graph_path=graph_path)
+    assert result["ok"] is False
+    assert any("CANONICAL_GIT" in error for error in result["errors"])
+
+
+def test_programme_audits_use_one_committed_source(tmp_path: Path) -> None:
+    root = _build_isolated_programme_mirror(tmp_path)
+    report = root / vrp.DEFAULT_REPORT_REL
+    decision = root / vrp.DEFAULT_DECISION_REL
+    backlog = root / "docs/backlog.md"
+    backlog.write_bytes(backlog.read_bytes().replace(b"\r\n", b"\n"))
+    git = ["git", "-C", str(root), "-c", "core.autocrlf=false"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "-f", "."], check=True)
+    subprocess.run([*git, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "fixture"], check=True)
+
+    expected = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in (report, decision, backlog)}
+    report.write_bytes(b"unfinished draft")
+    decision.write_bytes(b"unfinished draft")
+    backlog.write_bytes(backlog.read_bytes().replace(b"\n", b"\r\n"))
+
+    options = dict(run_live_checks=False, run_pytest=False, run_v1_release=False)
+    result = vrp.verify_research_programme(root, **options)
+    assert result["status"] == vrp.PASS_STATUS, result["errors"]
+    assert result["report_audit"]["sha256"] == expected[report]
+    files = result["rollup_audit"]["files_checked"]
+    assert files[vrp.DEFAULT_DECISION_REL]["sha256"] == expected[decision]
+    assert files["docs/backlog.md"]["sha256"] == expected[backlog]
+
+    draft = vrp.verify_research_programme(root, canonical_git=False, **options)
+    assert draft["graph_and_handoffs"]["hash_source"] == "working-tree"
+    assert not draft["report_audit"]["ok"]
+    assert not draft["rollup_audit"]["ok"]
+    assert draft["rollup_audit"]["files_checked"]["docs/backlog.md"]["sha256"] != expected[backlog]
+
+
+def test_verbose_cli_writes_failure_report_without_git(tmp_path: Path) -> None:
+    script = _copy_rel(ROOT, tmp_path, "tools/verify_research_programme.py")
+    _copy_rel(ROOT, tmp_path, "tools/programme_goals.py")
+    _copy_rel(ROOT, tmp_path, "docs/programme/goal-graph.json")
+    output = tmp_path / "audit.json"
+    run = subprocess.run(
+        [sys.executable, str(script), "--output", str(output)],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert run.returncode == 1
+    assert "CANONICAL_GIT" in run.stderr
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["status"] == vrp.FAIL_STATUS
+    assert result["graph_and_handoffs"]["all_upstream_done"] is False
+    assert any("CANONICAL_GIT" in error for error in result["errors"])

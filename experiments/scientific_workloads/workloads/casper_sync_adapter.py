@@ -42,6 +42,10 @@ CASPER_VERDICTS = (
     "FRAME_HEADER_MISMATCH",
     "SCHEMA_ERROR",
 )
+MAX_CASPER_EPOCH_SEQ = (1 << 32) - 1
+# At the documented 100 ms cadence, this permits more than a day of missing
+# epochs while rejecting implausible gaps before cadence arithmetic.
+MAX_CASPER_EPOCH_GAP = 1_000_000
 
 
 def _is_finite_int(val: Any) -> bool:
@@ -118,13 +122,25 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
                 )
             prev_cycle = ep["sync_cycle"]
         if _is_finite_int(ep.get("epoch_seq")):
-            if ep["epoch_seq"] < 0:
+            epoch_seq = ep["epoch_seq"]
+            if epoch_seq < 0:
                 errors.append(f"epochs[{idx}].epoch_seq must be >= 0")
-            if prev_seq is not None and ep["epoch_seq"] <= prev_seq:
+            elif epoch_seq > MAX_CASPER_EPOCH_SEQ:
                 errors.append(
-                    f"epochs[{idx}].epoch_seq ({ep['epoch_seq']}) is not strictly increasing after {prev_seq}"
+                    f"epochs[{idx}].epoch_seq must be <= {MAX_CASPER_EPOCH_SEQ}"
                 )
-            prev_seq = ep["epoch_seq"]
+            else:
+                if prev_seq is not None:
+                    if epoch_seq <= prev_seq:
+                        errors.append(
+                            f"epochs[{idx}].epoch_seq ({epoch_seq}) is not strictly increasing after {prev_seq}"
+                        )
+                    elif epoch_seq - prev_seq > MAX_CASPER_EPOCH_GAP:
+                        errors.append(
+                            f"epochs[{idx}].epoch_seq gap after {prev_seq} exceeds "
+                            f"{MAX_CASPER_EPOCH_GAP}: {epoch_seq - prev_seq}"
+                        )
+                prev_seq = epoch_seq
 
     if errors:
         return {
@@ -138,7 +154,8 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
     exp_gates = record["expected_sub_gates_per_epoch"]
     exp_mask = record["expected_subband_mask"]
 
-    missing_epochs: list[int] = []
+    missing_epoch_ranges: list[dict[str, int]] = []
+    missing_epoch_count = 0
     clock_slips: list[dict[str, int]] = []
     header_faults: list[dict[str, Any]] = []
     max_abs_slip = 0
@@ -156,7 +173,13 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
             prev = epochs[idx - 1]
             seq_gap = ep["epoch_seq"] - prev["epoch_seq"]
             if seq_gap > 1:
-                missing_epochs.extend(range(prev["epoch_seq"] + 1, ep["epoch_seq"]))
+                missing_count = seq_gap - 1
+                missing_epoch_count += missing_count
+                missing_epoch_ranges.append({
+                    "start_epoch": prev["epoch_seq"] + 1,
+                    "end_epoch": ep["epoch_seq"] - 1,
+                    "count": missing_count,
+                })
             expected_dt = seq_gap * nominal_period
             actual_dt = ep["sync_cycle"] - prev["sync_cycle"]
             slip = actual_dt - expected_dt
@@ -171,7 +194,7 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
                     "slip_cycles": slip,
                 })
 
-    if missing_epochs:
+    if missing_epoch_count:
         verdict = "MISSING_SYNC_EPOCH"
     elif clock_slips:
         verdict = "CLOCK_SLIP_DETECTED"
@@ -186,7 +209,8 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
         "epoch_count": len(epochs),
         "span_cycles": epochs[-1]["sync_cycle"] - epochs[0]["sync_cycle"],
         "max_abs_slip_cycles": max_abs_slip,
-        "missing_epochs": missing_epochs,
+        "missing_epoch_count": missing_epoch_count,
+        "missing_epoch_ranges": missing_epoch_ranges,
         "clock_slips": clock_slips,
         "header_faults": header_faults,
         "errors": [],
