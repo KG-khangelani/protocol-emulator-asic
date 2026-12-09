@@ -1,6 +1,11 @@
 # Current state
 
-2026-12-09 · PR #12 binds transferred programme receipts to [TeamCity producer digests](teamcity.md). Live pipeline verification is pending.
+**2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`
+now accepts only stored/DEFLATE members before opening content. BZIP2/LZMA
+archives with understated sizes are rejected before decompressor creation;
+all eight protocol-pack oracle tests pass on Python 3.9.6 and 3.14.10, and the
+retained netlist digest plus all 20 production inputs remain intact. The pinned
+Linux workbench is unavailable on this host; no RTL/physical rerun is claimed.
 
 **2026-12-09 G11 verifier maintenance.** Canonical audits read report, decision, index and handoff bytes from one Git revision. Use `--working-tree` for draft checks. Draft runs cannot publish E0088.
 
@@ -674,6 +679,7 @@ efficiently express useful digital communication protocols under hard temporal c
 
 ## Established
 
+- **2026-12-09 Pages security.** The [Pages regression test](../test/test_pages_site.mjs) checks that both jobs require a push to `main`, checkout uses the triggering commit, and only deployment receives write permissions. See PAGES-T01.
 - E0027 freezes a four-mode SPI pin/timing contract and independent oracle.
   Seven boundary/mutation tests and6,176 positive reference cases pass.
   Delaying SAMPLE can absorb one WAIT under an explicit input-hold premise:
@@ -975,6 +981,7 @@ efficiently express useful digital communication protocols under hard temporal c
 
 ## Blocked or unverified
 
+- 2026-12-09 · PR #12 binds transferred programme receipts to [TeamCity producer digests](teamcity.md). Live pipeline verification is pending.
 - [The Protocol atlas contract](specs/protocol-atlas.md) has a delivered bounded
   app candidate, with scoped source/reference and Chromium qualification in
   UI0001. Broader screen-reader, Safari/Firefox/iOS and deployed-hosting coverage
