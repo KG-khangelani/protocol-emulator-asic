@@ -48,13 +48,14 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def docker_run_librelane(command: str) -> str:
+def docker_run_librelane(command: list[str], *, workdir: str | None = None) -> str:
     cmd = [
         "docker", "run", "--rm",
         "-v", f"{ROOT}:/workspace",
         "--mount", f"type=volume,source={PDK_VOLUME},target=/pdk,readonly",
+        *(["--workdir", workdir] if workdir is not None else []),
         LIBRELANE_IMAGE,
-        "bash", "-lc", command,
+        *command,
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
@@ -77,14 +78,22 @@ def extract_v010_views(out_dir: Path) -> dict[str, Path]:
     return {k: v[1] for k, v in mapping.items()}
 
 
+def tcl_workspace_path(relative: str) -> str:
+    """Encode one double-quoted Tcl word without command or variable substitution."""
+    escapes = str.maketrans({
+        "\\": "\\\\", '"': '\\"', "[": "\\[", "$": "\\$", "\n": "\\n", "\r": "\\r",
+    })
+    return f'"/workspace/{relative.translate(escapes)}"'
+
+
 def build_sta_tcl(nl_rel: str, spef_rel: str, sdc_rel: str, corner: str, info: dict[str, str]) -> str:
     return f"""
 read_liberty {info['stdcell_lib']}
 read_liberty {info['sram_lib']}
-read_verilog /workspace/{nl_rel}
+read_verilog {tcl_workspace_path(nl_rel)}
 link_design tt_um_khangelani_protocol_emulator
-read_spef /workspace/{spef_rel}
-read_sdc /workspace/{sdc_rel}
+read_spef {tcl_workspace_path(spef_rel)}
+read_sdc {tcl_workspace_path(sdc_rel)}
 
 puts "===CORNER_BEGIN {corner}==="
 puts "===BASELINE_20NS==="
@@ -417,7 +426,7 @@ def extract_lef_sizes(work_dir: Path) -> dict[str, list[float]]:
         encoding="utf-8",
     )
     rel = helper.resolve().relative_to(ROOT).as_posix()
-    out = docker_run_librelane(f"python3 /workspace/{rel}")
+    out = docker_run_librelane(["python3", f"/workspace/{rel}"])
     return json.loads(out.strip())
 
 
@@ -613,6 +622,8 @@ def analyze_design(
     work_dir: Path,
     lef_sizes: dict[str, list[float]],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    # OpenSTA evaluates its startup filename as Tcl. Pass the directory only to Docker.
+    directory = work_dir.resolve().relative_to(ROOT).as_posix()
     work_dir.mkdir(parents=True, exist_ok=True)
     nl_rel = nl_path.resolve().relative_to(ROOT).as_posix()
     spef_rel = spef_path.resolve().relative_to(ROOT).as_posix()
@@ -621,10 +632,12 @@ def analyze_design(
     corner_results: dict[str, Any] = {}
     for corner, info in CORNERS.items():
         tcl_path = work_dir / f"sta_{corner}.tcl"
+        tcl_path.resolve().relative_to(ROOT)  # Check existing symlink targets before writing.
         tcl_path.write_text(build_sta_tcl(nl_rel, spef_rel, sdc_rel, corner, info), encoding="utf-8")
-        tcl_rel = tcl_path.resolve().relative_to(ROOT).as_posix()
         t0 = time.monotonic()
-        raw = docker_run_librelane(f"sta -no_init -exit /workspace/{tcl_rel}")
+        raw = docker_run_librelane(
+            ["sta", "-no_init", "-exit", tcl_path.name], workdir=f"/workspace/{directory}",
+        )
         elapsed = round(time.monotonic() - t0, 2)
         (work_dir / f"sta_{corner}.log").write_text(raw, encoding="utf-8")
         parsed = parse_sta_output(raw)

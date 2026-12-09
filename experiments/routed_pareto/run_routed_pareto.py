@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments/isa_pareto"))
 sys.path.insert(0, str(ROOT / "experiments/silicon_characterization"))
 
-from run_pareto import make_variant_engine  # noqa: E402
+from run_pareto import VARIANTS as ISA_VARIANTS, make_variant_engine  # noqa: E402
 from analyze_v010 import (  # noqa: E402
     LIBRELANE_IMAGE,
     PDK_VOLUME,
@@ -61,8 +61,50 @@ STATIC_SRC_FILES = (
     "sram-preparation.json",
 )
 
+DEFAULT_ROUTED_VARIANTS = (
+    "minimal_complete_7op",
+    "council_non_abort_waitpin",
+)
+ROUTED_VARIANTS = tuple(name for name, _description, _coverage in ISA_VARIANTS)
+ROUTED_WORK_ROOT = ROOT / "build/routed_pareto"
+
+
+def validate_variant(variant: str) -> str:
+    if variant not in ROUTED_VARIANTS:
+        choices = ", ".join(ROUTED_VARIANTS)
+        raise ValueError(f"unknown routed variant {variant!r}; choose from: {choices}")
+    return variant
+
+
+def resolve_work_root(value: str | Path) -> Path:
+    if ROUTED_WORK_ROOT.resolve() != ROUTED_WORK_ROOT:
+        raise ValueError(f"dedicated work root must not be a symlink: {ROUTED_WORK_ROOT}")
+    candidate = Path(value)
+    if not candidate.is_absolute():
+        candidate = ROOT / candidate
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(ROUTED_WORK_ROOT)
+    except ValueError as exc:
+        raise ValueError(
+            f"work directory must be {ROUTED_WORK_ROOT} or one of its descendants"
+        ) from exc
+    return resolved
+
+
+def resolve_variant_dir(variant: str, value: str | Path) -> Path:
+    validate_variant(variant)
+    candidate = Path(value)
+    if candidate.is_symlink():
+        raise ValueError(f"variant directory must not be a symlink: {candidate}")
+    resolved = resolve_work_root(candidate)
+    if resolved.name != variant:
+        raise ValueError(f"variant directory must end with {variant!r}: {resolved}")
+    return resolved
+
 
 def stage_variant(variant: str, variant_dir: Path) -> Path:
+    variant_dir = resolve_variant_dir(variant, variant_dir)
     if variant_dir.exists():
         shutil.rmtree(variant_dir)
     src_dir = variant_dir / "src"
@@ -112,10 +154,11 @@ def stage_variant(variant: str, variant_dir: Path) -> Path:
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     runner_py = variant_dir / "_run_librelane.py"
+    container_variant_dir = f"/workspace/{variant_dir.relative_to(ROOT).as_posix()}"
     runner_py.write_text(
         "import sys\n"
         "from pathlib import Path\n"
-        f"vdir = Path('/workspace/{variant_dir.relative_to(ROOT).as_posix()}')\n"
+        f"vdir = Path({json.dumps(container_variant_dir)})\n"
         "sys.path.insert(0, str(vdir))\n"
         "import librelane_plugin_sram\n"
         "from librelane.flows import Flow\n"
@@ -134,7 +177,9 @@ def stage_variant(variant: str, variant_dir: Path) -> Path:
 
 
 def run_variant_pnr(variant: str, work_root: Path, lef_sizes: dict[str, list[float]], *, reuse_existing: bool = True) -> dict[str, Any]:
-    variant_dir = work_root / variant
+    validate_variant(variant)
+    work_root = resolve_work_root(work_root)
+    variant_dir = resolve_variant_dir(variant, work_root / variant)
     final_dir = variant_dir / "src/runs/routed/final"
     metrics_path = final_dir / "metrics.json"
     if reuse_existing and metrics_path.exists():
@@ -200,15 +245,20 @@ def run_variant_pnr(variant: str, work_root: Path, lef_sizes: dict[str, list[flo
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variants", nargs="+", default=["minimal_complete_7op", "council_non_abort_waitpin"])
-    ap.add_argument("--work-dir", default="build/routed_pareto")
+    ap.add_argument("--variants", nargs="+", default=list(DEFAULT_ROUTED_VARIANTS))
+    ap.add_argument("--work-dir", type=Path, default=Path("build/routed_pareto"))
     ap.add_argument("--evidence-dir", default="evidence/E0075-routed-cmos5l-pareto")
     args = ap.parse_args()
+
+    try:
+        variants = [validate_variant(variant) for variant in args.variants]
+        work_root = resolve_work_root(args.work_dir)
+    except ValueError as exc:
+        ap.error(str(exc))
 
     # Guardrail: verify 20 production files untouched before starting
     verify_production(ROOT)
 
-    work_root = ROOT / args.work_dir
     work_root.mkdir(parents=True, exist_ok=True)
     lef_cache = ROOT / "build/silicon_characterization/lef_sizes.json"
     if lef_cache.exists():
@@ -224,7 +274,7 @@ def main() -> int:
     if v010_ev.exists():
         results["v0.1.0-submitted"] = json.loads(v010_ev.read_text(encoding="utf-8"))
 
-    for variant in args.variants:
+    for variant in variants:
         results[variant] = run_variant_pnr(variant, work_root, lef_sizes)
         # Checkpoint after each variant finishes
         (ev_dir / "result.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
