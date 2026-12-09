@@ -29,6 +29,25 @@ function extractTokens(cssBlock) {
   return Object.fromEntries([...cssBlock.matchAll(/(--[a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
 }
 
+test('Pages publishes only pushes to main with deployment credentials scoped to deploy', () => {
+  const workflow = readFileSync(resolve(repoRoot, '.github/workflows/pages.yaml'), 'utf8').replaceAll('\r\n', '\n');
+  const [config, jobs = ''] = workflow.split('\njobs:\n');
+  const job = name => jobs.split(`  ${name}:\n`)[1]?.split(/^  \S/m)[0] ?? '';
+  const build = job('build');
+  const deploy = job('deploy');
+
+  assert.match(config, /^on:\n  push:\n    branches:\n      - main$/m);
+  assert.doesNotMatch(config, /workflow_dispatch/);
+  assert.match(config, /^permissions: \{\}$/m);
+  for (const section of [build, deploy]) {
+    assert.match(section, /^    if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'$/m);
+  }
+  assert.match(build, /^    permissions:\n      contents: read\n      pages: read\n(?!      )/m);
+  assert.match(build, /^        uses: actions\/checkout@[^\n]+\n        with:\n          ref: \$\{\{ github\.sha \}\}$/m);
+  assert.match(deploy, /^    permissions:\n      pages: write\n      id-token: write\n(?!      )/m);
+  assert.match(deploy, /^    environment:\n      name: github-pages$/m);
+});
+
 test('Pages assembler produces root showcase and /atlas/ bundle with valid local links', () => {
   const result = assemblePages();
   assert.equal(result.qualification, 'E0045');
