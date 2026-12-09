@@ -1,5 +1,17 @@
 # Research ledger
 
+## 9 December G8 reader repair and requalification (PR #21)
+
+The bounded astronomy readers retain dual-reader parity at supplementary
+Unicode character limits and across compact UTF-8 adapter handoffs. The new
+regressions reproduced nine failures before repair; all 43 astronomy tests now
+pass. Fresh E0085 output records zero numeric delta and both tracks passing;
+the original 2026-12-07 evidence remains archived unchanged. The release audit
+passes with all 20 physical inputs intact. These remain offline synthetic and
+model-simulation claims. The full programme audit passes with 74 tests and zero
+upstream evidence drift; all five handoffs report `DONE`.
+[Requalification commands and evidence](../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-09.md).
+
 ## 7 December DV signoff pack: 3-layer RTL mutation kill matrix (`E0089`), Verilator RTL coverage & 282k-edge adversarial bus fuzzer (`E0090`), and Studio Verification Lab (`D94`)
 
 **Executed inside the locked EDA workbench (`protocol-emulator-asic-workbench:2026-07-29`, `--network=none`) against unchanged frozen `v1.0.0` (`src/*.v`, `45c55f7`, `0x22`, `20/20` locked physical inputs intact).**

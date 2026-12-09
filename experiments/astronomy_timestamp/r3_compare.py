@@ -95,7 +95,7 @@ def _bounded_record_json(record: dict[str, Any]) -> str:
             if len(value) > MAX_COLLECTION_ITEMS:
                 raise ValueError(f"Record collection contains more than {MAX_COLLECTION_ITEMS} entries")
             stack.extend(value)
-    return json.dumps(record)
+    return json.dumps(record, ensure_ascii=False, separators=(",", ":"))
 
 
 def run_node_reader_on_record(record: dict[str, Any]) -> dict[str, Any]:

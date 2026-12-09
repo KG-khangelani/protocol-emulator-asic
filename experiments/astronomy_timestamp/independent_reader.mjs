@@ -80,6 +80,15 @@ function isFiniteNum(v) {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
+function hasAtMostCodePoints(value, limit) {
+  // JSON Schema maxLength counts Unicode code points, not UTF-16 code units.
+  let count = 0;
+  for (const _char of value) {
+    if (++count > limit) return false;
+  }
+  return true;
+}
+
 function exactKeySet(obj, expectedSet) {
   const keys = Object.keys(obj);
   if (keys.length !== expectedSet.size) return false;
@@ -128,17 +137,17 @@ function validateRecord(doc) {
 
   if (doc.schema !== SCHEMA_ID) errs.push(`schema must equal '${SCHEMA_ID}'`);
   if (doc.provenance !== PROVENANCE_ID) errs.push(`provenance must equal '${PROVENANCE_ID}'`);
-  if (typeof doc.dataset_id !== 'string' || doc.dataset_id.trim().length === 0 || doc.dataset_id.length > 256) {
+  if (typeof doc.dataset_id !== 'string' || doc.dataset_id.trim().length === 0 || !hasAtMostCodePoints(doc.dataset_id, 256)) {
     errs.push('dataset_id must be a non-empty string of at most 256 characters');
   }
   if (
     typeof doc.epoch_origin_utc !== 'string' ||
     doc.epoch_origin_utc.trim().length === 0 ||
-    doc.epoch_origin_utc.length > 128
+    !hasAtMostCodePoints(doc.epoch_origin_utc, 128)
   ) {
     errs.push('epoch_origin_utc must be a non-empty string of at most 128 characters');
   }
-  if ('description' in doc && (typeof doc.description !== 'string' || doc.description.length > 4096)) {
+  if ('description' in doc && (typeof doc.description !== 'string' || !hasAtMostCodePoints(doc.description, 4096))) {
     errs.push('description must be a string of at most 4096 characters when present');
   }
 
@@ -146,13 +155,13 @@ function validateRecord(doc) {
   if (!isPlainObject(prof) || !exactKeySet(prof, PROFILE_KEYS)) {
     errs.push('instrument_profile must be an object with exact required keys');
   } else {
-    if (typeof prof.camera_name !== 'string' || prof.camera_name.trim().length === 0 || prof.camera_name.length > 256) {
+    if (typeof prof.camera_name !== 'string' || prof.camera_name.trim().length === 0 || !hasAtMostCodePoints(prof.camera_name, 256)) {
       errs.push('instrument_profile.camera_name must be a non-empty string of at most 256 characters');
     }
     if (
       typeof prof.reference_source !== 'string' ||
       prof.reference_source.trim().length === 0 ||
-      prof.reference_source.length > 256
+      !hasAtMostCodePoints(prof.reference_source, 256)
     ) {
       errs.push('instrument_profile.reference_source must be a non-empty string of at most 256 characters');
     }
@@ -201,7 +210,7 @@ function validateRecord(doc) {
       if (
         !Array.isArray(ev.flags) ||
         ev.flags.length > MAX_FLAGS_PER_ITEM ||
-        !ev.flags.every((f) => typeof f === 'string' && f.length <= MAX_FLAG_LENGTH)
+        !ev.flags.every((f) => typeof f === 'string' && hasAtMostCodePoints(f, MAX_FLAG_LENGTH))
       ) {
         errs.push(
           `reference_events[${i}].flags must contain at most ${MAX_FLAGS_PER_ITEM} strings of at most ${MAX_FLAG_LENGTH} characters`,
@@ -231,7 +240,7 @@ function validateRecord(doc) {
       if (
         !Array.isArray(fr.flags) ||
         fr.flags.length > MAX_FLAGS_PER_ITEM ||
-        !fr.flags.every((f) => typeof f === 'string' && f.length <= MAX_FLAG_LENGTH)
+        !fr.flags.every((f) => typeof f === 'string' && hasAtMostCodePoints(f, MAX_FLAG_LENGTH))
       ) {
         errs.push(
           `camera_frames[${i}].flags must contain at most ${MAX_FLAGS_PER_ITEM} strings of at most ${MAX_FLAG_LENGTH} characters`,
