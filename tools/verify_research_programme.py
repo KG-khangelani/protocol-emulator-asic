@@ -144,7 +144,7 @@ def git_head_file_reader(root: Path) -> pg.FileBytesReader:
     """Return a reader for canonical committed bytes from this repository's HEAD tree."""
     resolved_root = root.resolve()
     top = subprocess.run(
-        ["git", "-C", str(resolved_root), "rev-parse", "--show-toplevel"],
+        ["git", "-C", str(resolved_root), "rev-parse", "--show-toplevel", "--verify", "HEAD"],
         capture_output=True,
         text=True,
         check=False,
@@ -152,7 +152,8 @@ def git_head_file_reader(root: Path) -> pg.FileBytesReader:
     if top.returncode != 0:
         detail = top.stderr.strip() or "not a Git repository"
         raise ValueError(f"canonical Git HEAD is unavailable: {detail}")
-    if Path(top.stdout.strip()).resolve() != resolved_root:
+    directory, revision = top.stdout.splitlines()
+    if Path(directory).resolve() != resolved_root:
         raise ValueError("verification root must be the Git repository root")
 
     def read_committed(path: Path) -> bytes:
@@ -161,7 +162,7 @@ def git_head_file_reader(root: Path) -> pg.FileBytesReader:
         except ValueError as exc:
             raise ValueError(f"path escapes verification root: {path}") from exc
         blob = subprocess.run(
-            ["git", "-C", str(resolved_root), "cat-file", "blob", f"HEAD:{rel}"],
+            ["git", "-C", str(resolved_root), "cat-file", "blob", f"{revision}:{rel}"],
             capture_output=True,
             check=False,
         )
@@ -171,6 +172,21 @@ def git_head_file_reader(root: Path) -> pg.FileBytesReader:
         return blob.stdout
 
     return read_committed
+
+
+def audit_reader(root: Path, canonical_git: bool) -> pg.FileBytesReader | None:
+    if not canonical_git:
+        return None
+    try:
+        return git_head_file_reader(root)
+    except (OSError, ValueError) as exc:
+        # Keep all audits fail-closed while allowing the CLI to write a failure report.
+        reason = str(exc)
+
+        def unavailable(path: Path) -> bytes:
+            raise ValueError(reason)
+
+        return unavailable
 
 
 def run_subprocess_step(name: str, cmd: list[str], cwd: Path) -> dict[str, Any]:
@@ -200,28 +216,33 @@ def verify_programme_graph_and_handoffs(
     canonical_git: bool = True,
 ) -> dict[str, Any]:
     """Validate goal-graph DAG, protected v1.0.0 locks, G7-G10 (and G11 if present) handoffs, and E0084-E0087."""
+    return _audit_graph(root, graph_path, min_protected_paths, require_g11_done, audit_reader(root, canonical_git))
+
+
+def _audit_graph(
+    root: Path, graph_path: Path | None, min_protected_paths: int,
+    require_g11_done: bool, committed_bytes: pg.FileBytesReader | None,
+) -> dict[str, Any]:
     gpath = graph_path if graph_path is not None else (root / "docs/programme/goal-graph.json")
     errors: list[str] = []
-    if not gpath.is_file():
-        return {
-            "ok": False,
-            "errors": [f"Missing goal graph: {gpath}"],
-            "protected_path_count": 0,
-            "handoffs": {},
-            "upstream_evidence": {},
-        }
+    source = "git:HEAD" if committed_bytes is not None else "working-tree"
 
     try:
-        committed_bytes = git_head_file_reader(root) if canonical_git else None
         graph = (
             json.loads(committed_bytes(gpath).decode("utf-8"))
             if committed_bytes is not None
             else pg.load_graph(gpath)
         )
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
+        prefix = "CANONICAL_GIT" if committed_bytes is not None else "GRAPH"
         return {
             "ok": False,
-            "errors": [f"CANONICAL_GIT: {exc}"],
+            "errors": [f"{prefix}: {exc}"],
+            "goal_order": [],
+            "all_upstream_done": False,
+            "g11_state": "UNKNOWN",
+            "all_complete": False,
+            "hash_source": source,
             "protected_path_count": 0,
             "handoffs": {},
             "upstream_evidence": {},
@@ -318,14 +339,16 @@ def verify_programme_graph_and_handoffs(
         "all_upstream_done": all(handoffs_summary.get(g, {}).get("state") == "DONE" for g in UPSTREAM_GOALS),
         "g11_state": handoffs_summary.get("G11", {}).get("state", "UNKNOWN"),
         "all_complete": evaluation["all_complete"],
-        "hash_source": "git:HEAD" if canonical_git else "working-tree",
+        "hash_source": source,
         "handoffs": handoffs_summary,
         "upstream_evidence": upstream_evidence,
         "errors": errors,
     }
 
 
-def verify_report_structure(report_path: Path, root: Path | None = None) -> dict[str, Any]:
+def verify_report_structure(
+    report_path: Path, root: Path | None = None, *, read_bytes: pg.FileBytesReader | None = None
+) -> dict[str, Any]:
     """Validate docs/reports/programmability-research-v0.2-report.md sections and required honest boundaries."""
     errors: list[str] = []
     try:
@@ -336,18 +359,24 @@ def verify_report_structure(report_path: Path, root: Path | None = None) -> dict
         )
     except ValueError:
         rel_display = report_path.as_posix()
-    if not report_path.is_file():
+    try:
+        data = pg.read_file_bytes(report_path, read_bytes)
+        text = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    except (OSError, ValueError) as exc:
         return {
             "ok": False,
             "path": rel_display,
             "sha256": None,
             "line_count": 0,
+            "headings_verified": 0,
+            "headings_total": len(REQUIRED_REPORT_HEADING_PATTERNS),
+            "markers_verified": 0,
+            "markers_total": len(REQUIRED_REPORT_MARKERS),
             "missing_headings": [name for name, _ in REQUIRED_REPORT_HEADING_PATTERNS],
             "missing_markers": list(REQUIRED_REPORT_MARKERS),
-            "errors": [f"Missing research report: {rel_display}"],
+            "errors": [f"REPORT: cannot read {rel_display}: {exc}"],
         }
 
-    text = report_path.read_text(encoding="utf-8")
     missing_headings: list[str] = []
     for name, pattern in REQUIRED_REPORT_HEADING_PATTERNS:
         if not re.search(pattern, text):
@@ -386,7 +415,7 @@ def verify_report_structure(report_path: Path, root: Path | None = None) -> dict
     return {
         "ok": len(errors) == 0,
         "path": rel_display,
-        "sha256": sha256_file(report_path),
+        "sha256": hashlib.sha256(data).hexdigest(),
         "line_count": len(text.splitlines()),
         "headings_verified": len(REQUIRED_REPORT_HEADING_PATTERNS) - len(missing_headings),
         "headings_total": len(REQUIRED_REPORT_HEADING_PATTERNS),
@@ -398,31 +427,25 @@ def verify_report_structure(report_path: Path, root: Path | None = None) -> dict
     }
 
 
-def verify_shared_index_rollup(root: Path = ROOT) -> dict[str, Any]:
+def verify_shared_index_rollup(
+    root: Path = ROOT, *, read_bytes: pg.FileBytesReader | None = None
+) -> dict[str, Any]:
     """Verify Wave 3 shared-index rollup files and D91 decision file without altering Atlas H1-H4 rows."""
     errors: list[str] = []
     files_checked: dict[str, dict[str, Any]] = {}
 
-    decision_file = root / DEFAULT_DECISION_REL
-    if not decision_file.is_file():
-        errors.append(f"ROLLUP: missing decision file {DEFAULT_DECISION_REL}")
-    else:
-        dtext = decision_file.read_text(encoding="utf-8")
-        missing_d = [m for m in ("D91", "E0088", "programmability-research-v0.2-report.md", "NOT_EVALUATED") if m not in dtext]
-        if missing_d:
-            errors.append(f"ROLLUP: {DEFAULT_DECISION_REL} missing markers {missing_d}")
-        files_checked[DEFAULT_DECISION_REL] = {
-            "sha256": sha256_file(decision_file),
-            "ok": len(missing_d) == 0,
-        }
-
-    for rel, required_tokens in SHARED_INDEX_REQUIREMENTS.items():
-        fpath = root / rel
-        if not fpath.is_file():
-            errors.append(f"ROLLUP: missing shared index file {rel}")
+    requirements = {
+        DEFAULT_DECISION_REL: ("D91", "E0088", "programmability-research-v0.2-report.md", "NOT_EVALUATED"),
+        **SHARED_INDEX_REQUIREMENTS,
+    }
+    for rel, required_tokens in requirements.items():
+        try:
+            data = pg.read_file_bytes(root / rel, read_bytes)
+            text = data.decode("utf-8")
+        except (OSError, ValueError) as exc:
+            errors.append(f"ROLLUP: cannot read {rel}: {exc}")
             files_checked[rel] = {"sha256": None, "ok": False}
             continue
-        text = fpath.read_text(encoding="utf-8")
         missing = [tok for tok in required_tokens if tok not in text]
         if missing:
             errors.append(f"ROLLUP: {rel} missing required tokens {missing}")
@@ -434,7 +457,7 @@ def verify_shared_index_rollup(root: Path = ROOT) -> dict[str, Any]:
                     errors.append(
                         f"ROLLUP: docs/research-ledger.md expected exactly 1 row starting with '| {hid} |', found {len(matches)}"
                     )
-        files_checked[rel] = {"sha256": sha256_file(fpath), "ok": len(missing) == 0}
+        files_checked[rel] = {"sha256": hashlib.sha256(data).hexdigest(), "ok": len(missing) == 0}
 
     return {
         "ok": len(errors) == 0,
@@ -619,22 +642,18 @@ def verify_research_programme(
             "Refusing --write-evidence with skipped verification gates; all live, pytest, and v1 release checks must run."
         )
 
-    gh = verify_programme_graph_and_handoffs(
-        root,
-        min_protected_paths=min_protected_paths,
-        require_g11_done=require_g11_done,
-        canonical_git=canonical_git,
-    )
+    reader = audit_reader(root, canonical_git)
+    gh = _audit_graph(root, None, min_protected_paths, require_g11_done, reader)
     errors.extend(gh["errors"])
     if verbose:
         print(f"  [{'PASS' if gh['ok'] else 'FAIL'}] {'programme_graph_and_handoffs':32s} (protected={gh['protected_path_count']}, G7-G10 DONE={gh['all_upstream_done']})")
 
-    rep = verify_report_structure(root / DEFAULT_REPORT_REL, root=root)
+    rep = verify_report_structure(root / DEFAULT_REPORT_REL, root=root, read_bytes=reader)
     errors.extend(rep["errors"])
     if verbose:
         print(f"  [{'PASS' if rep['ok'] else 'FAIL'}] {'report_structure_and_boundaries':32s} ({rep['headings_verified']}/{rep['headings_total']} sections, {rep['markers_verified']}/{rep['markers_total']} markers)")
 
-    roll = verify_shared_index_rollup(root)
+    roll = verify_shared_index_rollup(root, read_bytes=reader)
     errors.extend(roll["errors"])
     if verbose:
         print(f"  [{'PASS' if roll['ok'] else 'FAIL'}] {'shared_index_rollup':32s} ({len(roll['files_checked'])} files checked)")
@@ -732,6 +751,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--json", action="store_true", help="Emit full JSON summary to stdout")
     parser.add_argument("--output", type=Path, help="Write JSON verification report to this path")
+    parser.add_argument("--working-tree", action="store_true",
+                        help="Audit local draft bytes instead of Git HEAD. Cannot write evidence.")
     args = parser.parse_args(argv)
 
     if args.write_evidence and args.skip_v1_release:
@@ -753,6 +774,7 @@ def main(argv: list[str] | None = None) -> int:
             require_g11_done=args.require_g11_done,
             write_evidence=args.write_evidence,
             verbose=not args.json,
+            canonical_git=not args.working_tree,
         )
     except Exception as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
@@ -765,6 +787,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, indent=2))
     else:
+        print(f"  Audit hash source: {result['graph_and_handoffs']['hash_source']}")
         for err in result["errors"]:
             print(f"  ERROR: {err}", file=sys.stderr)
         print(result["status"])

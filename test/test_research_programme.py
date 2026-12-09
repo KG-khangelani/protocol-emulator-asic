@@ -2,6 +2,7 @@
 """Positive verification and fail-closed tamper negative controls for Wave 3 (G11 / E0088)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -291,4 +292,53 @@ def test_canonical_verification_requires_git_repository(tmp_path: Path) -> None:
     graph_path.write_text("{}\n", encoding="utf-8", newline="\n")
     result = vrp.verify_programme_graph_and_handoffs(tmp_path, graph_path=graph_path)
     assert result["ok"] is False
+    assert any("CANONICAL_GIT" in error for error in result["errors"])
+
+
+def test_programme_audits_use_one_committed_source(tmp_path: Path) -> None:
+    root = _build_isolated_programme_mirror(tmp_path)
+    report = root / vrp.DEFAULT_REPORT_REL
+    decision = root / vrp.DEFAULT_DECISION_REL
+    backlog = root / "docs/backlog.md"
+    backlog.write_bytes(backlog.read_bytes().replace(b"\r\n", b"\n"))
+    git = ["git", "-C", str(root), "-c", "core.autocrlf=false"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "-f", "."], check=True)
+    subprocess.run([*git, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "fixture"], check=True)
+
+    expected = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in (report, decision, backlog)}
+    report.write_bytes(b"unfinished draft")
+    decision.write_bytes(b"unfinished draft")
+    backlog.write_bytes(backlog.read_bytes().replace(b"\n", b"\r\n"))
+
+    options = dict(run_live_checks=False, run_pytest=False, run_v1_release=False)
+    result = vrp.verify_research_programme(root, **options)
+    assert result["status"] == vrp.PASS_STATUS, result["errors"]
+    assert result["report_audit"]["sha256"] == expected[report]
+    files = result["rollup_audit"]["files_checked"]
+    assert files[vrp.DEFAULT_DECISION_REL]["sha256"] == expected[decision]
+    assert files["docs/backlog.md"]["sha256"] == expected[backlog]
+
+    draft = vrp.verify_research_programme(root, canonical_git=False, **options)
+    assert draft["graph_and_handoffs"]["hash_source"] == "working-tree"
+    assert not draft["report_audit"]["ok"]
+    assert not draft["rollup_audit"]["ok"]
+    assert draft["rollup_audit"]["files_checked"]["docs/backlog.md"]["sha256"] != expected[backlog]
+
+
+def test_verbose_cli_writes_failure_report_without_git(tmp_path: Path) -> None:
+    script = _copy_rel(ROOT, tmp_path, "tools/verify_research_programme.py")
+    _copy_rel(ROOT, tmp_path, "tools/programme_goals.py")
+    _copy_rel(ROOT, tmp_path, "docs/programme/goal-graph.json")
+    output = tmp_path / "audit.json"
+    run = subprocess.run(
+        [sys.executable, str(script), "--output", str(output)],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert run.returncode == 1
+    assert "CANONICAL_GIT" in run.stderr
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["status"] == vrp.FAIL_STATUS
+    assert result["graph_and_handoffs"]["all_upstream_done"] is False
     assert any("CANONICAL_GIT" in error for error in result["errors"])
