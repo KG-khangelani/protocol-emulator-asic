@@ -218,6 +218,8 @@ jobs:
         publish-artifact: true
 
   ProgrammeG7Inventory:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G7 capability inventory
     allow-reuse: true
     dependencies:
@@ -256,13 +258,15 @@ jobs:
       - type: script
         name: Verify G7 handoff and live audit
         script-content: |
-          sh tools/ci/teamcity-goal.sh G7 g7-inventory.json --upstream production.json
+          sh tools/ci/teamcity-goal.sh G7 g7-inventory.json
     files-publication:
       - path: g7-inventory.json
         publish-artifact: true
         share-with-jobs: true
 
   ProgrammeG8Astronomy:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G8 astronomy timestamp verifier
     allow-reuse: true
     runs-on:
@@ -302,6 +306,8 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG9Comparative:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G9 comparative study and ISA spec
     allow-reuse: true
     runs-on:
@@ -341,6 +347,11 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG10Workloads:
+    parameters:
+      goal.receipt.sha256: pending
+      env.GOAL_G7_SHA256: "%job.ProgrammeG7Inventory.goal.receipt.sha256%"
+      env.GOAL_G8_SHA256: "%job.ProgrammeG8Astronomy.goal.receipt.sha256%"
+      env.GOAL_G9_SHA256: "%job.ProgrammeG9Comparative.goal.receipt.sha256%"
     name: Verify G10 scientific workloads and R5 RFC
     allow-reuse: true
     dependencies:
@@ -380,9 +391,9 @@ jobs:
         script-content: |
           sh tools/ci/teamcity-node.sh
       - type: script
-        name: Test G10 scientific workloads and RFC
+        name: Test G10 workloads, RFC, and receipt authentication
         script-content: |
-          sh tools/ci/teamcity-pytest.sh test/test_scientific_workloads.py
+          sh tools/ci/teamcity-pytest.sh test/test_scientific_workloads.py test/test_run_goal_ci.py
       - type: script
         name: Verify G10 handoff and live suite
         script-content: |
@@ -396,6 +407,9 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG11Report:
+    parameters:
+      goal.receipt.sha256: pending
+      env.GOAL_G10_SHA256: "%job.ProgrammeG10Workloads.goal.receipt.sha256%"
     name: Verify G11 programme report and rollup
     allow-reuse: true
     dependencies:
@@ -443,7 +457,6 @@ jobs:
         name: Verify G11 rollup and publish programme receipt
         script-content: |
           sh tools/ci/teamcity-goal.sh G11 build/teamcity/research-programme.json \
-            --upstream production.json \
             --upstream g10-workloads.json
     files-publication:
       - path: build/teamcity/research-programme.json

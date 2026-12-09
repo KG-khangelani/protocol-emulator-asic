@@ -2,7 +2,7 @@
 """Generic, data-driven CI runner for any goal declared in docs/programme/goal-graph.json.
 
 Reads the goal definition dynamically from goal-graph.json (no hardcoded G7-G11 logic),
-checks required upstream shared files, verifies DAG & cryptographic handoff integrity,
+authenticates required upstream goal receipts, verifies DAG & cryptographic handoff integrity,
 executes the goal's read-only verification runner without mutating tracked evidence,
 asserts zero byte drift against expected_result_path, and emits a shareable JSON receipt.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -23,6 +24,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools import programme_goals as pg  # noqa: E402
+
+TEAMCITY_RECEIPT_SCHEMA = "teamcity-programme-goal-receipt-v2"
 
 
 def sha256_file(path: Path) -> str:
@@ -47,6 +50,126 @@ def build_readonly_runner_cmd(goal: dict[str, Any], python_exe: str) -> list[str
     return tokens
 
 
+def _trusted_goal_binding(goal: dict[str, Any], root: Path) -> dict[str, str]:
+    """Return the checked-out evidence and handoff identity for a programme goal."""
+    evidence_rel = pg.norm_rel(goal["expected_result_path"])
+    handoff_rel = pg.norm_rel(goal["handoff_path"])
+    return {
+        "evidence_result_path": evidence_rel,
+        "evidence_result_sha256": sha256_file(root / evidence_rel),
+        "handoff_path": handoff_rel,
+        "handoff_sha256": sha256_file(root / handoff_rel),
+    }
+
+
+def verify_upstream_receipts(
+    goal: dict[str, Any],
+    graph: dict[str, Any],
+    upstream_files: list[str],
+    root: Path,
+) -> dict[str, dict[str, Any]]:
+    """Bind each receipt to its successful producer via a separate TeamCity job parameter."""
+    by_id = {g["id"]: g for g in graph["goals"]}
+    expected_ids = list(goal.get("depends_on", []))
+    if len(upstream_files) != len(expected_ids):
+        raise RuntimeError(
+            f"{goal['id']} requires exactly {len(expected_ids)} upstream goal receipt(s) "
+            f"for {expected_ids}, received {len(upstream_files)}"
+        )
+
+    verified: dict[str, dict[str, Any]] = {}
+    for rel in upstream_files:
+        path = Path(rel) if Path(rel).is_absolute() else (root / rel)
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError(f"Missing or empty upstream goal receipt: {rel}")
+
+        try:
+            payload = path.read_bytes()
+            receipt = json.loads(payload.decode("utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Invalid upstream goal receipt JSON {rel}: {exc}") from exc
+        if not isinstance(receipt, dict):
+            raise RuntimeError(f"Upstream goal receipt {rel} must contain a JSON object")
+
+        upstream_id = receipt.get("goal_id")
+        if upstream_id not in expected_ids:
+            raise RuntimeError(
+                f"Upstream goal receipt {rel} identifies {upstream_id!r}; "
+                f"{goal['id']} directly depends on {expected_ids}"
+            )
+        if upstream_id in verified:
+            raise RuntimeError(f"Duplicate upstream goal receipt for {upstream_id}: {rel}")
+
+        # TeamCity supplies this value independently of the transferred artifact.
+        digest = hashlib.sha256(payload).hexdigest()
+        if os.environ.get(f"GOAL_{upstream_id}_SHA256") != digest:
+            raise RuntimeError(f"{upstream_id} producer digest missing or mismatched for {rel}")
+
+        upstream_goal = by_id[upstream_id]
+        handoff_check = pg.verify_handoff(upstream_goal, graph, root)
+        if not handoff_check["valid"]:
+            raise RuntimeError(
+                f"{upstream_id} checked-out handoff verification failed "
+                f"({handoff_check['state']}): {handoff_check['errors']}"
+            )
+        trusted = _trusted_goal_binding(upstream_goal, root)
+        expected_fields: dict[str, Any] = {
+            "schema": TEAMCITY_RECEIPT_SCHEMA,
+            "goal_id": upstream_id,
+            "stage": upstream_goal["stage"],
+            "wave": upstream_goal["wave"],
+            "title": upstream_goal["title"],
+            "status": upstream_goal["expected_status"],
+            "zero_evidence_drift": True,
+            **trusted,
+        }
+        for field, expected in expected_fields.items():
+            if receipt.get(field) != expected:
+                raise RuntimeError(
+                    f"Upstream goal receipt {rel} has {field}={receipt.get(field)!r}; "
+                    f"expected {expected!r}"
+                )
+
+        nested = receipt.get("upstream_goal_receipts")
+        nested_ids = list(upstream_goal.get("depends_on", []))
+        if not isinstance(nested, dict) or set(nested) != set(nested_ids):
+            actual_ids = sorted(nested) if isinstance(nested, dict) else None
+            raise RuntimeError(
+                f"Upstream goal receipt {rel} has dependency bindings {actual_ids!r}; "
+                f"expected {nested_ids!r}"
+            )
+        for nested_id in nested_ids:
+            nested_goal = by_id[nested_id]
+            nested_handoff = pg.verify_handoff(nested_goal, graph, root)
+            if not nested_handoff["valid"]:
+                raise RuntimeError(
+                    f"{nested_id} checked-out handoff verification failed "
+                    f"({nested_handoff['state']}): {nested_handoff['errors']}"
+                )
+            nested_record = nested[nested_id]
+            nested_trusted = _trusted_goal_binding(nested_goal, root)
+            if not isinstance(nested_record, dict):
+                raise RuntimeError(f"Upstream goal receipt {rel} has malformed {nested_id} binding")
+            for field in ("evidence_result_sha256", "handoff_sha256"):
+                if nested_record.get(field) != nested_trusted[field]:
+                    raise RuntimeError(
+                        f"Upstream goal receipt {rel} has invalid {nested_id} {field} binding"
+                    )
+
+        verified[upstream_id] = {
+            "artifact_path": rel,
+            "artifact_bytes": len(payload),
+            "artifact_sha256": digest,
+            "evidence_result_sha256": trusted["evidence_result_sha256"],
+            "handoff_sha256": trusted["handoff_sha256"],
+        }
+
+    missing = [upstream_id for upstream_id in expected_ids if upstream_id not in verified]
+    if missing:
+        raise RuntimeError(f"Missing upstream goal receipt(s) for {missing}")
+    return verified
+
+
 def verify_goal_for_ci(
     goal_id: str,
     output_path: Path,
@@ -64,15 +187,7 @@ def verify_goal_for_ci(
         raise ValueError(f"Unknown goal id {goal_id!r} in {graph_path}")
     goal = by_id[goal_id]
 
-    upstream_records: dict[str, dict[str, Any]] = {}
-    for rel in upstream_files:
-        up = Path(rel) if Path(rel).is_absolute() else (root / rel)
-        if not up.is_file() or up.stat().st_size == 0:
-            raise FileNotFoundError(f"Missing or empty upstream shared artifact: {rel}")
-        upstream_records[rel] = {
-            "bytes": up.stat().st_size,
-            "sha256": sha256_file(up),
-        }
+    upstream_records = verify_upstream_receipts(goal, graph, upstream_files, root)
 
     handoff_check = pg.verify_handoff(goal, graph, root)
     if not handoff_check["valid"]:
@@ -105,7 +220,7 @@ def verify_goal_for_ci(
 
     handoff_rel = pg.norm_rel(goal["handoff_path"])
     receipt = {
-        "schema": "teamcity-programme-goal-receipt-v1",
+        "schema": TEAMCITY_RECEIPT_SCHEMA,
         "goal_id": goal["id"],
         "stage": goal["stage"],
         "wave": goal["wave"],
@@ -116,13 +231,16 @@ def verify_goal_for_ci(
         "handoff_path": handoff_rel,
         "handoff_sha256": sha256_file(root / handoff_rel),
         "zero_evidence_drift": True,
-        "upstream_files_verified": upstream_records,
+        "upstream_goal_receipts": upstream_records,
         "runner_elapsed_s": elapsed_s,
     }
 
     out = output_path if output_path.is_absolute() else (root / output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    payload = (json.dumps(receipt, indent=2) + "\n").encode("utf-8")
+    out.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    print(f"##teamcity[setParameter name='goal.receipt.sha256' value='{digest}']")
     return receipt
 
 
@@ -134,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         "--upstream",
         action="append",
         default=[],
-        help="Required upstream shared file passed from TeamCity dependency (repeatable)",
+        help="Required direct-dependency goal receipt with GOAL_<ID>_SHA256 from its producer (repeatable)",
     )
     args = parser.parse_args(argv)
 

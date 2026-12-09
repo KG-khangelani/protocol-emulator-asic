@@ -1009,6 +1009,7 @@ efficiently express useful digital communication protocols under hard temporal c
 
 ## Blocked or unverified
 
+- 2026-12-09 · PR #12 binds transferred programme receipts to [TeamCity producer digests](teamcity.md). Live pipeline verification is pending.
 - [The Protocol atlas contract](specs/protocol-atlas.md) has a delivered bounded
   app candidate, with scoped source/reference and Chromium qualification in
   UI0001. Broader screen-reader, Safari/Firefox/iOS and deployed-hosting coverage
