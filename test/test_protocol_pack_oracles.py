@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -54,9 +55,33 @@ class ProtocolPackOracleTests(unittest.TestCase):
         expected = b'module tt_um_khangelani_protocol_emulator; endmodule\n'
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / 'netlist.zip'
-            with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
-                zf.writestr(protocol_run.NETLIST_MEMBER, expected)
-            self.assertEqual(protocol_run.read_bounded_netlist(archive), expected)
+            for compression in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                with self.subTest(compression=compression):
+                    with zipfile.ZipFile(archive, 'w', compression=compression) as zf:
+                        zf.writestr(protocol_run.NETLIST_MEMBER, expected)
+                    self.assertEqual(protocol_run.read_bounded_netlist(archive), expected)
+
+    def test_netlist_reader_rejects_other_codecs_before_opening_member(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'netlist.zip'
+            for compression in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA, 99):
+                for understated_size in (False, True):
+                    with self.subTest(compression=compression, understated_size=understated_size):
+                        codec = zipfile.ZIP_STORED if compression == 99 else compression
+                        with zipfile.ZipFile(archive, 'w', compression=codec) as zf:
+                            zf.writestr(protocol_run.NETLIST_MEMBER, b'netlist bytes')
+                        raw = bytearray(archive.read_bytes())
+                        central = raw.index(b'PK\x01\x02')
+                        struct.pack_into('<H', raw, 8, compression)
+                        struct.pack_into('<H', raw, central + 10, compression)
+                        if understated_size:
+                            struct.pack_into('<I', raw, 22, 1)
+                            struct.pack_into('<I', raw, central + 24, 1)
+                        archive.write_bytes(raw)
+                        with mock.patch.object(zipfile.ZipFile, 'open') as open_member:
+                            with self.assertRaisesRegex(ValueError, 'unsupported netlist compression method'):
+                                protocol_run.read_bounded_netlist(archive)
+                            open_member.assert_not_called()
 
     def test_netlist_reader_rejects_unsafe_metadata_before_decompression(self):
         cases = (
@@ -71,7 +96,8 @@ class ProtocolPackOracleTests(unittest.TestCase):
             archive_path.write_bytes(b'placeholder')
             for message, file_size, compress_size in cases:
                 with self.subTest(message=message):
-                    info = mock.Mock(file_size=file_size, compress_size=compress_size)
+                    info = mock.Mock(file_size=file_size, compress_size=compress_size,
+                                     compress_type=zipfile.ZIP_DEFLATED)
                     info.is_dir.return_value = False
                     archive = mock.MagicMock()
                     archive.__enter__.return_value = archive
@@ -85,7 +111,7 @@ class ProtocolPackOracleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             archive_path = Path(directory) / 'netlist.zip'
             archive_path.write_bytes(b'placeholder')
-            info = mock.Mock(file_size=1, compress_size=1)
+            info = mock.Mock(file_size=1, compress_size=1, compress_type=zipfile.ZIP_DEFLATED)
             info.is_dir.return_value = False
             stream = mock.MagicMock()
             stream.__enter__.return_value = stream

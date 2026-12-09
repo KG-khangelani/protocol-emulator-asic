@@ -49,6 +49,10 @@ def read_bounded_netlist(path: Path) -> bytes:
         with zipfile.ZipFile(archive) as zf:
             info = zf.getinfo(NETLIST_MEMBER)
             require(not info.is_dir(), f'netlist member is not a file: {NETLIST_MEMBER}')
+            # Other codecs can allocate unbounded output inside ZipExtFile.read()
+            # on supported Python versions, before its read limit is applied.
+            require(info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED),
+                    f'unsupported netlist compression method: {info.compress_type}')
             require(0 < info.compress_size <= MAX_NETLIST_COMPRESSED_BYTES,
                     f'compressed netlist size exceeds limit: {info.compress_size}')
             require(0 < info.file_size <= MAX_NETLIST_BYTES,
