@@ -1,5 +1,12 @@
 # Current state
 
+**2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`
+now accepts only stored/DEFLATE members before opening content. BZIP2/LZMA
+archives with understated sizes are rejected before decompressor creation;
+all eight protocol-pack oracle tests pass on Python 3.9.6 and 3.14.10, and the
+retained netlist digest plus all 20 production inputs remain intact. The pinned
+Linux workbench is unavailable on this host; no RTL/physical rerun is claimed.
+
 **2026-12-09 G11 verifier maintenance.** Canonical audits read report, decision, index and handoff bytes from one Git revision. Use `--working-tree` for draft checks. Draft runs cannot publish E0088.
 
 **2026-12-07 DV Signoff Pack Complete (`E0089` / `D92`, `E0090` / `D93`, `D94` Studio Verification Lab, [verification.md](verification.md) Overhaul & TeamCity `DVSignoffAudits`; `v1.0.0` frozen silicon unchanged).**
