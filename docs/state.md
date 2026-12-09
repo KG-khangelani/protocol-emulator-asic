@@ -679,6 +679,7 @@ efficiently express useful digital communication protocols under hard temporal c
 
 ## Established
 
+- **2026-12-09 Pages security.** The [Pages regression test](../test/test_pages_site.mjs) checks that both jobs require a push to `main`, checkout uses the triggering commit, and only deployment receives write permissions. See PAGES-T01.
 - E0027 freezes a four-mode SPI pin/timing contract and independent oracle.
   Seven boundary/mutation tests and6,176 positive reference cases pass.
   Delaying SAMPLE can absorb one WAIT under an explicit input-hold premise:
