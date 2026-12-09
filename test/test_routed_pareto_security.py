@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -43,6 +44,27 @@ class RoutedParetoSecurityTests(unittest.TestCase):
                 "minimal_complete_7op",
                 routed.ROUTED_WORK_ROOT / "council_non_abort_waitpin",
             )
+
+    def test_sta_workspace_paths_are_literal_tcl_words(self):
+        directory = 'build/a b/[set injected 1]/$env(HOME)/}";\\\n'
+        escaped = r'build/a b/\[set injected 1]/\$env(HOME)/}\";\\\n'
+        corner, info = next(iter(analyze_v010.CORNERS.items()))
+        script = analyze_v010.build_sta_tcl(
+            directory + "nl", directory + "spef", directory + "sdc", corner, info,
+        )
+        for command, suffix in (("read_verilog", "nl"), ("read_spef", "spef"), ("read_sdc", "sdc")):
+            self.assertIn(f'{command} "/workspace/{escaped}{suffix}"', script.splitlines())
+
+    def test_sta_startup_filename_excludes_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(analyze_v010, "ROOT", Path(tmp).resolve()):
+            work = Path(tmp) / "[set injected 1]"
+            with patch.object(subprocess, "run", side_effect=OSError("stop before Docker")) as run:
+                with self.assertRaisesRegex(OSError, "stop before Docker"):
+                    analyze_v010.analyze_design("test", work, work, work, work, None, work, {})
+            command = run.call_args.args[0]
+            self.assertEqual(command[command.index("--workdir") + 1], f"/workspace/{work.name}")
+            corner = next(iter(analyze_v010.CORNERS))
+            self.assertEqual(command[-4:], ["sta", "-no_init", "-exit", f"sta_{corner}.tcl"])
 
     def test_container_commands_do_not_invoke_a_shell(self):
         completed = subprocess.CompletedProcess([], 0, stdout="ok", stderr="")
