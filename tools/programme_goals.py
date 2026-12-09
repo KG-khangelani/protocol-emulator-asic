@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from typing import Any
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GRAPH_PATH = ROOT / "docs/programme/goal-graph.json"
@@ -62,8 +62,16 @@ def path_matches_patterns(rel_path: str, patterns: list[str]) -> bool:
     return False
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+FileBytesReader = Callable[[Path], bytes]
+
+
+def read_file_bytes(path: Path, read_bytes: FileBytesReader | None = None) -> bytes:
+    """Read a file through an optional repository-content provider."""
+    return read_bytes(path) if read_bytes is not None else path.read_bytes()
+
+
+def sha256_file(path: Path, read_bytes: FileBytesReader | None = None) -> str:
+    return hashlib.sha256(read_file_bytes(path, read_bytes)).hexdigest()
 
 
 def load_graph(graph_path: Path = DEFAULT_GRAPH_PATH) -> dict[str, Any]:
@@ -243,7 +251,13 @@ def validate_graph(graph: dict[str, Any], root: Path = ROOT, check_specs_exist: 
     return errors
 
 
-def verify_handoff(goal: dict[str, Any], graph: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
+def verify_handoff(
+    goal: dict[str, Any],
+    graph: dict[str, Any],
+    root: Path = ROOT,
+    *,
+    read_bytes: FileBytesReader | None = None,
+) -> dict[str, Any]:
     """Cryptographically verify a goal's handoff receipt and its referenced artifacts."""
     hpath = root / norm_rel(goal["handoff_path"])
     if not hpath.is_file():
@@ -251,7 +265,7 @@ def verify_handoff(goal: dict[str, Any], graph: dict[str, Any], root: Path = ROO
 
     errors: list[str] = []
     try:
-        data = json.loads(hpath.read_text(encoding="utf-8"))
+        data = json.loads(read_file_bytes(hpath, read_bytes).decode("utf-8"))
     except Exception as exc:
         return {"state": "INVALID_HANDOFF", "valid": False, "errors": [f"Invalid JSON: {exc}"]}
 
@@ -280,13 +294,14 @@ def verify_handoff(goal: dict[str, Any], graph: dict[str, Any], root: Path = ROO
         if not rfile.is_file():
             errors.append(f"Missing evidence result file: {expected_result}")
         else:
-            actual_sha = sha256_file(rfile)
-            if data.get("evidence_result_sha256") != actual_sha:
-                errors.append(
-                    f"evidence_result_sha256 mismatch: recorded {data.get('evidence_result_sha256')!r}, actual {actual_sha!r}"
-                )
             try:
-                rdata = json.loads(rfile.read_text(encoding="utf-8"))
+                result_bytes = read_file_bytes(rfile, read_bytes)
+                actual_sha = hashlib.sha256(result_bytes).hexdigest()
+                if data.get("evidence_result_sha256") != actual_sha:
+                    errors.append(
+                        f"evidence_result_sha256 mismatch: recorded {data.get('evidence_result_sha256')!r}, actual {actual_sha!r}"
+                    )
+                rdata = json.loads(result_bytes.decode("utf-8"))
                 if rdata.get("status") != goal["expected_status"]:
                     errors.append(
                         f"Evidence result status {rdata.get('status')!r} != expected {goal['expected_status']!r}"
@@ -318,8 +333,12 @@ def verify_handoff(goal: dict[str, Any], graph: dict[str, Any], root: Path = ROO
             full = root / ap
             if not full.is_file():
                 errors.append(f"Artifact file missing on disk: {ap}")
-            elif sha256_file(full) != recorded_sha:
-                errors.append(f"Artifact SHA-256 mismatch for {ap}")
+            else:
+                try:
+                    if sha256_file(full, read_bytes) != recorded_sha:
+                        errors.append(f"Artifact SHA-256 mismatch for {ap}")
+                except Exception as exc:
+                    errors.append(f"Could not read artifact {ap}: {exc}")
 
     valid = len(errors) == 0
     return {
@@ -330,13 +349,18 @@ def verify_handoff(goal: dict[str, Any], graph: dict[str, Any], root: Path = ROO
     }
 
 
-def evaluate_programme(graph: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
+def evaluate_programme(
+    graph: dict[str, Any],
+    root: Path = ROOT,
+    *,
+    read_bytes: FileBytesReader | None = None,
+) -> dict[str, Any]:
     order = topological_order(graph["goals"])
     by_id = {g["id"]: g for g in graph["goals"]}
     statuses: dict[str, dict[str, Any]] = {}
     for gid in order:
         goal = by_id[gid]
-        ver = verify_handoff(goal, graph, root)
+        ver = verify_handoff(goal, graph, root, read_bytes=read_bytes)
         if ver["valid"]:
             state = "DONE"
             waiting_on: list[str] = []

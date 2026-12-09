@@ -5,6 +5,7 @@ and True Adversarial Critical-Path (A_DOUT[24] -> 22 gates -> _7498_/D) Dynamic 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -48,13 +49,72 @@ CMP_LAYERS = [
 ]
 
 
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _load_bound_json(path: Path, cache_identity: dict[str, Any]) -> dict[str, Any] | None:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict) or payload.get("cache_identity") != cache_identity:
+        return None
+    return payload
+
+
+def _drc_cache_identity(gds_sha256: str) -> dict[str, Any]:
+    return {
+        "schema": 1,
+        "gds_sha256": gds_sha256,
+        "librelane_image": LIBRELANE_IMAGE,
+        "pdk_volume": PDK_VOLUME,
+        "pdk_drc": PDK_DRC,
+        "pdk_drc_json": PDK_DRC_JSON,
+        "topcell": "tt_um_khangelani_protocol_emulator",
+        "run_mode": "deep",
+        "no_recommended": True,
+    }
+
+
+def _drc_cache_metadata_path(report_path: Path) -> Path:
+    return report_path.with_suffix(report_path.suffix + ".cache.json")
+
+
+def _load_drc_cache(report_path: Path, cache_identity: dict[str, Any]) -> dict[str, Any] | None:
+    if not report_path.is_file():
+        return None
+    metadata = _load_bound_json(_drc_cache_metadata_path(report_path), cache_identity)
+    if metadata is None or metadata.get("report_sha256") != _sha256(report_path):
+        return None
+    if not isinstance(metadata.get("returncode"), int):
+        return None
+    if not isinstance(metadata.get("runtime_s"), (int, float)):
+        return None
+    if not isinstance(metadata.get("source"), str):
+        return None
+    return metadata
+
+
 def run_cmp_2d_density_audit(gds_path: Path, work_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Use KLayout 0.30.12 klayout.db to compute exact 100x100 um tile grid (18x8) and
     800x800 um IHP foundry sliding-window local CMP metal density across the full v0.1.0 die."""
     out_summary = work_dir / "cmp_summary_raw.json"
     out_grid = work_dir / "cmp_density_grid_v010.json"
-    if out_summary.exists() and out_grid.exists():
-        return json.loads(out_summary.read_text(encoding="utf-8")), json.loads(out_grid.read_text(encoding="utf-8"))
+    gds_sha256 = _sha256(gds_path)
+    cache_identity = {"schema": 1, "gds_sha256": gds_sha256}
+    cached_summary = _load_bound_json(out_summary, cache_identity)
+    cached_grid = _load_bound_json(out_grid, cache_identity)
+    if (
+        cached_summary is not None
+        and cached_grid is not None
+        and _sha256(gds_path) == gds_sha256
+    ):
+        return cached_summary, cached_grid
     script = work_dir / "_klayout_cmp_2d.py"
     gds_rel = gds_path.resolve().relative_to(ROOT).as_posix()
     sum_rel = out_summary.resolve().relative_to(ROOT).as_posix()
@@ -63,6 +123,7 @@ def run_cmp_2d_density_audit(gds_path: Path, work_dir: Path) -> tuple[dict[str, 
     script.write_text(
         "import json, math, klayout.db as db\n"
         f"layers = {CMP_LAYERS!r}\n"
+        f"cache_identity = {cache_identity!r}\n"
         f"ly = db.Layout()\nly.read('/workspace/{gds_rel}')\n"
         "top = ly.top_cell()\n"
         "dbu = ly.dbu\n"
@@ -144,8 +205,8 @@ def run_cmp_2d_density_audit(gds_path: Path, work_dir: Path) -> tuple[dict[str, 
         "        'overfill_violation': bool((gmax is not None and glob_pct > gmax) or (lmax is not None and w800_pcts and max(w800_pcts) > lmax)),\n"
         "    })\n"
         "    grid_layers[lname] = {'max_pct': max_tile['pct'], 'global_pct': round(glob_pct, 2), 'grid': grid}\n"
-        "json.dump({'die_um': [round(x0_um,2), round(y0_um,2), round(x1_um,2), round(y1_um,2)], 'tile_um': tile_um, 'nx': nx, 'ny': ny, 'layers': summary_layers}, open('/workspace/" + sum_rel + "', 'w'), indent=2)\n"
-        "json.dump({'die_w_um': round(die_w,2), 'die_h_um': round(die_h,2), 'tile_um': tile_um, 'nx': nx, 'ny': ny, 'layers': grid_layers}, open('/workspace/" + grid_rel + "', 'w'), separators=(',', ':'))\n"
+        "json.dump({'cache_identity': cache_identity, 'die_um': [round(x0_um,2), round(y0_um,2), round(x1_um,2), round(y1_um,2)], 'tile_um': tile_um, 'nx': nx, 'ny': ny, 'layers': summary_layers}, open('/workspace/" + sum_rel + "', 'w'), indent=2)\n"
+        "json.dump({'cache_identity': cache_identity, 'die_w_um': round(die_w,2), 'die_h_um': round(die_h,2), 'tile_um': tile_um, 'nx': nx, 'ny': ny, 'layers': grid_layers}, open('/workspace/" + grid_rel + "', 'w'), separators=(',', ':'))\n"
         "print('CMP_2D_OK')\n",
         encoding="utf-8",
         newline="\n",
@@ -162,7 +223,13 @@ def run_cmp_2d_density_audit(gds_path: Path, work_dir: Path) -> tuple[dict[str, 
     )
     if proc.returncode != 0 or "CMP_2D_OK" not in proc.stdout:
         raise RuntimeError(f"KLayout 2D CMP audit failed:\n{proc.stdout[-1500:]}\n{proc.stderr[-1500:]}")
-    return json.loads(out_summary.read_text(encoding="utf-8")), json.loads(out_grid.read_text(encoding="utf-8"))
+    if _sha256(gds_path) != gds_sha256:
+        raise RuntimeError(f"GDS changed during KLayout 2D CMP audit: {gds_rel}")
+    summary = _load_bound_json(out_summary, cache_identity)
+    grid = _load_bound_json(out_grid, cache_identity)
+    if summary is None or grid is None:
+        raise RuntimeError("KLayout 2D CMP audit produced outputs without the current GDS identity")
+    return summary, grid
 
 
 EXISTING_LYRDBS = {
@@ -191,16 +258,33 @@ def run_klayout_drc_all_3_chips(work_dir: Path) -> dict[str, Any]:
 
     for name, gds in GDS_CHIPS.items():
         gds_rel = gds.resolve().relative_to(ROOT).as_posix()
-        preset_lyrdb, preset_rt, source_tag = EXISTING_LYRDBS[name]
-        if preset_lyrdb.exists():
-            rep_path = preset_lyrdb
-            dt = preset_rt
-            rc = 0
-        else:
-            rdir = work_dir / f"drc_single_{name}"
+        gds_sha256 = _sha256(gds)
+        cache_identity = _drc_cache_identity(gds_sha256)
+        preset_lyrdb, _, _ = EXISTING_LYRDBS[name]
+        rdir = work_dir / f"drc_single_{name}"
+        generated_lyrdb = rdir / f"{name}_ihp_sg13cmos5l.lyrdb"
+        cache_candidates = [preset_lyrdb]
+        if generated_lyrdb != preset_lyrdb:
+            cache_candidates.append(generated_lyrdb)
+
+        rep_path: Path | None = None
+        bound_report_sha256: str | None = None
+        for candidate in cache_candidates:
+            metadata = _load_drc_cache(candidate, cache_identity)
+            if metadata is not None and _sha256(gds) == gds_sha256:
+                rep_path = candidate
+                dt = metadata["runtime_s"]
+                rc = metadata["returncode"]
+                source_tag = metadata["source"]
+                bound_report_sha256 = metadata["report_sha256"]
+                break
+
+        if rep_path is None:
             rdir.mkdir(parents=True, exist_ok=True)
-            rep_path = rdir / f"{name}_ihp_sg13cmos5l.lyrdb"
+            rep_path = generated_lyrdb
             log_path = rdir / f"{name}_ihp_sg13cmos5l.log"
+            rep_path.unlink(missing_ok=True)
+            _drc_cache_metadata_path(rep_path).unlink(missing_ok=True)
             rep_rel = rep_path.resolve().relative_to(ROOT).as_posix()
             log_rel = log_path.resolve().relative_to(ROOT).as_posix()
             t0 = time.monotonic()
@@ -224,6 +308,20 @@ def run_klayout_drc_all_3_chips(work_dir: Path) -> dict[str, Any]:
             dt = round(time.monotonic() - t0, 1)
             rc = proc.returncode
             source_tag = "fresh_E0081_single_pass"
+            if _sha256(gds) != gds_sha256:
+                raise RuntimeError(f"GDS changed during KLayout DRC: {gds_rel}")
+            if rc == 0 and rep_path.is_file():
+                metadata = {
+                    "cache_identity": cache_identity,
+                    "report_sha256": _sha256(rep_path),
+                    "returncode": rc,
+                    "runtime_s": dt,
+                    "source": source_tag,
+                }
+                _drc_cache_metadata_path(rep_path).write_text(
+                    json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+                )
+                bound_report_sha256 = metadata["report_sha256"]
 
         total_items = -1
         rule_cats = 0
@@ -237,9 +335,15 @@ def run_klayout_drc_all_3_chips(work_dir: Path) -> dict[str, Any]:
                 cat = it.findtext("category") or "unknown"
                 cat_counts[cat] = cat_counts.get(cat, 0) + 1
 
+        if _sha256(gds) != gds_sha256:
+            raise RuntimeError(f"GDS changed while consuming KLayout DRC report: {gds_rel}")
+        if bound_report_sha256 is not None and _sha256(rep_path) != bound_report_sha256:
+            raise RuntimeError(f"KLayout DRC report changed while being consumed: {rep_path}")
+
         res = {
             "gds_file": gds_rel,
             "gds_size_bytes": gds.stat().st_size,
+            "gds_sha256": gds_sha256,
             "returncode": rc,
             "runtime_s": dt,
             "source": source_tag,

@@ -280,6 +280,32 @@ def test_casper_host_adapter_rejects_malformed_inputs() -> None:
     assert res["verdict"] == "FRAME_HEADER_MISMATCH"
     assert len(res["header_faults"]) == 1
 
+    # A small accepted gap is summarized without allocating every missing ID.
+    bounded_gap = copy.deepcopy(bad_header)
+    bounded_gap["epochs"][1]["epoch_seq"] = 4
+    bounded_gap["epochs"][1]["sync_cycle"] = 20000000
+    bounded_gap["epochs"][1]["tx1_subband_mask"] = 231
+    gap_res = audit_casper_sensor_log(bounded_gap)
+    assert gap_res["verdict"] == "MISSING_SYNC_EPOCH"
+    assert gap_res["missing_epoch_count"] == 3
+    assert gap_res["missing_epoch_ranges"] == [
+        {"start_epoch": 1, "end_epoch": 3, "count": 3}
+    ]
+    assert "missing_epochs" not in gap_res
+
+    # Tiny input with a huge gap fails before cadence arithmetic or allocation.
+    huge_gap = copy.deepcopy(bad_header)
+    huge_gap["epochs"][1]["epoch_seq"] = 4_000_000_000
+    huge_gap_res = audit_casper_sensor_log(huge_gap)
+    assert huge_gap_res["verdict"] == "SCHEMA_ERROR"
+    assert any("gap" in error and "exceeds" in error for error in huge_gap_res["errors"])
+
+    overwide_epoch = copy.deepcopy(bad_header)
+    overwide_epoch["epochs"][1]["epoch_seq"] = 1 << 32
+    overwide_res = audit_casper_sensor_log(overwide_epoch)
+    assert overwide_res["verdict"] == "SCHEMA_ERROR"
+    assert any("epoch_seq must be <=" in error for error in overwide_res["errors"])
+
 
 def test_isa_feasibility_checker_discriminates_bounded_vs_unbounded() -> None:
     bounded = check_workload_feasibility_against_isa_spec({
