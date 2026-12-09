@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 import pytest
@@ -15,18 +16,30 @@ if str(ROOT) not in sys.path:
 
 from experiments.astronomy_timestamp.adapters import (
     AdapterError,
+    MAX_RECORD_BYTES as ADAPTER_MAX_RECORD_BYTES,
     ObservationAdapter,
+    get_adapter,
     list_adapters,
     load_observation_record,
     register_adapter,
 )
 from experiments.astronomy_timestamp.conventional_baseline import evaluate_conventional_baseline
 from experiments.astronomy_timestamp.r3_compare import (
+    NODE_READER_TIMEOUT_SECONDS,
     compare_reports,
+    run_node_reader_on_json_text,
+    run_node_reader_on_record,
     verify_dual_reader_json_text,
     verify_dual_reader_record,
 )
-from experiments.astronomy_timestamp.ref_verifier import verify_json_text, verify_record
+from experiments.astronomy_timestamp.ref_verifier import (
+    MAX_COLLECTION_ITEMS,
+    MAX_MISSING_FRAME_SEQS,
+    MAX_RECORD_BYTES,
+    MAX_SAFE_INTEGER,
+    verify_json_text,
+    verify_record,
+)
 from experiments.astronomy_timestamp.run_demo import PRIMARY_FIXTURES, run_all
 from experiments.astronomy_timestamp.track2_verify import ASM_PATH, run_track2_verification
 from tools.assembler import CAPACITY, assemble
@@ -192,6 +205,178 @@ def test_negative_control_boolean_masquerading_as_int_or_float_rejected() -> Non
     rep = verify_record(rec)
     assert rep["verdict"] == "SCHEMA_ERROR"
     assert rep["valid_schema"] is False
+
+
+def test_frame_sequence_resource_limits_fail_closed_before_expansion() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+
+    unsafe_integer = copy.deepcopy(rec)
+    unsafe_integer["camera_frames"][-1]["frame_seq"] = MAX_SAFE_INTEGER + 1
+    unsafe_cmp = verify_dual_reader_record(unsafe_integer)
+    assert unsafe_cmp["agree"] is True
+    assert unsafe_cmp["verdict_python"] == "SCHEMA_ERROR"
+    assert all(
+        any("safe integer" in err for err in report["schema_errors"])
+        for report in (unsafe_cmp["python_report"], unsafe_cmp["node_report"])
+    )
+
+    oversized_gap = copy.deepcopy(rec)
+    for index, frame in enumerate(oversized_gap["camera_frames"]):
+        frame["frame_seq"] = index * (MAX_MISSING_FRAME_SEQS + 2)
+    gap_cmp = verify_dual_reader_record(oversized_gap)
+    assert gap_cmp["agree"] is True
+    assert gap_cmp["verdict_python"] == "SCHEMA_ERROR"
+    assert all(
+        any("missing frame sequence count exceeds" in err for err in report["schema_errors"])
+        for report in (gap_cmp["python_report"], gap_cmp["node_report"])
+    )
+
+
+def test_bounded_missing_frame_diagnostic_remains_exact() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "missing_frame.json")
+    cmp = verify_dual_reader_record(rec)
+    assert cmp["agree"] is True
+    assert cmp["verdict_python"] == "MISSING_FRAME"
+    assert cmp["python_report"]["missing_frame_seqs"] == [4]
+    assert cmp["node_report"]["missing_frame_seqs"] == [4]
+
+
+def test_record_size_and_collection_limits_fail_closed() -> None:
+    assert ADAPTER_MAX_RECORD_BYTES == MAX_RECORD_BYTES
+    oversized_text = " " * (MAX_RECORD_BYTES + 1)
+    with pytest.raises(AdapterError, match="input exceeds"):
+        get_adapter(".json").parse_text(oversized_text)
+    assert verify_json_text(oversized_text)["verdict"] == "SCHEMA_ERROR"
+    with pytest.raises(ValueError, match="Input exceeds"):
+        verify_dual_reader_json_text(oversized_text)
+
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    rec["camera_frames"] = [rec["camera_frames"][0]] * (MAX_COLLECTION_ITEMS + 1)
+    report = verify_record(rec)
+    assert report["verdict"] == "SCHEMA_ERROR"
+    assert any("camera_frames must contain at most" in err for err in report["schema_errors"])
+    with pytest.raises(ValueError, match="Record collection contains more than"):
+        verify_dual_reader_record(rec)
+
+
+@pytest.mark.parametrize(
+    "field_path,limit",
+    [
+        (("dataset_id",), 256),
+        (("epoch_origin_utc",), 128),
+        (("description",), 4096),
+        (("instrument_profile", "camera_name"), 256),
+        (("instrument_profile", "reference_source"), 256),
+        (("reference_events", 0, "flags"), 128),
+        (("camera_frames", 0, "flags"), 128),
+    ],
+)
+@pytest.mark.parametrize("extra,expected_verdict", [(0, "CONSISTENT"), (1, "SCHEMA_ERROR")])
+def test_supplementary_unicode_character_limits_match_across_readers(
+    field_path: tuple, limit: int, extra: int, expected_verdict: str,
+) -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    parent = rec
+    for key in field_path[:-1]:
+        parent = parent[key]
+    value = "\U0001f31f" * (limit + extra)
+    parent[field_path[-1]] = [value] if field_path[-1] == "flags" else value
+
+    cmp = verify_dual_reader_json_text(json.dumps(rec, ensure_ascii=False))
+    assert cmp["agree"] is True, cmp["disagreements"]
+    assert cmp["verdict_python"] == expected_verdict
+    assert cmp["verdict_node"] == expected_verdict
+
+
+def _large_consistent_record(pair_count: int, flag: str) -> dict:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    reference = rec["reference_events"][0]
+    camera = rec["camera_frames"][0]
+    rec["reference_events"] = [
+        {**reference, "event_id": i, "ref_time_ms": float(i * 1000), "flags": [flag]}
+        for i in range(pair_count)
+    ]
+    rec["camera_frames"] = [
+        {**camera, "frame_seq": i, "cam_time_ms": float(i * 1000), "matched_event_id": i}
+        for i in range(pair_count)
+    ]
+    return rec
+
+
+@pytest.mark.parametrize("flag", ["a" * 95, "\U0001f31f" * 24], ids=["compact-separators", "utf8-text"])
+def test_adapter_record_with_in_limit_compact_encoding_preserves_parity(flag: str, tmp_path: Path) -> None:
+    rec = _large_consistent_record(3500, flag)
+    compact = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
+    assert len(compact.encode("utf-8")) <= MAX_RECORD_BYTES
+    assert len(json.dumps(rec).encode("utf-8")) > MAX_RECORD_BYTES
+    path = tmp_path / "large.json"
+    path.write_text(compact, encoding="utf-8")
+
+    direct = verify_dual_reader_json_text(compact)
+    adapted = verify_dual_reader_record(load_observation_record(path))
+    for cmp in (direct, adapted):
+        assert cmp["agree"] is True, cmp["disagreements"]
+        assert cmp["verdict_python"] == "CONSISTENT"
+        assert cmp["verdict_node"] == "CONSISTENT"
+        assert cmp["python_report"]["matched_count"] == 3500
+    for reader in ("python_report", "node_report"):
+        assert compare_reports(direct[reader], adapted[reader])["agree"] is True
+
+
+def test_compact_record_transport_still_rejects_oversized_input() -> None:
+    rec = _large_consistent_record(MAX_COLLECTION_ITEMS, "a" * 95)
+    compact = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
+    assert len(compact.encode("utf-8")) > MAX_RECORD_BYTES
+    with pytest.raises(ValueError, match="Input exceeds"):
+        verify_dual_reader_record(rec)
+
+
+@pytest.mark.parametrize("surrogate", ["\ud800", "\udfff"], ids=["high", "low"])
+def test_escaped_lone_surrogates_preserve_adapter_and_text_reader_parity(surrogate: str) -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    value = "prefix" + surrogate + "\U0001f31f" + r"\ud800" + "suffix"
+    rec["dataset_id"] = value
+    rec["description"] = value
+    rec["reference_events"][0]["flags"] = [value]
+    rec["camera_frames"][0]["flags"] = [value]
+    raw = json.dumps(rec, separators=(",", ":"))
+    parsed = get_adapter(".json").parse_text(raw)
+
+    direct = verify_dual_reader_json_text(raw)
+    assert direct["agree"] is True
+    assert direct["verdict_python"] == "CONSISTENT"
+    adapted = verify_dual_reader_record(parsed)
+    assert adapted["agree"] is True, adapted["disagreements"]
+    for reader in ("python_report", "node_report"):
+        assert adapted[reader]["dataset_id"] == value
+        assert compare_reports(direct[reader], adapted[reader])["agree"] is True
+    node = run_node_reader_on_record(parsed)
+    assert compare_reports(direct["node_report"], node)["agree"] is True
+
+
+def test_surrogate_escapes_count_toward_string_byte_budget() -> None:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    rec["description"] = "\ud800" * (MAX_RECORD_BYTES // 6 + 1)
+    with pytest.raises(ValueError, match="Record strings exceed"):
+        verify_dual_reader_record(rec)
+
+
+def test_surrogate_escapes_count_toward_final_transport_byte_budget() -> None:
+    rec = _large_consistent_record(MAX_COLLECTION_ITEMS, "\ud800" * 16)
+    raw = json.dumps(rec, separators=(",", ":"))
+    assert len(raw.encode("utf-8")) > MAX_RECORD_BYTES
+    with pytest.raises(ValueError, match="Input exceeds"):
+        run_node_reader_on_record(rec)
+
+
+def test_node_reader_timeout_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    def expire(*args, **kwargs):
+        assert kwargs["timeout"] == NODE_READER_TIMEOUT_SECONDS
+        raise subprocess.TimeoutExpired(args[0], timeout=kwargs["timeout"])
+
+    monkeypatch.setattr("experiments.astronomy_timestamp.r3_compare.subprocess.run", expire)
+    with pytest.raises(RuntimeError, match="Node reader exceeded"):
+        run_node_reader_on_json_text("{}")
 
 
 def test_track2_optical_witness_trigger_word_budget_and_dual_sim_parity() -> None:

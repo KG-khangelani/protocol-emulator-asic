@@ -14,6 +14,11 @@ import { pathToFileURL } from 'node:url';
 const SCHEMA_ID = 'astro-ts-v1';
 const PROVENANCE_ID = 'OFFLINE_SYNTHETIC_FIXTURE';
 const READER_ID = 'node-independent-reader-v1';
+const MAX_RECORD_BYTES = 1_048_576;
+const MAX_COLLECTION_ITEMS = 4096;
+const MAX_FLAGS_PER_ITEM = 32;
+const MAX_FLAG_LENGTH = 128;
+const MAX_MISSING_FRAME_SEQS = 10_000;
 
 const REQUIRED_TOP_KEYS = [
   'schema',
@@ -68,11 +73,20 @@ function isPlainObject(v) {
 }
 
 function isStrictInt(v) {
-  return typeof v === 'number' && Number.isInteger(v);
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 }
 
 function isFiniteNum(v) {
   return typeof v === 'number' && Number.isFinite(v);
+}
+
+function hasAtMostCodePoints(value, limit) {
+  // JSON Schema maxLength counts Unicode code points, not UTF-16 code units.
+  let count = 0;
+  for (const _char of value) {
+    if (++count > limit) return false;
+  }
+  return true;
 }
 
 function exactKeySet(obj, expectedSet) {
@@ -123,25 +137,33 @@ function validateRecord(doc) {
 
   if (doc.schema !== SCHEMA_ID) errs.push(`schema must equal '${SCHEMA_ID}'`);
   if (doc.provenance !== PROVENANCE_ID) errs.push(`provenance must equal '${PROVENANCE_ID}'`);
-  if (typeof doc.dataset_id !== 'string' || doc.dataset_id.trim().length === 0) {
-    errs.push('dataset_id must be a non-empty string');
+  if (typeof doc.dataset_id !== 'string' || doc.dataset_id.trim().length === 0 || !hasAtMostCodePoints(doc.dataset_id, 256)) {
+    errs.push('dataset_id must be a non-empty string of at most 256 characters');
   }
-  if (typeof doc.epoch_origin_utc !== 'string' || doc.epoch_origin_utc.trim().length === 0) {
-    errs.push('epoch_origin_utc must be a non-empty string');
+  if (
+    typeof doc.epoch_origin_utc !== 'string' ||
+    doc.epoch_origin_utc.trim().length === 0 ||
+    !hasAtMostCodePoints(doc.epoch_origin_utc, 128)
+  ) {
+    errs.push('epoch_origin_utc must be a non-empty string of at most 128 characters');
   }
-  if ('description' in doc && typeof doc.description !== 'string') {
-    errs.push('description must be a string when present');
+  if ('description' in doc && (typeof doc.description !== 'string' || !hasAtMostCodePoints(doc.description, 4096))) {
+    errs.push('description must be a string of at most 4096 characters when present');
   }
 
   const prof = doc.instrument_profile;
   if (!isPlainObject(prof) || !exactKeySet(prof, PROFILE_KEYS)) {
     errs.push('instrument_profile must be an object with exact required keys');
   } else {
-    if (typeof prof.camera_name !== 'string' || prof.camera_name.trim().length === 0) {
-      errs.push('instrument_profile.camera_name must be a non-empty string');
+    if (typeof prof.camera_name !== 'string' || prof.camera_name.trim().length === 0 || !hasAtMostCodePoints(prof.camera_name, 256)) {
+      errs.push('instrument_profile.camera_name must be a non-empty string of at most 256 characters');
     }
-    if (typeof prof.reference_source !== 'string' || prof.reference_source.trim().length === 0) {
-      errs.push('instrument_profile.reference_source must be a non-empty string');
+    if (
+      typeof prof.reference_source !== 'string' ||
+      prof.reference_source.trim().length === 0 ||
+      !hasAtMostCodePoints(prof.reference_source, 256)
+    ) {
+      errs.push('instrument_profile.reference_source must be a non-empty string of at most 256 characters');
     }
     if (!isFiniteNum(prof.nominal_cadence_ms) || prof.nominal_cadence_ms <= 0) {
       errs.push('instrument_profile.nominal_cadence_ms must be > 0');
@@ -160,8 +182,8 @@ function validateRecord(doc) {
         errs.push(`tolerances.${k} must be a finite number > 0`);
       }
     }
-    if (!isStrictInt(tol.min_valid_matches) || tol.min_valid_matches < 3) {
-      errs.push('tolerances.min_valid_matches must be an integer >= 3');
+    if (!isStrictInt(tol.min_valid_matches) || tol.min_valid_matches < 3 || tol.min_valid_matches > MAX_COLLECTION_ITEMS) {
+      errs.push(`tolerances.min_valid_matches must be an integer in [3, ${MAX_COLLECTION_ITEMS}]`);
     }
     if (!isFiniteNum(tol.min_reference_quality) || tol.min_reference_quality <= 0 || tol.min_reference_quality > 1) {
       errs.push('tolerances.min_reference_quality must be in (0, 1]');
@@ -171,6 +193,8 @@ function validateRecord(doc) {
   const refs = doc.reference_events;
   if (!Array.isArray(refs)) {
     errs.push('reference_events must be an array');
+  } else if (refs.length > MAX_COLLECTION_ITEMS) {
+    errs.push(`reference_events must contain at most ${MAX_COLLECTION_ITEMS} entries`);
   } else {
     for (let i = 0; i < refs.length; i++) {
       const ev = refs[i];
@@ -178,13 +202,19 @@ function validateRecord(doc) {
         errs.push(`reference_events[${i}] invalid shape`);
         continue;
       }
-      if (!isStrictInt(ev.event_id) || ev.event_id < 0) errs.push(`reference_events[${i}].event_id invalid`);
+      if (!isStrictInt(ev.event_id)) errs.push(`reference_events[${i}].event_id must be a non-negative safe integer`);
       if (!isFiniteNum(ev.ref_time_ms) || ev.ref_time_ms < 0) errs.push(`reference_events[${i}].ref_time_ms invalid`);
       if (!isFiniteNum(ev.ref_unc_ms) || ev.ref_unc_ms < 0) errs.push(`reference_events[${i}].ref_unc_ms invalid`);
       if (typeof ev.gps_lock !== 'boolean') errs.push(`reference_events[${i}].gps_lock must be boolean`);
       if (!isFiniteNum(ev.quality) || ev.quality < 0 || ev.quality > 1) errs.push(`reference_events[${i}].quality invalid`);
-      if (!Array.isArray(ev.flags) || !ev.flags.every((f) => typeof f === 'string')) {
-        errs.push(`reference_events[${i}].flags must be array of strings`);
+      if (
+        !Array.isArray(ev.flags) ||
+        ev.flags.length > MAX_FLAGS_PER_ITEM ||
+        !ev.flags.every((f) => typeof f === 'string' && hasAtMostCodePoints(f, MAX_FLAG_LENGTH))
+      ) {
+        errs.push(
+          `reference_events[${i}].flags must contain at most ${MAX_FLAGS_PER_ITEM} strings of at most ${MAX_FLAG_LENGTH} characters`,
+        );
       }
     }
   }
@@ -192,6 +222,8 @@ function validateRecord(doc) {
   const cams = doc.camera_frames;
   if (!Array.isArray(cams)) {
     errs.push('camera_frames must be an array');
+  } else if (cams.length > MAX_COLLECTION_ITEMS) {
+    errs.push(`camera_frames must contain at most ${MAX_COLLECTION_ITEMS} entries`);
   } else {
     for (let i = 0; i < cams.length; i++) {
       const fr = cams[i];
@@ -199,23 +231,36 @@ function validateRecord(doc) {
         errs.push(`camera_frames[${i}] invalid shape`);
         continue;
       }
-      if (!isStrictInt(fr.frame_seq) || fr.frame_seq < 0) errs.push(`camera_frames[${i}].frame_seq invalid`);
+      if (!isStrictInt(fr.frame_seq)) errs.push(`camera_frames[${i}].frame_seq must be a non-negative safe integer`);
       if (!isFiniteNum(fr.cam_time_ms) || fr.cam_time_ms < 0) errs.push(`camera_frames[${i}].cam_time_ms invalid`);
       if (!isFiniteNum(fr.cam_unc_ms) || fr.cam_unc_ms < 0) errs.push(`camera_frames[${i}].cam_unc_ms invalid`);
-      if (fr.matched_event_id !== null && (!isStrictInt(fr.matched_event_id) || fr.matched_event_id < 0)) {
-        errs.push(`camera_frames[${i}].matched_event_id invalid`);
+      if (fr.matched_event_id !== null && !isStrictInt(fr.matched_event_id)) {
+        errs.push(`camera_frames[${i}].matched_event_id must be a non-negative safe integer or null`);
       }
-      if (!Array.isArray(fr.flags) || !fr.flags.every((f) => typeof f === 'string')) {
-        errs.push(`camera_frames[${i}].flags must be array of strings`);
+      if (
+        !Array.isArray(fr.flags) ||
+        fr.flags.length > MAX_FLAGS_PER_ITEM ||
+        !fr.flags.every((f) => typeof f === 'string' && hasAtMostCodePoints(f, MAX_FLAG_LENGTH))
+      ) {
+        errs.push(
+          `camera_frames[${i}].flags must contain at most ${MAX_FLAGS_PER_ITEM} strings of at most ${MAX_FLAG_LENGTH} characters`,
+        );
       }
     }
   }
 
   if (errs.length > 0) return errs;
 
+  let missingFrameCount = 0;
   for (let i = 1; i < cams.length; i++) {
     if (cams[i].frame_seq <= cams[i - 1].frame_seq) {
       errs.push(`non_monotonic_frame_seq at camera_frames[${i}]`);
+    } else {
+      missingFrameCount += cams[i].frame_seq - cams[i - 1].frame_seq - 1;
+      if (missingFrameCount > MAX_MISSING_FRAME_SEQS) {
+        errs.push(`missing frame sequence count exceeds ${MAX_MISSING_FRAME_SEQS} at camera_frames[${i}]`);
+        break;
+      }
     }
     if (cams[i].cam_time_ms <= cams[i - 1].cam_time_ms) {
       errs.push(`non_monotonic_cam_time at camera_frames[${i}]`);
@@ -444,6 +489,12 @@ export function verifyRecord(doc) {
 }
 
 export function verifyJsonText(rawText) {
+  if (typeof rawText !== 'string') {
+    return makeSchemaError(['JSON input must be text']);
+  }
+  if (Buffer.byteLength(rawText, 'utf8') > MAX_RECORD_BYTES) {
+    return makeSchemaError([`Input exceeds ${MAX_RECORD_BYTES} UTF-8 bytes`]);
+  }
   let parsed;
   try {
     parsed = JSON.parse(rawText);
@@ -453,25 +504,48 @@ export function verifyJsonText(rawText) {
   return verifyRecord(parsed);
 }
 
+function readBoundedUtf8(fd) {
+  const raw = Buffer.alloc(MAX_RECORD_BYTES + 1);
+  let total = 0;
+  while (total < raw.length) {
+    const count = fs.readSync(fd, raw, total, raw.length - total, null);
+    if (count === 0) break;
+    total += count;
+  }
+  if (total > MAX_RECORD_BYTES) {
+    return { text: null, error: `Input exceeds ${MAX_RECORD_BYTES} UTF-8 bytes` };
+  }
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(raw.subarray(0, total)), error: null };
+  } catch (err) {
+    return { text: null, error: `Input is not valid UTF-8: ${err.message}` };
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
-  let rawText;
+  let input;
   if (args.includes('--stdin')) {
-    rawText = fs.readFileSync(0, 'utf8');
+    input = readBoundedUtf8(0);
   } else if (args.length === 1) {
+    let fd;
     try {
-      rawText = fs.readFileSync(args[0], 'utf8');
+      fd = fs.openSync(args[0], 'r');
+      input = readBoundedUtf8(fd);
     } catch (err) {
       const rep = makeSchemaError([`File read error: ${err.message}`]);
       process.stdout.write(`${JSON.stringify(rep, null, 2)}\n`);
-      process.exit(2);
+      process.exitCode = 2;
+      return;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
     }
   } else {
     process.stderr.write('Usage: node independent_reader.mjs <file.json> | --stdin\n');
     process.exit(2);
   }
 
-  const report = verifyJsonText(rawText);
+  const report = input.error === null ? verifyJsonText(input.text) : makeSchemaError([input.error]);
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   process.exit(report.valid_schema ? 0 : 2);
 }

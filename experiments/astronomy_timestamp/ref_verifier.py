@@ -17,6 +17,12 @@ from typing import Any
 SCHEMA_ID = "astro-ts-v1"
 EXPECTED_PROVENANCE = "OFFLINE_SYNTHETIC_FIXTURE"
 READER_ID = "python-ref-verifier-v1"
+MAX_RECORD_BYTES = 1_048_576
+MAX_COLLECTION_ITEMS = 4096
+MAX_FLAGS_PER_ITEM = 32
+MAX_FLAG_LENGTH = 128
+MAX_SAFE_INTEGER = 9_007_199_254_740_991
+MAX_MISSING_FRAME_SEQS = 10_000
 
 TOP_REQUIRED = {
     "schema",
@@ -51,17 +57,37 @@ DISQUALIFYING_REF_FLAGS = {
 }
 
 
-def _is_int(v: Any) -> bool:
-    return type(v) is int
+def _is_safe_int(v: Any) -> bool:
+    return type(v) is int and 0 <= v <= MAX_SAFE_INTEGER
 
 
 def _is_finite_num(v: Any) -> bool:
-    return type(v) in (int, float) and math.isfinite(float(v))
+    if type(v) not in (int, float):
+        return False
+    try:
+        return math.isfinite(float(v))
+    except (OverflowError, ValueError):
+        return False
 
 
 def _r6(x: float) -> float:
     v = round(float(x), 6)
     return 0.0 if v == 0.0 else v
+
+
+def _text_exceeds_record_limit(text: str) -> bool:
+    if len(text) > MAX_RECORD_BYTES:
+        return True
+    return len(text.encode("utf-8")) > MAX_RECORD_BYTES
+
+
+def _decode_bounded_input(raw: bytes) -> tuple[str | None, str | None]:
+    if len(raw) > MAX_RECORD_BYTES:
+        return None, f"Input exceeds {MAX_RECORD_BYTES} UTF-8 bytes"
+    try:
+        return raw.decode("utf-8"), None
+    except UnicodeDecodeError as exc:
+        return None, f"Input is not valid UTF-8: {exc}"
 
 
 def _schema_error_report(errors: list[str], dataset_id: str | None = None, provenance: str | None = None) -> dict[str, Any]:
@@ -102,12 +128,22 @@ def _validate_record(record: Any) -> list[str]:
         errors.append(f"schema must equal {SCHEMA_ID!r}, got {record['schema']!r}")
     if record["provenance"] != EXPECTED_PROVENANCE:
         errors.append(f"provenance must equal {EXPECTED_PROVENANCE!r}, got {record['provenance']!r}")
-    if not isinstance(record["dataset_id"], str) or not record["dataset_id"].strip():
-        errors.append("dataset_id must be a non-empty string")
-    if not isinstance(record["epoch_origin_utc"], str) or not record["epoch_origin_utc"].strip():
-        errors.append("epoch_origin_utc must be a non-empty string")
-    if "description" in record and not isinstance(record["description"], str):
-        errors.append("description must be a string when present")
+    if (
+        not isinstance(record["dataset_id"], str)
+        or not record["dataset_id"].strip()
+        or len(record["dataset_id"]) > 256
+    ):
+        errors.append("dataset_id must be a non-empty string of at most 256 characters")
+    if (
+        not isinstance(record["epoch_origin_utc"], str)
+        or not record["epoch_origin_utc"].strip()
+        or len(record["epoch_origin_utc"]) > 128
+    ):
+        errors.append("epoch_origin_utc must be a non-empty string of at most 128 characters")
+    if "description" in record and (
+        not isinstance(record["description"], str) or len(record["description"]) > 4096
+    ):
+        errors.append("description must be a string of at most 4096 characters when present")
 
     prof = record["instrument_profile"]
     if not isinstance(prof, dict):
@@ -117,8 +153,8 @@ def _validate_record(record: Any) -> list[str]:
             errors.append(f"instrument_profile keys mismatch: {sorted(prof.keys())}")
         else:
             for k in ("camera_name", "reference_source"):
-                if not isinstance(prof[k], str) or not prof[k].strip():
-                    errors.append(f"instrument_profile.{k} must be a non-empty string")
+                if not isinstance(prof[k], str) or not prof[k].strip() or len(prof[k]) > 256:
+                    errors.append(f"instrument_profile.{k} must be a non-empty string of at most 256 characters")
             for k in ("nominal_cadence_ms", "exposure_duration_ms"):
                 if not _is_finite_num(prof[k]) or float(prof[k]) <= 0.0:
                     errors.append(f"instrument_profile.{k} must be a finite number > 0")
@@ -133,21 +169,23 @@ def _validate_record(record: Any) -> list[str]:
             for k in ("max_abs_offset_ms", "max_drift_rate_ppm", "max_residual_rms_ms"):
                 if not _is_finite_num(tol[k]) or float(tol[k]) <= 0.0:
                     errors.append(f"tolerances.{k} must be a finite number > 0")
-            if not _is_int(tol["min_valid_matches"]) or tol["min_valid_matches"] < 3:
-                errors.append("tolerances.min_valid_matches must be an integer >= 3")
+            if not _is_safe_int(tol["min_valid_matches"]) or not (3 <= tol["min_valid_matches"] <= MAX_COLLECTION_ITEMS):
+                errors.append(f"tolerances.min_valid_matches must be an integer in [3, {MAX_COLLECTION_ITEMS}]")
             if not _is_finite_num(tol["min_reference_quality"]) or not (0.0 < float(tol["min_reference_quality"]) <= 1.0):
                 errors.append("tolerances.min_reference_quality must be a finite number in (0, 1]")
 
     refs = record["reference_events"]
     if not isinstance(refs, list):
         errors.append("reference_events must be an array")
+    elif len(refs) > MAX_COLLECTION_ITEMS:
+        errors.append(f"reference_events must contain at most {MAX_COLLECTION_ITEMS} entries")
     else:
         for i, ev in enumerate(refs):
             if not isinstance(ev, dict) or set(ev.keys()) != REF_KEYS:
                 errors.append(f"reference_events[{i}] must be an object with exact keys {sorted(REF_KEYS)}")
                 continue
-            if not _is_int(ev["event_id"]) or ev["event_id"] < 0:
-                errors.append(f"reference_events[{i}].event_id must be integer >= 0")
+            if not _is_safe_int(ev["event_id"]):
+                errors.append(f"reference_events[{i}].event_id must be a safe integer in [0, {MAX_SAFE_INTEGER}]")
             if not _is_finite_num(ev["ref_time_ms"]) or float(ev["ref_time_ms"]) < 0.0:
                 errors.append(f"reference_events[{i}].ref_time_ms must be finite number >= 0")
             if not _is_finite_num(ev["ref_unc_ms"]) or float(ev["ref_unc_ms"]) < 0.0:
@@ -156,36 +194,62 @@ def _validate_record(record: Any) -> list[str]:
                 errors.append(f"reference_events[{i}].gps_lock must be boolean")
             if not _is_finite_num(ev["quality"]) or not (0.0 <= float(ev["quality"]) <= 1.0):
                 errors.append(f"reference_events[{i}].quality must be finite number in [0, 1]")
-            if not isinstance(ev["flags"], list) or not all(isinstance(f, str) for f in ev["flags"]):
-                errors.append(f"reference_events[{i}].flags must be array of strings")
+            if (
+                not isinstance(ev["flags"], list)
+                or len(ev["flags"]) > MAX_FLAGS_PER_ITEM
+                or not all(isinstance(f, str) and len(f) <= MAX_FLAG_LENGTH for f in ev["flags"])
+            ):
+                errors.append(
+                    f"reference_events[{i}].flags must contain at most {MAX_FLAGS_PER_ITEM} strings "
+                    f"of at most {MAX_FLAG_LENGTH} characters"
+                )
 
     cams = record["camera_frames"]
     if not isinstance(cams, list):
         errors.append("camera_frames must be an array")
+    elif len(cams) > MAX_COLLECTION_ITEMS:
+        errors.append(f"camera_frames must contain at most {MAX_COLLECTION_ITEMS} entries")
     else:
         for i, fr in enumerate(cams):
             if not isinstance(fr, dict) or set(fr.keys()) != CAM_KEYS:
                 errors.append(f"camera_frames[{i}] must be an object with exact keys {sorted(CAM_KEYS)}")
                 continue
-            if not _is_int(fr["frame_seq"]) or fr["frame_seq"] < 0:
-                errors.append(f"camera_frames[{i}].frame_seq must be integer >= 0")
+            if not _is_safe_int(fr["frame_seq"]):
+                errors.append(f"camera_frames[{i}].frame_seq must be a safe integer in [0, {MAX_SAFE_INTEGER}]")
             if not _is_finite_num(fr["cam_time_ms"]) or float(fr["cam_time_ms"]) < 0.0:
                 errors.append(f"camera_frames[{i}].cam_time_ms must be finite number >= 0")
             if not _is_finite_num(fr["cam_unc_ms"]) or float(fr["cam_unc_ms"]) < 0.0:
                 errors.append(f"camera_frames[{i}].cam_unc_ms must be finite number >= 0")
             mid = fr["matched_event_id"]
-            if mid is not None and (not _is_int(mid) or mid < 0):
-                errors.append(f"camera_frames[{i}].matched_event_id must be integer >= 0 or null")
-            if not isinstance(fr["flags"], list) or not all(isinstance(f, str) for f in fr["flags"]):
-                errors.append(f"camera_frames[{i}].flags must be array of strings")
+            if mid is not None and not _is_safe_int(mid):
+                errors.append(
+                    f"camera_frames[{i}].matched_event_id must be a safe integer in [0, {MAX_SAFE_INTEGER}] or null"
+                )
+            if (
+                not isinstance(fr["flags"], list)
+                or len(fr["flags"]) > MAX_FLAGS_PER_ITEM
+                or not all(isinstance(f, str) and len(f) <= MAX_FLAG_LENGTH for f in fr["flags"])
+            ):
+                errors.append(
+                    f"camera_frames[{i}].flags must contain at most {MAX_FLAGS_PER_ITEM} strings "
+                    f"of at most {MAX_FLAG_LENGTH} characters"
+                )
 
     if errors:
         return errors
 
     # Ordering and cross-reference checks (Stage 0 steps 3 & 4)
+    missing_frame_count = 0
     for i in range(1, len(cams)):
         if cams[i]["frame_seq"] <= cams[i - 1]["frame_seq"]:
             errors.append(f"non_monotonic_frame_seq at camera_frames[{i}]")
+        else:
+            missing_frame_count += cams[i]["frame_seq"] - cams[i - 1]["frame_seq"] - 1
+            if missing_frame_count > MAX_MISSING_FRAME_SEQS:
+                errors.append(
+                    f"missing frame sequence count exceeds {MAX_MISSING_FRAME_SEQS} at camera_frames[{i}]"
+                )
+                break
         if float(cams[i]["cam_time_ms"]) <= float(cams[i - 1]["cam_time_ms"]):
             errors.append(f"non_monotonic_cam_time at camera_frames[{i}]")
 
@@ -379,6 +443,10 @@ def _reject_constant(token: str) -> Any:
 
 def verify_json_text(text: str) -> dict[str, Any]:
     """Strictly parse RFC 8259 JSON text and verify it against astro-ts-v1."""
+    if not isinstance(text, str):
+        return _schema_error_report(["JSON input must be text"])
+    if _text_exceeds_record_limit(text):
+        return _schema_error_report([f"Input exceeds {MAX_RECORD_BYTES} UTF-8 bytes"])
     try:
         parsed = json.loads(text, parse_constant=_reject_constant)
     except Exception as exc:
@@ -388,9 +456,14 @@ def verify_json_text(text: str) -> dict[str, Any]:
 
 def verify_json_file(path: Path) -> dict[str, Any]:
     try:
-        text = path.read_text(encoding="utf-8")
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_RECORD_BYTES + 1)
     except OSError as exc:
         return _schema_error_report([f"File read error: {exc}"])
+    text, decode_error = _decode_bounded_input(raw)
+    if decode_error is not None:
+        return _schema_error_report([decode_error])
+    assert text is not None
     return verify_json_text(text)
 
 
@@ -401,7 +474,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.stdin:
-        report = verify_json_text(sys.stdin.read())
+        raw = sys.stdin.buffer.read(MAX_RECORD_BYTES + 1)
+        text, decode_error = _decode_bounded_input(raw)
+        if decode_error is not None:
+            report = _schema_error_report([decode_error])
+        else:
+            assert text is not None
+            report = verify_json_text(text)
     elif args.input is not None:
         report = verify_json_file(args.input)
     else:

@@ -1,5 +1,15 @@
 # E0085 — G8 Offline Astronomy Timestamp Verifier, Dual-Reader Portability & `v1.0.0` Trigger Boundary
 
+**Requalified 2026-12-09 for PR #21, including the lone-surrogate follow-up.**
+The current `result.json` was freshly generated against the repaired readers
+and compact UTF-8 handoff. The original 2026-12-07
+[result](history/2026-12-07/result.json), [report](history/2026-12-07/README.md),
+and [handoff](history/2026-12-07/G8-status.json) remain unchanged. The earlier
+compact-UTF-8 [run](history/2026-12-09-compact-utf8/result.json),
+[report](history/2026-12-09-compact-utf8/README.md), and
+[receipt](history/2026-12-09-compact-utf8/G8-status.json) are also retained
+byte-for-byte. See the [requalification record](requalification-2026-12-09.md).
+
 - **Status:** `PASS_G8_ASTRONOMY_TIMESTAMP_DEMO`
 - **Decision:** [`D88`](../../docs/decisions/0088-g8-astronomy-timestamp-demo.md)
 - **Frozen `v1.0.0` Production Lock:** `PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM` (`od128-sram`, run `43348171110`, `0` RTL edits)

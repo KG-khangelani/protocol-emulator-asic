@@ -9,6 +9,33 @@ Linux workbench is unavailable on this host; no RTL/physical rerun is claimed.
 
 **2026-12-09 G11 verifier maintenance.** Canonical audits read report, decision, index and handoff bytes from one Git revision. Use `--working-tree` for draft checks. Draft runs cannot publish E0088.
 
+**2026-12-09 PR #21 lone-surrogate follow-up.** Adapted records now preserve
+escaped lone surrogates through compact UTF-8 handoff, with escaped bytes counted
+against both resource limits. Four new regressions failed before repair; all
+47 astronomy tests and a fresh G8 demo now pass. Earlier evidence is archived
+unchanged and the G8 handoff is refreshed. Next: review the published repair;
+the inherited G10 requalification remains a separate follow-up.
+
+**2026-12-09 PR #21 merge sync with `main` (`038dfd2`).** Resolved the sole
+text conflict by retaining both the astronomy repair and G11 verifier notes.
+All 78 focused tests across astronomy and the incoming security fixes pass;
+Docker `make doctor` and `make check` pass. G8's current handoff remains valid.
+The handoff audit finds two stale G10 hashes (`casper_sync_adapter.py` and
+`test_scientific_workloads.py`) already present on `main`; the merge preserves
+those upstream changes and does not relabel historical E0087 evidence.
+Next executable follow-up: requalify G10 and issue its fresh handoff.
+
+**2026-12-09 PR #21 astronomy reader repair.** Unicode limits now count code
+points in both readers, and adapter handoffs use compact UTF-8 JSON while
+preserving byte and frame-gap bounds. All **43 astronomy tests pass**; a fresh
+G8 demo and `v1.0.0` release audit pass. Original E0085 evidence is archived
+unchanged, with current source hashes bound by the regenerated G8 handoff.
+`make doctor` and `make check` pass in the locked Docker workbench. The full
+programme audit passes (`74` tests, `PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT`),
+and the coordinator reports `ALL_GOALS_COMPLETE`. Next: review the local PR
+repair diff for publication.
+See the [requalification record](../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-09.md).
+
 **2026-12-07 DV Signoff Pack Complete (`E0089` / `D92`, `E0090` / `D93`, `D94` Studio Verification Lab, [verification.md](verification.md) Overhaul & TeamCity `DVSignoffAudits`; `v1.0.0` frozen silicon unchanged).**
 - **`E0089` (`D92` — 30-Mutant 3-Layer RTL Mutation Kill Matrix):** Scored 30 realistic RTL bugs across all 5 frozen `src/*.v` modules on isolated temporary copies inside `protocol-emulator-asic-workbench:2026-07-29` (`156.5 s`, `BASELINE` `0` mismatches across `26,046` directed + `8,951` fuzz vectors + `7/7` SymbiYosys Z3 proofs): **Layer 1 Directed `29/30` (`96.67%`)**, **Layer 2 40-Seed Differential Fuzzer `28/30` (`93.33%`)**, **Layer 3 SymbiYosys + Z3 Formal `24/30` (`80.00%`)**, **Combined Union `30/30` (`100.00%`, `0` survivors)** — proving non-redundant 3-layer complementarity (`M27` provably masked at public pins and caught solely by formal; `M17` caught by directed + formal; 6 engine mutants caught by simulation outside scoped formal). Host audit: `9/9` pytest tests (`test/test_rtl_mutation.py`).
 - **`E0090` (`D93` — Verilator 5.051 RTL Coverage + 282,271-Edge Adversarial Bus Fuzzer):** Compiled frozen `src/*.v` with `--coverage-line --coverage-toggle --coverage-expr` inside the locked workbench (`13.41 s`), differentially verifying **282,271 Verilator↔Python edges with `0` mismatches** (`trace_sha256` byte-exact Linux↔Windows) across 40 adversarial protocol/peer stress scenarios + 240 seeded randomized full-ISA programs: **`63/63` (`100.00%`) functional covergroups** across 8 covergroups and raw Verilator `src/*.v` coverage of **`95.71%` Line (`67/70`)**, **`98.31%` Branch (`116/118`)**, **`99.78%` Toggle (`2,750/2,756`)**, and **`96.11%` MC/DC Expr (`173/180`)** with all `18` uncovered points audited down to exact Verilog lines (`0` unexplained reachable gaps). Host audit: `6/6` pytest tests (`test/test_dv_coverage_fuzzer.py`).

@@ -33,3 +33,12 @@ Under the Programmability Research Programme v0.2 (`D86`), **G8 (Stage B, Wave 1
 ## Claim Boundary
 
 Track 1 evidence is strictly `OFFLINE_SYNTHETIC_FIXTURE` with zero live observatory or telescope network connections. Track 2 evidence is cycle-exact `MODEL_SIMULATION` on the frozen `v1.0.0` ISA (`50 MHz` flow target, not a fabricated Fmax guarantee). Fabricated silicon measurements and live observatory instrumentation remain `NOT_EVALUATED`.
+
+## 2026-12-09 maintenance requalification (PR #21)
+
+Retain the original E0085 result, report, and handoff byte-for-byte under
+`evidence/E0085-astronomy-timestamp-demo/history/2026-12-07/`. Qualify the bounded
+readers and Unicode/compact-JSON fixes through a fresh demo run, regression
+tests, release audit, and regenerated G8 handoff; do not reuse the original run
+as proof of patched behavior. The [requalification record](../../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-09.md)
+records the commands and failures. Track 1/Track 2 claim boundaries are unchanged.

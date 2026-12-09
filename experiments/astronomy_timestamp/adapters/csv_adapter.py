@@ -10,7 +10,7 @@ import io
 import math
 from typing import Any
 
-from . import AdapterError, ObservationAdapter
+from . import AdapterError, ObservationAdapter, require_bounded_text
 
 REQUIRED_METADATA = {
     "format",
@@ -74,6 +74,7 @@ class ShocCsvLogAdapter(ObservationAdapter):
     extensions = (".csv",)
 
     def parse_text(self, text: str, *, source_name: str = "<memory>") -> dict[str, Any]:
+        require_bounded_text(text, source_name=source_name)
         meta: dict[str, str] = {}
         data_lines: list[str] = []
         for idx, line in enumerate(text.splitlines(), 1):

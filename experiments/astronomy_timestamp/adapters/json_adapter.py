@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import AdapterError, ObservationAdapter
+from . import AdapterError, ObservationAdapter, require_bounded_text
 
 
 def _reject_nonstandard_json_constant(token: str) -> Any:
@@ -17,6 +17,7 @@ class AstroTsJsonAdapter(ObservationAdapter):
     extensions = (".json",)
 
     def parse_text(self, text: str, *, source_name: str = "<memory>") -> dict[str, Any]:
+        require_bounded_text(text, source_name=source_name)
         try:
             data = json.loads(text, parse_constant=_reject_nonstandard_json_constant)
         except AdapterError:

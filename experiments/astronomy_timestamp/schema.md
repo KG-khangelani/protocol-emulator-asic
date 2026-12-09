@@ -16,7 +16,7 @@ Neither implementation may import code or helper constants from the other. Any d
 
 ## 2. Canonical JSON Record (`astro-ts-v1`)
 
-All timestamps (`ref_time_ms`, `cam_time_ms`) are expressed as **non-negative finite IEEE-754 double-precision milliseconds** relative to `epoch_origin_utc`, avoiding catastrophic floating-point cancellation across multi-language readers while preserving sub-microsecond precision over multi-hour runs.
+All timestamps (`ref_time_ms`, `cam_time_ms`) are expressed as **non-negative finite IEEE-754 double-precision milliseconds** relative to `epoch_origin_utc`, avoiding catastrophic floating-point cancellation across multi-language readers while preserving sub-microsecond precision over multi-hour runs. Canonical JSON and adapter inputs are limited to **1,048,576 UTF-8 bytes**.
 
 ### Top-level fields (all required)
 
@@ -24,14 +24,14 @@ All timestamps (`ref_time_ms`, `cam_time_ms`) are expressed as **non-negative fi
 |---|---|---|
 | `schema` | string | Must equal `"astro-ts-v1"` |
 | `provenance` | string | Must equal `"OFFLINE_SYNTHETIC_FIXTURE"` |
-| `dataset_id` | string | Non-empty identifier |
-| `epoch_origin_utc` | string | Non-empty ISO-8601 UTC origin string (e.g., `"2026-12-07T00:00:00.000Z"`) |
+| `dataset_id` | string | Non-empty identifier, at most 256 characters |
+| `epoch_origin_utc` | string | Non-empty ISO-8601 UTC origin string, at most 128 characters (e.g., `"2026-12-07T00:00:00.000Z"`) |
 | `instrument_profile` | object | `{ camera_name, reference_source, nominal_cadence_ms > 0, exposure_duration_ms > 0 }` |
 | `tolerances` | object | See Section 2.1 |
 | `reference_events` | array | Ordered list of GPS/optical reference flash events (Section 2.2) |
 | `camera_frames` | array | Ordered list of camera exposure records (Section 2.3) |
 
-Optional top-level field: `description` (string).
+Optional top-level field: `description` (string, at most 4096 characters).
 
 ### 2.1 `tolerances`
 
@@ -40,38 +40,42 @@ Optional top-level field: `description` (string).
 | `max_abs_offset_ms` | number | Finite, `> 0` |
 | `max_drift_rate_ppm` | number | Finite, `> 0` (parts per million, `1 ppm = 1e-6 ms/ms`) |
 | `max_residual_rms_ms` | number | Finite, `> 0` |
-| `min_valid_matches` | integer | `>= 3` (minimum matched pairs for OLS slope uncertainty) |
+| `min_valid_matches` | integer | `3..4096` (minimum matched pairs for OLS slope uncertainty) |
 | `min_reference_quality` | number | Finite, `0 < q <= 1` |
 
 ### 2.2 `reference_events[]`
 
 | Field | Type | Constraint |
 |---|---|---|
-| `event_id` | integer | `>= 0` (must not be boolean) |
+| `event_id` | integer | `0..9007199254740991` (must be exactly representable in both readers and not be boolean) |
 | `ref_time_ms` | number | Finite, `>= 0` |
 | `ref_unc_ms` | number | Finite, `>= 0` (1-sigma reference timing uncertainty, ms) |
 | `gps_lock` | boolean | `true` when GPS/1PPS reference is locked |
 | `quality` | number | Finite, `0 <= quality <= 1` |
-| `flags` | array of string | Diagnostic reference flags (empty list when nominal) |
+| `flags` | array of string | At most 32 diagnostic flags of at most 128 characters each (empty list when nominal) |
+
+`reference_events` contains at most 4096 entries.
 
 ### 2.3 `camera_frames[]`
 
 | Field | Type | Constraint |
 |---|---|---|
-| `frame_seq` | integer | `>= 0` (must not be boolean) |
+| `frame_seq` | integer | `0..9007199254740991` (must be exactly representable in both readers and not be boolean) |
 | `cam_time_ms` | number | Finite, `>= 0` |
 | `cam_unc_ms` | number | Finite, `>= 0` (1-sigma camera timestamp uncertainty, ms) |
-| `matched_event_id` | integer or `null` | `null` if no optical flash matched, or integer `>= 0` |
-| `flags` | array of string | Diagnostic camera flags (empty list when nominal) |
+| `matched_event_id` | integer or `null` | `null` if no optical flash matched, or integer `0..9007199254740991` |
+| `flags` | array of string | At most 32 diagnostic flags of at most 128 characters each (empty list when nominal) |
+
+`camera_frames` contains at most 4096 entries. Across adjacent frames, at most 10,000 sequence values may be absent in total; a larger aggregate gap is rejected as `SCHEMA_ERROR` before any missing-sequence list is materialized.
 
 ## 3. Strict Schema Validation (Precedence 0 -> `SCHEMA_ERROR`)
 
 Before any scientific verdict is computed, a reader MUST strictly validate the input:
 
 1. Reject non-standard JSON tokens (`NaN`, `Infinity`, `-Infinity`).
-2. Verify all required fields, exact types (booleans MUST NOT be accepted as integers or numbers), finiteness, and value ranges above.
+2. Verify the 1,048,576-byte input limit and all required fields, exact types (booleans MUST NOT be accepted as integers or numbers), finiteness, collection limits, and value ranges above.
 3. Verify `camera_frames` ordering: for every `i >= 1`:
-   - `camera_frames[i].frame_seq > camera_frames[i-1].frame_seq` (strictly increasing sequence numbers; gaps > 1 are legal and detected in Stage 3 as `MISSING_FRAME`, while duplicates or regressions fail closed as `SCHEMA_ERROR`).
+   - `camera_frames[i].frame_seq > camera_frames[i-1].frame_seq` (strictly increasing sequence numbers; bounded gaps > 1 are legal and detected in Stage 3 as `MISSING_FRAME`, while duplicates, regressions, or more than 10,000 missing sequence values in aggregate fail closed as `SCHEMA_ERROR`).
    - `camera_frames[i].cam_time_ms > camera_frames[i-1].cam_time_ms` (strictly increasing camera timestamps; regressions fail closed as `SCHEMA_ERROR`).
 4. Verify cross-reference integrity:
    - Every non-null `matched_event_id` in `camera_frames` MUST exist in `reference_events`, and no two `camera_frames` may claim the same `matched_event_id`. Violation -> `SCHEMA_ERROR`.

@@ -11,9 +11,19 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
+MAX_RECORD_BYTES = 1_048_576
+
 
 class AdapterError(ValueError):
     """Raised when an adapter fails to parse an external log into astro-ts-v1."""
+
+
+def require_bounded_text(text: str, *, source_name: str) -> None:
+    """Reject adapter input that exceeds the canonical transport boundary."""
+    if not isinstance(text, str):
+        raise AdapterError(f"{source_name}: observation input must be text")
+    if len(text) > MAX_RECORD_BYTES or len(text.encode("utf-8")) > MAX_RECORD_BYTES:
+        raise AdapterError(f"{source_name}: input exceeds {MAX_RECORD_BYTES} UTF-8 bytes")
 
 
 class ObservationAdapter(ABC):
@@ -29,9 +39,16 @@ class ObservationAdapter(ABC):
     def load_file(self, path: Path, *, source_name: str | None = None) -> dict[str, Any]:
         label = source_name if source_name is not None else path.name
         try:
-            raw = path.read_text(encoding="utf-8")
+            with path.open("rb") as stream:
+                raw_bytes = stream.read(MAX_RECORD_BYTES + 1)
         except OSError as exc:
             raise AdapterError(f"Cannot read {label}: {exc}") from exc
+        if len(raw_bytes) > MAX_RECORD_BYTES:
+            raise AdapterError(f"{label}: input exceeds {MAX_RECORD_BYTES} UTF-8 bytes")
+        try:
+            raw = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise AdapterError(f"{label}: input is not valid UTF-8 ({exc})") from exc
         return self.parse_text(raw, source_name=label)
 
 
@@ -80,6 +97,7 @@ register_adapter(ShocCsvLogAdapter())
 
 __all__ = [
     "AdapterError",
+    "MAX_RECORD_BYTES",
     "ObservationAdapter",
     "AstroTsJsonAdapter",
     "ShocCsvLogAdapter",
@@ -87,4 +105,5 @@ __all__ = [
     "get_adapter",
     "list_adapters",
     "load_observation_record",
+    "require_bounded_text",
 ]
