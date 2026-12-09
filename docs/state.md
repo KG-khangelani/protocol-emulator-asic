@@ -1,6 +1,11 @@
 # Current state
 
-2026-12-09 (PR #22, SILICON-T01). The characterization script quotes Tcl paths and passes the startup directory to Docker. OpenSTA 2.7.0 loaded a small netlist, SPEF and SDC from a directory containing Tcl syntax without executing the embedded command. E0074 remains the source for timing results.
+**2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`
+now accepts only stored/DEFLATE members before opening content. BZIP2/LZMA
+archives with understated sizes are rejected before decompressor creation;
+all eight protocol-pack oracle tests pass on Python 3.9.6 and 3.14.10, and the
+retained netlist digest plus all 20 production inputs remain intact. The pinned
+Linux workbench is unavailable on this host; no RTL/physical rerun is claimed.
 
 **2026-12-09 G11 verifier maintenance.** Canonical audits read report, decision, index and handoff bytes from one Git revision. Use `--working-tree` for draft checks. Draft runs cannot publish E0088.
 
@@ -38,6 +43,7 @@
   - **Magic SPICE + Pinned PDK Transistor Inventory (`v0.1.0`):** `92,922` layout instances (`4.31 MB` SPICE, Netgen LVS `0` errors) = **`265,850` physical MOSFETs** (`36,306` in `4,679` active stdcells, **`59,144`** in the `RM_IHPSG13_1P_256x32` 6T SRAM CDL, `170,400` in `85,200` decap cells) totaling **`560.39 mm`** of 130 nm gate channel width.
   - **SPEF Parasitics (`6.28 MB`) & DEF Metal2–4 Tracks:** `4,687` routed nets totaling **`38.76 pF`** wire cap (`1.41 pF` clock tree) and **`737.39 kΩ`** wire resistance; extracted real Metal2 (`79.78 mm`), Metal3 (`127.89 mm`), and Metal4 (`19.31 mm`) routed wire segments across all 3 chips.
   - **3-Corner SDF Timed Gate-Level Simulation (`Icarus -gspecify`):** Annotated `4,233` timed cells / `13,788` `IOPATH`s (`0` SDF errors, including SRAM `A_CLK→A_DOUT`): Slow 50 MHz `T_co = 1.330..2.470 ns` (skew `1.140 ns`, breakdown at **`125.0 MHz`**); Typ `T_co = 0.830..1.570 ns` (skew `0.740 ns`, breakdown at **`200.0 MHz`**); Fast `T_co = 0.540..1.020 ns` (skew `0.480 ns`, clean through `200.0 MHz`).
+- 2026-12-09 (PR #22, SILICON-T01). The characterization script quotes Tcl paths and passes the startup directory to Docker. OpenSTA 2.7.0 loaded a small netlist, SPEF and SDC from a directory containing Tcl syntax without executing the embedded command. E0074 remains the source for timing results.
 - **E0074 (`v0.1.0` OpenSTA 2.7.0 + DEF die extraction):** Characterized the exact submitted `v0.1.0` routed netlist + 6.28 MB SPEF + 14.1 MB DEF across all 3 IHP SG13CMOS5L PVT corners: Full-chip `Fmax` = **`69.42 MHz`** slow (`1.08 V, 125 °C`), **`89.98 MHz`** typ (`1.20 V, 25 °C`, core R2R `112.16 MHz`), **`98.94 MHz`** fast (`1.32 V, −40/−55 °C`, core R2R `172.88 MHz`); fast-corner hold-uncertainty cliff = **`0.371 ns`**; primary slow-corner bottleneck identified at RTL level as `store.program_memory/A_DOUT[24]` (`5.4155 ns` SRAM access = 38.8% of active path) → 22 comb gates (`8.4573 ns`) + RC (`0.0707 ns`) → `_7498_` (`store.read_present`); typical 50 MHz power = `1.652 mW` (`0.482 mW` at 12.5 MHz); all 4,680 active placed cells + SRAM macro + 43 I/O pins extracted.
 - **E0075 (Full-flow 130 nm LibreLane `SramPortsClassic` PnR + post-route GL sim):** Placed and routed BOTH top E0072 candidates on the exact 8×4 die + `256×32` SRAM macro (`0` Route DRC, `0` KLayout DRC, `0` Netgen LVS, `0` 3-corner timing/DRV violations):
   - `minimal_complete_7op` (`od128-min`, 7-op): mapped saving (`−13.47%`) compressed after real PnR to **`−5.75%` routed stdcell area** (`57,766.9` vs `61,294.1 µm²`), while cutting **routed wirelength `−12.22%`** (`199.24` vs `226.97 mm`), `−16` FFs (`337`), boosting slow `Fmax` **`69.42` → `71.73 MHz`** (+463 ps) and typ `Fmax` **`89.98` → `95.99 MHz`**, lowering 50 MHz typ power `−3.5%` (`1.594 mW`), and passing **7/7 post-route gate-level checks** (`nl_sha=4d5aabc5eec9`). **Upgrades `H3` falsification to full placed-and-routed CMOS5L silicon.**
@@ -674,6 +680,7 @@ efficiently express useful digital communication protocols under hard temporal c
 
 ## Established
 
+- **2026-12-09 Pages security.** The [Pages regression test](../test/test_pages_site.mjs) checks that both jobs require a push to `main`, checkout uses the triggering commit, and only deployment receives write permissions. See PAGES-T01.
 - E0027 freezes a four-mode SPI pin/timing contract and independent oracle.
   Seven boundary/mutation tests and6,176 positive reference cases pass.
   Delaying SAMPLE can absorb one WAIT under an explicit input-hold premise:
