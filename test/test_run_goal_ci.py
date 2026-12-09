@@ -103,11 +103,14 @@ def test_goal_without_dependencies_accepts_no_upstream_receipts(tmp_path: Path) 
     assert rgc.verify_upstream_receipts(by_id["G1"], graph, [], tmp_path) == {}
 
 
-def test_valid_direct_dependency_receipt_binds_checked_out_artifacts(tmp_path: Path) -> None:
+def test_valid_direct_dependency_receipt_binds_checked_out_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     graph, by_id = _graph(tmp_path)
     receipt_path = tmp_path / "G1-teamcity.json"
     _write_teamcity_receipt(receipt_path, tmp_path, by_id["G1"], by_id)
 
+    monkeypatch.setenv("GOAL_G1_SHA256", rgc.sha256_file(receipt_path))
     verified = rgc.verify_upstream_receipts(
         by_id["G2"], graph, [str(receipt_path)], tmp_path
     )
@@ -133,7 +136,7 @@ def test_valid_direct_dependency_receipt_binds_checked_out_artifacts(tmp_path: P
     ],
 )
 def test_tampered_or_misrouted_receipt_fails_closed(
-    tmp_path: Path, field: str, replacement: object
+    tmp_path: Path, field: str, replacement: object, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     graph, by_id = _graph(tmp_path)
     receipt_path = tmp_path / "G1-teamcity.json"
@@ -142,6 +145,7 @@ def test_tampered_or_misrouted_receipt_fails_closed(
     receipt[field] = replacement
     receipt_path.write_text(json.dumps(receipt) + "\n", encoding="utf-8")
 
+    monkeypatch.setenv("GOAL_G1_SHA256", rgc.sha256_file(receipt_path))
     with pytest.raises(RuntimeError):
         rgc.verify_upstream_receipts(by_id["G2"], graph, [str(receipt_path)], tmp_path)
 
@@ -155,7 +159,9 @@ def test_arbitrary_bytes_cannot_substitute_for_receipt(tmp_path: Path) -> None:
         rgc.verify_upstream_receipts(by_id["G2"], graph, [str(arbitrary)], tmp_path)
 
 
-def test_nested_dependency_digest_must_match_trusted_handoff(tmp_path: Path) -> None:
+def test_nested_dependency_digest_must_match_trusted_handoff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     graph, by_id = _graph(tmp_path)
     receipt_path = tmp_path / "G2-teamcity.json"
     _write_teamcity_receipt(receipt_path, tmp_path, by_id["G2"], by_id)
@@ -163,6 +169,7 @@ def test_nested_dependency_digest_must_match_trusted_handoff(tmp_path: Path) -> 
     receipt["upstream_goal_receipts"]["G1"]["handoff_sha256"] = "c" * 64
     receipt_path.write_text(json.dumps(receipt) + "\n", encoding="utf-8")
 
+    monkeypatch.setenv("GOAL_G2_SHA256", rgc.sha256_file(receipt_path))
     with pytest.raises(RuntimeError, match="invalid G1 handoff_sha256 binding"):
         rgc.verify_upstream_receipts(by_id["G3"], graph, [str(receipt_path)], tmp_path)
 
@@ -178,3 +185,42 @@ def test_missing_or_extra_dependency_receipts_fail_closed(tmp_path: Path) -> Non
         rgc.verify_upstream_receipts(
             by_id["G2"], graph, [str(receipt_path), str(receipt_path)], tmp_path
         )
+
+
+def test_checkout_consistent_replacement_requires_producer_digest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    graph, by_id = _graph(tmp_path)
+    path = tmp_path / "G1.json"
+    _write_teamcity_receipt(path, tmp_path, by_id["G1"], by_id)
+    monkeypatch.delenv("GOAL_G1_SHA256", raising=False)
+    with pytest.raises(RuntimeError, match="producer digest"):
+        rgc.verify_upstream_receipts(by_id["G2"], graph, [str(path)], tmp_path)
+
+    monkeypatch.setenv("GOAL_G1_SHA256", rgc.sha256_file(path))
+    replacement = json.loads(path.read_bytes())
+    replacement["runner_elapsed_s"] = 0
+    path.write_text(json.dumps(replacement), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="producer digest"):
+        rgc.verify_upstream_receipts(by_id["G2"], graph, [str(path)], tmp_path)
+
+
+def test_producer_publishes_digest_of_consumed_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    graph, by_id = _graph(tmp_path)
+    monkeypatch.setattr(pg, "load_graph", lambda path: graph)
+    monkeypatch.setattr(pg, "validate_graph", lambda *args, **kwargs: [])
+    monkeypatch.setattr(
+        rgc, "build_readonly_runner_cmd", lambda goal, exe: [exe, "-c", "print('PASS_G1')"]
+    )
+    path = tmp_path / "G1.json"
+    rgc.verify_goal_for_ci("G1", path, [], root=tmp_path)
+    digest = rgc.sha256_file(path)
+    assert capsys.readouterr().out.strip() == (
+        f"##teamcity[setParameter name='goal.receipt.sha256' value='{digest}']"
+    )
+    monkeypatch.setenv("GOAL_G1_SHA256", digest)
+    records = rgc.verify_upstream_receipts(by_id["G2"], graph, [str(path)], tmp_path)
+    assert records["G1"]["artifact_sha256"] == digest
+    assert records["G1"]["artifact_bytes"] == path.stat().st_size

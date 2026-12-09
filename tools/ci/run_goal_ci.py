@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -67,7 +68,7 @@ def verify_upstream_receipts(
     upstream_files: list[str],
     root: Path,
 ) -> dict[str, dict[str, Any]]:
-    """Authenticate one current-schema TeamCity receipt for each direct dependency."""
+    """Bind each receipt to its successful producer via a separate TeamCity job parameter."""
     by_id = {g["id"]: g for g in graph["goals"]}
     expected_ids = list(goal.get("depends_on", []))
     if len(upstream_files) != len(expected_ids):
@@ -83,7 +84,8 @@ def verify_upstream_receipts(
             raise FileNotFoundError(f"Missing or empty upstream goal receipt: {rel}")
 
         try:
-            receipt = json.loads(path.read_text(encoding="utf-8"))
+            payload = path.read_bytes()
+            receipt = json.loads(payload.decode("utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise RuntimeError(f"Invalid upstream goal receipt JSON {rel}: {exc}") from exc
         if not isinstance(receipt, dict):
@@ -97,6 +99,11 @@ def verify_upstream_receipts(
             )
         if upstream_id in verified:
             raise RuntimeError(f"Duplicate upstream goal receipt for {upstream_id}: {rel}")
+
+        # TeamCity supplies this value independently of the transferred artifact.
+        digest = hashlib.sha256(payload).hexdigest()
+        if os.environ.get(f"GOAL_{upstream_id}_SHA256") != digest:
+            raise RuntimeError(f"{upstream_id} producer digest missing or mismatched for {rel}")
 
         upstream_goal = by_id[upstream_id]
         handoff_check = pg.verify_handoff(upstream_goal, graph, root)
@@ -151,8 +158,8 @@ def verify_upstream_receipts(
 
         verified[upstream_id] = {
             "artifact_path": rel,
-            "artifact_bytes": path.stat().st_size,
-            "artifact_sha256": sha256_file(path),
+            "artifact_bytes": len(payload),
+            "artifact_sha256": digest,
             "evidence_result_sha256": trusted["evidence_result_sha256"],
             "handoff_sha256": trusted["handoff_sha256"],
         }
@@ -230,7 +237,10 @@ def verify_goal_for_ci(
 
     out = output_path if output_path.is_absolute() else (root / output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    payload = (json.dumps(receipt, indent=2) + "\n").encode("utf-8")
+    out.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    print(f"##teamcity[setParameter name='goal.receipt.sha256' value='{digest}']")
     return receipt
 
 
@@ -242,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         "--upstream",
         action="append",
         default=[],
-        help="Required direct-dependency goal receipt passed from TeamCity (repeatable)",
+        help="Required direct-dependency goal receipt with GOAL_<ID>_SHA256 from its producer (repeatable)",
     )
     args = parser.parse_args(argv)
 

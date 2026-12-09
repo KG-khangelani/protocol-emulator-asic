@@ -218,6 +218,8 @@ jobs:
         publish-artifact: true
 
   ProgrammeG7Inventory:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G7 capability inventory
     allow-reuse: true
     dependencies:
@@ -263,6 +265,8 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG8Astronomy:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G8 astronomy timestamp verifier
     allow-reuse: true
     runs-on:
@@ -302,6 +306,8 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG9Comparative:
+    parameters:
+      goal.receipt.sha256: pending
     name: Verify G9 comparative study and ISA spec
     allow-reuse: true
     runs-on:
@@ -341,6 +347,11 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG10Workloads:
+    parameters:
+      goal.receipt.sha256: pending
+      env.GOAL_G7_SHA256: "%job.ProgrammeG7Inventory.goal.receipt.sha256%"
+      env.GOAL_G8_SHA256: "%job.ProgrammeG8Astronomy.goal.receipt.sha256%"
+      env.GOAL_G9_SHA256: "%job.ProgrammeG9Comparative.goal.receipt.sha256%"
     name: Verify G10 scientific workloads and R5 RFC
     allow-reuse: true
     dependencies:
@@ -396,6 +407,9 @@ jobs:
         share-with-jobs: true
 
   ProgrammeG11Report:
+    parameters:
+      goal.receipt.sha256: pending
+      env.GOAL_G10_SHA256: "%job.ProgrammeG10Workloads.goal.receipt.sha256%"
     name: Verify G11 programme report and rollup
     allow-reuse: true
     dependencies:
