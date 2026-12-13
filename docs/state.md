@@ -1,5 +1,7 @@
 # Current state
 
+**2026-12-13 G10 requalification and resident-v1 restart.** The [G10 handoff](programme/handoffs/G10-status.json) was refreshed after nine focused tests and a fresh three-workload run; the original records are [archived](../evidence/E0087-scientific-workloads-and-v2-rfc/history/2026-12-07/). The read-only G11 audit passed with 78 tests, and E0077's write-up now matches the original proof runner. The [resident-program restart baseline](../experiments/event_program/warm-rearm-baseline.md) separates a host-serviced restart on frozen v1 from autonomous rearm on post-submission v2. No RTL, qualification input or release-tag changes.
+
 **2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`
 now accepts only stored/DEFLATE members before opening content. BZIP2/LZMA
 archives with understated sizes are rejected before decompressor creation;

@@ -4,7 +4,7 @@
 
 In E0047's LibreLane signoff flow, `Yosys.EQY` was skipped because upstream LibreLane only ships a formal PDK preprocessor for `sky130A` (not `ihp-sg13cmos5l`). Netgen LVS proved `Layout == Routed Netlist` and cocotb tested finite public-pin trajectories, leaving an unproved formal gap between `src/*.v` RTL and the 4,680-cell placed-and-routed CMOS5L gate-level netlist (after Yosys/ABC mapping, CTS clock-tree insertion, 9 custom `sram_input_buffer_*` buffers, and 346 OpenROAD resizer/hold buffers).
 
-E0077 generates a clean Liberty-derived formal Verilog model of all `50` SG13CMOS5L standard cells used across the routed designs, everts all `RM_IHPSG13_1P_256x32` SRAM boundary pins (`A_CLK`, `A_MEN`, `A_WEN`, `A_REN`, `A_ADDR[7:0]`, `A_DIN[31:0]`, `A_BM[31:0]`, `A_DOUT[31:0]`, BIST ties) identically on `gold` and `gate` via `expose -evert`, and runs `Yosys equiv_make + equiv_simple + equiv_struct + equiv_induct -seq 4` with `-assert`.
+E0077 generates a clean Liberty-derived formal Verilog model of all `50` SG13CMOS5L standard cells used across the routed designs, everts all `RM_IHPSG13_1P_256x32` SRAM boundary pins (`A_CLK`, `A_MEN`, `A_WEN`, `A_REN`, `A_ADDR[7:0]`, `A_DIN[31:0]`, `A_BM[31:0]`, `A_DOUT[31:0]`, BIST ties) identically on `gold` and `gate` via `expose -evert`, and runs `equiv_make`, then prepares the comparison points and runs `equiv_induct -seq 1` followed by `equiv_simple` and `equiv_status -assert`, as recorded in the [proof runner](../../experiments/formal_eqy/run_eqy.py).
 
 ## Formal Equivalence Results
 

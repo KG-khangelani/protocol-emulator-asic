@@ -26,7 +26,7 @@
       }
     },
     "all_upstream_done": true,
-    "g10_state": "READY"
+    "g10_state": "INVALID_HANDOFF"
   },
   "production_lock": {
     "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM",
@@ -801,7 +801,8 @@
             "epoch_count": 6,
             "span_cycles": 25000000,
             "max_abs_slip_cycles": 6,
-            "missing_epochs": [],
+            "missing_epoch_count": 0,
+            "missing_epoch_ranges": [],
             "clock_slips": [],
             "header_faults": [],
             "errors": []
@@ -819,8 +820,13 @@
             "epoch_count": 4,
             "span_cycles": 20000000,
             "max_abs_slip_cycles": 0,
-            "missing_epochs": [
-              2
+            "missing_epoch_count": 1,
+            "missing_epoch_ranges": [
+              {
+                "start_epoch": 2,
+                "end_epoch": 2,
+                "count": 1
+              }
             ],
             "clock_slips": [],
             "header_faults": [],
@@ -839,7 +845,8 @@
             "epoch_count": 4,
             "span_cycles": 15000422,
             "max_abs_slip_cycles": 415,
-            "missing_epochs": [],
+            "missing_epoch_count": 0,
+            "missing_epoch_ranges": [],
             "clock_slips": [
               {
                 "from_epoch": 1,
