@@ -1,5 +1,40 @@
 # Current state
 
+**20 December 2026 · G15–G40 complete in the local research worktree.**
+[Report and runnable examples](reports/resident-io-frontier.md) ·
+[Evidence E0091–E0112](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
+
+- A 126-word resident program handled 1,024 consecutive serial decisions
+  and SPI replies. Two groups of 252 interrupted requests retained the
+  reply through retry. The [portable player](../tools/resident_demo.py)
+  packages six software demonstrations from the original public vectors.
+- Under the [timed SPI contract](specs/spi-aperture.md) the minimum
+  rises from four to five instruction classes at K = 3. With only tick
+  29 guaranteed on a shortest bit, the [tight image](../evidence/E0103-spi-deadline/README.md)
+  achieves the lower bound of 22 synchronized stationary samples.
+- For [clocks that vary within a byte](../evidence/E0112-spi-window/README.md),
+  v1 covers every 15–22 combination with four classes or 15–23
+  with five, given the requester sampling window and early MOSI.
+  Exact four-clock updates limit consecutive high choices from 15
+  to two. The experimental preserving branch raises that to three.
+  Its old program can falsely report DONE on an interruption.
+  [D114](decisions/0114-separate-spi-clock-contracts.md) records the repair.
+- [Rerouted experiments](../evidence/E0108-constant-state/README.md)
+  price the minimal controllers at 48,101.6 and 51,231.4 µm² of cells.
+  Neither changes the die or the production files. The local flow
+  omitted Magic DRC and KLayout XOR.
+- For [one isolated arrival](../evidence/E0111-four-capture/README.md)
+  in 50 million samples plus absence, three, four and five synchronized
+  copies respectively need eight, two and zero fixed count pins under
+  the terminal readout rules. Physical synchronization remains untested.
+
+Run `python -B tools/verify_resident_research.py` to check the records.
+Try the [offline lab](../experiments/spi_window/LAB.md) with
+`python -B tools/spi_window.py --widths 15 23 --out build/first-retry`.
+On a configured board, the next measurement is the same interrupted
+transfer and fresh RX readback. Keep the submission, hardware lock,
+owner checkpoints and published v0.2 record unchanged.
+
 **2026-12-13 G10 requalification and resident-v1 restart.** The [G10 handoff](programme/handoffs/G10-status.json) was refreshed after nine focused tests and a fresh three-workload run; the original records are [archived](../evidence/E0087-scientific-workloads-and-v2-rfc/history/2026-12-07/). The read-only G11 audit passed with 78 tests, and E0077's write-up now matches the original proof runner. The [resident-program restart baseline](../experiments/event_program/warm-rearm-baseline.md) separates a host-serviced restart on frozen v1 from autonomous rearm on post-submission v2. No RTL, qualification input or release-tag changes.
 
 **2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`

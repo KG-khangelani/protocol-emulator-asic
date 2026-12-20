@@ -1,4 +1,45 @@
+
 # Goals to submission readiness
+
+## Codex research goals, 20 December 2026
+
+How much of the proposed extra hardware can a different program avoid?
+The [research report](reports/resident-io-frontier.md) compares resident
+firmware on the production chip, exact timing bounds and isolated
+physical alternatives. The [first contract](specs/resident-io.md) and
+the [backlog](backlog.md) preserve the acceptance criteria. These goals
+extend the completed v0.2 programme independently.
+
+| Goal | Falsifiable outcome | State |
+|---|---|---|
+| G15 | Serve recurring events, including a late or missing acknowledgement, after a single public load. Compare with HALT and host restart. | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G16 | Exchange arbitrary SPI bytes under an external clock, with fast select-abort recovery and a bounded selected-stall watchdog on v1. | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G17 | Compile a streaming decision from serial data into control flow alone. Verify useful decisions beyond the single RX register and measure the program capacity limit. | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G18 | Route the archived five-opcode core at the same footprint. Measure the savings and identify a task that needs a data path. | Done · [E0092](../evidence/E0092-routed-controls/README.md) |
+| G19 | Test W16 by compiling an online USB token CRC and a separate stuffed-line receiver. Account for every engine and signal needed to combine them. | Done · [E0093](../evidence/E0093-token-stream/README.md) |
+| G20 | Fit a specific digital IN endpoint and a timed NAK response in one engine. Test the shared pins after both recognized and unrelated tokens. | Done · [E0094](../evidence/E0094-token-reply/README.md) |
+| G21 | Test the W15 Manchester rate bound with a pipelined, extra-pin schedule and unencoded TX0. | Done · [E0095](../evidence/E0095-manchester-pipeline/README.md) |
+| G22 | Generate and decode a complete 64-byte digital Ethernet test frame including FCS. Charge all specialization and payload slots. | Done · [E0095](../evidence/E0095-manchester-pipeline/README.md) |
+| G23 | Test whether both older E0075 variants can meet their original electrical limits without any change to their logic or constraints. | Done · [E0096](../evidence/E0096-repaired-routes/README.md) |
+| G24 | Find the smallest subset of the nine existing operations for the G16 transfer. Require a construction, a lower bound and a sensitivity test. | Done · [E0097](../evidence/E0097-four-opcode-controller/README.md) |
+| G25 | Measure the physical cost of that subset, including SRAM, public loading, input synchronization and recovery. | Done · [E0098](../evidence/E0098-four-opcode-route/README.md) |
+| G26 | Decide every subset under the exact G24 contract. Find all inclusion-minimal instruction sets, including alternatives to the smallest one. | Done · [E0099](../evidence/E0099-subset-frontier/README.md) |
+| G27 | Move the first guaranteed input tick and locate an exact change in the minimum instruction set. | Done · [E0100](../evidence/E0100-spi-aperture/README.md) |
+| G28 | Price the other minimal set on the same floorplan. Compare two five-operation designs with different capabilities. | Done · [E0098](../evidence/E0098-four-opcode-route/README.md) |
+| G29 | Choose verified timing and resource tradeoffs from a workload contract. Quantify how much program memory an additional instruction can save. | Done · [E0101](../evidence/E0101-spi-profiles/README.md) |
+| G30 | Suppress two false IN replies exposed by independent review while preserving the original digital response timing for all clean cases. | Done · [E0102](../evidence/E0102-checked-reply/README.md) |
+| G31 | Resolve the open interval between 20 and 33 stationary samples for a target with one reliable input tick. | Done · [E0103](../evidence/E0103-spi-deadline/README.md) |
+| G32 | Run a serial decision and an externally clocked SPI reply as one autonomous service. | Done · [E0104](../evidence/E0104-serial-spi/README.md) |
+| G33 | Capture a bounded relative arrival window on one engine over a nominal second. Charge every pin and blind tick. | Done · [E0105](../evidence/E0105-arrival-windows/README.md) |
+| G34 | Recover an exact relative tick over the same interval using synchronized copies. Attempt to falsify uniqueness and price the assumptions. | Done · [E0106](../evidence/E0106-exact-arrival/README.md) |
+| G35 | Detect every two-tick event over that horizon, on one engine for a window and three for the exact tick. Find the price of reducing blind time. | Done · [E0107](../evidence/E0107-interleaved-arrival/README.md) |
+| G36 | Price the registers that the physical flow retained after removing instructions. Require an edge-by-edge proof before counting a saving. | Done · [E0108](../evidence/E0108-constant-state/README.md) |
+| G37 | Recover an isolated one-tick STOP from three engines, even if a counter misses it. Prove when fewer engines cannot suffice. | Done · [E0109](../evidence/E0109-single-tick/README.md) |
+| G38 | Reach the general eight-feedback-pin lower bound for three such engines, outside the layout family of G35. | Done · [E0110](../evidence/E0110-eight-pins/README.md) |
+| G39 | Determine the complete tradeoff between engine count and fixed binary feedback pins for the isolated arrival. | Done · [E0111](../evidence/E0111-four-capture/README.md) |
+| G40 | Vary all sixteen SPI half widths independently. Separate the price of an exact update from the price of a stable reply at the requester. | Done · [E0112](../evidence/E0112-spi-window/README.md) |
+
+## Submission goals and earlier milestones
 
 Updated 2026-12-07. Decisions include [D32](decisions/0032-goals-to-submission-readiness.md), [D49](decisions/0049-freeze-g4-submission-candidate.md), [D50](decisions/0050-bounded-firmware-waveform-replay.md), the [D51 council disposition](decisions/0051-review-council-next-steps.md), [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md), [D84](decisions/0084-qualify-i2s-dmx512-and-freeze-v1-silicon.md)–[D85](decisions/0085-adopt-v1-release-readiness-verifier.md), and the `v0.2` Programmability Research Programme [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md)–[D91](decisions/0091-g11-programmability-research-report.md).
 [D52](decisions/0052-engineering-first-powered-loader.md) prioritized engineering; [D69](decisions/0069-prioritize-submission-readiness-and-live-demo.md) now caps FPGA-surrogate analog pad-turnoff instrumentation and focuses remaining pre-deadline effort on shuttle confirmation, clean documentation, owner fluency (`od128-sram-defense.md`), and optional low-cost live demo capture. G6 checkpoints update only upon the owner's demonstrated explanation.
