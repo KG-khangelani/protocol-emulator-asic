@@ -39,8 +39,9 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G43-I2C | Test combined I²C transfers on the seven-class engine | Compare open-drain timing, independent captures, errors, retries and repaired gates | In progress |
 | G44-SERIAL | Match the archived SPI and UART controller suites on seven classes | [SPI and UART](specs/seven-serial.md), exact tick comparison, host deadlines, failed controls and gate replay | Done · [E0116](../evidence/E0116-seven-serial/README.md) |
 | G45-PAIR | Price two programs on one ISA subset | [UART training](specs/uart-training.md), address bound, ten ROM inductions, SPI replay, all masks, both netlists | Done · [E0117](../evidence/E0117-uart-training/README.md) |
-| G46-STORE | Test a 255-word initialized prefix | Induction, live loader, high addresses, reset, invalid controls, long program and guard faults | In progress |
-| G47-ROUTE | Route both dense loaders | Matched IHP costs, actual DRC and LVS, all corners, equivalence and functional replay | In progress |
+| G46-STORE | Test a 255-word initialized prefix | [Storage contract](specs/dense-store.md), induction, public loader, high addresses, reset, invalid controls, long program and guard faults | Done · [E0118](../evidence/E0118-dense-store/README.md) |
+| G47-ROUTE | Route both dense loaders | [Matched IHP costs](specs/dense-store.md), actual DRC and LVS, all corners, equivalence and functional replay | In progress |
+| G48-BYTE | Compile any 256-entry decision into the SPI service | Exact timing and space bounds, serialized byte sweep, interruption, negative timing probes and gate replay | In progress |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

@@ -58,6 +58,14 @@
   both operations are required. For the sixteen-byte case together
   with last-tick SPI, exactly four of the 512 masks suffice. Their
   common seven-family subset also suffices.
+- **Storage trade.** [E0118](../evidence/E0118-dense-store/README.md)
+  proves the 255-word loader on two isolated designs. Replacing
+  the word-valid bitmap with a count imposes an order on first
+  writes. All 255 words execute. Both RTL simulators detect stale
+  lanes, high-bit aliasing, early reactivation and an incorrect
+  entry word. A1 raises the last feasible training count from five
+  to twelve under the WAIT or LOOP omission. Physical cost is
+  measured separately.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

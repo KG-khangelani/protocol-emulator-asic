@@ -48,9 +48,10 @@ JOBS = {
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
-# Re-score compressed public observations. These suites can retain a measured
-# difference from v1, so their judgments are deliberately explicit.
-PUBLIC = {116: ("seven_serial.run", "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES")}
+# Re-score public recordings or reconstruct a source-bound RTL comparison.
+# These suites can retain differences from the production configuration.
+PUBLIC = {116: ("seven_serial.run", "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES"),
+          118: ("dense_store.run", "PASS_DENSE_STORE_RTL")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}

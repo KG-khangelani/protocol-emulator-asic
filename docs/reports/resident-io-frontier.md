@@ -238,6 +238,27 @@ repaired controller. The [lower bound](../../evidence/E0117-uart-training/README
 accounts for delayed samples and shared loop bodies. It depends
 on capacity, output ownership and the absence of an external timer.
 
+## How many instructions can the same memory hold?
+
+The production chip uses half of its 256×32 SRAM. A resettable
+bitmap tracks which 128 words have ever been written since reset.
+[Two isolated experiments](../../evidence/E0118-dense-store/README.md)
+replace that bitmap with a count. The first write to a new word must
+append it in order. All previously initialized bytes can still be
+patched in any order. A hole or invalid control prevents reactivation
+until reset. The last physical word is a guard at PC 255,
+leaving **255 usable words at PCs 0 through 254**.
+
+The [A1 and A2 programming guide](../../experiments/dense_store/README.md)
+includes a program that jumps up to a loop across 127 and 128, then
+returns to word one. A 253-word A1 transmitter sends twelve training
+bytes plus both live bytes with neither WAIT nor LOOP. A thirteenth
+training frame would need 273 addresses under that omission. The
+seven-family A2 uses a 243-word image for ten training frames.
+The two new IDs, first-write contract and error behavior require
+their own host support. The qualified 0x22 and its assembler stay
+at 128 words.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
