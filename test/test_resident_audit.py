@@ -28,7 +28,7 @@ class ResidentAudit(unittest.TestCase):
 
     def test_all_records_and_checksums(self):
         entries = [*review.JOBS, *review.ROUTES, *review.PUBLIC]
-        self.assertEqual(set(entries), set(range(91, 119)) | {120, 121, 123, 124})
+        self.assertEqual(set(entries), set(range(91, 119)) | {120, 121, 123, 124, 125})
         self.assertEqual(len(set(entries)), len(entries))
         self.assertEqual(review.manifest(self.paths), review.MANIFEST.read_bytes())
         with patch("builtins.print"):

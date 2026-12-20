@@ -46,8 +46,8 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G50-COST | Price timed choice against A2 | Matched layout, full electrical checks, equivalence and gate-level comparison | In progress |
 | G51-CENTER | Revisit A2 delay placement | [Center layout](specs/center-layout.md), price layer-specific sampling, construct a fitting witness and preserve the capacity failure | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52-ROWS | Check a 50-bit timed table | [B1 contract](specs/timed-rows.md), all field encodings, public loader, symbolic transition and memory proofs | Done · [E0124](../evidence/E0124-timed-rows/README.md) |
-| G53-REUSE | Challenge B1 with timing-critical programs | Independent byte and nine-bit decisions, multi-pin detector, UART training, interrupted and last-tick SPI | In progress |
-| G54-LAYOUT | Price B1 physically | Matched routing, quality, equivalent gates and public comparison | Planned |
+| G53-REUSE | Challenge B1 with timing-critical programs | Independent byte and nine-bit decisions, multi-pin detector, UART training, interrupted and last-tick SPI | Standalone [E0125](../evidence/E0125-rows-standalone/README.md) passed, combined service in progress |
+| G54-LAYOUT | Price B1 physically | Matched routing, quality, equivalent gates and public comparison | In progress |
 | G55-BUS | Test B1 on open drain | Complete I²C transaction types and error boundaries on identical programs per transaction | In progress |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))

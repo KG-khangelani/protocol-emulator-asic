@@ -364,6 +364,29 @@ counter and receive operations share scratch. A shorter circuit
 may therefore demand a longer program. The generic synthesis counts
 exclude the rest of the design.
 
+### How fast can a stopped clock release the bus?
+
+For the last-tick SPI workload, a [67-word B1 program](../../evidence/E0125-rows-standalone/README.md)
+reduces the stationary release deadline from 22 to **18 synchronized
+samples** and halts by 19. A 16-clock legal half and a stall first
+differ on sample 17. The legal case still requires drive. Two
+identical engine states cannot produce different output vectors on
+that edge even if they choose different next addresses. The release
+can happen on 18. A halt holds the pins, so the earliest released
+halt is 19. This bound holds for any program on this machine
+under the exact G24 waveform.
+
+In the working program, two clocks of continued selection and the
+old level on ages 15 and 16 signal a stall. A clock change or
+deselection transfers to a guard. The design still samples on the
+last usable tick of a shortest bit. Move capture one clock earlier
+and the request `0x69` can become `0x96` with a valid DONE.
+
+The same circuit sends the sixteen-frame training prefix and both
+live UART bytes in 48 words. This program unrolls the data bits
+and repeats a short pattern for the prefix. An independent induction
+checks all 78,554 clocks before HALT for arbitrary live bytes.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,

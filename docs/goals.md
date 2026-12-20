@@ -50,8 +50,8 @@ extend the completed v0.2 programme independently.
 | G50 | How much does that choice cost in the same technology and does it survive routing? | In progress |
 | G51 | How much of the centered byte task can A2 do with a more efficient arrangement of delays? | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52 | Can a [timed transition table](specs/timed-rows.md) use only 50 engine bits and the same 255-word memory? | Done · [E0124](../evidence/E0124-timed-rows/README.md) |
-| G53 | Does this different machine recover the independent command, detector, UART and last-tick SPI tasks? | In progress |
-| G54 | How do its logic, routing, electrical limits and functional gates compare at a matched footprint? | Planned |
+| G53 | Does this different machine recover the independent command, detector, UART and last-tick SPI tasks? | Standalone [E0125](../evidence/E0125-rows-standalone/README.md) passed, combined service in progress |
+| G54 | How do its logic, routing, electrical limits and functional gates compare at a matched footprint? | In progress |
 | G55 | Can it also perform repeated-start I²C with exact stretch deadlines? | In progress |
 
 ## Submission goals and earlier milestones

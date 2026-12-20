@@ -61,8 +61,13 @@
 - [Timed rows](../evidence/E0124-timed-rows/README.md) need 50 engine
   bits and 601 generic cells in the corrected B1 design. Three proofs,
   all instruction encodings, 4,288 timers and 114,313 public edges
-  passed. G53–G55 test how much this costs in words, timing and IHP
-  area. Keep the 0x22 engine unchanged.
+  passed. Keep the 0x22 engine unchanged.
+- [B1 standalone](../evidence/E0125-rows-standalone/README.md) needs
+  67 words to recover the exact late-input transfer. Earliest
+  stationary release and HALT are 18 and 19 synchronized samples.
+  A 48-word program on the same engine sends sixteen training frames
+  and two arbitrary live bytes. G53–G55 continue with multi-protocol
+  service, the cost in IHP cells and the open-drain transaction.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

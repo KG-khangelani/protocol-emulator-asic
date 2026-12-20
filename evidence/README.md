@@ -91,6 +91,7 @@
 | E0121 | G49 · Timed choice | Every nine-bit command map with two replies in 237 words. No off-center errors in the matched byte sweep. A 27-word nonserial detector | [Record](E0121-timed-choice/README.md) |
 | E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |
 | E0124 | G52 · Timed rows | 50 engine bits, 65,536 field patterns, 4,288 waits, three proofs and six public counterexamples | [Record](E0124-timed-rows/README.md) |
+| E0125 | G53 · Standalone B1 | Tight stationary release and HALT at samples 18 and 19, all 65,536 SPI pairs, 48-word UART training | [Record](E0125-rows-standalone/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

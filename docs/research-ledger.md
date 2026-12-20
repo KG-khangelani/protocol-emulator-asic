@@ -99,7 +99,15 @@
   that address, row and timer behavior under pauses and arbitrary
   loads. The first variant fails a simultaneous output requirement.
   The corrected engine needs 50 flip-flops, down from 112 in A3.
-  Both the software cost and the routed system cost require measurement.
+  Measure both software and routed system costs.
+- **Tight under exact pin timing.** [D127](decisions/0127-use-dwell-for-exact-spi.md)
+  and [E0125](../evidence/E0125-rows-standalone/README.md) show that
+  B1 pin updates are independent of the current synchronized input
+  when the entering state agrees. A legal half still needs output on
+  sample 17. The first possible stationary release is 18, with HALT
+  on 19. An actual 67-word program attains both while retaining the
+  final data sample and parked retries. V1's 22-sample minimum is
+  specific to its own instruction and timing contract.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)
