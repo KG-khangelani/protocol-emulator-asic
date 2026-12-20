@@ -1,0 +1,174 @@
+{
+  "alignment_inputs": "7c97044b72093c12f9bd864fe70b18f7075d63b9314a2eaa50ad0bd0fb1daf7a",
+  "backends": {
+    "gates": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "icarus": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "verilator": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "checks": {
+    "bmc": {
+      "counterexample_step": 2,
+      "depth": 5,
+      "engine": "btor btormc",
+      "mode": "bmc",
+      "status": "FAIL"
+    },
+    "cover": {
+      "depth": 23,
+      "engine": "btor btormc",
+      "mode": "cover",
+      "reached_steps": [
+        3,
+        5,
+        17
+      ],
+      "status": "PASS"
+    },
+    "prove": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    },
+    "read": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    },
+    "write_read": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    }
+  },
+  "proof_inputs": "24e41e4292b083a06f183baa54e13aaf2bb99a34206de912623530568bfe9261",
+  "simulation_inputs": "c9c70d99da44457c73b8e763aad9041fa715464f895b363fd513573d8a26b748",
+  "versions": {
+    "bitwuzla": "0.9.1",
+    "btormc": "3.2.4",
+    "cocotb-config": "2.0.1",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "sby": "SBY v0.67-4-gfea6e46",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+    "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)"
+  }
+}

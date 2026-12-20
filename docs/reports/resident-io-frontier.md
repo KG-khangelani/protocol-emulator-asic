@@ -206,6 +206,7 @@ out some simultaneous actions available on v1.
 | Test on [the repaired seven-class layout](../../evidence/E0116-seven-serial/README.md) | Preserved | Difference |
 |---|---|---|
 | SPI controller, both orders, all four modes | All 1,052 archived traces including four rejected inputs | No program changes |
+| [I²C write, read and combined](../../evidence/E0115-seven-i2c/README.md) | All 1,160 archived outcomes and RX timing | One added word per read program and some SCL falls one clock earlier |
 | UART TX, two arbitrary bytes | Signal, status and HALT with 40 words | Dummy RX valid at 3,476 instead of 3,475 |
 | UART RX with first sample centered | All sixteen centers and both raw commits | First dummy output enabled one tick early |
 | UART RX with first dummy output unchanged | Fifteen centers and both raw commits | First sample one tick late |
@@ -218,6 +219,16 @@ so the one-tick delay cannot be removed under the stated pin contract.
 On receive the original host deadline still works. Icarus, Verilator
 and the repaired gates agreed on 1,126,029 public edges. The separate
 exhaustive pair tests used short periods on Verilator only.
+
+The 97-word I²C program had previously been assembled. Both simulators
+and the repaired gates now agree on 294,352 public records for the
+three programs and decoder probes. The surprising case is a read
+that lowers SCL **before** SAMPLE. Through the two input registers the
+earliest legal target change reaches the engine three clocks after the
+fall. SAMPLE at +1 still sees the high-phase bit. Delaying it to +3
+turns a valid `0xaa` into `0xfe` on read and `0xff` after repeated START
+at the fastest response. All three images take the last permitted
+stretch observation on clock 50,000 and reject the next one.
 
 ### When do all seven become necessary?
 

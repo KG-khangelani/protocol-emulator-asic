@@ -1,0 +1,609 @@
+{
+  "artifacts": {
+    "events.jsonl.xz": "2d6935610ff08f349c2f64dc0f76640753e758e900d2b3f05477066d1b8d80e7",
+    "measurements.json": "c45b0fbdd6d6446a311a909d0942e0db81491ba97b50e251219dfe6ad54b8a87"
+  },
+  "backends": {
+    "gates": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "icarus": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "verilator": {
+      "cases": 1183,
+      "events_sha256": "3a665797f12814e7cd5cd6ac2dc9ba6c3faad1286db5f28140bf014219530e26",
+      "faults": {
+        "burst": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ],
+        "step": [
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "cells": {
+    "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "checks": {
+    "bmc": {
+      "counterexample_step": 2,
+      "depth": 5,
+      "engine": "btor btormc",
+      "mode": "bmc",
+      "status": "FAIL"
+    },
+    "cover": {
+      "depth": 23,
+      "engine": "btor btormc",
+      "mode": "cover",
+      "reached_steps": [
+        3,
+        5,
+        17
+      ],
+      "status": "PASS"
+    },
+    "prove": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    },
+    "read": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    },
+    "write_read": {
+      "depth": 5,
+      "engine": "smtbmc bitwuzla",
+      "mode": "prove",
+      "status": "PASS"
+    }
+  },
+  "classes": [
+    "DRIVE",
+    "HALT",
+    "LOOP",
+    "SAMPLE",
+    "SET",
+    "WAIT",
+    "WAIT_PIN"
+  ],
+  "engine": "minimal_complete_7op",
+  "engine_sha256": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+  "gate_cases": 1183,
+  "inputs": {
+    "docs/specs/p-i2c-controller-100k.md": "1cadae36c84107c64ccfbfbc8bc3fb3398bde089ee9c7f7f6280b965d08f7424",
+    "docs/specs/seven-i2c.md": "461d99e189d98e9ec0bd11615a4d8c07dd10858e3923d31d5632d3ad7b13147a",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0049-review-council/powered-netlist/i2c-matrix/cases.jsonl.gz": "aed1ba4f23a5cb4e0d98a3835d022df7df748f33c3af7e0e61760f82c97f23f0",
+    "evidence/E0049-review-council/powered-netlist/i2c-matrix/result.json": "cd1e140c4e32cec2d9089419356cf1d1ad45d3e98a58c0f05340670d45e7a3e8",
+    "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+    "evidence/E0096-repaired-routes/result.json": "454b3e98ff511e01e19df8699a24c46923739f2a4a0efd5257581e1fc3936138",
+    "experiments/four_op/programs.py": "1940b1911bcb6a92dc6dba317d68da70545afe2be8b4d2f5e3fa84796565ec26",
+    "experiments/four_op/proof.py": "c7ea47b76520be58917fba7a67132d56b2b5adac8583196d4cd123e89502d3ad",
+    "experiments/four_op/subset.py": "f1f9f2fb54390da378223eed2767142900c7c257e7c6d43f1b4da73014f40130",
+    "experiments/i2c/baseline_programs.py": "7311e3501bcbb59e9ac28e32bd0cba16548a7f750b9c26529fc3bccd13390451",
+    "experiments/i2c/general_programs.py": "bc941275c348ef4c2b19967171f7f989f46f1bf7da3074719a9618bb73487907",
+    "experiments/i2c/public_bus.py": "766256aabea90003864d55874b10a1356d5f3cc3eda15f2f86ba14afcf8910bc",
+    "experiments/i2c/target.py": "997940d87cf83e55392fddc679d0f2afa5f559b4edb13b06aad54ceff4f6b661",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/protocol_pack/__init__.py": "96374a34c3ebba81da9e1cc1606225bf382601b4d52c97b742db528b5c9dcaa1",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/seven_i2c/align.py": "747c9ffab29b79d76c261c2357d868d92c30c32163f74ff62912b515678e1c8b",
+    "experiments/seven_i2c/align.sv": "cb02a24c5c9b2800e74e614c9e1296cd1c64030dcb4a3811ab69fecf94811054",
+    "experiments/seven_i2c/bench.py": "808ed926febf30ec4065899ca294b13e1c9c7fbe6d7ae5d1fbef46bff8f2812c",
+    "experiments/seven_i2c/cases.py": "f997ea48edfd8d4cd948c5594650c475ddfe188949e151d00f07826f5b14f1b1",
+    "experiments/seven_i2c/proof.py": "5c8e068635955ec67f95ebace581b14efa24a267812af4acae9d87ff538c2e33",
+    "experiments/seven_i2c/replay.py": "382b7e6dd6b424190ce4120554be1ecf54a836b2fa6f31ed0927f43c6e0b3e6b",
+    "experiments/seven_i2c/run.py": "cafcf759596bfcf7484fc66ef981a1d72eff953784264331230a4f5ad1631c61",
+    "experiments/seven_i2c/simulate.py": "febb45c5cd100a50729ce9426f99bfbc9efd14425ca8015857385ea02d0427e9",
+    "experiments/spi_aperture/sync.sv": "676e163acb851e87b2befc455a93e39b13d6bf9625fdffbfea500f0ec8d85196",
+    "experiments/spi_phase/phase_programs.py": "ae3e4966fb44b30aa85758c36c90f437b8c3ead85df2fdee0310867160477f67",
+    "experiments/trimmed/pair.sv": "a23fbc3f4f148f6d0c3cb798a7fb4c845a792ef008d081936ee8575fa8bfb96a",
+    "programs/od128-sram-v1/i2c_read.asm": "b3151c0fb17d454cc4162887ffc93d941be7b9cf6176d5e573c180cba3b7564c",
+    "programs/od128-sram-v1/i2c_write.asm": "904c31444abe653bc9db8eebb354083306d41dbebc3753fdaa1f7a83e0309e8f",
+    "programs/od128-sram-v1/i2c_write_read.asm": "adbeeecb3dbdcbff4b8dc11219ad546c3e8b549d4e53ed98a6ed11754b27ac7c",
+    "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "test/Makefile": "6ca5cccd3bdd101d3cf6ef9c83444c062464f95b25b719cda1932a1b7ce864e4",
+    "test/tb.v": "fff1e902e9594f4703795c31bd3377a8a982fadaa2c529c7d502255fca9814b0",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_i2c_general_public.py": "e71afd5c3214127aaa65d4ed82a457ce88547f3420e10cd32c77bda41d193e84",
+    "test/test_pareto_min7_public.py": "4d8d375459c84842be5c91722076ab09fddcf3d5ea2d532bdf6fb28614354904",
+    "test/test_seven_i2c_public.py": "dfd2194a4b3bb31efbb4e5ef8733f7b5683bd45d660d66b4db47fab6d05ff63e",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/i2c_oracle.py": "f2d9bb590a32b260e66b86a9008227cad4ea49800771987f5b74f280fe8b8709",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93",
+    "tools/spi_mode0_oracle.py": "2f1d935587c9bb56afc55de16724806294f3011daa9d647350d333babb9e7feb",
+    "tools/spi_phase_reference.py": "f982539562fff60226ac46ff7988898b6cf1f2f984eb4343b242ebaa50f15e5b"
+  },
+  "monitor_sha256": "9edaf931b063668b61d61390322b013a0c842de6bfbb632bc9249207d8774a86",
+  "netlist_sha256": "f09b49289796e8f03c799a00d0c6a34ec4e2958ea1ea3f1fbc7b08d1fe8f501a",
+  "observations": {
+    "accepted": {
+      "extra": 16,
+      "matrix": 1154
+    },
+    "accepted_matrix_outcomes": {
+      "NACK": 6,
+      "OK": 996,
+      "TIMEOUT": 152
+    },
+    "cases": {
+      "extra": 23,
+      "matrix": 1160
+    },
+    "extra_reads": {
+      "old": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 90
+      },
+      "read-delay-1-1": {
+        "offsets": [
+          -1,
+          2
+        ],
+        "rx": 170
+      },
+      "read-delay-2-1": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 254
+      },
+      "read-delay-2-3": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 254
+      },
+      "read-delay-2-4": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 170
+      },
+      "read-edge-1": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "read-edge-2": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "read-edge-3": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "read-edge-4": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "read-edge-690": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "warm": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 165
+      },
+      "write_read-delay-1-1": {
+        "offsets": [
+          -1,
+          2
+        ],
+        "rx": 170
+      },
+      "write_read-delay-2-1": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 255
+      },
+      "write_read-delay-2-3": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 255
+      },
+      "write_read-delay-2-4": {
+        "offsets": [
+          -1,
+          3
+        ],
+        "rx": 170
+      },
+      "write_read-edge-1": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "write_read-edge-2": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "write_read-edge-3": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "write_read-edge-4": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      },
+      "write_read-edge-690": {
+        "offsets": [
+          -1,
+          1
+        ],
+        "rx": 170
+      }
+    },
+    "historical_matches": {
+      "read": 352,
+      "write": 353,
+      "write_read": 455
+    },
+    "nominal": {
+      "read": {
+        "fastest_hz": 98814.22924901186,
+        "min_high_ticks": 976,
+        "min_low_ticks": 1048,
+        "shortest_ticks": 2024
+      },
+      "write": {
+        "fastest_hz": 98425.1968503937,
+        "min_high_ticks": 980,
+        "min_low_ticks": 1052,
+        "shortest_ticks": 2032
+      },
+      "write_read": {
+        "fastest_hz": 98814.22924901186,
+        "min_high_ticks": 976,
+        "min_low_ticks": 1048,
+        "shortest_ticks": 2024
+      }
+    },
+    "public_events": 294352,
+    "rejections": {
+      "early-timeout": [
+        "bus_free_before_halt",
+        "clock_release_count",
+        "early_outcome",
+        "outcome_marker",
+        "received_byte",
+        "segment_length",
+        "stop_setup",
+        "terminal_outcome_or_release"
+      ],
+      "negative-active-high": [
+        "controller_active_high",
+        "sda_ownership",
+        "wired_and"
+      ],
+      "negative-cleanup-holds-sda": [
+        "terminal_outcome_or_release"
+      ],
+      "negative-late-input-accepted": [
+        "clocks_after_timeout",
+        "outcome_marker",
+        "terminal_outcome_or_release",
+        "timeout_cleanup_deadline",
+        "timeout_marker_deadline"
+      ],
+      "negative-sda-high-glitch": [
+        "boundary_owner",
+        "bus_not_free_after_stop",
+        "clock_outside_transaction",
+        "clock_release_count",
+        "outcome_marker",
+        "received_byte",
+        "repeated_start_setup",
+        "segment_length",
+        "stop_setup",
+        "stop_without_start",
+        "terminal_outcome_or_release"
+      ],
+      "negative-wrong-address": [
+        "clock_release_count",
+        "outcome_marker",
+        "received_byte",
+        "sda_ownership",
+        "segment_length",
+        "terminal_outcome_or_release",
+        "wire_bit"
+      ],
+      "negative-wrong-order": [
+        "received_byte"
+      ],
+      "read-delay-2-1": [
+        "received_byte"
+      ],
+      "read-delay-2-3": [
+        "received_byte"
+      ],
+      "read-edge-691": [
+        "data_valid_delay"
+      ],
+      "write_read-delay-2-1": [
+        "received_byte"
+      ],
+      "write_read-delay-2-3": [
+        "received_byte"
+      ],
+      "write_read-edge-691": [
+        "data_valid_delay"
+      ]
+    },
+    "sample_offsets": {
+      "-1": 2570,
+      "1": 2894
+    },
+    "stale_trace_control": "received_byte",
+    "stretch_ticks": {
+      "1001": {
+        "cases": 76,
+        "decision_clocks": 253
+      },
+      "199987": {
+        "cases": 76,
+        "decision_clocks": 49999
+      },
+      "199991": {
+        "cases": 76,
+        "decision_clocks": 50000
+      },
+      "199992": {
+        "cases": 76,
+        "decision_clocks": 50000
+      },
+      "None": {
+        "cases": 76,
+        "decision_clocks": 50000
+      }
+    }
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "programs": {
+    "read": {
+      "binary_sha256": "c1d1b25ad7a134a0a531c4a5a0f8821fae1db7ee65a3d045227aeb8333facd45",
+      "words": 54
+    },
+    "write": {
+      "binary_sha256": "9a35de7413928c5ec29852112e21239df8aa674c67c1d84b51f97ace1a76d37c",
+      "words": 54
+    },
+    "write_read": {
+      "binary_sha256": "bb59ec592423671ddc53489824320114fe50f4be99734c4273b2242f506db7ad",
+      "words": 97
+    }
+  },
+  "removed": {
+    "burst": [
+      2959081728,
+      2147483648
+    ],
+    "step": [
+      2956984320,
+      2147483648
+    ]
+  },
+  "schema": "seven-i2c-v1",
+  "status": "PASS_SEVEN_I2C_PUBLIC",
+  "tables": {
+    "read": {
+      "new.vh": "ed578e62f2edcc5419151bff2fa6e074d21738f9e68afc99604c19d537f68a78",
+      "old.vh": "52bb839ac3df976a000e859701576514e0528fd78a837b444a8fb8c6f057431a",
+      "position.vh": "2246013fc11a8df91a5b484540ff54c54d90636836360e9a53ee7692af7a5552"
+    },
+    "write_read": {
+      "new.vh": "6d00683a1126d35ec4d14ec974d2b7051dea09fb1356824f711892ba4907baec",
+      "old.vh": "9a9784e4d5472c80d554282028a38dd35acf30d0842c2fa01a59c8d89411dfb9",
+      "position.vh": "be8a0fb15d67618129b279859e750971a4951e0edfbd895ee4ba4cf17adfe910"
+    }
+  },
+  "versions": {
+    "bitwuzla": "0.9.1",
+    "btormc": "3.2.4",
+    "cocotb-config": "2.0.1",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "sby": "SBY v0.67-4-gfea6e46",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+    "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)"
+  }
+}

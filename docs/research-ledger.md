@@ -45,6 +45,12 @@
   reduces the preserving engine by 17.53% in standard cells and
   9.95% with SRAM. Both staged RTL and routed gates matched 1,456,981
   edges including deliberate failures. The 8×4 outline never changes.
+- **Confirmed.** The E0072 seven-class I²C read can sample one clock
+  after SCL falls. [E0115](../evidence/E0115-seven-i2c/README.md)
+  proves the receive rewrite and checks all 1,160 historical cases
+  on RTL and repaired gates. The next SDA change cannot reach the
+  engine before fall + 3 in the digital model. Adding two clocks
+  of sample delay corrupts a legal byte while the wire stays correct.
 - **Qualified.** The E0072 seven-class UART example decodes correctly
   but fails the G2 waveform. [E0116](../evidence/E0116-seven-serial/README.md)
   repairs TX wire timing and proves one extra tick is necessary for

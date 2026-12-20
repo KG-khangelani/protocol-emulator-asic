@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G42 and G44–G46 complete on the research branch.**
+**20 December 2026 · G15–G46 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -33,7 +33,9 @@
 - The [seven-class controller](../evidence/E0116-seven-serial/README.md)
   preserves 1,052 archived SPI transactions. A new UART transmitter
   matches the signal and HALT. Its first dummy RX valid flag rises
-  one clock late. The I²C comparison is still in progress.
+  one clock late. The [97-word I²C program](../evidence/E0115-seven-i2c/README.md)
+  completes the repeated START and read. Both simulators and the
+  repaired gates agree on 294,352 public events across all three images.
 - Six [UART training frames](../evidence/E0117-uart-training/README.md)
   before two live bytes force WAIT and LOOP at 434 steps per cell.
   Paired with last-tick SPI as separate programs, this gives a
