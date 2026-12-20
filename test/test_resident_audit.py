@@ -27,7 +27,7 @@ class ResidentAudit(unittest.TestCase):
         return json.loads((self.paths[n] / "result.json").read_bytes())
 
     def test_all_records_and_checksums(self):
-        self.assertEqual(set(review.JOBS) | set(review.ROUTES), set(range(91, 114)))
+        self.assertEqual(set(review.JOBS) | set(review.ROUTES), set(range(91, 115)))
         self.assertFalse(set(review.JOBS) & set(review.ROUTES))
         self.assertEqual(review.manifest(self.paths), review.MANIFEST.read_bytes())
         with patch("builtins.print"):

@@ -2,7 +2,7 @@
 
 **Resident programs for protocol emulation · 20 December 2026**
 
-[Goals G15–G41](../goals.md) · [Evidence E0091–E0113](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
+[Goals G15–G42](../goals.md) · [Evidence E0091–E0114](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
 
 **Keep the qualified 0x22 unchanged.** A 126-word program accepts
 a serial command, chooses a reply, serves an external SPI requester,
@@ -209,11 +209,22 @@ KLayout XOR. The submitted reference comes from the original G4 archive.
 | [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
 | [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |
 | [Five, split and reduced](../../evidence/E0108-constant-state/README.md) | 312 | 51,231.4 | 100,719.9 | 146,231 | Independently timed drive and sample |
+| [Five, held reply](../../evidence/E0114-held-route/README.md) | 334 | 53,553.8 | 103,042.3 | 163,433 | 7–87 independent SPI widths with a preserving branch |
 | [Seven, repaired](../../evidence/E0096-repaired-routes/README.md) | 337 | 57,805.0 | 107,293.5 | 199,073 | Compact code and the serial-to-SPI service |
 | [Nine, submitted](../../evidence/E0092-routed-controls/README.md) | 353 | 61,294.1 | 110,782.6 | 226,973 | Qualified production reference |
 | [Nine plus preserving branch](../../evidence/E0096-repaired-routes/README.md) | 353 | 64,933.7 | 114,422.2 | 257,865 | Wider tested range of external clocks in one program |
 
-Two findings changed the ranking.
+The held-reply layout costs **4.53% more standard-cell area** than
+the split five. Its loop counter and preserving jump serve the wider
+clock range. The split design can sample late in a bit. Neither one
+covers both needs. Removing the four unused operations from the full
+preserving engine saved 17.53% of standard cells, or 9.95% including
+memory. The new layout needed no buffers beyond the nine standard
+SRAM buffers. Its lowest setup and hold margins at the 20 ns target
+were 5.852 and 0.138 ns. Two equivalence checks and 1,456,981 public
+edges per implementation tested both successes and rejected encodings.
+
+Two findings changed the ranking of the earlier designs.
 
 1. The older E0075 summary looked up unavailable electrical metrics
    and printed fixed zeros for some checks. [The corrected audit](../../evidence/E0092-routed-controls/README.md)

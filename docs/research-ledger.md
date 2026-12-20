@@ -41,7 +41,10 @@
   repairs them. [E0098](../evidence/E0098-four-opcode-route/README.md)
   and [E0108](../evidence/E0108-constant-state/README.md) reverse the
   ranking of the two minimal SPI designs after removal of proved
-  constant bits. The measured 8×4 outline never changes.
+  constant bits. [E0114](../evidence/E0114-held-route/README.md)
+  reduces the preserving engine by 17.53% in standard cells and
+  9.95% with SRAM. Both staged RTL and routed gates matched 1,456,981
+  edges including deliberate failures. The 8×4 outline never changes.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

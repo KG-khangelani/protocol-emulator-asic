@@ -35,6 +35,7 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G39-FOUR | Close the missing four-engine case | [Four copies](specs/four-capture.md), two-pin lower bound, period proof, direct RTL checks, gate controls and all engine-count tradeoffs | Done · [E0111](../evidence/E0111-four-capture/README.md) |
 | G40-CLOCK | Compare variation inside a byte | [Two timing contracts](specs/spi-window.md), consecutive high-width bound, at least seven choices per half, arbitrary release and retry checks, RTL and gate comparisons | Done · [E0112](../evidence/E0112-spi-window/README.md) |
 | G41-HOLD | Bound independent widths for a held reply | [Held MISO](specs/spi-ceiling.md), construction and exclusion, both decoder rules, class count, wider failing image, two simulators and E0096 gates | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
+| G42-ROUTE | Price the five-class preserving engine | [Matched flow](specs/held-route.md), decoder inclusion and exclusions, proved period removal, routed equivalence and public SPI replay | Done · [E0114](../evidence/E0114-held-route/README.md) |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

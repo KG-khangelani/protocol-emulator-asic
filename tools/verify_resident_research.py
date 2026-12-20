@@ -46,7 +46,7 @@ JOBS = {
     113: ("spi_ceiling", "SPI_CEILING", 399643, (7, 4, 0, 4)),
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
-          98: "four_op.price", 108: "trimmed.price"}
+          98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}
@@ -54,7 +54,7 @@ LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 105
 
 def folders():
     locations = {}
-    for number in range(91, 114):
+    for number in range(91, 115):
         candidates = list(EVIDENCE.glob(f"E{number:04d}-*"))
         check(len(candidates) == 1 and candidates[0].is_dir(), f"missing or ambiguous E{number:04d}")
         folder = candidates[0]
@@ -177,7 +177,8 @@ def audit():
             check(path.read_bytes() == json_bytes(measured), "different physical audit "+folder.name)
             if n != 92:
                 check(measured["status"] == {96: "PASS_REPAIRED_ROUTES", 98: "PASS_MINIMUM_ROUTES",
-                                              108: "PASS_CONSTANT_STATE"}[n], "incomplete routes")
+                                              108: "PASS_CONSTANT_STATE",
+                                              114: "PASS_HELD_ROUTE"}[n], "incomplete routes")
         print("verified", folder.name, flush=True)
     cross = json.loads((locations[102] / "crosscheck.json").read_bytes())
     check(cross["status"] == "PASS_TOKEN_CROSSCHECK_MODEL" and

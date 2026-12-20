@@ -39,6 +39,7 @@ extend the completed v0.2 programme independently.
 | G39 | Determine the complete tradeoff between engine count and fixed binary feedback pins for the isolated arrival. | Done · [E0111](../evidence/E0111-four-capture/README.md) |
 | G40 | Vary all sixteen SPI half widths independently. Separate the price of an exact update from the price of a stable reply at the requester. | Done · [E0112](../evidence/E0112-spi-window/README.md) |
 | G41 | Maximize independent half widths with a held reply, full interruption recovery and a fixed halt deadline. Price the required instruction classes. | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
+| G42 | Route just the five families required by the held reply and test that layout against both the full engine and the smaller alternatives. | Done · [E0114](../evidence/E0114-held-route/README.md) |
 
 ## Submission goals and earlier milestones
 

@@ -1,8 +1,8 @@
 # Current state
 
-**20 December 2026 · G15–G41 complete on the research branch.**
+**20 December 2026 · G15–G42 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
-[Evidence E0091–E0113](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
+[Evidence E0091–E0114](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
 - A 126-word resident program handled 1,024 consecutive serial decisions
   and SPI replies. Two groups of 252 interrupted requests retained the
@@ -26,8 +26,10 @@
   the worst case. Even all nine v1 classes cannot serve that interval.
 - [Rerouted experiments](../evidence/E0108-constant-state/README.md)
   price the minimal controllers at 48,101.6 and 51,231.4 µm² of cells.
-  Neither changes the die or the production files. The local flow
-  omitted Magic DRC and KLayout XOR.
+  The [held reply layout](../evidence/E0114-held-route/README.md)
+  uses 53,553.8 µm², saving 17.53% versus the full preserving engine.
+  All retain the same die. The local flow omitted Magic DRC and
+  KLayout XOR. The production lock is unchanged.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under
