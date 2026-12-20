@@ -424,6 +424,21 @@ The two replies in the command service still come from host-initialized
 bytes. A conditional retry with arbitrary incoming and outgoing bytes
 raises a different question about how much state can affect the pins.
 
+### Can the received byte become the reply?
+
+[B2](../../evidence/E0131-staged-rows/README.md) tests a small change.
+One previously reserved TAKE bit requests a copy from scratch to TX0.
+The data store copies the value from before the edge while TAKE updates
+one scratch bit. The same operation can commit the updated byte to RX.
+In a direct public test, TX0 received `0x54` while RX received `0x55`.
+Deliberately forwarding `0x55` instead failed at clock 40 on both
+simulators.
+
+The engine still has 50 bits of state and now synthesizes to 614
+generic cells. The physical price must include the new TX0 data path
+outside the engine. A full service must also keep the previous reply
+available until the peer accepts the new byte.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, synchronized inputs, 20 ns

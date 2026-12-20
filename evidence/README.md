@@ -94,6 +94,7 @@
 | E0124 | G52 · Timed rows | 50 engine bits, 65,536 field patterns, 4,288 waits, three proofs and six public counterexamples | [Record](E0124-timed-rows/README.md) |
 | E0125 | G53 · Standalone B1 | Tight stationary release and HALT at samples 18 and 19, all 65,536 SPI pairs, 48-word UART training | [Record](E0125-rows-standalone/README.md) |
 | E0128 | G53 · Combined B1 service | Every nine-bit binary map in 249 rows, 7…16 independent half widths, 25-row nonserial detector, 1,779,061 public edges per simulator | [Record](E0128-rows-bridge/README.md) |
+| E0131 | G58 · B2 simultaneous transfer | Old scratch to TX0 while capturing new input. Three proofs, all 65,536 field patterns and five negative controls over the public pins | [Record](E0131-staged-rows/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

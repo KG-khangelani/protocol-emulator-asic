@@ -51,9 +51,11 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G55-BUS | Test B1 on open drain | Complete I²C transaction types and error boundaries on identical programs per transaction | In progress |
 | G56-SHARE | Fit a combined transaction into 128 rows | Preserve live operands, check every loop exit and replay against an independent bus target | In progress |
 | G57-PAIR | Bound the information needed for a conditional retry | Distinguish arbitrary request and response pairs after a fixed release, count all observable storage and test omitted channels | In progress |
-| G58-STAGE | Forward two live bytes on the chip | Experimental B2, full pin replay, timed retry and acceptance, no per-payload assembly, compare with B1 | In progress |
+| G58-STAGE | Forward two live bytes on the chip | Experimental B2, full pin replay, timed retry and acceptance, no per-payload assembly, compare with B1 | Engine [E0131](../evidence/E0131-staged-rows/README.md) passed, service in progress |
 | G59-COST | Price the data connection | Matched functional and physical checks including both positive and negative controls | Planned |
 | G60-SKEW | Challenge serial alignment | Exact clock and sample bounds, working extremes and first failing clock ratios on live firmware | Planned |
+| G61-SIZE | Test a smaller outline | Compare pinned digital pin templates and SRAM fit, check route, power connections, timing, equivalence and gates | In progress |
+| G62-REGISTER | Run an autonomous register reader | Live UART index, repeated START, independent received byte and fault recovery | Planned |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

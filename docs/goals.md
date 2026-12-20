@@ -55,9 +55,11 @@ extend the completed v0.2 programme independently.
 | G55 | Can it also perform repeated-start I²C with exact stretch deadlines? | In progress |
 | G56 | Can the complete write, repeated START and read fit into the older 128-word budget on B1? | In progress |
 | G57 | Can B1 retain an arbitrary byte for retransmission while returning an unrelated byte to the sender? | In progress |
-| G58 | Does one route from scratch into TX suffice for that exchange with no extra state? | In progress |
+| G58 | Does one route from scratch into TX suffice for that exchange with no extra state? | Engine [E0131](../evidence/E0131-staged-rows/README.md) passed, service in progress |
 | G59 | What does byte forwarding cost after routing? | Planned |
 | G60 | Which independent transmitter rates and sampling disturbances can a program tolerate under a stated clock model? | Planned |
+| G61 | Does the implementation fit a smaller supplied pin template and still pass the full electrical checks? | In progress |
+| G62 | Can a single image use a UART command to read a live I²C register and return its byte over UART? | Planned |
 
 ## Submission goals and earlier milestones
 

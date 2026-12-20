@@ -119,6 +119,12 @@
   Reusing one phase test per bit avoids a 265-row layout. Testing
   clock and data together at tick 29 preserves later input at the
   cost of a weaker stationary release guarantee.
+- **Measured on B2.** [D133](decisions/0133-stage-an-old-byte.md)
+  and [E0131](../evidence/E0131-staged-rows/README.md) establish
+  same-edge forwarding of the old scratch value to TX0 with a
+  simultaneous, independent bit update and optional commit to RX.
+  B1 faults on each of the 1,024 newly enabled encodings. The new
+  data path has its own target and ID.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

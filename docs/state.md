@@ -74,8 +74,13 @@
   fits any binary function of nine command bits. Sharing a clock
   test saves 16 rows and preserves both retries. The model and both
   RTL simulators agree on 1,779,061 public edges. The same engine
-  runs a 25-row coincidence detector. G54–G60 measure the routed
-  cost, test I²C, challenge live byte forwarding and vary clocks.
+  runs a 25-row coincidence detector.
+- [B2](../evidence/E0131-staged-rows/README.md) writes the old scratch
+  byte to TX0 on the same edge as a new sample. Three inductions and
+  539,415 public edges per RTL simulator passed. All five deliberately
+  broken implementations failed on the predicted edge. The isolated
+  engine still has 50 state bits. Bidirectional service and its routed
+  cost are separate checks.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under
