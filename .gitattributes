@@ -9,4 +9,6 @@ src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh whitespace=-blank-at-eol
 evidence/**/*.csv text eol=lf
 evidence/**/*.json text eol=lf
 evidence/**/*.log text eol=lf
+# E0095 hashes the original OpenSTA banner space and trailing blank lines.
+evidence/E0095-manchester-pipeline/timing/nom_*.log whitespace=-blank-at-eol,-blank-at-eof
 evidence/**/*.xml text eol=lf
