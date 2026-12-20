@@ -29,6 +29,13 @@
   original 88-word experimental image lost a fresh request after an
   interrupted last fall at width 66. Its replacement covers 7–81
   under the same failure policy. Sampling maxima remain open.
+- **Held reply.** With the reply driven from synchronized low age 2
+  through the high half, [E0113](../evidence/E0113-spi-ceiling/README.md)
+  establishes a maximum of 81 independent choices per half across
+  the two decoders. E0072 attains 7–87 with five classes, the minimum
+  at that interval. The v1 requirement exceeds 128 addresses. A
+  105-word alternative handles 7–88 on legal input and misses the
+  stationary deadline on both levels. The v1 maximum remains open.
 - **Measured.** The corrected [route reader](../evidence/E0092-routed-controls/README.md)
   finds electrical violations on both E0075 alternatives. [E0096](../evidence/E0096-repaired-routes/README.md)
   repairs them. [E0098](../evidence/E0098-four-opcode-route/README.md)

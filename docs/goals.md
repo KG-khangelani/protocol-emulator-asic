@@ -38,6 +38,7 @@ extend the completed v0.2 programme independently.
 | G38 | Reach the general eight-feedback-pin lower bound for three such engines, outside the layout family of G35. | Done · [E0110](../evidence/E0110-eight-pins/README.md) |
 | G39 | Determine the complete tradeoff between engine count and fixed binary feedback pins for the isolated arrival. | Done · [E0111](../evidence/E0111-four-capture/README.md) |
 | G40 | Vary all sixteen SPI half widths independently. Separate the price of an exact update from the price of a stable reply at the requester. | Done · [E0112](../evidence/E0112-spi-window/README.md) |
+| G41 | Maximize independent half widths with a held reply, full interruption recovery and a fixed halt deadline. Price the required instruction classes. | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
 
 ## Submission goals and earlier milestones
 

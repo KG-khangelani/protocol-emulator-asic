@@ -2,7 +2,7 @@
 
 **Resident programs for protocol emulation · 20 December 2026**
 
-[Goals G15–G40](../goals.md) · [Evidence E0091–E0112](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
+[Goals G15–G41](../goals.md) · [Evidence E0091–E0113](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
 
 **Keep the qualified 0x22 unchanged.** A 126-word program accepts
 a serial command, chooses a reply, serves an external SPI requester,
@@ -12,7 +12,7 @@ choice is which timing guarantees and state the application needs.
 Instruction count alone gave a poor prediction of either program space
 or circuit area.
 
-This is a local research extension to revision `1f17356`. It leaves the
+This research extends revision `1f17356`. It leaves the
 [dated v0.2 report](programmability-research-v0.2-report.md), release,
 competition submission and all [20 physical inputs](../../tools/production-profile.json)
 intact. The physical alternatives below live in isolated experiment
@@ -141,6 +141,7 @@ makes each of the sixteen widths independent.
 | Same sampling window | v1 or reduced four | 15–22 | 127 | Four instruction classes, 2^64 combinations of schedule and bytes |
 | Same sampling window | v1 | 15–23 | 127 | LOOP buys one more choice on both halves |
 | Same sampling window | Experimental jump | 7–81 | 120 | Repaired program on the original experimental hardware |
+| Also hold the correct reply from low age 2 through the entire high | Experimental jump | 7–87 | 121 | Maximum number of choices under this stronger contract |
 
 **Why the exact limit exists.** Three adjacent possible falling
 edges force two consecutive SCK decisions and a CS decision on the
@@ -157,8 +158,8 @@ choices absorb the spread in arrival time. The next shift always
 lands two to ten synchronized ticks into the next bit. This leaves
 at least three public clocks of setup. Each independent width from
 15 to 22 can change on every half. The reduced four-class gates ran
-this program as well as the earlier exact one. The wider sampling
-intervals are achieved ranges. Their optimality remains open.
+this program as well as the earlier exact one. The wider
+sampling-only intervals are achieved ranges. Their optimality remains open.
 
 **A recovered failure.** The original 88-word experimental program
 passed all 252 previous interruption tests at width 16. At width 66,
@@ -168,6 +169,33 @@ program both released on sample five. Only the repair accepted the
 retry. The [portable lab](../../experiments/spi_window/LAB.md) lets
 you interrupt and retry the four production profiles with new bytes
 and clocks. The experimental encoding stays outside the loader exports.
+
+### How far the preserving branch can go
+
+Suppose the requester also needs a continuously driven reply that is
+correct from the second synchronized tick after each fall through
+the entire high. [E0113](../../evidence/E0113-spi-ceiling/README.md)
+finds a maximum of **81 independent choices per half**. One 121-word
+program serves all 7–87 combinations, including an interrupted 87-tick
+request followed by a fresh byte. It takes 93 stationary samples to
+halt in the worst case. A 105-word program appeared better on legal
+traffic at 7–88. Two short prefixes followed by a stopped clock took
+95 and 98 samples to halt. Both violate the same deadline.
+
+The limit comes from detecting a clock that stops just before an
+expected edge. Missing even two ticks can hide how long the clock
+has been stationary. At 7–88 the program must check SCK at least
+once every two ticks and CS at least once every three. With these
+constraints a loop cannot keep its count through the middle of a
+long low. Six bits alone require 180 distinct instruction addresses.
+The 128-word store rules that out.
+
+At 7–87 five instruction families are necessary and sufficient on
+the extension. Even all nine v1 families cannot cover this interval.
+The timeout jump on v1 loses the live shift. Under the arbitrary
+reply contract just one interior bit requires at least 137 addresses.
+The [counting argument and scope](../../evidence/E0113-spi-ceiling/README.md#what-the-same-argument-prices-at-787)
+distinguish these bounds from minimum program length.
 
 ## What the layouts cost
 
@@ -326,7 +354,7 @@ For a fresh checkout, verify the records, regenerate the software
 campaigns and create a new portable ZIP. The first command checks
 the [manifest](../../evidence/resident-research.sha256), the digital
 source and production locks, the physical captures and the two
-exhaustive timing receipts. The second also runs all 18 software
+exhaustive timing receipts. The second also runs all 19 software
 campaigns and an independent token cross-check.
 
 ```sh

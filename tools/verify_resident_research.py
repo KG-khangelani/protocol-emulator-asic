@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Verify the retained G15–G40 evidence locally. Optionally regenerate every software campaign."""
+"""Verify the retained resident research locally. Optionally regenerate every software campaign."""
 from __future__ import annotations
 
 import argparse
@@ -43,6 +43,7 @@ JOBS = {
     110: ("eight_pins", "EIGHT_PINS", 299232, (2, 2, 0, 2)),
     111: ("four_capture", "FOUR_CAPTURE", 1156620, (2, 2, 0, 2)),
     112: ("spi_window", "SPI_WINDOW", 890311, (19, 5, 0, 8)),
+    113: ("spi_ceiling", "SPI_CEILING", 399643, (7, 4, 0, 4)),
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price"}
@@ -53,7 +54,7 @@ LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 105
 
 def folders():
     locations = {}
-    for number in range(91, 113):
+    for number in range(91, 114):
         candidates = list(EVIDENCE.glob(f"E{number:04d}-*"))
         check(len(candidates) == 1 and candidates[0].is_dir(), f"missing or ambiguous E{number:04d}")
         folder = candidates[0]
@@ -84,7 +85,8 @@ def proofs(data):
             yield from proofs(v)
 
 
-def submitted_edges(number, report):
+def gate_edges(number, report):
+    """Count the primary gate replay. E0113 uses only the extended comparison netlist."""
     if number == 91:
         rows = report["hardware"]["public_replay"]
         check(set(rows) == {"events", "uart", "spi", "pairs"} and
@@ -108,6 +110,9 @@ def submitted_edges(number, report):
         return first["engine_edges"]
     gate = backend["gates"]
     check(gate == backend["icarus"], "gate and RTL replay sizes differ")
+    if number == 113:
+        check(report["digital"]["core"] == "E0072" and gate == backend["verilated"]
+              and set(gate) == {"hold", "loose"}, "wrong extended core comparison")
     if number == 112:
         check(gate == backend["verilated"] and
               backend["extension"] == backend["extension_gates"] and
@@ -139,12 +144,12 @@ def digital(number, path, production):
     report = json.loads(path.read_bytes())
     check(target == path and report["inputs"] == src.sources() and report["production"] == production,
           f"source or production drift in E{number:04d}")
-    check(report["status"] == "PASS_"+status+"_DIGITAL" and submitted_edges(number, report) == count,
+    check(report["status"] == "PASS_"+status+"_DIGITAL" and gate_edges(number, report) == count,
           f"incorrect digital evidence E{number:04d}")
     expected = Counter(dict(zip((("prove", "PASS"), ("cover", "PASS"),
                                  ("bmc", "PASS"), ("bmc", "FAIL")), tally)))
     check(Counter(proofs(report)) == expected, f"formal verdict drift E{number:04d}")
-    if number == 112:
+    if number in (112, 113):
         runner.audit(report)
     if number == 95:
         check(runner.check_timing(path.parent / "timing", production) == report["block_sta"] and

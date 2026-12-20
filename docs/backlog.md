@@ -34,6 +34,7 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G38-PINS | Resolve the one-pin gap between the terminal-code bound and the G35 layout | [Eight pins](specs/eight-pins.md), whole-horizon proof, explicit lost observations, full RTL, gates, shortest pulse, absence and a failing control | Done · [E0110](../evidence/E0110-eight-pins/README.md) |
 | G39-FOUR | Close the missing four-engine case | [Four copies](specs/four-capture.md), two-pin lower bound, period proof, direct RTL checks, gate controls and all engine-count tradeoffs | Done · [E0111](../evidence/E0111-four-capture/README.md) |
 | G40-CLOCK | Compare variation inside a byte | [Two timing contracts](specs/spi-window.md), consecutive high-width bound, at least seven choices per half, arbitrary release and retry checks, RTL and gate comparisons | Done · [E0112](../evidence/E0112-spi-window/README.md) |
+| G41-HOLD | Bound independent widths for a held reply | [Held MISO](specs/spi-ceiling.md), construction and exclusion, both decoder rules, class count, wider failing image, two simulators and E0096 gates | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

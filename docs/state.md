@@ -1,8 +1,8 @@
 # Current state
 
-**20 December 2026 · G15–G40 complete in the local research worktree.**
+**20 December 2026 · G15–G41 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
-[Evidence E0091–E0112](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
+[Evidence E0091–E0113](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
 - A 126-word resident program handled 1,024 consecutive serial decisions
   and SPI replies. Two groups of 252 interrupted requests retained the
@@ -19,6 +19,11 @@
   to two. The experimental preserving branch raises that to three.
   Its old program can falsely report DONE on an interruption.
   [D114](decisions/0114-separate-spi-clock-contracts.md) records the repair.
+- With [MISO held through each high](../evidence/E0113-spi-ceiling/README.md)
+  and correct from synchronized low age 2, the experimental engine
+  reaches the 81-choice maximum at 7–87 clocks. It needs at least five
+  classes. Its 121-word image halts on the 93rd stationary sample in
+  the worst case. Even all nine v1 classes cannot serve that interval.
 - [Rerouted experiments](../evidence/E0108-constant-state/README.md)
   price the minimal controllers at 48,101.6 and 51,231.4 µm² of cells.
   Neither changes the die or the production files. The local flow

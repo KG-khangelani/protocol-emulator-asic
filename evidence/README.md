@@ -81,8 +81,9 @@
 | E0110 | G38 · Eight count pins | Minimum for three copies. Direct RTL branches at all 50 million onset ticks | [Record](E0110-eight-pins/README.md) |
 | E0111 | G39 · Count engine copies and pins | Four engines attain two count pins. Closed tradeoff under the terminal readout rules | [Record](E0111-four-capture/README.md) |
 | E0112 | G40 · Independent widths inside an SPI byte | Exact high-width limits, four classes for 15–22, stale completion reproduced and repaired on the experimental core | [Record](E0112-spi-window/README.md) |
+| E0113 | G41 · Hold the reply across each high phase | Maximum 81 independent choices per half on the extension. Five classes suffice. The 7–87 interval exceeds v1 capacity | [Record](E0113-spi-ceiling/README.md) |
 
-For E0091–E0112, see the [research report](../docs/reports/resident-io-frontier.md),
+For E0091–E0113, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).
 
 Intermediate hardware, FPGA-surrogate, protocol-pack, formal-EQY, and post-route signoff manifests (`E0050`–`E0083`) are cryptographically indexed in [`E0084-v1-capability-inventory/README.md`](E0084-v1-capability-inventory/README.md) and [`docs/research/v1-capability-inventory.md`](../docs/research/v1-capability-inventory.md).

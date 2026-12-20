@@ -27,7 +27,7 @@ class ResidentAudit(unittest.TestCase):
         return json.loads((self.paths[n] / "result.json").read_bytes())
 
     def test_all_records_and_checksums(self):
-        self.assertEqual(set(review.JOBS) | set(review.ROUTES), set(range(91, 113)))
+        self.assertEqual(set(review.JOBS) | set(review.ROUTES), set(range(91, 114)))
         self.assertFalse(set(review.JOBS) & set(review.ROUTES))
         self.assertEqual(review.manifest(self.paths), review.MANIFEST.read_bytes())
         with patch("builtins.print"):
@@ -36,7 +36,7 @@ class ResidentAudit(unittest.TestCase):
     def test_execution_tiers_and_counts(self):
         for n, (_, _, count, _) in review.JOBS.items():
             data = self.record(n)
-            self.assertEqual(review.submitted_edges(n, data), count)
+            self.assertEqual(review.gate_edges(n, data), count)
             if n == 91:
                 data["hardware"]["public_replay"]["spi"]["backends"].remove("gates")
             elif n in review.LONG:
@@ -44,12 +44,12 @@ class ResidentAudit(unittest.TestCase):
             else:
                 data.get("digital", data)["backends"]["gates"] = 0
             with self.subTest(n=n), self.assertRaises(ValueError):
-                review.submitted_edges(n, data)
+                review.gate_edges(n, data)
         for n in review.LONG:
             data = self.record(n)
             data["digital"]["backends"]["verilated-long"]["engine_edges"] -= 1
             with self.subTest(n=n), self.assertRaises(ValueError):
-                review.submitted_edges(n, data)
+                review.gate_edges(n, data)
 
     def test_failure_controls_do_not_count_as_passes(self):
         for n in review.LONG:
