@@ -270,6 +270,21 @@ The two new IDs, first-write contract and error behavior require
 their own host support. The qualified 0x22 and its assembler stay
 at 128 words.
 
+The [two measured routes](../../evidence/E0119-dense-route/README.md)
+each recover 118 flip-flops. Fewer flip-flops were useful even after
+paying for the new loader. A1 saves 16.05% of cell area against the
+full reference. A2 saves 18.43% against the repaired seven-class
+reference. Including the same SRAM reduces the savings to 8.88% and
+9.93%. Neither layout changes the die dimensions.
+
+Both unbuffered layouts failed an electrical limit. After repair,
+the lowest setup and hold margins were 4.946 and 0.122 ns on A1,
+3.451 and 0.120 ns on A2. The [public comparison](../../evidence/E0119-dense-route/gates.json)
+replayed 2,571,889 edges across both chips on each of Icarus,
+Verilator and functional gates. This includes the last legal A2
+address on the centered service below. The separate off-center
+disturbance matrix was measured on RTL.
+
 ## Can every command byte select an independent response?
 
 On A1 and A2, [a 250-word construction](../../experiments/byte_reply/BOUNDS.md)
@@ -389,16 +404,19 @@ checks all 78,554 clocks before HALT for arbitrary live bytes.
 
 ## What the layouts cost
 
-Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
-20 ns target and electrical limits. Each row below passed the measured
+Fix the 8×4 outline, 49,488.5 µm² SRAM, synchronized inputs, 20 ns
+target and electrical limits. The dense variants change the loader
+contract. Each row below passed the measured
 checks in its own flow. Experimental layouts disabled Magic DRC and
 KLayout XOR. The submitted reference comes from the original G4 archive.
 
 | Controller | Flip-flops | Standard cells µm² | With SRAM µm² | Wire µm | What distinguishes it |
 |---|---:|---:|---:|---:|---|
+| [A2, dense seven](../../evidence/E0119-dense-route/README.md) | 219 | 47,154.4 | 96,642.9 | 196,662 | 255 words and aligned byte decisions |
 | [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
 | [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |
 | [Five, split and reduced](../../evidence/E0108-constant-state/README.md) | 312 | 51,231.4 | 100,719.9 | 146,231 | Independently timed drive and sample |
+| [A1, dense nine](../../evidence/E0119-dense-route/README.md) | 235 | 51,454.6 | 100,943.1 | 226,693 | 255 words and both shift instructions |
 | [Five, held reply](../../evidence/E0114-held-route/README.md) | 334 | 53,553.8 | 103,042.3 | 163,433 | 7–87 independent SPI widths with a preserving branch |
 | [Seven, repaired](../../evidence/E0096-repaired-routes/README.md) | 337 | 57,805.0 | 107,293.5 | 199,073 | Compact code and the serial-to-SPI service |
 | [Nine, submitted](../../evidence/E0092-routed-controls/README.md) | 353 | 61,294.1 | 110,782.6 | 226,973 | Qualified production reference |

@@ -87,6 +87,7 @@
 | E0116 | G44 · Compare UART and SPI on seven classes | All 1,052 archived SPI traces reproduced. Repaired UART TX waveform with a necessary one-tick dummy RX delay | [Record](E0116-seven-serial/README.md) |
 | E0117 | G45 · Joint minimum for two programs | A 434-clock UART training sequence and last-tick SPI require a unique seven-family subset. Five frames fit without WAIT or LOOP, six require both | [Record](E0117-uart-training/README.md) |
 | E0118 | G46 · Ordered first writes | 255 program words in the existing SRAM, loader and prefetch proofs, 393,006 public edges per simulator across A1 and A2 | [Record](E0118-dense-store/README.md) |
+| E0119 | G47 · Dense routed systems | A1 and A2 each save 118 flip-flops. Both repaired netlists passed electrical and logic checks and a combined 2,571,889 public clocks | [Record](E0119-dense-route/README.md) |
 | E0120 | G48 · Arbitrary byte decisions | At most 250 words for stable cells. Two RTL designs, 32,768 disturbances each and 532 silent off-center reply changes per design | [Record](E0120-byte-reply/README.md) |
 | E0121 | G49 · Timed choice | Every nine-bit command map with two replies in 237 words. No off-center errors in the matched byte sweep. A 27-word nonserial detector | [Record](E0121-timed-choice/README.md) |
 | E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |

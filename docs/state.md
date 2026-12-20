@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G46, G49 and G51–G52 complete on the research branch.**
+**20 December 2026 · G15–G49 and G51–G52 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -43,8 +43,11 @@
 - [Two isolated designs](../evidence/E0118-dense-store/README.md)
   execute 255 words in the existing SRAM. The first write to each
   word must append in order. Both simulators matched all 393,006
-  public clocks. The first full-core route failed electrical checks.
-  Physical comparison and gate tests are in progress.
+  public clocks. [The two repaired layouts](../evidence/E0119-dense-route/README.md)
+  each save 118 flip-flops against their respective 128-word references.
+  The full and seven-class designs save 16.05% and 18.43% of standard
+  cells by area. Across both chips 2,571,889 clocks matched on each
+  RTL simulator and the selected functional gates. Same die outline.
   Production remains 128 words.
 - The [byte-to-reply compiler](../evidence/E0120-byte-reply/README.md)
   fits all binary decisions on a stable, aligned byte into 250 words

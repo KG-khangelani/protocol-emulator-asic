@@ -47,7 +47,9 @@ JOBS = {
     117: ("uart_training", "UART_TRAINING", 719691, (12, 2, 0, 3)),
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
-          98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
+          98: "four_op.price", 108: "trimmed.price", 114: "held_route.price",
+          119: "dense_route.price"}
+GATE_REPLAYS = {119: ("dense_gates.run", "PASS_DENSE_PUBLIC_GATES")}
 # Re-score public recordings or reconstruct a source-bound RTL comparison.
 # These suites can retain differences from the production configuration.
 PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
@@ -198,7 +200,13 @@ def audit():
             if n != 92:
                 check(measured["status"] == {96: "PASS_REPAIRED_ROUTES", 98: "PASS_MINIMUM_ROUTES",
                                               108: "PASS_CONSTANT_STATE",
-                                              114: "PASS_HELD_ROUTE"}[n], "incomplete routes")
+                                              114: "PASS_HELD_ROUTE",
+                                              119: "PASS_DENSE_ROUTES"}[n], "incomplete routes")
+            if n in GATE_REPLAYS:
+                name, verdict = GATE_REPLAYS[n]
+                gates = import_module("experiments."+name).replay_audit(folder)
+                check(gates["status"] == verdict and json_bytes(gates) == (folder / "gates.json").read_bytes(),
+                      "different functional gate replay "+folder.name)
         print("verified", folder.name, flush=True)
     cross = json.loads((locations[102] / "crosscheck.json").read_bytes())
     check(cross["status"] == "PASS_TOKEN_CROSSCHECK_MODEL" and

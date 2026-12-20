@@ -70,8 +70,13 @@
   writes. All 255 words execute. Both RTL simulators detect stale
   lanes, high-bit aliasing, early reactivation and an incorrect
   entry word. A1 raises the last feasible training count from five
-  to twelve under the WAIT or LOOP omission. Physical cost is
-  measured separately.
+  to twelve under the WAIT or LOOP omission.
+- **Measured in matched layouts.** [E0119](../evidence/E0119-dense-route/README.md)
+  recovers 118 flip-flops on both controllers, including all added
+  bank and control state. Both first routes failed electrical checks.
+  After repair, gate replay and physical audits, the respective cell
+  savings including SRAM are 8.88% and 9.93% at the original outline.
+  A1 and A2 keep the ordered first-write restriction from G46.
 - **Constructive.** [E0120](../evidence/E0120-byte-reply/README.md)
   fits any 256-entry binary command map and the complete SPI retry
   service into 250 words on A1 and A2 with stable, aligned cells.

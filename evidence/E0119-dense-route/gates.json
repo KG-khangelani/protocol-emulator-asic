@@ -1,0 +1,109 @@
+{
+  "edges_per_backend": 2571889,
+  "gates": {
+    "full": {
+      "backends": {
+        "gates": {
+          "byte": 880129,
+          "store": 205221
+        },
+        "icarus": {
+          "byte": 880129,
+          "store": 205221
+        },
+        "verilator": {
+          "byte": 880129,
+          "store": 205221
+        }
+      },
+      "build": {
+        "cells": {
+          "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+          "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+          "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+        },
+        "netlist": "585e20ec31eb57526ca384ebe36f3c108936c649e5b78500e4b17bc44dbe3f23",
+        "sources": {
+          "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+          "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+          "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+          "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+          "project.v": "adc86bd693d9da24413fc7f9c8b036c337adc75e9593377dc01f30d6fc78d7a2"
+        },
+        "versions": {
+          "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+          "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+          "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+        }
+      },
+      "edges_per_backend": 1085350,
+      "vectors_sha256": {
+        "byte": "e3294e9c2e160804e90a472f25457eef6ddaccf906ac0a19f543ee1eaf6834de",
+        "store": "aa4bd9c8da21a147c0b22c5b46d93c646d22c6ef07ba76b75e7ba515652d5165"
+      }
+    },
+    "seven": {
+      "backends": {
+        "gates": {
+          "byte": 880129,
+          "center": 418625,
+          "store": 187785
+        },
+        "icarus": {
+          "byte": 880129,
+          "center": 418625,
+          "store": 187785
+        },
+        "verilator": {
+          "byte": 880129,
+          "center": 418625,
+          "store": 187785
+        }
+      },
+      "build": {
+        "cells": {
+          "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+          "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+          "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+        },
+        "netlist": "02bbf663570e07882b666fc4b8853a93166e6f60cdc4c1849aef74f740dd9ab1",
+        "sources": {
+          "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+          "m1_engine.v": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+          "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+          "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+          "project.v": "c499817ee97f816dc56e4c33111ab3f5108072d5dcfd630b506c3c40643c09bb"
+        },
+        "versions": {
+          "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+          "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+          "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+        }
+      },
+      "edges_per_backend": 1486539,
+      "vectors_sha256": {
+        "byte": "507347cac41a47acd775d3995041526b18322156b0f613a2b1609e888739173d",
+        "center": "af5ad7962f5a9042392ab727eadf3207e12a74b45fedbca20395b8f756b4482a",
+        "store": "f5ca01aab46054e257f756f88065c947521322197aef975489df784aa3a2791c"
+      }
+    }
+  },
+  "inputs": {
+    "bench": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+    "driver": "5a6458df726a7ddd9f23044cd70f953453cd1c5cd8d5f9541987767068a1092b",
+    "library_list": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "route": "3f1b6fc38040e71d02179552600727e8232efd79715d95337e7153cb0e1553e5",
+    "shared": "d154df7cd94a041f0237a7ff97ce1ec575cc40e1e501734b8fa270600608c469"
+  },
+  "schema": "dense-public-gates-v1",
+  "selected": {
+    "full": "full-branches",
+    "seven": "seven-read"
+  },
+  "status": "PASS_DENSE_PUBLIC_GATES",
+  "workload_sha256": {
+    "byte": "df2d7f2d0bdf06b7bce60c78fb5a34abbd9dc7f7abad6b22dba1e857e0842bb5",
+    "center": "edba0bb9e737840c2fc075b8f6a46fa0a30747f87b3153b04f33de832c690be6",
+    "store": "9130520a4da6afce92f403e0f9171ba3a025a4a18147b9081365aa10648e42a9"
+  }
+}
