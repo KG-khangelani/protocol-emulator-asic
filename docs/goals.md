@@ -48,7 +48,7 @@ extend the completed v0.2 programme independently.
 | G48 | Can any binary truth table on a serial byte select a retriable SPI reply in 255 words? | [E0120](../evidence/E0120-byte-reply/README.md) · Aligned RTL passed, G47 gates pending |
 | G49 | Does a two-destination timed choice fit any nine-bit decision with arbitrary data away from each center? | Done · [E0121](../evidence/E0121-timed-choice/README.md) |
 | G50 | How much does that choice cost in the same technology and does it survive routing? | In progress |
-| G51 | How much of the centered byte task can A2 do with a more efficient arrangement of delays? | In progress |
+| G51 | How much of the centered byte task can A2 do with a more efficient arrangement of delays? | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52 | Can a [timed transition table](specs/timed-rows.md) use only 50 engine bits and the same 255-word memory? | In progress |
 | G53 | Does this different machine recover the independent command, detector, UART and last-tick SPI tasks? | Planned |
 | G54 | How do its logic, routing, electrical limits and functional gates compare at a matched footprint? | Planned |

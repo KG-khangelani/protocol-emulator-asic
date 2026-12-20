@@ -321,6 +321,27 @@ pins, checks two groups of detectors and three vetoes, then pulses
 one of two outputs at clock 626 of every 630. An induction compares
 the real input synchronizer and engine against arbitrary raw samples.
 
+### Can A2 use only the centers too?
+
+Yes for some tables. A [new arrangement of A2 delays](../../experiments/center_layout/PROOF.md)
+uses one branch per sensitive residual. Draw each pair of child
+functions as an edge. In a connected component with e edges and v
+children the optimal arrangement needs max(e, v) delays. A tree needs
+one extra delay beyond the e private fallthroughs. A cycle can cover
+all its children with the fallthroughs alone.
+
+| Complete byte service | Aligned A2 | Centered A2 | Centered A3 |
+|---|---:|---:|---:|
+| Exact A2 fit | 234 | 255 | 165 |
+| Original G48 table | 250 | 276 | 173 |
+| Worst centered A2 table | 250 | 281 | 173 |
+
+The [255-word example](../../evidence/E0123-center-layout/README.md)
+runs on both simulators. Change only the answer to command `0x0b`
+and it needs 256. The maximum of 281 assumes a fixed phase for every
+decision address, fresh PC control and separate reply routines. It
+does not rule out a different general A2 strategy.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,

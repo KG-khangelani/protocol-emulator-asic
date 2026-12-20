@@ -89,6 +89,7 @@
 | E0118 | G46 · Ordered first writes | 255 program words in the existing SRAM, loader and prefetch proofs, 393,006 public edges per simulator across A1 and A2 | [Record](E0118-dense-store/README.md) |
 | E0120 | G48 · Arbitrary byte decisions | At most 250 words for stable cells. Two RTL designs, 32,768 disturbances each and 532 silent off-center reply changes per design | [Record](E0120-byte-reply/README.md) |
 | E0121 | G49 · Timed choice | Every nine-bit command map with two replies in 237 words. No off-center errors in the matched byte sweep. A 27-word nonserial detector | [Record](E0121-timed-choice/README.md) |
+| E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G46 and G49 complete on the research branch.**
+**20 December 2026 · G15–G46, G49 and G51 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -54,6 +54,10 @@
   It fits every nine-bit binary function and both retry paths in
   237 words. The same instruction runs a 27-word four-pin detector
   without serial framing. G50 measures its physical cost.
+- [Centered A2](../evidence/E0123-center-layout/README.md) can still
+  serve some difficult byte functions using only the data centers.
+  The worst case in the fixed layout is exactly 281 words. A fitting
+  255-word image executes at PC 254 and survives all 504 interruptions.
 - The next comparison tests an [alternative table of timed
   transitions](specs/timed-rows.md). Its 50-bit state target is a
   hypothesis. Keep the 0x22 engine unchanged.

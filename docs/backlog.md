@@ -44,7 +44,7 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G48-BYTE | Compile any 256-entry decision into the SPI service | [Byte contract](specs/byte-reply.md), space bounds, serialized byte sweep, interruption, timing probes and gate replay | [E0120](../evidence/E0120-byte-reply/README.md) · RTL passed, gates in G47 |
 | G49-CHOICE | Sample only at a specified instant | [Timed choice](specs/timed-choice.md), nine-bit table bound, noisy stream proofs, pulse sweep, arbitrary pauses, nonserial use and faults | Done · [E0121](../evidence/E0121-timed-choice/README.md) |
 | G50-COST | Price timed choice against A2 | Matched layout, full electrical checks, equivalence and gate-level comparison | In progress |
-| G51-CENTER | Revisit A2 delay placement | Price layer-specific center sampling, construct a fitting witness and preserve the capacity failure | In progress |
+| G51-CENTER | Revisit A2 delay placement | [Center layout](specs/center-layout.md), price layer-specific sampling, construct a fitting witness and preserve the capacity failure | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52-ROWS | Check a 50-bit timed table | [B1 contract](specs/timed-rows.md), all field encodings, public loader, symbolic transition and memory proofs | In progress |
 | G53-REUSE | Challenge B1 with timing-critical programs | Independent byte and nine-bit decisions, multi-pin detector, UART training, interrupted and last-tick SPI | Planned |
 | G54-LAYOUT | Price B1 physically | Matched routing, quality, equivalent gates and public comparison | Planned |

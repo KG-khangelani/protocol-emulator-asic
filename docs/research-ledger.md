@@ -86,6 +86,13 @@
   Arbitrary off-center values were checked by induction for two images.
   A separate 27-word program classifies nine samples from four pins
   every 630 clocks. Physical cost is a separate experiment.
+- **Exact for the layout.** [E0123](../evidence/E0123-center-layout/README.md)
+  prices a center-only A2 program using one test per sensitive
+  residual and shared delays. A connected layer component with v
+  children and e tests needs max(e, v) delays. The worst case is
+  190 decision words and 91 fixed words. Some tables fit. Both RTL
+  simulations exercised a 255-word service and its final address.
+  Other uses of the A2 loop and shared service code remain open.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)
