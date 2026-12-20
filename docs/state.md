@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G49 and G51–G52 complete on the research branch.**
+**20 December 2026 · G15–G49 and G51–G53 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -69,8 +69,13 @@
   67 words to recover the exact late-input transfer. Earliest
   stationary release and HALT are 18 and 19 synchronized samples.
   A 48-word program on the same engine sends sixteen training frames
-  and two arbitrary live bytes. G53–G55 continue with multi-protocol
-  service, the cost in IHP cells and the open-drain transaction.
+  and two arbitrary live bytes.
+- [A 249-row B1 service](../evidence/E0128-rows-bridge/README.md)
+  fits any binary function of nine command bits. Sharing a clock
+  test saves 16 rows and preserves both retries. The model and both
+  RTL simulators agree on 1,779,061 public edges. The same engine
+  runs a 25-row coincidence detector. G54–G60 measure the routed
+  cost, test I²C, challenge live byte forwarding and vary clocks.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

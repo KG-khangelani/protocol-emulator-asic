@@ -46,9 +46,14 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G50-COST | Price timed choice against A2 | Matched layout, full electrical checks, equivalence and gate-level comparison | In progress |
 | G51-CENTER | Revisit A2 delay placement | [Center layout](specs/center-layout.md), price layer-specific sampling, construct a fitting witness and preserve the capacity failure | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52-ROWS | Check a 50-bit timed table | [B1 contract](specs/timed-rows.md), all field encodings, public loader, symbolic transition and memory proofs | Done · [E0124](../evidence/E0124-timed-rows/README.md) |
-| G53-REUSE | Challenge B1 with timing-critical programs | Independent byte and nine-bit decisions, multi-pin detector, UART training, interrupted and last-tick SPI | Standalone [E0125](../evidence/E0125-rows-standalone/README.md) passed, combined service in progress |
+| G53-REUSE | Challenge B1 with timing-critical programs | Independent byte and nine-bit decisions, multi-pin detector, UART training, interrupted and last-tick SPI | Done · [E0125](../evidence/E0125-rows-standalone/README.md) and [E0128](../evidence/E0128-rows-bridge/README.md) |
 | G54-LAYOUT | Price B1 physically | Matched routing, quality, equivalent gates and public comparison | In progress |
 | G55-BUS | Test B1 on open drain | Complete I²C transaction types and error boundaries on identical programs per transaction | In progress |
+| G56-SHARE | Fit a combined transaction into 128 rows | Preserve live operands, check every loop exit and replay against an independent bus target | In progress |
+| G57-PAIR | Bound the information needed for a conditional retry | Distinguish arbitrary request and response pairs after a fixed release, count all observable storage and test omitted channels | In progress |
+| G58-STAGE | Forward two live bytes on the chip | Experimental B2, full pin replay, timed retry and acceptance, no per-payload assembly, compare with B1 | In progress |
+| G59-COST | Price the data connection | Matched functional and physical checks including both positive and negative controls | Planned |
+| G60-SKEW | Challenge serial alignment | Exact clock and sample bounds, working extremes and first failing clock ratios on live firmware | Planned |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

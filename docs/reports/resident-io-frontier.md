@@ -402,6 +402,28 @@ live UART bytes in 48 words. This program unrolls the data bits
 and repeats a short pattern for the prefix. An independent induction
 checks all 78,554 clocks before HALT for arbitrary live bytes.
 
+### How much of the protocol can the pins remember?
+
+The [B1 decision service](../../evidence/E0128-rows-bridge/README.md)
+initially cost 265 rows for the largest nine-bit case. There are only
+255. At the first guard of either half, the clock already tells us
+whether to send or receive. Returning to the same guard on the rising
+edge saves one row per bit on each reply path. The result fits any
+binary decision on 512 commands in **249 rows**.
+
+An induction on the hardest image admits each half width independently
+from 7 through 16, giving 10^16 schedules per byte. It needs MOSI on
+high age two. For a 15-clock low, that is bit tick 17. A different
+249-row schedule takes data at tick 29. It gives up the wider range
+and needs a looser stationary release limit of 36 synchronized samples
+instead of 20. Both survived 504 interrupted requests.
+
+The separate byte image matches all 32,768 A3 disturbance outcomes.
+A 25-row image on the same engine runs the nine-sample detector.
+The two replies in the command service still come from host-initialized
+bytes. A conditional retry with arbitrary incoming and outgoing bytes
+raises a different question about how much state can affect the pins.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, synchronized inputs, 20 ns

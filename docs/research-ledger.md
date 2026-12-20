@@ -113,6 +113,12 @@
   on 19. An actual 67-word program attains both while retaining the
   final data sample and parked retries. V1's 22-sample minimum is
   specific to its own instruction and timing contract.
+- **Constructed.** [D130](decisions/0130-share-spi-phase.md) and
+  [E0128](../evidence/E0128-rows-bridge/README.md) fit every nine-bit
+  binary decision into 249 B1 rows including both retriable replies.
+  Reusing one phase test per bit avoids a 265-row layout. Testing
+  clock and data together at tick 29 preserves later input at the
+  cost of a weaker stationary release guarantee.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

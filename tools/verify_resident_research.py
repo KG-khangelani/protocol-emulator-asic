@@ -59,7 +59,8 @@ PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
           121: ("timed_choice.run", "PASS_TIMED_CHOICE_RTL"),
           123: ("center_layout.run", "PASS_CENTER_LAYOUT_A2"),
           124: ("timed_rows.run", "PASS_TIMED_ROWS_RTL"),
-          125: ("rows_service.run", "PASS_ROWS_STANDALONE_RTL")}
+          125: ("rows_service.run", "PASS_ROWS_STANDALONE_RTL"),
+          128: ("rows_service.bridge", "PASS_ROWS_BRIDGE_RTL")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}
