@@ -45,6 +45,12 @@
   reduces the preserving engine by 17.53% in standard cells and
   9.95% with SRAM. Both staged RTL and routed gates matched 1,456,981
   edges including deliberate failures. The 8×4 outline never changes.
+- **Qualified.** The E0072 seven-class UART example decodes correctly
+  but fails the G2 waveform. [E0116](../evidence/E0116-seven-serial/README.md)
+  repairs TX wire timing and proves one extra tick is necessary for
+  its dummy RX commit. On receive, moving the first sample or enabling
+  the dummy pin one tick earlier preserves both raw deadlines. The
+  same implementation reproduces all 1,052 archived SPI traces.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

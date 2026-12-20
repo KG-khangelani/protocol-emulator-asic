@@ -40,6 +40,8 @@ extend the completed v0.2 programme independently.
 | G40 | Vary all sixteen SPI half widths independently. Separate the price of an exact update from the price of a stable reply at the requester. | Done · [E0112](../evidence/E0112-spi-window/README.md) |
 | G41 | Maximize independent half widths with a held reply, full interruption recovery and a fixed halt deadline. Price the required instruction classes. | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
 | G42 | Route just the five families required by the held reply and test that layout against both the full engine and the smaller alternatives. | Done · [E0114](../evidence/E0114-held-route/README.md) |
+| G43 | Can the seven-class engine execute the combined I²C transaction with the original input timing and error behavior? | In progress |
+| G44 | Compare all four SPI modes and the two UART directions on seven classes. Separate exact wire timing, capture timing and host-visible behavior. | Done · [E0116](../evidence/E0116-seven-serial/README.md) |
 
 ## Submission goals and earlier milestones
 

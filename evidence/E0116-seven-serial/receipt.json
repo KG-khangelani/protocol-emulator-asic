@@ -1,0 +1,166 @@
+{
+  "hardware": {
+    "cells": {
+      "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+    },
+    "engine_sha256": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+    "netlist_sha256": "f09b49289796e8f03c799a00d0c6a34ec4e2958ea1ea3f1fbc7b08d1fe8f501a",
+    "route": "seven-triple",
+    "variant": "minimal_complete_7op"
+  },
+  "inputs": {
+    "docs/specs/p-spi-host-4mode.md": "d8a33f5f8a0121eaa96e9ba1d1874343df0b39e1c17adbd15518ee0b0e7e822c",
+    "docs/specs/p-uart-rx-8n1.md": "395087b4f0c7606e5f217880250c3a2dbea11802e4bfc96d6045488f13d818a3",
+    "docs/specs/p-uart-rx-host-service.md": "04ee84522d237c07e0ce833d7b382cbb4b9384efe10ff0be47289a5aa3b5c556",
+    "docs/specs/p-uart-tx-8n1.md": "bd83ce0a8213cad2111644830b5036a15f3e48e78425bc4cc89408166432f35c",
+    "docs/specs/seven-serial.md": "ca6ae8936c662a778f0bc86b0bc58349c5744b87ad481e282221010c72557729",
+    "evidence/E0030-timed-gpio-comparison/comparison/compact10/public-icarus/records/cases.jsonl.gz": "8abc17f0a5e8129357680624a4da642d067f23bd274989342785b1bfdc37086a",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+    "evidence/E0096-repaired-routes/result.json": "454b3e98ff511e01e19df8699a24c46923739f2a4a0efd5257581e1fc3936138",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/seven_serial/cases.py": "bae854be59651279262e22612fde6911c73ea63b8824ed1d57caff598c7cca97",
+    "experiments/seven_serial/firmware.py": "8ca5b03da1692254847f7fafcdf026b1903b037cfcf0add3c327bbc21b9616ca",
+    "experiments/seven_serial/hdl.py": "f536b1a9d1c8deca5ab2b75d7d536cd3a053b1a8e16938ee66aa83e6c9b9fc64",
+    "experiments/seven_serial/serial.sv": "5f8a3a759aa554a93cb00ce29f4a8b1e863d904d15fec5997870299b4e3f5bfb",
+    "experiments/spi_phase/four_mode_programs.py": "ae6a8a86894df9f661159886428045efad900672fed124d4c0015b19ab443b96",
+    "experiments/spi_phase/phase_programs.py": "ae3e4966fb44b30aa85758c36c90f437b8c3ead85df2fdee0310867160477f67",
+    "experiments/spi_phase/timed_gpio_programs.py": "955a7f5309256ecdad011236aab27112fc7ae02de769bc1fe61ba610752b0cc7",
+    "programs/od128-sram-v1/spi_mode0_lsb.asm": "38af62f09586921df7b067350842627442845371e26d1ed8a410b480b9fc21b4",
+    "programs/od128-sram-v1/spi_mode0_msb.asm": "edf91cbd1fc59bb0f2f066ce5e592ef247217022b03bec701920264c2a641570",
+    "programs/od128-sram-v1/spi_mode1_lsb.asm": "b4274f50addc89c000572765e170b6d52175aa61fc3be4982c040c9f15b2e877",
+    "programs/od128-sram-v1/spi_mode1_msb.asm": "51923d7fc459fe6bd75753a5122fa366bc41dcd2335f2b493f59c0405d4a8206",
+    "programs/od128-sram-v1/spi_mode2_lsb.asm": "5dde5160d89257ad2bcee63fb819fee62a430b5ef036f7193e57b0a511e4e2ba",
+    "programs/od128-sram-v1/spi_mode2_msb.asm": "5b4d51e855e25dbe158d06b8a1701e2e0173135607b9746ddc1c5f5c1f9b58b4",
+    "programs/od128-sram-v1/spi_mode3_lsb.asm": "d51472b87840e1e28834daaa45a11790e06bc4f2b50086b1b15ad742032c4878",
+    "programs/od128-sram-v1/spi_mode3_msb.asm": "69863b6d80be38431ceec0271e980a63fddc4efae0eb64fb8b1defb18b99eda3",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_pareto_min7_public.py": "4d8d375459c84842be5c91722076ab09fddcf3d5ea2d532bdf6fb28614354904",
+    "test/test_spi_timed_gpio.py": "9fa6e076d864736d60b8bc45034bb9d54e7984096305c269d77658647f4fce0e",
+    "test/test_uart_rx_public.py": "024d609a265d9b8f23a011fcb0d96bec9baca4afff2f9e3067d0ee738c8f1e9e",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93",
+    "tools/spi_four_mode_oracle.py": "2674b32436107af5d8c793d1523af0cdc603149d67c89c45d42fc2e8387d4be2",
+    "tools/uart_rx_host_service.py": "2357980165db5d257a82e51f9f535e3d07ca82c3026e82871eb6c36850398f25",
+    "tools/uart_rx_oracle.py": "4d17b31259fb85fc6be8a645317d529f72ce3ad8485ae9eee340f40bc679c31d",
+    "tools/workbench/toolchain.lock.json": "e2c31a35607ce0c86503e4252d4eb5342c8f00c8ff5f059dfde62dd7fbd52153"
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "runs": {
+    "center4": {
+      "backend": "verilator",
+      "edges": 340,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=340",
+        "RETAINED before=0001 after=0002 raw=01",
+        "SWEEP profile=3 pairs=65536"
+      ],
+      "observations": "5f0ac7c26c02a443b909b27c4c652521f6bf326dcf7b64d48e219c090a1a8539",
+      "stimulus": "92e951c7635f4fcf607802f6954d02e0fcbd5a1bb18acafd56feaaa9f3632b31"
+    },
+    "gates": {
+      "backend": "gates",
+      "edges": 1126029,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=1126029"
+      ],
+      "observations": "bddfc1701714128ad7b1e505819b3629dc8c6e52379bd169977a48c06676e723",
+      "stimulus": "e27aaf30aeb3428d7f4c94717e251087f0c80d901d48ef6c1037bc4bfe746650"
+    },
+    "icarus": {
+      "backend": "icarus",
+      "edges": 1126029,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=1126029"
+      ],
+      "observations": "bddfc1701714128ad7b1e505819b3629dc8c6e52379bd169977a48c06676e723",
+      "stimulus": "e27aaf30aeb3428d7f4c94717e251087f0c80d901d48ef6c1037bc4bfe746650"
+    },
+    "pin4": {
+      "backend": "verilator",
+      "edges": 340,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=340",
+        "RETAINED before=0001 after=0002 raw=01",
+        "SWEEP profile=2 pairs=65536"
+      ],
+      "observations": "1eab73cc0a15a5b91468fa29bc75e2abba4aaa37b25702b3ff9ef13ddf4c67aa",
+      "stimulus": "069ceaa3a8dd4fb1a101856906dcc05c2a1c6d7679a252bdb3aa0185640e86cd"
+    },
+    "tx2": {
+      "backend": "verilator",
+      "edges": 340,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=340",
+        "SWEEP profile=1 pairs=65536"
+      ],
+      "observations": "823eeed0c86b91c7be7e96a5877907f2c69d1c478fb20a036b9545d7e70f343e",
+      "stimulus": "8db430cca7d368674bef51e64be3e4796e9db4f27b117978892eb8eda689dab2"
+    },
+    "verilator": {
+      "backend": "verilator",
+      "edges": 1126029,
+      "exit": 0,
+      "lines": [
+        "PUBLIC edges=1126029"
+      ],
+      "observations": "bddfc1701714128ad7b1e505819b3629dc8c6e52379bd169977a48c06676e723",
+      "stimulus": "e27aaf30aeb3428d7f4c94717e251087f0c80d901d48ef6c1037bc4bfe746650"
+    }
+  },
+  "versions": {
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+    "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+  }
+}

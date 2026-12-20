@@ -2,7 +2,7 @@
 
 **Resident programs for protocol emulation · 20 December 2026**
 
-[Goals G15–G42](../goals.md) · [Evidence E0091–E0114](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
+[Goals from G15](../goals.md) · [Evidence from E0091](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
 
 **Keep the qualified 0x22 unchanged.** A 126-word program accepts
 a serial command, chooses a reply, serves an external SPI requester,
@@ -197,6 +197,28 @@ reply contract just one interior bit requires at least 137 addresses.
 The [counting argument and scope](../../evidence/E0113-spi-ceiling/README.md#what-the-same-argument-prices-at-787)
 distinguish these bounds from minimum program length.
 
+## Can seven operations still run the original programs?
+
+The smaller controller keeps SET, WAIT, WAIT_PIN, LOOP, DRIVE, SAMPLE
+and HALT. Splitting drive and sample is useful for SPI. It also rules
+out some simultaneous actions available on v1.
+
+| Test on [the repaired seven-class layout](../../evidence/E0116-seven-serial/README.md) | Preserved | Difference |
+|---|---|---|
+| SPI controller, both orders, all four modes | All 1,052 archived traces including four rejected inputs | No program changes |
+| UART TX, two arbitrary bytes | Signal, status and HALT with 40 words | Dummy RX valid at 3,476 instead of 3,475 |
+| UART RX with first sample centered | All sixteen centers and both raw commits | First dummy output enabled one tick early |
+| UART RX with first dummy output unchanged | Fifteen centers and both raw commits | First sample one tick late |
+
+At 434 clocks per bit the older 16-word transmitter decodes the two
+expected bytes and still differs on four edges. The replacement matches
+the wire in all 263 TX trials. Eight variable data launches are necessary
+for a dummy byte. The last launch and sample require separate steps,
+so the one-tick delay cannot be removed under the stated pin contract.
+On receive the original host deadline still works. Icarus, Verilator
+and the repaired gates agreed on 1,126,029 public edges. The separate
+exhaustive pair tests used short periods on Verilator only.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
@@ -364,7 +386,7 @@ python -I -B build/resident-delivery/resident-demo.zip --case bridge --vcd build
 For a fresh checkout, verify the records, regenerate the software
 campaigns and create a new portable ZIP. The first command checks
 the [manifest](../../evidence/resident-research.sha256), the digital
-source and production locks, the physical captures and the two
+source and production locks, compressed pin observations, the physical captures and the two
 exhaustive timing receipts. The second also runs all 19 software
 campaigns and an independent token cross-check.
 

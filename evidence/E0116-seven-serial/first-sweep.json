@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/workspace/build/seven_serial_a/verilator",
+    "+vectors=/workspace/build/seven_serial_a/pin4.in",
+    "+observations=/workspace/build/seven_serial_a/pin4.hex",
+    "+sweep=2"
+  ],
+  "elapsed_seconds": 0.0365,
+  "error": "test-pin4 failed (1); see /workspace/build/seven_serial_a/test-pin4.log",
+  "log_sha256": "30e903820528eebe053a92829c051baa10e89af8822e8985033c260813770706",
+  "returncode": 1,
+  "started_utc": "2026-12-20T13:18:30.908758+00:00",
+  "status": "FAILED"
+}

@@ -1,8 +1,8 @@
 # Current state
 
-**20 December 2026 · G15–G42 complete on the research branch.**
+**20 December 2026 · G15–G42 and G44 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
-[Evidence E0091–E0114](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
+[Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
 - A 126-word resident program handled 1,024 consecutive serial decisions
   and SPI replies. Two groups of 252 interrupted requests retained the
@@ -30,6 +30,10 @@
   uses 53,553.8 µm², saving 17.53% versus the full preserving engine.
   All retain the same die. The local flow omitted Magic DRC and
   KLayout XOR. The production lock is unchanged.
+- The [seven-class controller](../evidence/E0116-seven-serial/README.md)
+  preserves 1,052 archived SPI transactions. A new UART transmitter
+  matches the signal and HALT. Its first dummy RX valid flag rises
+  one clock late. The I²C comparison is still in progress.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

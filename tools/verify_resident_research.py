@@ -47,6 +47,9 @@ JOBS = {
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
+# Re-score compressed public observations. These suites can retain a measured
+# difference from v1, so their judgments are deliberately explicit.
+PUBLIC = {116: ("seven_serial.run", "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}
@@ -54,7 +57,7 @@ LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 105
 
 def folders():
     locations = {}
-    for number in range(91, 115):
+    for number in sorted(set(JOBS) | set(ROUTES) | set(PUBLIC)):
         candidates = list(EVIDENCE.glob(f"E{number:04d}-*"))
         check(len(candidates) == 1 and candidates[0].is_dir(), f"missing or ambiguous E{number:04d}")
         folder = candidates[0]
@@ -171,6 +174,11 @@ def audit():
         path = folder / "result.json"
         if n in JOBS:
             digital(n, path, production)
+        elif n in PUBLIC:
+            name, verdict = PUBLIC[n]
+            measured = import_module("experiments."+name).replay_audit(folder)
+            check(path.read_bytes() == json_bytes(measured) and measured["status"] == verdict,
+                  "public comparison drift "+folder.name)
         else:
             module = import_module("experiments."+ROUTES[n])
             measured = module.replay_audit(folder)
@@ -187,7 +195,8 @@ def audit():
     forks.audit(json.loads(forks.RECORD.read_bytes()), production)
     period.audit(json.loads(period.RECORD.read_bytes()), production)
     check(verify() == production and manifest(locations) == sealed == MANIFEST.read_bytes(), "audit input drift")
-    print("PASS_RESIDENT_RESEARCH_RECEIPTS", len(JOBS), "digital campaigns", len(ROUTES), "route audits")
+    print("PASS_RESIDENT_RESEARCH_RECEIPTS", len(JOBS), "digital campaigns", len(ROUTES), "route audits",
+          len(PUBLIC), "public comparisons")
 
 
 def replay(folder):
