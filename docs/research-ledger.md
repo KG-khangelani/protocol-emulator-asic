@@ -78,6 +78,14 @@
   Reading only at centers costs at least 265 words for one table
   in a more restrictive layout. On both designs, 532 off-center
   disturbances changed the reply with READY still on time.
+- **Sample instant matters.** Under [D123](decisions/0123-test-a-timed-choice.md),
+  a new two-target choice keeps A2's declared state count and
+  requires the input on just the final clock. [E0121](../evidence/E0121-timed-choice/README.md)
+  fits any nine-bit binary function with both services in 237 words
+  and fixes every off-center failure on the matched byte sweep.
+  Arbitrary off-center values were checked by induction for two images.
+  A separate 27-word program classifies nine samples from four pins
+  every 630 clocks. Physical cost is a separate experiment.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

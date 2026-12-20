@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G46 complete on the research branch.**
+**20 December 2026 · G15–G46 and G49 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -49,7 +49,14 @@
 - The [byte-to-reply compiler](../evidence/E0120-byte-reply/README.md)
   fits all binary decisions on a stable, aligned byte into 250 words
   with both retry paths. A single off-center tick can silently change
-  the reply. G49 tests a timed choice against the same disturbances.
+  the reply. [A3](../evidence/E0121-timed-choice/README.md) keeps
+  the correct reply and deadline on all 30,720 off-center trials.
+  It fits every nine-bit binary function and both retry paths in
+  237 words. The same instruction runs a 27-word four-pin detector
+  without serial framing. G50 measures its physical cost.
+- The next comparison tests an [alternative table of timed
+  transitions](specs/timed-rows.md). Its 50-bit state target is a
+  hypothesis. Keep the 0x22 engine unchanged.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

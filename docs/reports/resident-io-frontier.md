@@ -1,4 +1,4 @@
-# What fits in the existing 128 words?
+# What fits in 128 words, and what changes at 255?
 
 **Resident programs for protocol emulation · 20 December 2026**
 
@@ -290,6 +290,36 @@ compares every isolated one-clock flip on an irregular table. Out
 of 30,720 flips away from the data centers, 7,701 changed the reply.
 In 532 of those the requester saw no delay at all. The two RTL
 designs agreed. Correct timing by itself cannot detect these errors.
+
+### Use one clock per decision to read the pin
+
+[A3](../../evidence/E0121-timed-choice/README.md) changes the previously
+illegal double-flag form of WAIT_PIN. BRANCH_AT waits a programmed
+interval and acts only on the last synchronized sample. It uses the
+idle loop-start register for the second destination. This abandons
+any loop and partial shift on entry. The 128 bits of declared engine
+state are unchanged.
+
+| Same byte function and requester | A2 | A3 |
+|---|---:|---:|
+| Words with both retry paths | 250 | 173 |
+| Off-center flips changing the answer | 7,701 | 0 |
+| Of those, changed with no delay | 532 | 0 |
+| Center flips changing the answer | 491 | 1,064 |
+| Maximum READY delay in clocks | 16 | 0 |
+
+On A3 the 1,064 center changes are exactly the cases where one flipped
+command bit should change the response. The [larger construction](../../experiments/timed_choice/BOUNDS.md)
+fits any binary map on 512 commands. Its 147 decision rows and 90
+service and framing words leave 18 free. The 237-word example ran
+every command once with stable cells and again with every off-center
+data sample inverted. Both series worked without reloading.
+
+An [alternative program](../../experiments/timed_choice/README.md#use-other-pins-and-other-spacings)
+needs no serial input. In 27 words it observes nine events on four
+pins, checks two groups of detectors and three vetoes, then pulses
+one of two outputs at clock 626 of every 630. An induction compares
+the real input synchronizer and engine against arbitrary raw samples.
 
 ## What the layouts cost
 
