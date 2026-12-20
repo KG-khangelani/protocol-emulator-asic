@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G46, G49 and G51 complete on the research branch.**
+**20 December 2026 · G15–G46, G49 and G51–G52 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -58,9 +58,11 @@
   serve some difficult byte functions using only the data centers.
   The worst case in the fixed layout is exactly 281 words. A fitting
   255-word image executes at PC 254 and survives all 504 interruptions.
-- The next comparison tests an [alternative table of timed
-  transitions](specs/timed-rows.md). Its 50-bit state target is a
-  hypothesis. Keep the 0x22 engine unchanged.
+- [Timed rows](../evidence/E0124-timed-rows/README.md) need 50 engine
+  bits and 601 generic cells in the corrected B1 design. Three proofs,
+  all instruction encodings, 4,288 timers and 114,313 public edges
+  passed. G53–G55 test how much this costs in words, timing and IHP
+  area. Keep the 0x22 engine unchanged.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

@@ -342,6 +342,28 @@ and it needs 256. The maximum of 281 assumes a fixed phase for every
 decision address, fresh PC control and separate reply routines. It
 does not rule out a different general A2 strategy.
 
+## What has to survive between edges?
+
+[B1](../../evidence/E0124-timed-rows/README.md) treats a program as
+a table. A wait rereads the current row, so the row itself can keep
+its input selectors and targets. The engine retains only an address,
+countdown, two state bits, pin values and enables, and one byte of
+scratch. The full top passed an induction check that the instruction
+stays put as long as the wait lasts. Disabled clocks stop the count
+and still advance the two input samples.
+
+| Isolated engine | State bits | Generic cells | Consequence |
+|---|---:|---:|---|
+| A3 | 112 | 1,752 | Separate counted loop and bit position |
+| B1 first try | 50 | 558 | Could not drive two low status pins at once |
+| B1 with PORT | 50 | 601 | Can change every direction and output together |
+
+The correction spends the otherwise unused branch target on an
+enable mask. B1 names each transferred bit explicitly, and the
+counter and receive operations share scratch. A shorter circuit
+may therefore demand a longer program. The generic synthesis counts
+exclude the rest of the design.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,

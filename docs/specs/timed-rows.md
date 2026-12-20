@@ -39,7 +39,8 @@ Only give the assembler in-range addresses, including unused targets.
 ## Row format
 
 Bits 31…24 select the next PC on a true result and 23…16 on a false
-result. Bits 15…13 select synchronized input A. Bits 12…11 select a
+result. PORT repurposes the false destination as a mask. Bits 15…13
+select synchronized input A. Bits 12…11 select a
 rule. Bits 10…0 define the remaining operands.
 
 | Rule | Bits 10…0 | Result and timing |
@@ -78,7 +79,16 @@ external pull-ups, settling or contention in silicon.
 | 4 REPEAT | Test scratch equal to operand. On equality clear it and return true. Otherwise increment it modulo 256 and return false. |
 | 5 LITERAL | Replace scratch with the operand. |
 | 6 HALT | Zero operand only. Retain all pins and scratch and stay halted. |
-| 7 | Reserved, always fault. |
+| 7 PORT | A selector must be zero. Use 23…16 as all enables, and the operand masked by those enables as all output values. Unconditional true result. |
+
+**First design correction.** The initial RTL left action 7 reserved.
+That version cannot begin G31 with two driven zero status bits on
+its first edge. MARK makes values and enables identical. PIN and SEND
+change only one output. Every other operation leaves both released.
+The I²C outcome code has the same problem with three simultaneous
+enables. PORT trades the second destination for eight enable bits.
+No new state. Include the cost of this correction in all comparisons
+and retain a synthesis control for the rejected version.
 
 Scratch is shared between counting and capture. TAKE writes only
 one designated bit. No implicit clearing, automatic bit position,

@@ -93,6 +93,13 @@
   190 decision words and 91 fixed words. Some tables fit. Both RTL
   simulations exercised a 255-word service and its final address.
   Other uses of the A2 loop and shared service code remain open.
+- **Verified in RTL.** [D126](decisions/0126-test-timed-rows.md)
+  replaces saved transition state with an SRAM address held through
+  the wait. [E0124](../evidence/E0124-timed-rows/README.md) proves
+  that address, row and timer behavior under pauses and arbitrary
+  loads. The first variant fails a simultaneous output requirement.
+  The corrected engine needs 50 flip-flops, down from 112 in A3.
+  Both the software cost and the routed system cost require measurement.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)
