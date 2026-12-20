@@ -44,8 +44,12 @@
   execute 255 words in the existing SRAM. The first write to each
   word must append in order. Both simulators matched all 393,006
   public clocks. The first full-core route failed electrical checks.
-  The physical comparison and a general byte-to-reply compiler
-  are in progress. Production remains 128 words.
+  Physical comparison and gate tests are in progress.
+  Production remains 128 words.
+- The [byte-to-reply compiler](../evidence/E0120-byte-reply/README.md)
+  fits all binary decisions on a stable, aligned byte into 250 words
+  with both retry paths. A single off-center tick can silently change
+  the reply. G49 tests a timed choice against the same disturbances.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

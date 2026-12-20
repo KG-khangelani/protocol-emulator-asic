@@ -270,6 +270,27 @@ The two new IDs, first-write contract and error behavior require
 their own host support. The qualified 0x22 and its assembler stay
 at 128 words.
 
+## Can every command byte select an independent response?
+
+On A1 and A2, [a 250-word construction](../../experiments/byte_reply/BOUNDS.md)
+implements any binary map on 256 commands. Each command chooses one of
+two independent TX bytes. The 250 words include all retry and error
+handling. The earlier table that needed 308 words for classification
+alone now takes 241 with the entire service. The [programming guide](../../experiments/byte_reply/README.md)
+accepts an ordinary JSON list.
+
+The price is a stronger input assumption. Use stable, aligned bit
+cells and hold CS high. A timed wait can recognize a matching bit on
+the first tick and use CS to pay the remaining delay. A mismatch
+waits out the whole cell and takes the other branch. Changing even
+one off-center tick can change which case executes.
+
+The [disturbance sweep](../../evidence/E0120-byte-reply/README.md)
+compares every isolated one-clock flip on an irregular table. Out
+of 30,720 flips away from the data centers, 7,701 changed the reply.
+In 532 of those the requester saw no delay at all. The two RTL
+designs agreed. Correct timing by itself cannot detect these errors.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,

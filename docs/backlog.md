@@ -41,7 +41,9 @@ See the [findings and reproduction commands](reports/resident-io-frontier.md).
 | G45-PAIR | Price two programs on one ISA subset | [UART training](specs/uart-training.md), address bound, ten ROM inductions, SPI replay, all masks, both netlists | Done · [E0117](../evidence/E0117-uart-training/README.md) |
 | G46-STORE | Test a 255-word initialized prefix | [Storage contract](specs/dense-store.md), induction, public loader, high addresses, reset, invalid controls, long program and guard faults | Done · [E0118](../evidence/E0118-dense-store/README.md) |
 | G47-ROUTE | Route both dense loaders | [Matched IHP costs](specs/dense-store.md), actual DRC and LVS, all corners, equivalence and functional replay | In progress |
-| G48-BYTE | Compile any 256-entry decision into the SPI service | Exact timing and space bounds, serialized byte sweep, interruption, negative timing probes and gate replay | In progress |
+| G48-BYTE | Compile any 256-entry decision into the SPI service | [Byte contract](specs/byte-reply.md), space bounds, serialized byte sweep, interruption, timing probes and gate replay | [E0120](../evidence/E0120-byte-reply/README.md) · RTL passed, gates in G47 |
+| G49-CHOICE | Sample only at a specified instant | Nine-bit table bound, noisy stream proofs, pulse sweep, arbitrary pauses, nonserial use and fault controls | In progress |
+| G50-COST | Price timed choice against A2 | Matched layout, full electrical checks, equivalence and gate-level comparison | In progress |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

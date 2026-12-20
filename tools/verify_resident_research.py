@@ -52,7 +52,8 @@ ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
 # These suites can retain differences from the production configuration.
 PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
           116: ("seven_serial.run", "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES"),
-          118: ("dense_store.run", "PASS_DENSE_STORE_RTL")}
+          118: ("dense_store.run", "PASS_DENSE_STORE_RTL"),
+          120: ("byte_reply.run", "PASS_BYTE_REPLY_ALIGNED")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}

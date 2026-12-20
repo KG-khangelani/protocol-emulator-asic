@@ -72,6 +72,12 @@
   entry word. A1 raises the last feasible training count from five
   to twelve under the WAIT or LOOP omission. Physical cost is
   measured separately.
+- **Constructive.** [E0120](../evidence/E0120-byte-reply/README.md)
+  fits any 256-entry binary command map and the complete SPI retry
+  service into 250 words on A1 and A2 with stable, aligned cells.
+  Reading only at centers costs at least 265 words for one table
+  in a more restrictive layout. On both designs, 532 off-center
+  disturbances changed the reply with READY still on time.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

@@ -45,7 +45,9 @@ extend the completed v0.2 programme independently.
 | G45 | Find the shortest training prefix that forces WAIT and LOOP. How many classes suffice for both that transmitter and last-tick SPI? | Done · [E0117](../evidence/E0117-uart-training/README.md) |
 | G46 | Can the same SRAM support 255 words by restricting first writes? Test capacity, reset and invalid access behavior. | Done · [E0118](../evidence/E0118-dense-store/README.md) |
 | G47 | Measure the full and seven-family engines on the new store with matched layout, electrical checks and public gate replay. | In progress |
-| G48 | Can any binary truth table on a serial byte select a retriable SPI reply in 255 words? | In progress |
+| G48 | Can any binary truth table on a serial byte select a retriable SPI reply in 255 words? | [E0120](../evidence/E0120-byte-reply/README.md) · Aligned RTL passed, G47 gates pending |
+| G49 | Does a two-destination timed choice fit any nine-bit decision with arbitrary data away from each center? | In progress |
+| G50 | How much does that choice cost in the same technology and does it survive routing? | In progress |
 
 ## Submission goals and earlier milestones
 
