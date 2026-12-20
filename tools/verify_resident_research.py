@@ -44,6 +44,7 @@ JOBS = {
     111: ("four_capture", "FOUR_CAPTURE", 1156620, (2, 2, 0, 2)),
     112: ("spi_window", "SPI_WINDOW", 890311, (19, 5, 0, 8)),
     113: ("spi_ceiling", "SPI_CEILING", 399643, (7, 4, 0, 4)),
+    117: ("uart_training", "UART_TRAINING", 719691, (12, 2, 0, 3)),
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
@@ -136,6 +137,10 @@ def gate_edges(number, report):
           "missing RTL stimulus")
     if number == 104:
         check(backend["min7"] == gate, "incomplete alternate implementation")
+    if number == 117:
+        reduced = {k: gate[k] for k in ("split", "six", "tight")}
+        check(gate == backend["verilated"] and backend["min7"] == reduced and
+              sum(reduced.values()) == 358898, "incomplete paired training and SPI replay")
     return sum(gate.values())
 
 
@@ -152,7 +157,7 @@ def digital(number, path, production):
     expected = Counter(dict(zip((("prove", "PASS"), ("cover", "PASS"),
                                  ("bmc", "PASS"), ("bmc", "FAIL")), tally)))
     check(Counter(proofs(report)) == expected, f"formal verdict drift E{number:04d}")
-    if number in (112, 113):
+    if number in (112, 113, 117):
         runner.audit(report)
     if number == 95:
         check(runner.check_timing(path.parent / "timing", production) == report["block_sta"] and

@@ -42,6 +42,9 @@ extend the completed v0.2 programme independently.
 | G42 | Route just the five families required by the held reply and test that layout against both the full engine and the smaller alternatives. | Done · [E0114](../evidence/E0114-held-route/README.md) |
 | G43 | Can the seven-class engine execute the combined I²C transaction with the original input timing and error behavior? | In progress |
 | G44 | Compare all four SPI modes and the two UART directions on seven classes. Separate exact wire timing, capture timing and host-visible behavior. | Done · [E0116](../evidence/E0116-seven-serial/README.md) |
+| G45 | Find the shortest training prefix that forces WAIT and LOOP. How many classes suffice for both that transmitter and last-tick SPI? | Done · [E0117](../evidence/E0117-uart-training/README.md) |
+| G46 | Can the same SRAM support 255 words at a lower controller cost by restricting first writes? | In progress |
+| G47 | Measure the full and seven-family engines on the new store with matched layout, electrical checks and public gate replay. | In progress |
 
 ## Submission goals and earlier milestones
 

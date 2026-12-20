@@ -51,6 +51,13 @@
   its dummy RX commit. On receive, moving the first sample or enabling
   the dummy pin one tick earlier preserves both raw deadlines. The
   same implementation reproduces all 1,052 archived SPI traces.
+- **Exact for the pair.** Without WAIT or LOOP, the 434-step training
+  workload requires at least 20N + 13 addresses under the 128-word
+  hypothesis. [E0117](../evidence/E0117-uart-training/README.md)
+  reaches this limit for N = 0…5. At six or sixteen training bytes
+  both operations are required. For the sixteen-byte case together
+  with last-tick SPI, exactly four of the 512 masks suffice. Their
+  common seven-family subset also suffices.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

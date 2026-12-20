@@ -219,6 +219,25 @@ On receive the original host deadline still works. Icarus, Verilator
 and the repaired gates agreed on 1,126,029 public edges. The separate
 exhaustive pair tests used short periods on Verilator only.
 
+### When do all seven become necessary?
+
+[Two separately loaded programs](../../evidence/E0117-uart-training/README.md)
+give a precise answer within the nine-family alphabet. Send sixteen
+UART training frames of 0x55 and two independent bytes at 434 steps
+per cell. With all sampled inputs at zero, omitting either WAIT or
+LOOP requires at least 20N + 13 distinct addresses for N training
+frames. Five frames fit in 113 words without either instruction. Six
+would need at least 133. With both, the 22-word split transmitter
+sends all eighteen frames and halts on edge 78,555.
+
+The last-tick SPI program already needs SET, WAIT_PIN, DRIVE, SAMPLE
+and HALT. Of all 512 subsets, 26 can run the sixteen-frame training
+task, 16 can run SPI and four can do both. The intersection contains
+one smallest member, exactly the seven families retained by the
+repaired controller. The [lower bound](../../evidence/E0117-uart-training/README.md#charging-distinct-addresses)
+accounts for delayed samples and shared loop bodies. It depends
+on capacity, output ownership and the absence of an external timer.
+
 ## What the layouts cost
 
 Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
@@ -387,7 +406,7 @@ For a fresh checkout, verify the records, regenerate the software
 campaigns and create a new portable ZIP. The first command checks
 the [manifest](../../evidence/resident-research.sha256), the digital
 source and production locks, compressed pin observations, the physical captures and the two
-exhaustive timing receipts. The second also runs all 19 software
+exhaustive timing receipts. The second also runs all 20 software
 campaigns and an independent token cross-check.
 
 ```sh

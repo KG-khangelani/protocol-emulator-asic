@@ -84,6 +84,7 @@
 | E0113 | G41 · Hold the reply across each high phase | Maximum 81 independent choices per half on the extension. Five classes suffice. The 7–87 interval exceeds v1 capacity | [Record](E0113-spi-ceiling/README.md) |
 | E0114 | G42 · Route the five-class held reply engine | 53,553.8 µm² of cells, 334 flip-flops and 1,456,981 public edge comparisons per backend | [Record](E0114-held-route/README.md) |
 | E0116 | G44 · Compare UART and SPI on seven classes | All 1,052 archived SPI traces reproduced. Repaired UART TX waveform with a necessary one-tick dummy RX delay | [Record](E0116-seven-serial/README.md) |
+| E0117 | G45 · Joint minimum for two programs | A 434-clock UART training sequence and last-tick SPI require a unique seven-family subset. Five frames fit without WAIT or LOOP, six require both | [Record](E0117-uart-training/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

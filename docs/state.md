@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G42 and G44 complete on the research branch.**
+**20 December 2026 · G15–G42 and G44–G45 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -34,6 +34,11 @@
   preserves 1,052 archived SPI transactions. A new UART transmitter
   matches the signal and HALT. Its first dummy RX valid flag rises
   one clock late. The I²C comparison is still in progress.
+- Six [UART training frames](../evidence/E0117-uart-training/README.md)
+  before two live bytes force WAIT and LOOP at 434 steps per cell.
+  Paired with last-tick SPI as separate programs, this gives a
+  unique seven-family minimum. The next experiment changes how
+  the SRAM is initialized to test a 255-word program space.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under
