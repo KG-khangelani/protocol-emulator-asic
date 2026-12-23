@@ -9,14 +9,22 @@ Checks in a single deterministic pass (zero Docker required for host audit):
   4. Host Python tests (Z3 SMT compiler + bit-exact od128_sim)
   5. Node/Web verification (Atlas data + 24 unit tests, Pages 4 checks, Studio 13-program bit-exact engine,
      and optional Playwright Chromium UI audit via --with-browser)
+
+Prerequisites (README.md lists the setup commands): requirements-judge.txt, Node.js with npm,
+and a built web/dist. A check whose prerequisite is absent is not run, is reported as MISSING
+with the command that fixes it, and counts as a failure: a missing tool is never a pass.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
+import os
+import shutil
 import subprocess
 import sys
+import sysconfig
 import time
 from pathlib import Path
 from typing import Any
@@ -24,6 +32,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.production_sram import verify as verify_production  # noqa: E402
+from tools.temporal_compiler import WORKBENCH_IMAGE  # noqa: E402
 
 
 # Trusted release lock: update a digest or status only after explicitly requalifying that evidence record.
@@ -51,9 +60,62 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run_step(name: str, cmd: list[str], cwd: Path = ROOT) -> dict[str, Any]:
+def child_env() -> dict[str, str]:
+    """Expose this interpreter's console scripts (e.g. a venv's z3) even if the venv is not activated."""
+    # The z3-solver wheel installs its executable as data, so on Windows it lands in bin/, not Scripts/.
+    data_bin = str(Path(sysconfig.get_path("data")) / "bin")
+    path = [sysconfig.get_path("scripts"), data_bin, os.environ.get("PATH", "")]
+    return {**os.environ, "PATH": os.pathsep.join(path)}
+
+
+def docker_workbench_ready() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    try:
+        proc = subprocess.run(
+            ["docker", "image", "inspect", WORKBENCH_IMAGE], capture_output=True, timeout=20, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
+
+
+def missing_prerequisites(npm: str) -> dict[str, str]:
+    """Return {prerequisite: description and fix} for everything the host checks need but cannot find."""
+    install = f'Run: "{sys.executable}" -m pip install -r requirements-judge.txt'
+    if sys.platform == "win32":
+        install = f'Run in PowerShell (in Command Prompt, omit the &): & "{sys.executable}" -m pip install -r requirements-judge.txt'
+    missing: dict[str, str] = {}
+    for key, module, label in (("pytest", "pytest", "pytest"), ("yaml", "yaml", "PyYAML")):
+        if importlib.util.find_spec(module) is None:
+            missing[key] = f"Python package {label}. {install}"
+    if shutil.which("z3", path=child_env()["PATH"]) is None and not docker_workbench_ready():
+        missing["z3"] = f"Z3 solver (no `z3` executable, no Docker image {WORKBENCH_IMAGE}). {install}"
+    for key, exe in (("node", "node"), ("npm", npm)):
+        if shutil.which(exe) is None:
+            missing[key] = f"`{key}` is not on PATH. Install Node.js 24: https://nodejs.org/"
+    if not (ROOT / "web/dist/index.html").is_file():
+        missing["web_build"] = (
+            "Protocol Atlas build (web/dist/index.html). "
+            "Run: npm --prefix web ci --ignore-scripts, then: npm --prefix web run build"
+        )
+    return missing
+
+
+def run_step(
+    name: str,
+    cmd: list[str],
+    cwd: Path = ROOT,
+    *,
+    needs: tuple[str, ...] = (),
+    missing: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    absent = [key for key in needs if key in (missing or {})]
+    if absent:
+        print(f"  [FAIL] {name:28s} (not run: missing {', '.join(absent)})")
+        return {"name": name, "ok": False, "returncode": None, "elapsed_s": 0.0, "missing": absent}
     t0 = time.monotonic()
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, env=child_env())
     dt = round(time.monotonic() - t0, 2)
     out = (proc.stdout + "\n" + proc.stderr).strip()
     ok = proc.returncode == 0
@@ -125,18 +187,19 @@ def main() -> int:
 
     py = sys.executable
     npm = "npm.cmd" if sys.platform == "win32" else "npm"
+    missing = missing_prerequisites(npm)
     checks = [
-        run_step("check_project", [py, "tools/check_project.py"]),
+        run_step("check_project", [py, "tools/check_project.py"], needs=("yaml",), missing=missing),
         run_step("learning_status", [py, "tools/learning_status.py", "--verify"]),
         run_step("m0_walkthrough", [py, "tools/m0_walkthrough.py", "--verify"]),
-        run_step("pytest_compiler_and_sim", [py, "-m", "pytest", "-q", "test/test_temporal_compiler.py", "test/test_od128_sim.py"]),
-        run_step("atlas_data_check", [npm, "run", "data:check"], cwd=ROOT / "web"),
-        run_step("atlas_unit_24", [npm, "test"], cwd=ROOT / "web"),
-        run_step("pages_site_4", ["node", "test/test_pages_site.mjs"]),
-        run_step("studio_engine_13_progs", ["node", "test/test_studio_engine.mjs"]),
+        run_step("pytest_compiler_and_sim", [py, "-m", "pytest", "-q", "test/test_temporal_compiler.py", "test/test_od128_sim.py"], needs=("pytest", "z3"), missing=missing),
+        run_step("atlas_data_check", [npm, "run", "data:check"], cwd=ROOT / "web", needs=("node", "npm"), missing=missing),
+        run_step("atlas_unit_24", [npm, "test"], cwd=ROOT / "web", needs=("node", "npm"), missing=missing),
+        run_step("pages_site_4", ["node", "test/test_pages_site.mjs"], needs=("node", "web_build"), missing=missing),
+        run_step("studio_engine_13_progs", ["node", "test/test_studio_engine.mjs"], needs=("node",), missing=missing),
     ]
     if args.with_browser:
-        checks.append(run_step("studio_playwright_ui", ["node", "test/test_studio_ui.mjs"]))
+        checks.append(run_step("studio_playwright_ui", ["node", "test/test_studio_ui.mjs"], needs=("node",), missing=missing))
 
     ev_audit = audit_evidence_and_studio()
     all_ok = all(c["ok"] for c in checks) and ev_audit["ok"]
@@ -193,6 +256,10 @@ def main() -> int:
         ])
         (ev_dir / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    if missing:
+        print("Missing prerequisites (checks that need them were not run and count as failures):")
+        for detail in missing.values():
+            print(f"  MISSING: {detail}")
     print(status)
     return 0 if all_ok else 1
 

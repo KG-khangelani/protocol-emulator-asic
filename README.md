@@ -7,7 +7,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 
 **Start here (reviewers & judges):**
 - **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
-- **One-command judge audit:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md))
+- **One-command judge audit:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md)); on a fresh clone, run the [setup commands](#run-the-judge-audit) first
 - [Submission packet](docs/submission.md) · [`v1.0.0` release notes](docs/releases/v1.0.0.md) · [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md)
 - [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough (`od128-sram-v1`)](docs/learning/od128-sram-defense.md)
 - **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) (published release) | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1).
@@ -16,6 +16,20 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 > **Lightweight download note:** This repository commits original CI verification archives under `evidence/` (~918 MB in full Git history) for offline auditability. To inspect or run the assembler and examples without cloning ~1 GB, download the standalone **14.9 MB** [v0.1.0 submission bundle](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) or **245 KB** [v0.1.1 starter](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), or use `git clone --depth 1 --filter=blob:none --sparse`.
 
 ---
+
+## Run the judge audit
+
+You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-judge.txt   # pytest, PyYAML and the Z3 solver
+npm --prefix web ci --ignore-scripts                        # locked website dependencies
+npm --prefix web run build                                  # builds web/dist, which the Pages check reads
+.venv/bin/python tools/verify_v1_release.py
+```
+
+On Windows, create the environment with `python -m venv .venv` and use `.venv\Scripts\python.exe` in place of `.venv/bin/python`. All 10 checks should print `PASS`, ending with `PASS_V1_RELEASE_READINESS_AUDIT`. If a prerequisite is absent, the audit fails, names it on a `MISSING:` line and gives the command that installs it.
 
 Monitor firmware checks and downloads in the [TeamCity job graph and artifact guide](docs/teamcity.md).
 

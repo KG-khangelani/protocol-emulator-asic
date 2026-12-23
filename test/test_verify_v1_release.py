@@ -58,3 +58,33 @@ def test_evidence_digest_rejects_same_status_tamper(tmp_path: Path, monkeypatch)
     tampered = verifier.audit_evidence_and_studio()
     assert tampered["ok"] is False
     assert any("E0001 SHA-256 mismatch" in error for error in tampered["errors"])
+
+
+def test_missing_prerequisite_is_named_and_never_passes(tmp_path: Path, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(verifier, "ROOT", tmp_path)
+    monkeypatch.setattr(verifier.shutil, "which", lambda *args, **kwargs: None)
+    missing = verifier.missing_prerequisites("npm")
+    assert {"z3", "node", "npm", "web_build"} <= missing.keys()
+    assert "requirements-judge.txt" in missing["z3"]
+    assert "run build" in missing["web_build"]
+
+    # The command itself would succeed, so only the missing prerequisite can fail this step.
+    step = verifier.run_step("demo", [sys.executable, "-c", ""], cwd=tmp_path, needs=("z3",), missing=missing)
+    assert step["ok"] is False
+    assert step["missing"] == ["z3"]
+    assert "not run: missing z3" in capsys.readouterr().out
+
+
+def test_available_prerequisites_do_not_hide_a_failing_check(tmp_path: Path) -> None:
+    failing = [sys.executable, "-c", "raise SystemExit(3)"]
+    step = verifier.run_step("demo", failing, cwd=tmp_path, needs=("z3",), missing={})
+    assert step["ok"] is False
+    assert step["returncode"] == 3
+
+
+def test_child_path_covers_windows_wheel_layout(tmp_path: Path, monkeypatch) -> None:
+    # Windows venv: console scripts go to Scripts/, but the z3-solver wheel puts z3.exe in bin/.
+    layout = {"scripts": str(tmp_path / "Scripts"), "data": str(tmp_path)}
+    monkeypatch.setattr(verifier.sysconfig, "get_path", layout.__getitem__)
+    entries = verifier.child_env()["PATH"].split(verifier.os.pathsep)
+    assert entries[:2] == [str(tmp_path / "Scripts"), str(tmp_path / "bin")]

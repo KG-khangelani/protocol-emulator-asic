@@ -1,0 +1,6 @@
+# Python packages for `python tools/verify_v1_release.py` (see README.md).
+# z3-solver ships the native `z3` executable, so the audit needs no Docker.
+# PyPI has no 4.15.5 wheel (the locked workbench version); 4.15.4 is the nearest earlier one.
+pytest==9.0.3
+PyYAML==6.0.2
+z3-solver==4.15.4.0

@@ -55,6 +55,8 @@ Subsequent signoff audits (`E0074`–`E0081`) re-verified the exact final post-r
 
 ### Fast host-only judge verification (zero Docker required, ~20–35 s)
 
+First run the [setup commands in the README](../README.md#run-the-judge-audit): the audit needs `requirements-judge.txt` (including Z3), Node.js and a built `web/dist`.
+
 ```powershell
 # 1. Complete v1.0.0 release-readiness audit (20 locked inputs, 16 manifests, Python/JS/Atlas/Pages/Studio UI)
 .venv\Scripts\python.exe -B tools\verify_v1_release.py --with-browser
