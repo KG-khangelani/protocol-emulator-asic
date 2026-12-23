@@ -1,5 +1,11 @@
 # Current state
 
+**2026-12-23 Judge audit prerequisites.** On a fresh clone `tools/verify_v1_release.py`
+failed two of ten checks because Z3 and `web/dist` were absent and undocumented.
+The README now gives the setup, `requirements-judge.txt` pins the Python side, and
+the audit names each missing prerequisite while still failing. No check, evidence
+record or locked input changed.
+
 **2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing and holds the entry text. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
 
 **20 December 2026 · Resident-firmware research G15–G42 complete.** Later work from
