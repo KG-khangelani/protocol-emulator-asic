@@ -82,15 +82,15 @@ def docker_workbench_ready() -> bool:
 
 def missing_prerequisites(npm: str) -> dict[str, str]:
     """Return {prerequisite: description and fix} for everything the host checks need but cannot find."""
-    install = f'"{sys.executable}" -m pip install -r requirements-judge.txt'
+    install = f'Run: "{sys.executable}" -m pip install -r requirements-judge.txt'
     if sys.platform == "win32":
-        install = f"& {install} (PowerShell; omit the & in Command Prompt)"
+        install = f'Run in PowerShell (in Command Prompt, omit the &): & "{sys.executable}" -m pip install -r requirements-judge.txt'
     missing: dict[str, str] = {}
     for key, module, label in (("pytest", "pytest", "pytest"), ("yaml", "yaml", "PyYAML")):
         if importlib.util.find_spec(module) is None:
-            missing[key] = f"Python package {label}. Run: {install}"
+            missing[key] = f"Python package {label}. {install}"
     if shutil.which("z3", path=child_env()["PATH"]) is None and not docker_workbench_ready():
-        missing["z3"] = f"Z3 solver (no `z3` executable, no Docker image {WORKBENCH_IMAGE}). Run: {install}"
+        missing["z3"] = f"Z3 solver (no `z3` executable, no Docker image {WORKBENCH_IMAGE}). {install}"
     for key, exe in (("node", "node"), ("npm", npm)):
         if shutil.which(exe) is None:
             missing[key] = f"`{key}` is not on PATH. Install Node.js 24: https://nodejs.org/"
