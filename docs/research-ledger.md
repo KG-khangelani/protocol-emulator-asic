@@ -90,7 +90,10 @@
   and fixes every off-center failure on the matched byte sweep.
   Arbitrary off-center values were checked by induction for two images.
   A separate 27-word program classifies nine samples from four pins
-  every 630 clocks. Physical cost is a separate experiment.
+  every 630 clocks. [G50](../evidence/E0122-choice-route/README.md)
+  measured an extra 2,405.9 µm² of standard cells and 40,376 µm of
+  routed wire over A2. That includes 35 buffers on A3 after the
+  first layout failed slew, fanout and capacitance checks.
 - **Exact for the layout.** [E0123](../evidence/E0123-center-layout/README.md)
   prices a center-only A2 program using one test per sensitive
   residual and shared delays. A connected layer component with v

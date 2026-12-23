@@ -1,6 +1,6 @@
 # Current state
 
-**20 December 2026 · G15–G49 and G51–G53 complete on the research branch.**
+**20 December 2026 · G15–G53 complete on the research branch.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -56,7 +56,10 @@
   the correct reply and deadline on all 30,720 off-center trials.
   It fits every nine-bit binary function and both retry paths in
   237 words. The same instruction runs a 27-word four-pin detector
-  without serial framing. G50 measures its physical cost.
+  without serial framing. [The repaired A3 layout](../evidence/E0122-choice-route/README.md)
+  keeps 219 flip-flops. Against A2 it costs 5.10% more standard-cell
+  area and 20.53% more wire. The RTL simulators and functional gates
+  each matched 1,485,002 public clocks.
 - [Centered A2](../evidence/E0123-center-layout/README.md) can still
   serve some difficult byte functions using only the data centers.
   The worst case in the fixed layout is exactly 281 words. A fitting

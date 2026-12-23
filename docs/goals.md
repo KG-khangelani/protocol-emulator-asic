@@ -47,7 +47,7 @@ extend the completed v0.2 programme independently.
 | G47 | Measure the full and seven-family engines on the new store with matched layout, electrical checks and public gate replay. | Done · [E0119](../evidence/E0119-dense-route/README.md) |
 | G48 | Can any binary truth table on a serial byte select a retriable SPI reply in 255 words? | Done · [E0120](../evidence/E0120-byte-reply/README.md) and [gates](../evidence/E0119-dense-route/gates.json) |
 | G49 | Does a two-destination timed choice fit any nine-bit decision with arbitrary data away from each center? | Done · [E0121](../evidence/E0121-timed-choice/README.md) |
-| G50 | How much does that choice cost in the same technology and does it survive routing? | In progress |
+| G50 | How much does that choice cost in the same technology and does it survive routing? | Done · [E0122](../evidence/E0122-choice-route/README.md) |
 | G51 | How much of the centered byte task can A2 do with a more efficient arrangement of delays? | Done · [E0123](../evidence/E0123-center-layout/README.md) |
 | G52 | Can a [timed transition table](specs/timed-rows.md) use only 50 engine bits and the same 255-word memory? | Done · [E0124](../evidence/E0124-timed-rows/README.md) |
 | G53 | Does this different machine recover the independent command, detector, UART and last-tick SPI tasks? | Done · [E0125](../evidence/E0125-rows-standalone/README.md) and [E0128](../evidence/E0128-rows-bridge/README.md) |

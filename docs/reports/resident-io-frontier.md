@@ -336,6 +336,15 @@ pins, checks two groups of detectors and three vetoes, then pulses
 one of two outputs at clock 626 of every 630. An induction compares
 the real input synchronizer and engine against arbitrary raw samples.
 
+The [two layouts](../../evidence/E0122-choice-route/README.md) both
+use 219 flip-flops. A3 needs 5.10% more cell area than A2 and
+20.53% more wire. The area cost falls to 2.49% including the same
+memory. The first A3 layout failed slew, capacitance and fanout
+checks. Adding 35 buffers brought it within the original limits.
+Both RTL simulators and [the repaired gates](../../evidence/E0122-choice-route/gates.json)
+matched 1,485,002 public clocks each. The full disturbance sweep
+remains a separate RTL test.
+
 ### Can A2 use only the centers too?
 
 Yes for some tables. A [new arrangement of A2 delays](../../experiments/center_layout/PROOF.md)
@@ -452,6 +461,7 @@ KLayout XOR. The submitted reference comes from the original G4 archive.
 | [A2, dense seven](../../evidence/E0119-dense-route/README.md) | 219 | 47,154.4 | 96,642.9 | 196,662 | 255 words and aligned byte decisions |
 | [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
 | [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |
+| [A3, timed choice](../../evidence/E0122-choice-route/README.md) | 219 | 49,560.3 | 99,048.8 | 237,038 | Any nine-bit decision using only the centers |
 | [Five, split and reduced](../../evidence/E0108-constant-state/README.md) | 312 | 51,231.4 | 100,719.9 | 146,231 | Independently timed drive and sample |
 | [A1, dense nine](../../evidence/E0119-dense-route/README.md) | 235 | 51,454.6 | 100,943.1 | 226,693 | 255 words and both shift instructions |
 | [Five, held reply](../../evidence/E0114-held-route/README.md) | 334 | 53,553.8 | 103,042.3 | 163,433 | 7–87 independent SPI widths with a preserving branch |

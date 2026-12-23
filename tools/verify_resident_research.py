@@ -48,8 +48,9 @@ JOBS = {
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price", 114: "held_route.price",
-          119: "dense_route.price"}
-GATE_REPLAYS = {119: ("dense_gates.run", "PASS_DENSE_PUBLIC_GATES")}
+          119: "dense_route.price", 122: "choice_route.price"}
+GATE_REPLAYS = {119: ("dense_gates.run", "PASS_DENSE_PUBLIC_GATES"),
+                122: ("choice_gates.run", "PASS_CHOICE_PUBLIC_GATES")}
 # Re-score public recordings or reconstruct a source-bound RTL comparison.
 # These suites can retain differences from the production configuration.
 PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
@@ -203,7 +204,8 @@ def audit():
                 check(measured["status"] == {96: "PASS_REPAIRED_ROUTES", 98: "PASS_MINIMUM_ROUTES",
                                               108: "PASS_CONSTANT_STATE",
                                               114: "PASS_HELD_ROUTE",
-                                              119: "PASS_DENSE_ROUTES"}[n], "incomplete routes")
+                                              119: "PASS_DENSE_ROUTES",
+                                              122: "PASS_CHOICE_ROUTE"}[n], "incomplete routes")
             if n in GATE_REPLAYS:
                 name, verdict = GATE_REPLAYS[n]
                 gates = import_module("experiments."+name).replay_audit(folder)

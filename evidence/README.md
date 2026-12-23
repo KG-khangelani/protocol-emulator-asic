@@ -90,6 +90,7 @@
 | E0119 | G47 · Dense routed systems | A1 and A2 each save 118 flip-flops. Both repaired netlists passed electrical and logic checks and a combined 2,571,889 public clocks | [Record](E0119-dense-route/README.md) |
 | E0120 | G48 · Arbitrary byte decisions | At most 250 words for stable cells. Two RTL designs, 32,768 disturbances each and 532 silent off-center reply changes per design | [Record](E0120-byte-reply/README.md) |
 | E0121 | G49 · Timed choice | Every nine-bit command map with two replies in 237 words. No off-center errors in the matched byte sweep. A 27-word nonserial detector | [Record](E0121-timed-choice/README.md) |
+| E0122 | G50 · Routed timed choice | 219 flip-flops, 5.10% more cell area than A2. Repaired gates matched all 1,485,002 public clocks | [Record](E0122-choice-route/README.md) |
 | E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |
 | E0124 | G52 · Timed rows | 50 engine bits, 65,536 field patterns, 4,288 waits, three proofs and six public counterexamples | [Record](E0124-timed-rows/README.md) |
 | E0125 | G53 · Standalone B1 | Tight stationary release and HALT at samples 18 and 19, all 65,536 SPI pairs, 48-word UART training | [Record](E0125-rows-standalone/README.md) |

@@ -1,0 +1,18 @@
+{
+  "backends": {
+    "icarus": {
+      "cases": 1435,
+      "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
+    },
+    "verilator": {
+      "cases": 1435,
+      "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
+    }
+  },
+  "simulation_inputs": "5aafb65c96d3491e0d878036b18d3379f7ca8ca0f66bf6038a6189bd12e7dca6",
+  "versions": {
+    "cocotb-config": "2.0.1",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)"
+  }
+}
