@@ -1,6 +1,111 @@
 # Submission packet
 
-Updated 2026-12-07. **G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py`.
+Updated 2026-12-23. **No entry has been sent. The final submission form was not
+on the competition page on 2026-12-23.** Everything the page asks for is in this
+repository; the open items are listed under [Requirement check](#requirement-check).
+The text to paste is under [Entry text](#entry-text).
+
+## Requirement check
+
+Checked 2026-12-23 against the [competition page and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/).
+The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 2027, 11:59 UTC.
+
+| Requirement on the page | Status | Where |
+|---|---|---|
+| Public, open-source repository with RTL and tests | Met | [Repository](https://github.com/KG-khangelani/protocol-emulator-asic) is public under [Apache-2.0](../LICENSE); [RTL](../src/), [tests](../test/) |
+| IHP CMOS5L through Tiny Tapeout, at most 8x4 tiles | Met | [`info.yaml`](../info.yaml) sets `8x4`; the routed design uses about 9.17% of the core |
+| Passing GDS and precheck from the Tiny Tapeout flow | Met | Runs [43543626249](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249) and [43543629839](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839); their Actions artifacts expire 2027-02-12, and copies are attached to [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) |
+| Gate-level simulation (strongly recommended) | Met | 18 public-netlist groups pass in each run, [E0047](../evidence/E0047-g4-submission-candidate/README.md) |
+| Reprogrammable after fabrication | Met | Programs load through the public pins, [programming guide](programming.md) |
+| UART, SPI and I2C as the starting protocols | Met | [Example catalog](../programs/od128-sram-v1/README.md) |
+| Architecture and instruction-set documentation | Met | [Architecture](architecture.md), [ISA](isa.md) |
+| Assembler or toolchain with example programs | Met | [Assembler](../tools/assembler.py), [thirteen examples](../programs/od128-sram-v1/README.md) |
+| Write-up of the verification approach | Met | [Verification account](verification.md) |
+| Description of AI use in the write-up | Met | [AI-use account](ai-use.md) |
+| External parts documented | Met | [Host and electrical requirements](#external-host-and-electrical-requirements) |
+| One entry per team | Owner to observe | Send the form once |
+| Final submission form | Missing: not published yet | The page says it will be added closer to the deadline |
+| Entry sent | Missing: owner action | Paste the [entry text](#entry-text) into the form |
+
+USB low-speed and 10 Mbit Ethernet are stretch goals on the page and are not
+supported. A video or demo is not required.
+
+Open points for the owner:
+
+- The page's [sign-up form](https://docs.google.com/forms/d/e/1FAIpQLSeF7fq756MegxZRQxotBwUJYZx-cL9MrGjxV0z4uD_J0sADxQ/viewform)
+  sends updates, including when the submission form opens. It is not an entry.
+- `info.yaml` still reads "Protocol Emulator ASIC - G2". A trial on 2026-12-23
+  showed that changing it makes the production lock fail until
+  `tools/production-profile.json` is resealed; the G7 inventory check and the G11
+  audit then still fail until their records are regenerated. The `v1.0.0` tag, RTL
+  and other physical inputs would not change. The entry text uses the clean title.
+- The Tiny Tapeout `ttihp27a` action tag and support-tools `main` have moved since
+  the [2 December audit](research/shuttle-policy-audit-2026-12-02.md). The new
+  commits have not been reviewed. The qualified workflow uses fixed commits.
+- The latest `i2c-general` run on `main` ([49212744487](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/49212744487))
+  is red. Its proofs passed; the artifact upload lost its connection. A re-run
+  should clear it.
+
+## Entry text
+
+The form's fields are not known yet, so this covers the material the page lists.
+
+**Project title**
+
+> Protocol Emulator ASIC
+
+**Repository**
+
+> https://github.com/KG-khangelani/protocol-emulator-asic
+
+**Release**
+
+> https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0
+
+**One-line summary**
+
+> A small reprogrammable chip that runs UART, SPI, I2C and nine other protocol and waveform families as programs on one timing engine, with no protocol-specific hardware.
+
+**Description**
+
+> Protocol Emulator ASIC is a single programmable timing engine for Tiny Tapeout's IHP CMOS5L process. Its instructions set pin values and directions, count clock edges, wait for input levels with a timeout, repeat blocks and shift bits. Protocols are programs built from those instructions; the RTL contains no UART, SPI or I2C controller.
+>
+> The chip holds 128 32-bit instructions in one SRAM macro. A host loads a program through the public pins, reads it back to check it, and then starts it. The same hardware has run twelve protocol and waveform families in simulation: UART, SPI host in all four modes, SPI target, I2C with clock stretching, 1-Wire, triggered waveform replay, WS2812B, JTAG, PS/2 receive, Manchester, I2S and DMX512. Most were added after the hardware was frozen, with no RTL change. UART, SPI target, I2C and 1-Wire programs have also run on iCE40 FPGA boards at 12.5 MHz.
+>
+> The design uses an 8x4 allocation and about 9% of its core area. It meets timing at 50 MHz, and the slow-corner model gives 69 MHz. Two clean builds through the Tiny Tapeout flow passed precheck and gate-level simulation and produced the same layout geometry.
+>
+> The design favours exact, inspectable timing over throughput. It runs one program at a time and has no FIFOs, so UART receive is limited to two frames per run and needs prompt host reads. It does not support USB or 10 Mbit Ethernet. It has not been fabricated.
+
+**Architecture, instruction set and tools**
+
+> Architecture: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
+> Instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
+> Programming guide and assembler: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
+> Example programs: https://github.com/KG-khangelani/protocol-emulator-asic/tree/main/programs/od128-sram-v1
+
+**GDS and precheck**
+
+> Passing runs: https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249 and https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839
+> Permanent copies of both runs' output: https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0
+> The SRAM needs custom power-connection steps in the flow. Two Magic contact rules were aligned with the KLayout rules that precheck uses; Magic DRC and LVS stayed on. Details: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
+
+**Verification approach**
+
+> Protocol checkers judge only what appears on the public pins. The same programs run on the RTL in two simulators and on the submitted gate-level netlist, and the pin traces match. Formal proofs cover the RTL modules, and a separate proof shows that the routed netlist is equivalent to the RTL. To test the tests, we injected 30 RTL bugs; the combined suite caught all 30. Failed experiments and rejected designs are kept in the repository. Full account: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md
+
+**AI use**
+
+> The project was built with substantial AI assistance from OpenAI Codex and Google Antigravity (Gemini), covering architecture proposals, RTL, tools, tests, formal properties, physical-flow work and documentation. Anthropic's Claude helped prepare this entry text. The owner set the direction and priorities. Full account: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/ai-use.md
+
+**External hardware**
+
+> A host must load the program after power-up; the demo board's microcontroller is the natural choice. I2C, 1-Wire and other open-drain buses need external pull-ups. Some electrical standards, such as DMX512, need an external transceiver.
+
+Name, email address, team members and affiliation are for the owner to fill in.
+
+## Release status on 7 December 2026
+
+**G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py`.
 
 <!-- G4 physical qualification from retained E0047 records -->
 This packet collects the design, software and evidence for the Jane Street
@@ -17,7 +122,8 @@ and the five checks in [G4](goals.md#g4---close-and-publish-the-final-design).
 | Current production interface | `od128-sram-v1`, runtime identity `0x22` |
 | Physical allocation | IHP CMOS5L, 8x4 Tiny Tapeout tiles, 20 ns clock target |
 | Frozen G4 physical source | [`45c55f7cd95db2a883b0ffb5e864decd62d53601`](https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601) |
-| Verified release | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`; [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) |
+| Competition release | [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0), tag commit `9ed293edfa8f4121d50b93b861c76d496788db1b`, published 2026-12-07; same frozen physical inputs as v0.1.0 |
+| Physical release | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`; [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) |
 | Additional firmware example | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), source `022834146efcb5f388a4d6ec23b3b705a0df7ef8`; [G5 publication audit](../evidence/E0048-waveform-replay/publication/README.md). The v0.1.0 physical reference is unchanged. |
 | Workbench package | [Public container package](https://github.com/KG-khangelani/protocol-emulator-asic/pkgs/container/protocol-emulator-asic-workbench); `ghcr.io/kg-khangelani/protocol-emulator-asic-workbench@sha256:a22fc6626bc4f61b52cd6a32793cec86f718f0943d078ad03cfbf8dc7932af88` |
 
@@ -65,7 +171,7 @@ Building on the same frozen `v0.1.0` RTL and submitted gate-level netlist (`2a03
 - **[D73](decisions/0073-qualify-self-clocking-manchester-and-fix-atlas-set-decode.md) / [E0071](../evidence/E0071-manchester-cdr/README.md):** Self-clocking **Manchester TX** (92 words, 1.000 Mbit/s 0-skew arbitrary `TX0`) and single-wire **Per-Bit CDR RX** (65 words, Hi-Z +19.0%/−13.8% clock-drift recovery + TX→RX loopback; 24/24 cases).
 - **[D84](decisions/0084-qualify-i2s-dmx512-and-freeze-v1-silicon.md) / [E0082](../evidence/E0082-v1-audio-lighting-protocols/README.md):** **Philips I²S Stereo Digital Audio Master** (30 words, 1.000 MHz zero-jitter `BCLK`, exact Philips 1-BCLK WS-to-MSB offset, arbitrary Left `TX0` / Right `TX1` PCM) and **ANSI E1.11 DMX512-A Stage Lighting TX** (18 words, exact `92.00 µs` BREAK, `12.00 µs` MAB, `250.000 kbaud` `8N2`, Null Start Code `0x00` + arbitrary Dimmer Slots `TX0`/`TX1`; 16/16 cases).
 
-In parallel, **[E0074](../evidence/E0074-postroute-silicon-characterization/README.md)–[E0081](../evidence/E0081-cmp-density-critpath-sdf-drc/README.md)** closed every lower-level verification and signoff gap on the frozen `v0.1.0` candidate (and on the two full-flow routed 130 nm CMOS5L Pareto ablations `od128-min` and `council 2'b11`): formal RTL↔routed-netlist equivalence (`Yosys` `532/532` proven + single-gate mutant caught, `E0077`), 3-corner OpenSTA `Fmax` (`69.42 / 89.98 / 98.94 MHz`, `E0074`), Z3 SMT timing lower bounds (`E0076`), Magic SPICE transistor inventory (`265,850` MOSFETs / `560.39 mm` gate width, `38.76 pF` SPEF, `E0078`), final-ODB 144-bridge PDN + OpenROAD `PDNSim` `100%` surge (`1.499 mV`) + 75%-severed-bridge causal ablation (`+24.7%` IR penalty, `E0079`), `76`-buffer CTS skew (`186.1 ps` slow) + OCV failure cliffs (`±13.08%` Hold / `±42.24%` Setup, `E0080`), local 2D CMP density (`0` overfill), 3-chip official `327`-rule IHP KLayout DRC (`0` violations), and pure clock-launched adversarial `_7498_/D` SDF timing (`12.20 ns` slow, `E0081`). Dedicated DV closure adds an automated **30-mutant 3-layer RTL mutation kill matrix** (`30/30` = `100.00%` union across directed `29/30`, 40-seed fuzzer `28/30`, and SymbiYosys + Z3 formal `24/30`, [E0089](../evidence/E0089-rtl-mutation-kill-matrix/README.md)) and **Verilator 5.051 RTL coverage + constrained-random adversarial bus fuzzing** (`95.71%` line, `98.31%` branch, `99.78%` toggle, `96.11%` MC/DC expr with `0` unexplained reachable gaps; `63/63` functional covergroups; `282,271` zero-mismatch edges, [E0090](../evidence/E0090-verilator-coverage-and-bus-fuzzer/README.md)). All results — including live in-browser RTL fault injection ([D94](decisions/0094-studio-verification-and-fault-injection-lab.md)) — are inspectable in the live React 19 [Silicon & Protocol Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/) and auditable in one command via [`tools/verify_v1_release.py`](../tools/verify_v1_release.py) ([E0083](../evidence/E0083-v1-release-readiness-audit/README.md)).
+In parallel, **[E0074](../evidence/E0074-postroute-silicon-characterization/README.md)–[E0081](../evidence/E0081-cmp-density-critpath-sdf-drc/README.md)** added lower-level verification and signoff checks on the frozen `v0.1.0` candidate, and a narrower set on the two routed comparison layouts `od128-min` and `council 2'b11`. The comparison layouts are not signed off: E0075's report did not measure their slew, capacitance and fanout limits, and a later recheck on an unmerged research branch found violations on both. The submitted `v0.1.0` layout has none ([E0080](../evidence/E0080-cts-ocv-si-antenna-signoff/README.md)). The checks cover formal RTL↔routed-netlist equivalence (`Yosys` `532/532` proven + single-gate mutant caught, `E0077`), 3-corner OpenSTA `Fmax` (`69.42 / 89.98 / 98.94 MHz`, `E0074`), Z3 SMT timing lower bounds (`E0076`), Magic SPICE transistor inventory (`265,850` MOSFETs / `560.39 mm` gate width, `38.76 pF` SPEF, `E0078`), final-ODB 144-bridge PDN + OpenROAD `PDNSim` `100%` surge (`1.499 mV`) + 75%-severed-bridge causal ablation (`+24.7%` IR penalty, `E0079`), `76`-buffer CTS skew (`186.1 ps` slow) + OCV failure cliffs (`±13.08%` Hold / `±42.24%` Setup, `E0080`), local 2D CMP density (`0` overfill), 3-chip official `327`-rule IHP KLayout DRC (`0` violations), and pure clock-launched adversarial `_7498_/D` SDF timing (`12.20 ns` slow, `E0081`). Dedicated DV closure adds an automated **30-mutant 3-layer RTL mutation kill matrix** (`30/30` = `100.00%` union across directed `29/30`, 40-seed fuzzer `28/30`, and SymbiYosys + Z3 formal `24/30`, [E0089](../evidence/E0089-rtl-mutation-kill-matrix/README.md)) and **Verilator 5.051 RTL coverage + constrained-random adversarial bus fuzzing** (`95.71%` line, `98.31%` branch, `99.78%` toggle, `96.11%` MC/DC expr with `0` unexplained reachable gaps; `63/63` functional covergroups; `282,271` zero-mismatch edges, [E0090](../evidence/E0090-verilator-coverage-and-bus-fuzzer/README.md)). All results — including live in-browser RTL fault injection ([D94](decisions/0094-studio-verification-and-fault-injection-lab.md)) — are inspectable in the live React 19 [Silicon & Protocol Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/) and auditable in one command via [`tools/verify_v1_release.py`](../tools/verify_v1_release.py) ([E0083](../evidence/E0083-v1-release-readiness-audit/README.md)).
 
 The design process retained losing alternatives. G1's timed-GPIO P candidate
 reduced routed standard-cell area but failed its fanout limit. G2's larger
@@ -85,13 +191,11 @@ the original physical gates. Those decisions and failures remain in
 
 ## Material for review
 
-The [official rules and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)
-were rechecked on **2026-12-02**. They specify a January 18, 2027 deadline and 8x4
-CMOS5L allocation. SRAM is permitted if the design fits and passes precheck.
-The final submission form is still forthcoming. A video and FPGA demonstration
-are optional, and no fixed clock or protocol speed is required. The dated
-[2026-12-02 rule comparison](research/rule-reviews/2026-12-02.json) confirms identical
-HTML to the November 14 and November 24 observations despite changed response timestamps.
+The current reading of the rules is in [Requirement check](#requirement-check).
+Before that, the page was compared on **2026-12-02**, when its HTML was identical to
+the November 14 and November 24 observations ([record](research/rule-reviews/2026-12-02.json)).
+The 2026-12-23 reading used a copy retrieved that day by a fetch service, so its
+bytes were not compared with the earlier digest.
 
 The [2026-12-02 Tiny Tapeout CMOS5L shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md)
 additionally checked our frozen physical flow against `TinyTapeout/ttihp-cmos5l-sram-example@15ac9bc`,
@@ -205,9 +309,8 @@ reference after those retained audits have run.
 <!-- G4 publication closure from retained evidence -->
 Publication is verified for stable `v0.1.0` at release source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`. All 35 public assets, 435 bundle members and the matching workbench image/source identities pass; all nine tag workflows / 22 jobs pass. Windows and Linux produce 17 byte-identical assets, and the standalone bundle rebuilds all thirteen examples into 52 identical files. See the [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) and [completion audit](../evidence/E0047-g4-submission-candidate/completion-audit.json).
 
-The official page was rechecked on **2026-12-02** with unchanged content and no
-final form ([2026-12-02 comparison](research/rule-reviews/2026-12-02.json)). Recheck it again before entry. When the final form appears,
-the repository, final release, [shuttle-policy audit](research/shuttle-policy-audit-2026-12-02.md) and this write-up provide the prepared material.
+The official page was last read on **2026-12-23** and had no final form. Read it
+again at the package review and before entry.
 The January 11 package review and January 18, 2027 filing deadline are tracked
 in the [backlog](backlog.md). The original G4 packet and its
 completion record remain preserved at the v0.1.0 release.
