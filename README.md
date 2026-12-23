@@ -19,7 +19,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 
 ## Run the judge audit
 
-You need Python 3 and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
+You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
 python3 -m venv .venv
