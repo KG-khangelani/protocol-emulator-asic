@@ -6,6 +6,8 @@ The README now gives the setup, `requirements-judge.txt` pins the Python side, a
 the audit names each missing prerequisite while still failing. No check, evidence
 record or locked input changed.
 
+**2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing and holds the entry text. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
+
 **2026-12-13 G10 requalification and resident-v1 restart.** The [G10 handoff](programme/handoffs/G10-status.json) was refreshed after nine focused tests and a fresh three-workload run; the original records are [archived](../evidence/E0087-scientific-workloads-and-v2-rfc/history/2026-12-07/). The read-only G11 audit passed with 78 tests, and E0077's write-up now matches the original proof runner. The [resident-program restart baseline](../experiments/event_program/warm-rearm-baseline.md) separates a host-serviced restart on frozen v1 from autonomous rearm on post-submission v2. No RTL, qualification input or release-tag changes.
 
 **2026-12-09 PR #19 netlist ZIP codec guard (local validation).** `read_bounded_netlist`
