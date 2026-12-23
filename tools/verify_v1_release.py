@@ -62,7 +62,10 @@ def sha256_file(path: Path) -> str:
 
 def child_env() -> dict[str, str]:
     """Expose this interpreter's console scripts (e.g. a venv's z3) even if the venv is not activated."""
-    return {**os.environ, "PATH": sysconfig.get_path("scripts") + os.pathsep + os.environ.get("PATH", "")}
+    # The z3-solver wheel installs its executable as data, so on Windows it lands in bin/, not Scripts/.
+    data_bin = str(Path(sysconfig.get_path("data")) / "bin")
+    path = [sysconfig.get_path("scripts"), data_bin, os.environ.get("PATH", "")]
+    return {**os.environ, "PATH": os.pathsep.join(path)}
 
 
 def docker_workbench_ready() -> bool:
@@ -80,6 +83,8 @@ def docker_workbench_ready() -> bool:
 def missing_prerequisites(npm: str) -> dict[str, str]:
     """Return {prerequisite: description and fix} for everything the host checks need but cannot find."""
     install = f'"{sys.executable}" -m pip install -r requirements-judge.txt'
+    if sys.platform == "win32":
+        install = f"& {install} (PowerShell; omit the & in Command Prompt)"
     missing: dict[str, str] = {}
     for key, module, label in (("pytest", "pytest", "pytest"), ("yaml", "yaml", "PyYAML")):
         if importlib.util.find_spec(module) is None:

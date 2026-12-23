@@ -80,3 +80,11 @@ def test_available_prerequisites_do_not_hide_a_failing_check(tmp_path: Path) -> 
     step = verifier.run_step("demo", failing, cwd=tmp_path, needs=("z3",), missing={})
     assert step["ok"] is False
     assert step["returncode"] == 3
+
+
+def test_child_path_covers_windows_wheel_layout(tmp_path: Path, monkeypatch) -> None:
+    # Windows venv: console scripts go to Scripts/, but the z3-solver wheel puts z3.exe in bin/.
+    layout = {"scripts": str(tmp_path / "Scripts"), "data": str(tmp_path)}
+    monkeypatch.setattr(verifier.sysconfig, "get_path", layout.__getitem__)
+    entries = verifier.child_env()["PATH"].split(verifier.os.pathsep)
+    assert entries[:2] == [str(tmp_path / "Scripts"), str(tmp_path / "bin")]
