@@ -1,6 +1,7 @@
 # Current state
 
-**20 December 2026 · G15–G42 complete on the research branch.**
+**20 December 2026 · Resident-firmware research G15–G42 complete.** Later work from
+G43 stays on `codex/resident-reactive-io` until it is finished.
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence E0091–E0114](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
