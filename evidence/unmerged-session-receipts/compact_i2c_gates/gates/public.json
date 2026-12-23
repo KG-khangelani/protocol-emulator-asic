@@ -1,0 +1,22 @@
+{
+  "command": [
+    "make",
+    "-C",
+    "/work/test",
+    "SIM=icarus",
+    "SRC_DIR=/work/build/compact_i2c_gates/rtl",
+    "SIM_BUILD=/work/build/compact_i2c_gates/gates/sim",
+    "COCOTB_RESULTS_FILE=/work/build/compact_i2c_gates/gates/results.xml",
+    "COCOTB_TEST_MODULES=test_compact_i2c_public",
+    "FST=",
+    "COCOTB_PLUSARGS=+NO_DUMP",
+    "GATES=yes",
+    "PDK_ROOT=/work/build/local-gl/pdk",
+    "GATE_LEVEL_NETLIST=/work/build/routed_pareto/rows-a/b1/src/runs/routed/final/nl/tt_um_khangelani_protocol_emulator.nl.v"
+  ],
+  "elapsed_seconds": 2090.5797,
+  "log_sha256": "09f22f47977ddb801eae4c90b40c496dda326152b8fb01fc098428fa6283011b",
+  "returncode": 0,
+  "started_utc": "2026-12-20T15:18:43.965582+00:00",
+  "status": "PASS_COMMAND"
+}

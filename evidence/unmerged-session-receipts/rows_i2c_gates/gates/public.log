@@ -1,0 +1,83 @@
+make: Entering directory '/work/test'
+rm -f /work/build/rows_i2c_gates/gates/results.xml
+"make" -f Makefile /work/build/rows_i2c_gates/gates/results.xml
+make[1]: Entering directory '/work/test'
+mkdir -p /work/build/rows_i2c_gates/gates/sim
+/usr/local/bin/iverilog -o /work/build/rows_i2c_gates/gates/sim/sim.vvp -s tb -g2012 -DG2_CURRENT -DG2_SRAM -DFUNCTIONAL -DSYNTHESIS -DGL_TEST -DGL_TEST -DFUNCTIONAL -DSIM -I/work/build/rows_i2c_gates/rtl -f /work/build/rows_i2c_gates/gates/sim/cmds.f  /work/build/rows_i2c_gates/models/RM_IHPSG13_1P_256x32_c2_bm_bist.v /work/build/rows_i2c_gates/models/RM_IHPSG13_1P_core_behavioral_bm_bist.v /work/build/local-gl/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /work/build/local-gl/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /work/build/local-gl/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /work/build/routed_pareto/rows-a/b1/src/runs/routed/final/nl/tt_um_khangelani_protocol_emulator.nl.v /work/test/tb.v
+rm -f /work/build/rows_i2c_gates/gates/results.xml
+COCOTB_TEST_MODULES=test_rows_i2c_public COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/local/bin/vvp -M /usr/local/lib/python3.11/site-packages/cocotb/libs -m libcocotbvpi_icarus   /work/build/rows_i2c_gates/gates/sim/sim.vvp  +NO_DUMP 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.11.9 interpreter at /usr/local/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 14.0 (devel)
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 20261112
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /usr/local/lib/python3.11/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_rows_i2c_public.rows_public (1/1)
+5763250.30ns INFO     cocotb.tb                          checked 25 B1 bus transactions
+11526500.60ns INFO     cocotb.tb                          checked 50 B1 bus transactions
+17289750.90ns INFO     cocotb.tb                          checked 75 B1 bus transactions
+23053001.20ns INFO     cocotb.tb                          checked 100 B1 bus transactions
+28816251.50ns INFO     cocotb.tb                          checked 125 B1 bus transactions
+34579501.80ns INFO     cocotb.tb                          checked 150 B1 bus transactions
+40342752.10ns INFO     cocotb.tb                          checked 175 B1 bus transactions
+46106002.40ns INFO     cocotb.tb                          checked 200 B1 bus transactions
+51869252.70ns INFO     cocotb.tb                          checked 225 B1 bus transactions
+57632503.00ns INFO     cocotb.tb                          checked 250 B1 bus transactions
+63395753.30ns INFO     cocotb.tb                          checked 275 B1 bus transactions
+69159003.60ns INFO     cocotb.tb                          checked 300 B1 bus transactions
+74922253.90ns INFO     cocotb.tb                          checked 325 B1 bus transactions
+80685504.20ns INFO     cocotb.tb                          checked 350 B1 bus transactions
+86448754.50ns INFO     cocotb.tb                          checked 375 B1 bus transactions
+92212004.80ns INFO     cocotb.tb                          checked 400 B1 bus transactions
+97975255.10ns INFO     cocotb.tb                          checked 425 B1 bus transactions
+103738505.40ns INFO     cocotb.tb                          checked 450 B1 bus transactions
+109501755.70ns INFO     cocotb.tb                          checked 475 B1 bus transactions
+115265006.00ns INFO     cocotb.tb                          checked 500 B1 bus transactions
+123709116.30ns INFO     cocotb.tb                          checked 525 B1 bus transactions
+134627866.60ns INFO     cocotb.tb                          checked 550 B1 bus transactions
+145546616.90ns INFO     cocotb.tb                          checked 575 B1 bus transactions
+156465367.20ns INFO     cocotb.tb                          checked 600 B1 bus transactions
+167384117.50ns INFO     cocotb.tb                          checked 625 B1 bus transactions
+178302867.80ns INFO     cocotb.tb                          checked 650 B1 bus transactions
+189221618.10ns INFO     cocotb.tb                          checked 675 B1 bus transactions
+200140368.40ns INFO     cocotb.tb                          checked 700 B1 bus transactions
+211059118.70ns INFO     cocotb.tb                          checked 725 B1 bus transactions
+221977869.00ns INFO     cocotb.tb                          checked 750 B1 bus transactions
+231327339.30ns INFO     cocotb.tb                          checked 775 B1 bus transactions
+244180029.60ns INFO     cocotb.tb                          checked 800 B1 bus transactions
+274941539.90ns INFO     cocotb.tb                          checked 825 B1 bus transactions
+303824950.20ns INFO     cocotb.tb                          checked 850 B1 bus transactions
+326738720.50ns INFO     cocotb.tb                          checked 875 B1 bus transactions
+344566010.80ns INFO     cocotb.tb                          checked 900 B1 bus transactions
+375327621.10ns INFO     cocotb.tb                          checked 925 B1 bus transactions
+403366031.40ns INFO     cocotb.tb                          checked 950 B1 bus transactions
+424418521.70ns INFO     cocotb.tb                          checked 975 B1 bus transactions
+435462272.00ns INFO     cocotb.tb                          checked 1000 B1 bus transactions
+469389182.30ns INFO     cocotb.tb                          checked 1025 B1 bus transactions
+505306132.60ns INFO     cocotb.tb                          checked 1050 B1 bus transactions
+541223382.90ns INFO     cocotb.tb                          checked 1075 B1 bus transactions
+571032773.20ns INFO     cocotb.tb                          checked 1100 B1 bus transactions
+602519043.50ns INFO     cocotb.tb                          checked 1125 B1 bus transactions
+634171693.80ns INFO     cocotb.tb                          checked 1150 B1 bus transactions
+648014544.10ns INFO     cocotb.tb                          checked 1175 B1 bus transactions
+672844594.40ns INFO     cocotb.tb                          checked 1200 B1 bus transactions
+703566384.70ns INFO     cocotb.tb                          checked 1225 B1 bus transactions
+727298555.00ns INFO     cocotb.tb                          checked 1250 B1 bus transactions
+758019985.30ns INFO     cocotb.tb                          checked 1275 B1 bus transactions
+788742035.60ns INFO     cocotb.tb                          checked 1300 B1 bus transactions
+815360845.90ns INFO     cocotb.tb                          checked 1325 B1 bus transactions
+851237616.20ns INFO     cocotb.tb                          checked 1350 B1 bus transactions
+887114866.50ns INFO     cocotb.tb                          checked 1375 B1 bus transactions
+922992376.80ns INFO     cocotb.tb                          checked 1400 B1 bus transactions
+958870127.10ns INFO     cocotb.tb                          checked 1425 B1 bus transactions
+963687007.22ns INFO     cocotb.regression                  test_rows_i2c_public.rows_public passed
+963687007.22ns INFO     cocotb.regression                  ******************************************************************************************
+                                                           ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ******************************************************************************************
+                                                           ** test_rows_i2c_public.rows_public   PASS   963687007.22        2411.31     399653.01  **
+                                                           ******************************************************************************************
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0              963687007.22        2411.32     399651.77  **
+                                                           ******************************************************************************************
+make[1]: Leaving directory '/work/test'
+make: Leaving directory '/work/test'

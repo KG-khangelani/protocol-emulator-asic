@@ -1,0 +1,60 @@
+{
+  "backends": {
+    "gates": {
+      "bridge": 1779061,
+      "rows": 114313,
+      "standalone": 569090
+    },
+    "icarus": {
+      "bridge": 1779061,
+      "rows": 114313,
+      "standalone": 569090
+    },
+    "verilator": {
+      "bridge": 1779061,
+      "rows": 114313,
+      "standalone": 569090
+    }
+  },
+  "build": {
+    "cells": {
+      "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+    },
+    "netlist": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+    "sources": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+      "project.v": "055374a9b56308ef237b80943ad86b619e92046054be511fd5e9bac4f97e7119"
+    },
+    "versions": {
+      "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+      "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+      "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+    }
+  },
+  "edges_per_backend": 2462464,
+  "inputs": {
+    "bench": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+    "driver": "007047e3b6e2edcece5d3eebf345aa98799824fbe370ece812fd34a1b61b7b55",
+    "library_list": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "route": "b662513abae87c142c0658c8d1bfd10e543ae0102ded60e6951b83d27b8affcd",
+    "shared": "d154df7cd94a041f0237a7ff97ce1ec575cc40e1e501734b8fa270600608c469"
+  },
+  "schema": "rows-public-gates-v1",
+  "selected": "b1-plain",
+  "status": "PASS_ROWS_PUBLIC_GATES",
+  "vectors_sha256": {
+    "bridge": "3ab6c271a983cde8f0a5fb87b7b5b06bdb5682459fc15bfac7459e540685914e",
+    "rows": "6aae360eaa26f16d8d8bff5f339bcc399308f5e7e462ab7b5ed4d014c5b6c671",
+    "standalone": "8b8952e1ab8b0c001369639f42450c0e122bca637c1dd99f9c968276b484ae45"
+  },
+  "workloads_sha256": {
+    "bridge": "d03bfa174085718e28c311456be5c5d17c9ad5682bd11d4190d950776d9b19e9",
+    "rows": "391522ddcaa3aae9217900a704d9a2eabb96c205b1fb1cacab1585102f60a338",
+    "standalone": "217566b6dd5c7dabd63e19ef0fb7622a2d28890600e6e357310ff78f55616e1b"
+  }
+}

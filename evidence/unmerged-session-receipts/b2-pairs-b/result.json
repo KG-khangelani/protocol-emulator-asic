@@ -1,0 +1,45 @@
+{
+  "backend": "verilator",
+  "campaigns": {
+    "p16": {
+      "binary_sha256": "df5a3cbe8027c585fca17aad25c47357aaf10464c90aabaedf9d66772a3dc026",
+      "clocks": 107610128,
+      "load": {
+        "edges": 816,
+        "offsets": {
+          "pairs": 0
+        },
+        "vectors_sha256": "cb0579593d314c9dc743d0b9a5a230b0f7f5a4c83c76505598c83390e603b9a9"
+      },
+      "pairs": 65536,
+      "period": 16,
+      "requests": 196608,
+      "retry": 65536,
+      "services": 131072
+    },
+    "p434": {
+      "binary_sha256": "eb7611134465baad3f5c4b701beb168cc351be6ae4c1848beab64f3bd2d9d120",
+      "clocks": 628686842,
+      "load": {
+        "edges": 835,
+        "offsets": {
+          "pairs": 0
+        },
+        "vectors_sha256": "7ee381a56eb8ce405adf67b8ae1ad0ca70d9fc21724da41e81735f06977a679f"
+      },
+      "pairs": 65536,
+      "period": 434,
+      "requests": 131072,
+      "retry": 65536,
+      "services": 65536
+    }
+  },
+  "inputs": {
+    "m1_data_store.v": "d636033115831f9d7388a5505c431e7455489a20072af373eab0a4cd309817ea",
+    "m1_engine.v": "81be97a67b3466e7e5969bcb0cbed391d694540afaf0df8baaad039a7464db6e",
+    "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "project.v": "3eec4e3d6ffa97713d7c929874de27f80d7074f2326e904a3f1c6df85b8ee3e3"
+  },
+  "peer_sha256": "ca10078b02c8070ef59f43c0abbddd188e1ca739d99e472c34fbe7531ddad6e9"
+}
