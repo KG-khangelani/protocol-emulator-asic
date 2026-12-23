@@ -1,6 +1,6 @@
 # Submission packet
 
-Updated 2026-12-07. **G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py`.
+Updated 2026-12-07. **G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py` (after the [README setup](../README.md#run-the-judge-audit)).
 
 <!-- G4 physical qualification from retained E0047 records -->
 This packet collects the design, software and evidence for the Jane Street
