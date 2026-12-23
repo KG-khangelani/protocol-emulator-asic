@@ -1,7 +1,8 @@
 # AI use and responsibility
 
 This project was developed with substantial AI assistance through OpenAI
-Codex and Google Antigravity (Gemini). The owner sets the project direction, priorities and authorization,
+Codex and Google Antigravity (Gemini). Anthropic's Claude helped prepare the
+competition entry text in December 2026. The owner sets the project direction, priorities and authorization,
 including the emphasis on a programmable shared core, retained evidence,
 small commits and learning the RTL-to-chip workflow. AI assistance extends
 beyond editing prose: it has contributed research and architecture proposals,
