@@ -1,0 +1,52 @@
+name: precheck-hosted
+run-name: Current hosted ttihp27a precheck on the qualified layout
+# Runs Tiny Tapeout's hosted precheck, as it stood on 2026-12-24, on the unchanged
+# GDS from qualification run 43543626249 (E0047). It does not rebuild the layout.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/precheck-hosted.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: precheck-hosted-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ARCHIVE: evidence/E0047-g4-submission-candidate/ci-43543626249/14094673928.zip
+      ARCHIVE_SHA256: 7348d2fc9e448ada84974b450801ee7cd5aa0b3065e1569fceefd6a154ad3ee2
+      GDS_SHA256: 2ae494ddf48df9b8069968a7f3da8f379ee8f6a899891e7649d585e75a465a17
+    steps:
+      - name: Check out the retained submission archive
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Verify the archive and layout before staging
+        run: |
+          echo "$ARCHIVE_SHA256  $ARCHIVE" | sha256sum --check --strict
+          mkdir staged
+          unzip -q "$ARCHIVE" -d staged
+          echo "$GDS_SHA256  staged/tt_submission/tt_um_khangelani_protocol_emulator.gds" | sha256sum --check --strict
+          cmp info.yaml staged/info.yaml
+          for file in m1_data_store.v m1_engine.v m1_input_sync.v m1_program_store.v project.v; do
+            cmp "src/$file" "staged/src/$file"
+          done
+      - name: Pass the unchanged submission to the precheck
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tt_submission
+          path: staged
+          if-no-files-found: error
+          retention-days: 90
+  precheck:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Run the hosted ttihp27a precheck
+        uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a, 2026-12-23
+        with:
+          tools-repo: TinyTapeout/tt-support-tools
+          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7 # main, 2026-12-23

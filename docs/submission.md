@@ -1,13 +1,12 @@
 # Submission packet
 
-Updated 2026-12-23. **No entry has been sent. The final submission form was not
-on the competition page on 2026-12-23.** Everything the page asks for is in this
-repository; the open items are listed under [Requirement check](#requirement-check).
-The text to paste is under [Entry text](#entry-text).
+Updated 2026-12-24. **No entry has been sent.** The [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform)
+opened on 24 December. Answers for each of its questions are under
+[Form answers](#form-answers), and the open items are under [Requirement check](#requirement-check).
 
 ## Requirement check
 
-Checked 2026-12-23 against the [competition page and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/).
+Checked 2026-12-24 against the [competition page and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 2027, 11:59 UTC.
 
 | Requirement on the page | Status | Where |
@@ -23,85 +22,137 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | Write-up of the verification approach | Met | [Verification account](verification.md) |
 | Description of AI use in the write-up | Met | [AI-use account](ai-use.md) |
 | External parts documented | Met | [Host and electrical requirements](#external-host-and-electrical-requirements) |
-| One entry per team | Owner to observe | Send the form once |
-| Final submission form | Missing: not published yet | The page says it will be added closer to the deadline |
-| Entry sent | Missing: owner action | Paste the [entry text](#entry-text) into the form |
+| One entry per team | Owner to observe | The form can be sent again to update the entry; only the latest version before the deadline is judged |
+| Final submission form | Open since 2026-12-24 | [Form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform); every question was read without sending anything |
+| Hosted `ttihp27a` precheck on the exact GDS | Met for the retained GDS | The hosted precheck changed after the qualified runs. The 23 December version passes all 10 checks on the unchanged GDS in run [51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078), started by [`precheck-hosted`](../.github/workflows/precheck-hosted.yaml). A fresh build needs the same GDS hash or its own run |
+| Passing GitHub Actions run for the judged version | Open | The qualified runs built commit `45c55f7`. The form asks for a run of the submitted version |
+| Entry sent | Missing: owner action | Paste the [form answers](#form-answers) into the form |
 
 USB low-speed and 10 Mbit Ethernet are stretch goals on the page and are not
 supported. A video or demo is not required.
 
 Open points for the owner:
 
-- The page's [sign-up form](https://docs.google.com/forms/d/e/1FAIpQLSeF7fq756MegxZRQxotBwUJYZx-cL9MrGjxV0z4uD_J0sADxQ/viewform)
-  sends updates, including when the submission form opens. It is not an entry.
 - `info.yaml` still reads "Protocol Emulator ASIC - G2". A trial on 2026-12-23
   showed that changing it makes the production lock fail until
   `tools/production-profile.json` is resealed; the G7 inventory check and the G11
   audit then still fail until their records are regenerated. The `v1.0.0` tag, RTL
-  and other physical inputs would not change. The entry text uses the clean title.
-- The Tiny Tapeout `ttihp27a` action tag and support-tools `main` have moved since
-  the [2 December audit](research/shuttle-policy-audit-2026-12-02.md). The new
-  commits have not been reviewed. The qualified workflow uses fixed commits.
-- The latest `i2c-general` run on `main` ([49212744487](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/49212744487))
-  is red. Its proofs passed; the artifact upload lost its connection. A re-run
-  should clear it.
+  and other physical inputs would not change. The form answers use the clean title.
+- The Tiny Tapeout `ttihp27a` action moved to `cb8b422` on 23 December. Since the
+  qualified runs it has a newer LibreLane (3.1.0) and IHP PDK, and the precheck now
+  also checks that pins and labels sit over their metal, that LEF shapes stay inside
+  the macro, and that cell names use allowed characters. The qualified workflow keeps
+  its fixed November versions.
+- `v1.0.0` predates the mutation and fuzzing records (E0089, E0090), the corrected
+  claims and the fresh-clone audit fix. The answers below cite E0089 and E0090, so the
+  judged version needs to be a later commit or release.
+- Selected designs must be submitted to the March 2027 shuttle by Tiny Tapeout's
+  deadline. The form asks the entrant to agree to the
+  [Tiny Tapeout terms](https://tinytapeout.com/terms/), last updated 14 December 2026.
 
-## Entry text
+## Form answers
 
-The form's fields are not known yet, so this covers the material the page lists.
+Read from the form on 2026-12-24. Five answers have a 100-word limit; these fit it.
+File paths are in the repository at the judged commit.
 
-**Project title**
+### Team info (owner fills in)
+
+Team name (your own name if working alone), main contact, email address, each
+member's name, status and affiliation, and the country for the demo board.
+
+### Tapeout details
+
+**What's your project called?**
 
 > Protocol Emulator ASIC
 
-**Repository**
+**What's the URL of your public GitHub repo?**
 
 > https://github.com/KG-khangelani/protocol-emulator-asic
 
-**Release**
+**Which commit SHA or release tag should we judge?**
 
-> https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0
+Open. It must contain these answers' evidence and have a passing Actions run.
 
-**One-line summary**
+### Your chip
 
-> A small reprogrammable chip that runs UART, SPI, I2C and nine other protocol and waveform families as programs on one timing engine, with no protocol-specific hardware.
+**What does your chip do, and what makes it unique? (max 100 words)**
 
-**Description**
+> It is one small programmable timing engine. Programs set pins, count clock edges, wait for input levels with a timeout, repeat blocks and shift bits. The RTL has no UART, SPI or I2C controller. A program of up to 128 32-bit instructions sits in one SRAM macro and loads through the public pins with readback. Timing is exact and inspectable: the assembler lists each instruction's spacing in clock edges. The same frozen hardware runs twelve protocol and waveform families, several added after the design was locked. The trade-off is throughput: one program at a time and no FIFOs.
 
-> Protocol Emulator ASIC is a single programmable timing engine for Tiny Tapeout's IHP CMOS5L process. Its instructions set pin values and directions, count clock edges, wait for input levels with a timeout, repeat blocks and shift bits. Protocols are programs built from those instructions; the RTL contains no UART, SPI or I2C controller.
+**Which protocols have you demonstrated? (max 100 words)**
+
+> In simulation: UART, SPI host (all four modes), SPI target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S, DMX512 and triggered waveforms. UART, SPI target, I2C and 1-Wire also ran on iCE40 boards at 12.5 MHz. The host loads programs, clocks the chip and reads results. To try a new protocol, edit programs/od128-sram-v1/uart_tx.asm, build it with `python tools/assembler.py FILE --out build/new` and read its edge timing in build/new/program.lst. In the Docker workbench, `python3 tools/cold_load.py --image build/new --out build/run` checks only that it loads and starts; protocol behaviour needs your own testbench. Guide: docs/programming.md.
+
+**Which 2-3 capabilities are you most proud of? (max 100 words)**
+
+> 1. New protocols without RTL changes. WS2812B, JTAG, PS/2 (evidence/E0068-protocol-versatility-pack), I2S and DMX512 (evidence/E0082-v1-audio-lighting-protocols) give identical pin traces on RTL and the gate-level netlist. Simulation only.
+> 2. An SPI target that recovers from aborted transfers and stalled clocks. All 384 abort cases pass at 50 MHz in simulation (evidence/E0056-spi-target-watchdog). On a 12.5 MHz FPGA they passed only with four-times-slower timing (evidence/E0057-remote-spi).
+> 3. One-wire Manchester receive that tolerates +19.0%/−13.8% clock drift (evidence/E0071-manchester-cdr). Simulation only.
 >
-> The chip holds 128 32-bit instructions in one SRAM macro. A host loads a program through the public pins, reads it back to check it, and then starts it. The same hardware has run twelve protocol and waveform families in simulation: UART, SPI host in all four modes, SPI target, I2C with clock stretching, 1-Wire, triggered waveform replay, WS2812B, JTAG, PS/2 receive, Manchester, I2S and DMX512. Most were added after the hardware was frozen, with no RTL change. UART, SPI target, I2C and 1-Wire programs have also run on iCE40 FPGA boards at 12.5 MHz.
->
-> The design uses an 8x4 allocation and about 9% of its core area. It meets timing at 50 MHz, and the slow-corner model gives 69 MHz. Two clean builds through the Tiny Tapeout flow passed precheck and gate-level simulation and produced the same layout geometry.
->
-> The design favours exact, inspectable timing over throughput. It runs one program at a time and has no FIFOs, so UART receive is limited to two frames per run and needs prompt host reads. It does not support USB or 10 Mbit Ethernet. It has not been fabricated.
+> Untested: fabricated silicon and analog pad behaviour.
 
-**Architecture, instruction set and tools**
+**How did you verify your design? (max 100 words)**
+
+> Checkers judge only the public pins. Protocol programs run on two RTL simulators and the submitted gate-level netlist, and their pin traces must match. Formal proofs cover the RTL modules, and an equivalence proof ties the routed netlist to the RTL. The tests were tested too: 30 injected RTL bugs were all caught (evidence/E0089-rtl-mutation-kill-matrix). A random-program fuzzer compared 282,271 clock edges with a Python model and found no mismatch (evidence/E0090-verilator-coverage-and-bus-fuzzer). To rerun, follow "Run the judge audit" in README.md, or use `./tools/workbench.sh All` for simulation and formal checks in Docker. Details: docs/verification.md.
+
+**If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)**
+
+This one speaks for the owner. Edit it until it is true of what you did yourself.
+
+> AI tools wrote much of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The instruction set has a machine-readable spec that is checked against the assembler and two software models; the RTL is compared with one of them. Two simulators must agree, formal tools check stated properties, and the routed netlist is proved equivalent to the RTL. Programs also ran on FPGA boards. Injected bugs must be caught. One limit remains: the tests and properties were also AI-assisted, so a shared wrong assumption could survive. Failed attempts are kept in evidence/.
+
+**Where can we read about your design?**
 
 > Architecture: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
 > Instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
 > Programming guide and assembler: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
-> Example programs: https://github.com/KG-khangelani/protocol-emulator-asic/tree/main/programs/od128-sram-v1
+> Verification: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md
+> Unusual techniques: program SRAM with next-address prefetch (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0042-screen-synchronous-sram-with-prefetch.md) and custom SRAM power connections (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0043-qualify-sram-physical-integration.md).
 
-**GDS and precheck**
+### Tiny Tapeout
 
-> Passing runs: https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249 and https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543629839
-> Permanent copies of both runs' output: https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0
-> The SRAM needs custom power-connection steps in the flow. Two Magic contact rules were aligned with the KLayout rules that precheck uses; Magic DRC and LVS stayed on. Details: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
+**Did the Tiny Tapeout flow and the hosted ttihp27a precheck pass on the exact GDS you're submitting?**
 
-**Verification approach**
+> Yes, built on GitHub Actions
 
-> Protocol checkers judge only what appears on the public pins. The same programs run on the RTL in two simulators and on the submitted gate-level netlist, and the pin traces match. Formal proofs cover the RTL modules, and a separate proof shows that the routed netlist is equivalent to the RTL. To test the tests, we injected 30 RTL bugs; the combined suite caught all 30. Failed experiments and rejected designs are kept in the repository. Full account: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md
+Choose this only once the run linked in the next answer is a passing run of the judged version.
 
-**AI use**
+**Link to the passing GitHub Actions run for the submitted version.**
 
-> The project was built with substantial AI assistance from OpenAI Codex and Google Antigravity (Gemini), covering architecture proposals, RTL, tools, tests, formal properties, physical-flow work and documentation. Anthropic's Claude helped prepare this entry text. The owner set the direction and priorities. Full account: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/ai-use.md
+Open. The qualified build is https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249, at commit `45c55f7`.
 
-**External hardware**
+### Flow, licenses and shuttle
 
-> A host must load the program after power-up; the demo board's microcontroller is the natural choice. I2C, 1-Wire and other open-drain buses need external pull-ups. Some electrical standards, such as DMX512, need an external transceiver.
+**Did you change anything in the flow that we or Tiny Tapeout should know about?**
 
-Name, email address, team members and affiliation are for the owner to fill in.
+> Yes. The program memory is one IHP SRAM macro (RM_IHPSG13_1P_256x32_c2_bm_bist), and it needs changes to the standard flow:
+> - Five steps are added to LibreLane's Classic flow by librelane_plugin_sram.py. All 80 original steps stay in place. The additions connect and check the SRAM power pins, handle its input buffers, and export only the full-height power stripes.
+> - src/sram_pdn.tcl replaces the default power-grid script.
+> - sram_magicrc.tcl aligns two Magic contact rules with the KLayout rules that precheck uses. Magic DRC and LVS stay on. Reason: docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
+> - The build uses fixed versions: LibreLane 3.1.0.dev4 with a pinned container image, tt-gds-action 5e7361f and tt-support-tools 9d13ff3.
+> There is no custom SDC file. The full list of locked files is in tools/production-profile.json.
+
+**Which open-source licenses cover your design and documentation?**
+
+> Apache-2.0 covers both the design and the documentation: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/LICENSE
+> The SRAM macro comes from the IHP Open PDK, also Apache-2.0. Third-party notices: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/THIRD_PARTY_NOTICES.md
+
+**If selected, could you help with any small, non-functional fixes needed for the March 2027 shuttle?**
+
+Owner chooses Yes, No or Not sure.
+
+**Any timing constraints we should know about?** (optional)
+
+The question can mean chip timing or your availability. This covers the chip; add any
+dates in February or March 2027 when you are away.
+
+> The layout is built for a 20 ns clock (50 MHz). Worst slack is +5.596 ns setup at the slow corner and +0.121 ns hold at the fast corner.
+
+### Featuring your work (owner fills in)
+
+Whether Jane Street may feature the project, how to be credited, who wants to hear
+about jobs there, any comments, and agreement to the Tiny Tapeout terms.
 
 ## Release status on 7 December 2026
 
