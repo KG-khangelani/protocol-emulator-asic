@@ -1,0 +1,569 @@
+{
+  "accounting": {
+    "change": {
+      "layout_growth_um2": -2068.416,
+      "mapped_other_um2": -11303.712,
+      "registers_um2": -3037.3056
+    },
+    "pdk_files": {
+      "lef/sg13cmos5l_stdcell.lef": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+      "lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad"
+    },
+    "reference": {
+      "layout_growth_um2": 6334.0704,
+      "mapped_cells": 3413,
+      "mapped_lef_um2": 40820.3712,
+      "mapped_liberty_um2": 40815.7974,
+      "mapped_netlist": "848c8d691be363df43e95b385aac8bd29741f88c9fc516093184be670b55ba1f",
+      "mapped_other_um2": 30091.824,
+      "registers_um2": 10728.5472,
+      "routed_lef_um2": 47154.4416
+    },
+    "trials": {
+      "b1-plain": {
+        "layout_growth_um2": 4265.6544,
+        "mapped_cells": 2131,
+        "mapped_lef_um2": 26479.3536,
+        "mapped_liberty_um2": 26475.8382,
+        "mapped_netlist": "ec65897f3d5f6e1338e30e3e7eeed836c825df9444d541d5f41bdbf647a0328d",
+        "mapped_other_um2": 18788.112,
+        "registers_um2": 7691.2416,
+        "routed_lef_um2": 30745.008
+      }
+    }
+  },
+  "comparison": {
+    "b1": {
+      "change": {
+        "cells_um2": -16409.4,
+        "die_um2": 0,
+        "ff": -62,
+        "macro_um2": 0.0,
+        "sequential_um2": -3037.26,
+        "standard_cells": -1391,
+        "wire_um": -95950
+      },
+      "change_from_plain": {
+        "added_buffers": 0,
+        "antenna_diodes": 0,
+        "cells_um2": 0,
+        "die_um2": 0,
+        "ff": 0,
+        "macro_um2": 0.0,
+        "sequential_um2": 0.0,
+        "standard_cells": 0,
+        "wire_um": 0
+      },
+      "netlist": "02bbf663570e07882b666fc4b8853a93166e6f60cdc4c1849aef74f740dd9ab1",
+      "original": {
+        "cells_um2": 47154.4,
+        "die_um2": 1225260,
+        "ff": 219,
+        "macro_um2": 49488.5,
+        "sequential_um2": 10728.5,
+        "standard_cells": 3760,
+        "wire_um": 196662
+      },
+      "original_by_class_um2": {
+        "antenna_cell": 5.4432,
+        "buffer": 4340.04,
+        "clock_buffer": 1879.72,
+        "clock_inverter": 194.141,
+        "inverter": 596.938,
+        "multi_input_combinational_cell": 25154.8,
+        "sequential_cell": 10728.5,
+        "timing_repair_buffer": 4254.77
+      },
+      "percent": {
+        "cells_plus_macro": -16.97942,
+        "cells_um2": -34.7993,
+        "die_um2": 0.0,
+        "ff": -28.3105,
+        "macro_um2": 0.0,
+        "sequential_um2": -28.3102,
+        "standard_cells": -36.99468,
+        "wire_um": -48.78929
+      },
+      "reference": "seven-read",
+      "slack_change_ns": {
+        "nom_fast_1p32V_m40C": {
+          "hold_ns": -0.000544,
+          "setup_ns": 0.217089
+        },
+        "nom_slow_1p08V_125C": {
+          "hold_ns": -0.020018,
+          "setup_ns": 2.526571
+        },
+        "nom_typ_1p20V_25C": {
+          "hold_ns": -0.008816,
+          "setup_ns": 0.334602
+        }
+      }
+    }
+  },
+  "inputs": {
+    "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+    "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+    "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+    "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+    "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+    "docs/specs/dense-store.md": "35bde773044ea20cf10d9db27b13a184d19afc6556969f10dd1b8e315b38244d",
+    "docs/specs/held-route.md": "1e11f15d2b3356ac1b612e509bec89af40df433b7d5de5a7ff5decb48a6db0f6",
+    "docs/specs/manchester-pipeline.md": "5bb657637869be3c060dde136c10b4653582fe76e2c16d866773a34550959990",
+    "docs/specs/resident-io.md": "7d49b646e7fc991c0036473bff5721466cf4d2c009bbd7a696ca84433acae7f8",
+    "docs/specs/route-repairs.md": "38578c5b3ac868c163d86305fffaac98ea7c47222bb60dd31c8c2fa8a45348f1",
+    "docs/specs/timed-rows.md": "397f98e2fecb4a069519690e699e33d53f5b9d930d5627ab153cb5190772e38f",
+    "evidence/E0043-sram-physical-integration/aligned-staging/tt_block_8x4_pgvdd.def.gz": "9517540184099f6dc11f162982dbd59ca40297ef7e37b332ed99f5877bdafa5b",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+    "evidence/E0075-routed-cmos5l-pareto/gl_verification.json": "167b5a17cec3b48f773ca4fdc43009eb55932ef466f4f5987ba0407e9a3c481a",
+    "evidence/E0075-routed-cmos5l-pareto/result.json": "2e5c483cd14f4b0ff7cd04cd0863b6df1cbf55ae5b61c58b2f67496bd986279e",
+    "evidence/E0091-resident-io/result.json": "6699ab924c1b2e95169ff68ac744a85200cd2dd210c630b932f4614eda338c1c",
+    "evidence/E0092-routed-controls/original.json.gz": "5504bb57c9d45f91ccafbce354f3ef6b34f286e0a545073432135bab70be5a8c",
+    "evidence/E0092-routed-controls/result.json": "ae794c04ba3f5cfaa8172295a7c9317467ef8b59405408e4326163cf1cd30f44",
+    "evidence/E0095-manchester-pipeline/result.json": "d5b91c4f108e92fc8d940e25e82f87f32b343e452a54c9bb7dfb1cf6b1a42186",
+    "evidence/E0096-repaired-routes/result.json": "454b3e98ff511e01e19df8699a24c46923739f2a4a0efd5257581e1fc3936138",
+    "evidence/E0119-dense-route/result.json": "3f1b6fc38040e71d02179552600727e8232efd79715d95337e7153cb0e1553e5",
+    "experiments/choice_route/area.py": "4126a4a9b3e236da7e177647ca376328ffc4e40f20a8bded771c834939aab18a",
+    "experiments/choice_route/timing.py": "796f03ca4637638181e8970014459f7bf59f81182530de6ecd48416033856c03",
+    "experiments/dense_route/influence.py": "dc3845976ebadf6f19e793aeee83fa1915cdbca096d1852bd32f40eb41464614",
+    "experiments/dense_route/interconnect.py": "c9fc35f99330e2186e8e1dd90a4c1f7c514834214d380df0b4f491d7151fec95",
+    "experiments/dense_route/physical.py": "5babb604fd112b4cba949933924986a2afe4e6fcc912522d8b0ab5282a35f2b5",
+    "experiments/dense_route/price.py": "a1a68e9527e21ec047fa516ab89f68af1ba8189673b23e265c9ad2cce442719c",
+    "experiments/dense_route/proof.py": "969a1135646617dcf7e9b08149873eedf9effd4a1b08c7a08cecc5ef75c67c7f",
+    "experiments/dense_route/reports.py": "39e2e64d84a9f2808d3b7a971fcb8eba60a08404145e5d4756795bf38fad7753",
+    "experiments/dense_route/route.py": "6fae2bcba450e014fe1956c657d8c539876368d013339b6f56406a55b8e50973",
+    "experiments/dense_store/rtl.py": "e492cb725782871902e82cbd481d4b8dc3868c9febb8568ee44ee352a911d275",
+    "experiments/dense_store/store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "experiments/event_program/detector.json": "7e0d371105bbd6bc390dbdccf553f2b438768f521d72c4203e5c2df9ad70db4a",
+    "experiments/event_program/feed_fixture.json": "630e21ed47fdab63d45914702859246921873fa47e86d19f3a864fdbf9962c8d",
+    "experiments/formal_eqy/gen_formal_stdcells.py": "34f9c21cf458429070f25ee4c72361a35e4c933427eff077250a25709fb516bf",
+    "experiments/formal_eqy/run_eqy.py": "3f2502be93ec8952dd49c41cbc082a96a845dc87fd71c354abdd537153870986",
+    "experiments/four_op/lockstep.py": "cf79f055ede2ef07586d3d828909a456aab486a5f67d4241e5f455ae9eda4129",
+    "experiments/four_op/price.py": "2e881a363e57f876a3950ddd21a687f44c7da36cb35fdcd53558d7829743dd9f",
+    "experiments/four_op/qualify.py": "a1188e0bc8cb0a0644476b81d4558e11bee8d1ecd8ab4a936fb105af2af9168b",
+    "experiments/held_route/lockstep.py": "c08fbb5e470a901b6e322d01c36e56faf145bf55699dadfb330cd82a7102c74b",
+    "experiments/held_route/physical.py": "10040eb0f81510d5a9f89636acd9cd2926f8ac3b12add9a535bcbee88bde3bc3",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/line_rate/build.py": "d9a71e3f36574badd76e3c7be0308f103d735729a207be1c633d080854ef3002",
+    "experiments/line_rate/frame.py": "fc5a38d81f26ca9741d379666f27af02e08a5289b56155da262063acdc1d1980",
+    "experiments/line_rate/oracle.py": "b0ed23fa1e7ea79ea746724a253557c65e0cd159cb03a6e758e84b69e90185ad",
+    "experiments/line_rate/pipeline.py": "7e6a8bd2d944d1cac1865c7bfb705274b3d5d838d3fe4ed444d9cb65b6ad4c55",
+    "experiments/line_rate/pipeline.sv": "721fa13a1d490abdff5e9e0e3fbf939b0b86c783f44a5d5c85f70a803a0ac15b",
+    "experiments/line_rate/proof.py": "f17120c284fa78460b3d092fcd0f308ec84e32a5b3ac568daa30c508c4da8981",
+    "experiments/line_rate/rate.sv": "20d9e342bef928b8d41b7fed8ee620a0ac40f802b661a7807cd6748cd2cbdd3c",
+    "experiments/line_rate/run.py": "839987950477f81c83059e85f8e9b74ea8471ee9875148158a986372c3fcd6c7",
+    "experiments/line_rate/timing.py": "b6010293b840dff82e1f00db10f8a13c3702d63958ed3b3e3b49fc10ead6de18",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/compare.py": "f4416fe4fdfe06c785fe0f084e9ec3aaf7f3570fc46aeaf4678264883888caf6",
+    "experiments/resident_io/events.py": "26206105487433631ffb04748e890b337e4675fadd9a2c8d042f857a3f1c552d",
+    "experiments/resident_io/exchange.sv": "bf0c0e9c11ca245e42ac194c98e8619a8bb3f38042913d394fbee7f76bbafe40",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/payload.sv": "799f9e617b5b4e900070f5c543eeee1cd55a0ac56ad3757c453c3f1b711dff9a",
+    "experiments/resident_io/pins.sv": "9182371d9d6db389b4733bb9a2ce61c1b78b64824e791aa63fec3f8aa4c0be1f",
+    "experiments/resident_io/properties.sv": "9eab1592d17ff4aa1e8f96a06d751b3a0ebe02f66aaf68e90147bff881e2368d",
+    "experiments/resident_io/replay.py": "3505272354f6857fc0f0fc04cfcf587f6100c9009470c6621ebd2b46dee0530b",
+    "experiments/resident_io/run.py": "5b42fa521e18b48266482ff2e26fc5e3a35c013c24d4ae654af6e403e5805afa",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/spi.py": "19b9382159a267a0f2fc401806d677e65a181e67f6c2a715eb797cf173dbc096",
+    "experiments/resident_io/strengthen.svh": "3f62ddaa25c72581ea0e22cee7fa414b678058cc8eec2431931d6a6570b7d6f0",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/resident_io/uart.py": "30f7b8b6ecc8ed7100dfc3a909f64411cbd36333b9a6a4aea2660cedba54ebde",
+    "experiments/routed_pareto/audit_routes.py": "f5119f76fa4c6e4bc913ac1a5aaa5e30cd0d527ea46e50966f08d3502dc3a37b",
+    "experiments/routed_pareto/check_closed.py": "b3b605c1469aa9afd645a05e53d238177579773ee53c6b2aa10af5a6dbde8941",
+    "experiments/routed_pareto/close.py": "c6eb4e1c3173adad974e93a39f317081887d9705ec49ba558b5b58cf811c6234",
+    "experiments/routed_pareto/closures.py": "2ddd21a0c17687b44114f20163ee8f07af32c65f55b771362e957605e9ef0a51",
+    "experiments/routed_pareto/equivalence.py": "c4e85ba4c24ea42fb87791bee03f7a2f0deff0cf989800576b9718469672af4e",
+    "experiments/routed_pareto/pin_buffers.tcl": "f15f60f44fa83b841250df19698f68d775c99c604be21cbcef8044d1104d3988",
+    "experiments/routed_pareto/pin_repair.py": "90451b9b1c08836236801c152b89b7403e23c99bfa2b33438963e322063bb206",
+    "experiments/routed_pareto/quality.py": "5af02a9ebfb9310c1b8dd895fdc02efef3b770bb1f5c994455ab83140cb0001b",
+    "experiments/routed_pareto/rebalance.tcl": "dad6cb80adedf3b3c7f7e0a19c96266304e53ba74fc0a6c1edfddc3bfa4e03e4",
+    "experiments/routed_pareto/repair.py": "ba5a96e5a78003bceb5eafe6e022d75045aa3f878a9e8359af10df9433ab51ec",
+    "experiments/routed_pareto/replay_resident.py": "abeccac4cdf0232d3c2cb8a6388e23fbc5e73dece8b514569506b0110839a0af",
+    "experiments/routed_pareto/route_records.py": "5ba36775c92d60f77c09b1e9037f1326237ebf352482e6644c42b0e7fb90f44a",
+    "experiments/routed_pareto/run_routed_pareto.py": "d4e91eb9095ee04e1450b75a58a894a3d27bd736e008bb82c0f69e15c3541470",
+    "experiments/rows_route/feedback.py": "0e5d399ff3ed39f318d7c63ee61caeb12781b965d49d5b86ccc2b025bd7d0ac0",
+    "experiments/rows_route/feedback.sv": "7bf29964407340d366b6b78ad60f7bf7fc0afb7bbec58996f74eb7df1403b5a7",
+    "experiments/rows_route/measure.py": "523289f76a46cdd487a56f13148da059e7ba4e79e0ac8bc2751cde44b5713e8a",
+    "experiments/rows_route/price.py": "14ec02d18e0adfef3fa9a944b89baa21cebd3055093159d1fb03d76c49eee8d4",
+    "experiments/rows_route/route.py": "fb326a505a0d2850f888aa3246da72cde810f29b0e4171fe95c7a9f831fc857d",
+    "experiments/silicon_characterization/analyze_v010.py": "933808c02ac2963d3dfd6e19a4169764070965aad5efe010609e60d4c6f1e813",
+    "experiments/timed_rows/engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+    "experiments/timed_rows/rtl.py": "f0018f5fa389dcc4a8b2ef8fbc90b5c4487ba3a488d25d6eb9372ce657f7374a",
+    "experiments/token_stream/hdl.py": "29f9c0e966db73884cdb7d767242048dde937b66029497f88fe26a71779f0475",
+    "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+    "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+    "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+    "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+    "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+    "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_pareto_spi_ext_public.py": "47bc6947d76b82a71633dc0e1a2590ecf79bbbaa21bbb35052083c58906e4135",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production-profile.json": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
+  },
+  "librelane": "ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5",
+  "pdk": "/pdk/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "routes": {
+    "b1-plain": {
+      "added_buffers": 0,
+      "antenna_diodes": 0,
+      "area_by_class_um2": {
+        "buffer": 2912.11,
+        "clock_buffer": 1166.66,
+        "clock_inverter": 16.3296,
+        "inverter": 569.722,
+        "multi_input_combinational_cell": 15306.3,
+        "sequential_cell": 7691.24,
+        "timing_repair_buffer": 3082.67
+      },
+      "capture_sha256": "cb0e30fa08ce24971c4b0d4a182af5ebcdaee9956e0090f88c8440b7dcdadf99",
+      "cells_um2": 30745,
+      "clock_and_signal_nets": 2417,
+      "clock_nets": 44,
+      "critical_memory_pins": {
+        "nom_fast_1p32V_m40C": {
+          "hold": [],
+          "setup": []
+        },
+        "nom_slow_1p08V_125C": {
+          "hold": [],
+          "setup": [
+            "A_DOUT[12]",
+            "A_WEN"
+          ]
+        },
+        "nom_typ_1p20V_25C": {
+          "hold": [],
+          "setup": []
+        }
+      },
+      "critical_paths": {
+        "nom_fast_1p32V_m40C": {
+          "hold": [
+            "_3715_",
+            "_3707_"
+          ],
+          "setup": [
+            "ui_in[0]",
+            "uio_out[7]"
+          ]
+        },
+        "nom_slow_1p08V_125C": {
+          "hold": [
+            "_3715_",
+            "_3707_"
+          ],
+          "setup": [
+            "store.program_memory",
+            "store.program_memory"
+          ]
+        },
+        "nom_typ_1p20V_25C": {
+          "hold": [
+            "_3715_",
+            "_3707_"
+          ],
+          "setup": [
+            "ui_in[0]",
+            "uio_out[7]"
+          ]
+        }
+      },
+      "die_um2": 1225260,
+      "diode_insertions": {
+        "detailed": 0,
+        "global": 0
+      },
+      "engine_sha256": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+      "feedback": {
+        "address_xor": 255,
+        "disabled_xor": 0,
+        "enabled_edges": [
+          33,
+          1
+        ],
+        "matching_state_bits": 157,
+        "program_words": 255,
+        "same_program_xor": 0,
+        "setup_ns_by_address_bit": {
+          "0": 9.616998,
+          "1": 9.919338,
+          "2": 10.000384,
+          "3": 9.247707,
+          "4": 9.800074,
+          "5": 9.305524,
+          "6": 9.195322,
+          "7": 9.267534
+        },
+        "source": "A_DOUT[12]",
+        "starts": [
+          1,
+          254
+        ],
+        "status": "PASS_B1_ADDRESS_WITNESS",
+        "worst_hold_registers": [
+          "input_sync.metastability_stage[5]",
+          "engine.sampled_inputs[5]"
+        ]
+      },
+      "ff": 157,
+      "files": {
+        "def": "9da8a471fa495431a774a0d73490441e80cb01d8a900e88cae2af9ab2cb1ffa0",
+        "gds": "9f8b3ab74fe6daaa08f9b9e097ac2385c11892e0ed171414da5bfc354fcc97c0",
+        "nl_v": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+        "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+        "spef": "52183fc5ed034e91931ff7d84108a30f0de881af16e6a2c027871255a0ff528c"
+      },
+      "id": 177,
+      "klayout_rules": 327,
+      "logic": {
+        "aliases": 31,
+        "cell_types": 52,
+        "direct": {
+          "mutant_differences": {
+            "store.program_memory.A_WEN": 1
+          },
+          "public_outputs": 24,
+          "shared_read_data": 32,
+          "sram_inputs": 154,
+          "state_bits": {
+            "gate": 157,
+            "gold": 157
+          },
+          "status": "PASS_RESET_LOCKSTEP",
+          "zero_bits": {
+            "gate": 0,
+            "gold": 0
+          }
+        },
+        "influence": {
+          "held_state_bits": 157,
+          "read_xor": {
+            "A_DOUT": 4096,
+            "uio_out": 16
+          },
+          "write_independent": true
+        },
+        "inverter_cell": "sg13cmos5l_inv_1",
+        "mode_inverter": "_3427_",
+        "mutant_unproven": 133,
+        "proven": 344
+      },
+      "long_branches": 0,
+      "lvs_devices": 2374,
+      "lvs_nets": 2422,
+      "lvs_pins": 45,
+      "macro_um2": 49488.5,
+      "metrics_sha256": "7c11805fdc257f32f08f4a7211685b8e38ab9a33cf7f6661b17fae167ab36c94",
+      "native_connectivity_sha256": "bbc95c79df667a54931fbcd3e367b7370ed09e3e8ecb02ae49b78ad9b9d246e0",
+      "native_odb": "57117b2eca4b336e9955b9fcae62bf1c1e2757a3cc0982172c927fb0d3b818fd",
+      "open_clock_loads": 3,
+      "pin_violations": {
+        "nom_fast_1p32V_m40C": [],
+        "nom_slow_1p08V_125C": [],
+        "nom_typ_1p20V_25C": []
+      },
+      "plan": "plain",
+      "quality": {
+        "checks": {
+          "antenna": 0,
+          "grid": 0,
+          "klayout": 0,
+          "lvs": 0,
+          "nets": 0,
+          "pins": 0,
+          "route": 0,
+          "unannotated_filtered": 0,
+          "vgnd": 0,
+          "vpwr": 0
+        },
+        "corners": {
+          "nom_fast_1p32V_m40C": {
+            "cap": 0,
+            "fanout": 0,
+            "hold": 0,
+            "hold_ns": 0.11950435423931458,
+            "setup": 0,
+            "setup_ns": 10.459009954148899,
+            "slew": 0
+          },
+          "nom_slow_1p08V_125C": {
+            "cap": 0,
+            "fanout": 0,
+            "hold": 0,
+            "hold_ns": 0.6448136651582806,
+            "setup": 0,
+            "setup_ns": 5.977272179730902,
+            "slew": 0
+          },
+          "nom_typ_1p20V_25C": {
+            "cap": 0,
+            "fanout": 0,
+            "hold": 0,
+            "hold_ns": 0.307235856563178,
+            "setup": 0,
+            "setup_ns": 9.742582127917903,
+            "slew": 0
+          }
+        },
+        "status": "PASS_MEASURED_CHECKS",
+        "worst": {
+          "cap": 0,
+          "fanout": 0,
+          "hold": 0,
+          "setup": 0,
+          "slew": 0
+        }
+      },
+      "router": {
+        "violations": [
+          [
+            1051,
+            507,
+            558,
+            3,
+            1,
+            1,
+            0
+          ]
+        ],
+        "warnings": [
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Cont",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via1",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via1",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via2",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via3",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer TopVia1",
+          "[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer TopVia1"
+        ]
+      },
+      "sequential_um2": 7691.24,
+      "sources": {
+        "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+        "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+        "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+        "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+        "project.v": "055374a9b56308ef237b80943ad86b619e92046054be511fd5e9bac4f97e7119"
+      },
+      "standalone_sta": {
+        "electrical": {
+          "nom_fast_1p32V_m40C": {
+            "cap": {
+              "headroom": 0.0108,
+              "pin": "store.program_memory/A_DOUT[29]"
+            },
+            "fanout": {
+              "headroom": 0.0,
+              "pin": "_1897_/X"
+            },
+            "men": {
+              "headroom": 0.152925,
+              "pin": "store.program_memory/A_MEN"
+            },
+            "slew": {
+              "headroom": 0.121822,
+              "pin": "store.program_memory/A_BM[31]"
+            }
+          },
+          "nom_slow_1p08V_125C": {
+            "cap": {
+              "headroom": 0.011672,
+              "pin": "store.program_memory/A_DOUT[29]"
+            },
+            "fanout": {
+              "headroom": 0.0,
+              "pin": "_1897_/X"
+            },
+            "men": {
+              "headroom": 0.061079,
+              "pin": "store.program_memory/A_MEN"
+            },
+            "slew": {
+              "headroom": 0.006057,
+              "pin": "store.program_memory/A_DIN[30]"
+            }
+          },
+          "nom_typ_1p20V_25C": {
+            "cap": {
+              "headroom": 0.011281,
+              "pin": "store.program_memory/A_DOUT[29]"
+            },
+            "fanout": {
+              "headroom": 0.0,
+              "pin": "_1897_/X"
+            },
+            "men": {
+              "headroom": 0.12759,
+              "pin": "store.program_memory/A_MEN"
+            },
+            "slew": {
+              "headroom": 0.09695,
+              "pin": "store.program_memory/A_DIN[30]"
+            }
+          }
+        },
+        "slow_setup_endpoint": "store.program_memory"
+      },
+      "standard_cells": 2369,
+      "unannotated_before_filter": 3,
+      "variant": "b1",
+      "wire_um": 100712
+    }
+  },
+  "schema": "rows-route-v1",
+  "selected": {
+    "b1": "b1-plain"
+  },
+  "status": "PASS_ROWS_ROUTE",
+  "workbench": "sha256:9e300db4db672314f6dc5394d19e4b7d5d72917588fa2a963ace1a8118391909"
+}

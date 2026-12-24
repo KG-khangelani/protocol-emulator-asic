@@ -1,0 +1,48 @@
+{
+  "backends": {
+    "gates": {
+      "choice": 1485002
+    },
+    "icarus": {
+      "choice": 1485002
+    },
+    "verilator": {
+      "choice": 1485002
+    }
+  },
+  "build": {
+    "cells": {
+      "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+    },
+    "netlist": "f80a0ac3fcbda9d6236c10ed9efd5d69a2fecc8d4cfc42ac94a54269c0dd492c",
+    "sources": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "42fad2070270f50b98f2fadc793d4b89bc73162801c9b2ddec1cb864e89533ad",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+      "project.v": "0439e6a390b9ef1ba8fd2d09cb01196995fc7e7b74d8fe36893ac4a4d2361fc4"
+    },
+    "versions": {
+      "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+      "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+      "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+    }
+  },
+  "edges_per_backend": 1485002,
+  "inputs": {
+    "bench": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+    "driver": "fe31ddb6780d0345ee69c6ba9ff0b5143a07502ec81812f84b3e59a34be37a36",
+    "library_list": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "route": "648d4c50e60e0de5cc3ac7ed91d6597a127b43709699f6ef6965012cf2b885ae",
+    "shared": "d154df7cd94a041f0237a7ff97ce1ec575cc40e1e501734b8fa270600608c469"
+  },
+  "schema": "choice-public-gates-v1",
+  "selected": "a3-relief",
+  "status": "PASS_CHOICE_PUBLIC_GATES",
+  "vectors_sha256": {
+    "choice": "79607083a4cf1b3c5a545800e492ccdff957359cac48825f94d6ccb94e93afec"
+  },
+  "workload_sha256": "2d114b3bed447b0160a8f293caf8c7c0494f136711d6855a0b2261abb78daec3"
+}

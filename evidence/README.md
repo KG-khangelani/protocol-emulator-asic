@@ -83,8 +83,26 @@
 | E0112 | G40 · Independent widths inside an SPI byte | Exact high-width limits, four classes for 15–22, stale completion reproduced and repaired on the experimental core | [Record](E0112-spi-window/README.md) |
 | E0113 | G41 · Hold the reply across each high phase | Maximum 81 independent choices per half on the extension. Five classes suffice. The 7–87 interval exceeds v1 capacity | [Record](E0113-spi-ceiling/README.md) |
 | E0114 | G42 · Route the five-class held reply engine | 53,553.8 µm² of cells, 334 flip-flops and 1,456,981 public edge comparisons per backend | [Record](E0114-held-route/README.md) |
+| E0115 | G43 · Execute the seven-class I²C programs | 1,183 bus cases and two decoder probes per backend. Early SCL fall, capture proof and delayed-sample counterexample | [Record](E0115-seven-i2c/README.md) |
+| E0116 | G44 · Compare UART and SPI on seven classes | All 1,052 archived SPI traces reproduced. Repaired UART TX waveform with a necessary one-tick dummy RX delay | [Record](E0116-seven-serial/README.md) |
+| E0117 | G45 · Joint minimum for two programs | A 434-clock UART training sequence and last-tick SPI require a unique seven-family subset. Five frames fit without WAIT or LOOP, six require both | [Record](E0117-uart-training/README.md) |
+| E0118 | G46 · Ordered first writes | 255 program words in the existing SRAM, loader and prefetch proofs, 393,006 public edges per simulator across A1 and A2 | [Record](E0118-dense-store/README.md) |
+| E0119 | G47 · Dense routed systems | A1 and A2 each save 118 flip-flops. Both repaired netlists passed electrical and logic checks and a combined 2,571,889 public clocks | [Record](E0119-dense-route/README.md) |
+| E0120 | G48 · Arbitrary byte decisions | At most 250 words for stable cells. Two RTL designs, 32,768 disturbances each and 532 silent off-center reply changes per design | [Record](E0120-byte-reply/README.md) |
+| E0121 | G49 · Timed choice | Every nine-bit command map with two replies in 237 words. No off-center errors in the matched byte sweep. A 27-word nonserial detector | [Record](E0121-timed-choice/README.md) |
+| E0122 | G50 · Routed timed choice | 219 flip-flops, 5.10% more cell area than A2. Repaired gates matched all 1,485,002 public clocks | [Record](E0122-choice-route/README.md) |
+| E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |
+| E0124 | G52 · Timed rows | 50 engine bits, 65,536 field patterns, 4,288 waits, three proofs and six public counterexamples | [Record](E0124-timed-rows/README.md) |
+| E0125 | G53 · Standalone B1 | Tight stationary release and HALT at samples 18 and 19, all 65,536 SPI pairs, 48-word UART training | [Record](E0125-rows-standalone/README.md) |
+| E0126 | G54 · Routed B1 | 157 flip-flops, 34.80% less standard-cell area and 48.79% less wire than A2. Gates matched all 2,462,464 public clocks | [Record](E0126-rows-route/README.md) |
+| E0127 | G55 · I²C on timed rows | Write, read and repeated-start transfers in at most 221 rows. 1,435 bus cases on both simulators and the routed gates | [Record](E0127-rows-i2c/README.md) |
+| E0128 | G53 · Combined B1 service | Every nine-bit binary map in 249 rows, 7…16 independent half widths, 25-row nonserial detector, 1,779,061 public edges per simulator | [Record](E0128-rows-bridge/README.md) |
+| E0129 | G56 · Compact I²C | The combined transfer in 128 rows. 612 bus cases on both simulators and the routed gates | [Record](E0129-compact-i2c/README.md) |
+| E0130 | G57 · Two-way exchange bound | No fixed B1 image can keep both live bytes past the SPI turnaround: 65,536 histories, at most 64,768 states | [Record](E0130-payload-bound/README.md) |
+| E0131 | G58 · B2 simultaneous transfer | Old scratch to TX0 while capturing new input. Three proofs, all 65,536 field patterns and five negative controls over the public pins | [Record](E0131-staged-rows/README.md) |
+| E0132 | G58 · Two-way exchange on B2 | All 65,536 byte pairs at two UART rates in 102 rows, 1,501,484 further public edges per simulator, three broken programs | [Record](E0132-payload-exchange/README.md) |
 
-For E0091–E0114, see the [research report](../docs/reports/resident-io-frontier.md),
+For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).
 
 Intermediate hardware, FPGA-surrogate, protocol-pack, formal-EQY, and post-route signoff manifests (`E0050`–`E0083`) are cryptographically indexed in [`E0084-v1-capability-inventory/README.md`](E0084-v1-capability-inventory/README.md) and [`docs/research/v1-capability-inventory.md`](../docs/research/v1-capability-inventory.md).

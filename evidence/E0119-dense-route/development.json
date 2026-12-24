@@ -1,0 +1,122 @@
+{
+  "first": {
+    "conclusion": "ERROR: Called with -falsify and proof did succeed!",
+    "mutant_sha256": "5129b39509d57eebcef483f6d923ff7e84447a1d588df1bb9e39a8a20ccec109",
+    "mutation": "Replaced single gate _3433_ (sg13cmos5l_inv_1 -> sg13cmos5l_buf_1) on _2708_ -> _2709_",
+    "raw_sha256": "8db551bd7242f3b324fe60fe0b3aabdccd347605493a4de7a968e79e74a65e38",
+    "returncode": 1,
+    "transcript": [
+      "Using SAT solver `minisat`.",
+      "Setting up time step 1:",
+      "Import set-constraint for this timestep: \\rst_n = 1'0",
+      "Import def constraint for this timestep: \\clk",
+      "Import def constraint for this timestep: \\ena",
+      "Import def constraint for this timestep: \\rst_n",
+      "Import def constraint for this timestep: \\ui_in",
+      "Import def constraint for this timestep: \\uio_in",
+      "Import def constraint for this timestep: \\A_DOUT",
+      "Imported 12165 cells to SAT database.",
+      "No constraints for initial state found.",
+      "Setting up time step 2:",
+      "Import set-constraint for this timestep: \\rst_n = 1'1",
+      "Import set-constraint for this timestep: \\ena = 1'1",
+      "Import def constraint for this timestep: \\clk",
+      "Import def constraint for this timestep: \\ena",
+      "Import def constraint for this timestep: \\rst_n",
+      "Import def constraint for this timestep: \\ui_in",
+      "Import def constraint for this timestep: \\uio_in",
+      "Import def constraint for this timestep: \\A_DOUT",
+      "Imported 12165 cells to SAT database.",
+      "Import proof-constraint: \\pins_ok = 1'1",
+      "Solving problem with 407764 variables and 1089962 clauses..",
+      "SAT proof finished - no model found: SUCCESS!"
+    ]
+  },
+  "miter_sha256": "eb8df318cb6d2d07bff700466c126f52a3f63fbe5c9ce2e685b603cc8c5a339b",
+  "mode": {
+    "mode_path": [
+      "sg13cmos5l_buf_1 input5 (.A(ui_in[7]),\n    .X(net5));",
+      "sg13cmos5l_inv_1 _4274_ (.Y(_0677_),\n    .A(net5));"
+    ],
+    "mutant_sha256": "d94006b880f53a428ae2def70323acd41df1b1c32a6d68efa18dbe71981aab69",
+    "observation": {
+      "differences": {
+        "store.program_memory.A_WEN": 1
+      },
+      "frame2": {
+        "A_DOUT": 2682261504,
+        "ena": 1,
+        "pins_ok": 0,
+        "rst_n": 1,
+        "ui_in": 195,
+        "uio_in": 1
+      },
+      "status": "SAT"
+    },
+    "raw_sha256": "c25a9cad001e5bb92d47c07a57e6db48ad263ea77e50d8c5d99364cdeada130a",
+    "returncode": 0,
+    "transcript": [
+      "Using SAT solver `minisat`.",
+      "Setting up time step 1:",
+      "Import set-constraint for this timestep: \\rst_n = 1'0",
+      "Import def constraint for this timestep: \\clk",
+      "Import def constraint for this timestep: \\ena",
+      "Import def constraint for this timestep: \\rst_n",
+      "Import def constraint for this timestep: \\ui_in",
+      "Import def constraint for this timestep: \\uio_in",
+      "Import def constraint for this timestep: \\A_DOUT",
+      "Imported 12165 cells to SAT database.",
+      "No constraints for initial state found.",
+      "Setting up time step 2:",
+      "Import set-constraint for this timestep: \\rst_n = 1'1",
+      "Import set-constraint for this timestep: \\ena = 1'1",
+      "Import def constraint for this timestep: \\clk",
+      "Import def constraint for this timestep: \\ena",
+      "Import def constraint for this timestep: \\rst_n",
+      "Import def constraint for this timestep: \\ui_in",
+      "Import def constraint for this timestep: \\uio_in",
+      "Import def constraint for this timestep: \\A_DOUT",
+      "Imported 12165 cells to SAT database.",
+      "Import proof-constraint: \\pins_ok = 1'1",
+      "Solving problem with 407760 variables and 1089950 clauses..",
+      "SAT proof finished - model found: FAIL!",
+      "1 \\A_DOUT -1075834880 bfe01000 10111111111000000001000000000000",
+      "1 \\differences -- -- 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "1 \\ena 0 0 0",
+      "1 \\pins_ok 1 1 1",
+      "1 \\rst_n 0 0 0",
+      "1 \\ui_in 251 fb 11111011",
+      "1 \\uio_in 192 c0 11000000",
+      "2 \\A_DOUT -1612705792 9fe01000 10011111111000000001000000000000",
+      "2 \\differences -- -- 0000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "2 \\ena 1 1 1",
+      "2 \\pins_ok 0 0 0",
+      "2 \\rst_n 1 1 1",
+      "2 \\ui_in 195 c3 11000011",
+      "2 \\uio_in 1 1 00000001"
+    ]
+  },
+  "model_sha256": "f314289af70ea9e41b2ac2a4eae543302c84657a4310a68edd64a500a63f2501",
+  "netlist_sha256": "02976864cdb46f7f81d1eef32ead73ed0a30caefc2b3e81a12cc7b8551d07ca8",
+  "odb_sha256": "e59cb418c9875369e182617150fbbe4f4759ee2788825c5b5c6cd55a4dd0d952",
+  "scope": "One clock after reset on the post-native checkpoint. The first inverter produced no witness at this depth.",
+  "script": [
+    "read_json mutant.json",
+    "read_verilog mutant-pair.v",
+    "hierarchy -check -top pair",
+    "flatten",
+    "opt_clean",
+    "check -assert",
+    "tee -o control.txt sat -timeout 180 -enable_undef -set-def-inputs -set-init-def -seq 2 -set-at 1 rst_n 0 -set-at 2 rst_n 1 -set-at 2 ena 1 -prove-skip 1 -prove pins_ok 1 -falsify -show pins_ok,differences,rst_n,ena,ui_in,uio_in,A_DOUT"
+  ],
+  "setup": "An initial RTL probe stopped before Yosys because the offline subprocess wrapper lacked STDOUT.",
+  "sources": {
+    "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "project.v": "adc86bd693d9da24413fc7f9c8b036c337adc75e9593377dc01f30d6fc78d7a2"
+  },
+  "stage": "full-plain/39-project-buffersraminputs",
+  "status": "EXPLORATORY_RESET_CONTROL"
+}

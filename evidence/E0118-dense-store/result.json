@@ -1,0 +1,698 @@
+{
+  "controls": {
+    "alias": {
+      "altered_store_sha256": "649dd956e958c85441be9b7c62f4ec1e487b5f53319502540fde9cf19e5d4d6d",
+      "detected_by": [
+        "icarus",
+        "verilator"
+      ],
+      "expected": "0000000081000000",
+      "field": "count",
+      "got": "0000000080000000",
+      "offset": 146,
+      "trace": {
+        "edges": 147,
+        "offsets": {
+          "control": 0
+        },
+        "vectors_sha256": "5aa605b4f042a751234307454d3edfb3a994b0b823037f18cf8dadccdfa04a30"
+      },
+      "wrong": 128
+    },
+    "shadow": {
+      "altered_store_sha256": "560a34b6b0346436d5e6f7b9bac4c7688bd1a1fc243247c022da87e92857881c",
+      "detected_by": [
+        "icarus",
+        "verilator"
+      ],
+      "expected": "2101ff0105000000",
+      "field": "value",
+      "got": "2104ff0105000000",
+      "offset": 51,
+      "trace": {
+        "edges": 52,
+        "offsets": {
+          "control": 0,
+          "short": 1
+        },
+        "vectors_sha256": "37d8a13625ddfbee9fe37b87068ac3aff7355d0fd2a84363980e63722af72344"
+      },
+      "wrong": 4
+    },
+    "stale": {
+      "altered_store_sha256": "b188bd7503de8dd0776c622761ea6bab14e68ca48cd6d046e82361ba174e7f95",
+      "detected_by": [
+        "icarus",
+        "verilator"
+      ],
+      "expected": "0000ff0001000000",
+      "field": "value",
+      "got": "0033ff0001000000",
+      "offset": 7,
+      "trace": {
+        "edges": 8,
+        "offsets": {
+          "control": 0
+        },
+        "vectors_sha256": "0e256d1a6ad2cefa708b83a5fab3f2cdd338c7592322d5beeff1f135e42d2d07"
+      },
+      "wrong": 51
+    },
+    "unlock": {
+      "altered_store_sha256": "0a26b77c5045d385ad6c9dd1846548ec269236d6b9f78b5ed76430237e262802",
+      "detected_by": [
+        "icarus",
+        "verilator"
+      ],
+      "expected": "0000000001010000",
+      "field": "status",
+      "got": "2000000001010000",
+      "offset": 3,
+      "trace": {
+        "edges": 4,
+        "offsets": {
+          "control": 0
+        },
+        "vectors_sha256": "df55743775783223d310b307732be844200c6b1e44949352404d37351f86585e"
+      },
+      "wrong": 32
+    }
+  },
+  "digital": {
+    "full": {
+      "backends": {
+        "icarus": {
+          "store": 205221
+        },
+        "verilator": {
+          "store": 205221
+        }
+      },
+      "build": {
+        "sources": {
+          "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+          "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+          "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+          "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+          "project.v": "adc86bd693d9da24413fc7f9c8b036c337adc75e9593377dc01f30d6fc78d7a2"
+        },
+        "versions": {
+          "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+          "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+          "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+        }
+      },
+      "long_rom": {
+        "binary_sha256": "490a5e923d8e8a7a7d7e3fc791616354d907a68befeeaa8f1164d6ef259f25ae",
+        "depth": 4,
+        "engine": "smtbmc bitwuzla",
+        "mode": "prove",
+        "sources": {
+          "cells.sv": "cd30f3793b73ef1597a691bd098937779e82a430cfe2a5d3d829c0486bf18406",
+          "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+          "profile.vh": "4f9515e6bec2d7c8e22a5c8633e791dc2203e2369cd17a462e1d7afe078c7ca8"
+        },
+        "status": "PASS"
+      }
+    },
+    "seven": {
+      "backends": {
+        "icarus": {
+          "store": 187785
+        },
+        "verilator": {
+          "store": 187785
+        }
+      },
+      "build": {
+        "sources": {
+          "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+          "m1_engine.v": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+          "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+          "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+          "project.v": "c499817ee97f816dc56e4c33111ab3f5108072d5dcfd630b506c3c40643c09bb"
+        },
+        "versions": {
+          "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+          "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+          "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+        }
+      },
+      "long_rom": {
+        "binary_sha256": "41b3385d4b2ef62f9b6c02dfb43cd673289e3e15bc8fee8c87594e62a6f2ec0e",
+        "depth": 4,
+        "engine": "smtbmc bitwuzla",
+        "mode": "prove",
+        "sources": {
+          "cells.sv": "f346107eb87f2624261cb15ed51fd496c75b5225ba894abd6bf7fc64897858b1",
+          "m1_engine.v": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+          "profile.vh": "210cbb834b988c4993b2cf8527a383a5b623d5a01f1da9d5be0f257507cda7ab"
+        },
+        "status": "PASS"
+      }
+    }
+  },
+  "foundations": {
+    "formal_sha256": "64060f3f6a16ea6b8a169382e11816c27f44e64d56c4737132fdd36f967ed3ce",
+    "sharp_12": {
+      "address_limit": 255,
+      "delayed_sample_cases": 8,
+      "required": 253,
+      "shared_sample_cases": 2,
+      "terms": {
+        "halt": 1,
+        "launches": 2,
+        "sets": 125,
+        "timing": 125
+      },
+      "width": 402
+    },
+    "sharp_13": {
+      "address_limit": 255,
+      "delayed_sample_cases": 8,
+      "required": 273,
+      "shared_sample_cases": 2,
+      "terms": {
+        "halt": 1,
+        "launches": 2,
+        "sets": 135,
+        "timing": 135
+      },
+      "width": 402
+    },
+    "tasks": {
+      "mutant-alias": "FAIL",
+      "mutant-guard": "FAIL",
+      "mutant-prefetch": "FAIL",
+      "mutant-stale": "FAIL",
+      "prefetch-full": "PASS",
+      "prefetch-seven": "PASS",
+      "reach-full": "PASS",
+      "reach-seven": "PASS",
+      "store": "PASS"
+    }
+  },
+  "inputs": {
+    "docs/specs/dense-store.md": "35bde773044ea20cf10d9db27b13a184d19afc6556969f10dd1b8e315b38244d",
+    "docs/specs/four-operations.md": "454a7edb9f06dc438305a4fd4b96b8aac064c98396d9f2142411be65e817d2bc",
+    "docs/specs/od128-isa-reference-v1.json": "dc309bda1faac9239f8de07e5c020af7b6eeb074a14684074f53930ba5f9a4eb",
+    "docs/specs/resident-io.md": "7d49b646e7fc991c0036473bff5721466cf4d2c009bbd7a696ca84433acae7f8",
+    "docs/specs/spi-aperture.md": "aa00e867218d2cc11071606d45a4436e67e665101b8980c3635d58abce0901a8",
+    "docs/specs/spi-ceiling.md": "de62b6472d9c576175f395b68ee3b46b304d3c6346044b2e0d39e3ba5e1897ee",
+    "docs/specs/spi-deadline.md": "14ece46de930f43a00d81cee0b83ca3bff31352daf36f9cbc5fdfc9d25e29881",
+    "docs/specs/spi-window.md": "6cf3563c029873dcdc7ac104eadf7228ea3017881e9823be3947aa7d136fdbda",
+    "docs/specs/subset-frontier.md": "1dc2b1c0a3a6730fa68946d8db0ea506b6856ef56a13b75ecddd2fad48a63869",
+    "docs/specs/uart-training.md": "62519756e82529735de96e52e8ce798ac8806de6bf0a088eb8956ff2dfc3e8b1",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+    "evidence/E0075-routed-cmos5l-pareto/gl_verification.json": "167b5a17cec3b48f773ca4fdc43009eb55932ef466f4f5987ba0407e9a3c481a",
+    "evidence/E0096-repaired-routes/result.json": "454b3e98ff511e01e19df8699a24c46923739f2a4a0efd5257581e1fc3936138",
+    "evidence/E0097-four-opcode-controller/result.json": "d7f650f9d6eea584ef73f97032b142600e05a00ff680cd7e27e825aa2e9ceea6",
+    "evidence/E0099-subset-frontier/result.json": "ab860badd1d3c4cd525ac293c505102c8fb691453c947ba9d3e0b7887223bde8",
+    "evidence/E0100-spi-aperture/result.json": "65cd028836ae5a816bd5a3b28916bf428464478c054bcacc7c9014ee7cb45c6e",
+    "evidence/E0103-spi-deadline/result.json": "512b15b095e51fb20879cea7f3809117f4e2390985c351b8a97ac112469d8514",
+    "evidence/E0108-constant-state/result.json": "140b353c418e61be874d82de13b08d786cd14f8a2d0c18daf02ba6f725d904d0",
+    "evidence/E0112-spi-window/result.json": "721e711c28c81638a1c1dc9139f210607f80efe9fac579ce7cd58245b69cfe57",
+    "evidence/E0113-spi-ceiling/result.json": "947d77bdab64f6133ffc20014ca1c0f330b230c2813c143690e80e9f5c7806cd",
+    "evidence/E0117-uart-training/result.json": "5f854a6805d494f58f841e6b009c9a178eab326bac7b0ffc16afe5abf1957be1",
+    "experiments/dense_store/assembler.py": "4f86cc49bafa3c17af0bd37aace24a87ec64eda36e9e2eb3acc32a2f8825f988",
+    "experiments/dense_store/controls.py": "fd911b9f39726bfbc2f68b0e48aa993d9a5c0b43a69914c2376d9fb10e320879",
+    "experiments/dense_store/firmware.py": "40b30302affbcfddf984b8c0f75a99e1e838aab180b9d9ff3eee4abf47f5bd69",
+    "experiments/dense_store/hdl.py": "406e976d4916e1b2eacaac74159af37a92075aa26424f21f0a0c29d138c8d087",
+    "experiments/dense_store/memory.py": "89c5a5f375e1c8bd644518f1d6b4973dd6fa00a67894dfab63a682b218eb3311",
+    "experiments/dense_store/model.py": "18269e95392bec6a4e4070cfbe090556737833615573a5c610ccee869779ff37",
+    "experiments/dense_store/proof.py": "074957e7145027928e592a2df536b585788d1ad1dddda226acc91572fbaa0696",
+    "experiments/dense_store/public.sv": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+    "experiments/dense_store/rtl.py": "e492cb725782871902e82cbd481d4b8dc3868c9febb8568ee44ee352a911d275",
+    "experiments/dense_store/run.py": "7601e191a5b9f70755b538f6b14439aa86b5dda6d22c22bceda1d5ed7d5da707",
+    "experiments/dense_store/store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "experiments/dense_store/workloads.py": "9d52949616a9d7f82f80c1552e7c7d8dcd5d531fbf3589a1c790f3923699b7c4",
+    "experiments/event_program/detector.json": "7e0d371105bbd6bc390dbdccf553f2b438768f521d72c4203e5c2df9ad70db4a",
+    "experiments/event_program/feed_fixture.json": "630e21ed47fdab63d45914702859246921873fa47e86d19f3a864fdbf9962c8d",
+    "experiments/four_op/necessity.sv": "53f3427f8620efe02d9743ad506a4ca78f9b1a315d8b6adc479c8879fec5fb85",
+    "experiments/four_op/pair.sv": "cb7f9a5aa9fe9f29e49ae4c8960ab023eaecb49e4947acd85811e7415172dc3f",
+    "experiments/four_op/programs.py": "1940b1911bcb6a92dc6dba317d68da70545afe2be8b4d2f5e3fa84796565ec26",
+    "experiments/four_op/proof.py": "c7ea47b76520be58917fba7a67132d56b2b5adac8583196d4cd123e89502d3ad",
+    "experiments/four_op/route.py": "6cb166fb3bedc4ae24830e5f37ed00e47966db8c742a106c575178f61ca49ae5",
+    "experiments/four_op/run.py": "f305d01f7671ae05f8ff1410d487dcda41b429d4c13863f031e436d1795d1fa0",
+    "experiments/four_op/stream.sv": "485e42d984d9a5354f1a94aeef78d6c4dc500c14d67665ec0943d73facec380c",
+    "experiments/four_op/strengthen.svh": "b3dac0698163d72bd9a2b10567d2cc330a129e8ba11ddcf62a6d7a68f19e7ab3",
+    "experiments/four_op/subset.py": "f1f9f2fb54390da378223eed2767142900c7c257e7c6d43f1b4da73014f40130",
+    "experiments/four_op/workloads.py": "733d4517d33b58b840cfd80d185bb698a3f92764bc7f0565d8c8a5e9362c0422",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/compare.py": "f4416fe4fdfe06c785fe0f084e9ec3aaf7f3570fc46aeaf4678264883888caf6",
+    "experiments/resident_io/events.py": "26206105487433631ffb04748e890b337e4675fadd9a2c8d042f857a3f1c552d",
+    "experiments/resident_io/exchange.sv": "bf0c0e9c11ca245e42ac194c98e8619a8bb3f38042913d394fbee7f76bbafe40",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/payload.sv": "799f9e617b5b4e900070f5c543eeee1cd55a0ac56ad3757c453c3f1b711dff9a",
+    "experiments/resident_io/pins.sv": "9182371d9d6db389b4733bb9a2ce61c1b78b64824e791aa63fec3f8aa4c0be1f",
+    "experiments/resident_io/properties.sv": "9eab1592d17ff4aa1e8f96a06d751b3a0ebe02f66aaf68e90147bff881e2368d",
+    "experiments/resident_io/replay.py": "3505272354f6857fc0f0fc04cfcf587f6100c9009470c6621ebd2b46dee0530b",
+    "experiments/resident_io/run.py": "5b42fa521e18b48266482ff2e26fc5e3a35c013c24d4ae654af6e403e5805afa",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/spi.py": "19b9382159a267a0f2fc401806d677e65a181e67f6c2a715eb797cf173dbc096",
+    "experiments/resident_io/strengthen.svh": "3f62ddaa25c72581ea0e22cee7fa414b678058cc8eec2431931d6a6570b7d6f0",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/resident_io/uart.py": "30f7b8b6ecc8ed7100dfc3a909f64411cbd36333b9a6a4aea2660cedba54ebde",
+    "experiments/serial_spi/run.py": "34c4386bad61fa9cd97eda891d1dbfb4dd77b724b42fe712828b4206234b852d",
+    "experiments/spi_aperture/path.sv": "c5f62efb7d7f7e7b0d83097e9ca38937c3ee48a5446325c7a43eb84df1ca5776",
+    "experiments/spi_aperture/programs.py": "381f142c396b55324b3eed7b8b20cea45b6c5bfa8f68e77c9558be534bb0839c",
+    "experiments/spi_aperture/proof.py": "a5c418fd7e94f9abaef596544853ee915bfffb70f5e5062a9587d81a9ce085ae",
+    "experiments/spi_aperture/run.py": "aa5641224332c08c8f94f788ab8b326c5c11b1827746f2de8bd0bb78a3e2cd51",
+    "experiments/spi_aperture/search.py": "39c2433216de62e10b6004b54fbcc986fe8f93c213c629e7c9bbbcaf7e99df4b",
+    "experiments/spi_aperture/strict.sv": "796953e120b275407a1a509b2356afd15ca0c57adb58a6cde91ae501af5c6168",
+    "experiments/spi_aperture/strict_bound.py": "7e8989513ebcee72f8cc6f99363d52e93ac22018eb1f97b187d2e639d8d383a1",
+    "experiments/spi_aperture/sync.sv": "676e163acb851e87b2befc455a93e39b13d6bf9625fdffbfea500f0ec8d85196",
+    "experiments/spi_aperture/workloads.py": "aee16913a9408e4bc0b06dfc849c85c56dec818ec55abf87857c7a5b2ff864d8",
+    "experiments/spi_ceiling/firmware.py": "4a5c3668d42838b645c4f5aa799cd9c8b7814e2f52759be2ab1050a9188399fe",
+    "experiments/spi_ceiling/limit.py": "7ac7838963b119b093af2f0dfc7981ac0c5db2d6f6b2d6430dbdbe899b67f67e",
+    "experiments/spi_ceiling/probes.py": "aa8cb12fe8ba2ffefaa253de247e2b1fa57f1b00fcef31bc4d5fcba8d941676a",
+    "experiments/spi_ceiling/proof.py": "550c690ddb76a8a5fd478916ef5d23d670c5cf895c2a5fad6ce4889f9e5fd26c",
+    "experiments/spi_ceiling/run.py": "a5314ab52dbe026249a11a4842228be65a34affce23175c5f1b72bf6edad46d3",
+    "experiments/spi_ceiling/schedule.sv": "d9abe1d1e8096f90b1a025a972d6082ca1635e286b84b82f40794e670bdd52b0",
+    "experiments/spi_deadline/exclude.py": "88125a9d1cf9bdbb07c563739f898fe2269de00ec1861f5d29d7e1eba9590330",
+    "experiments/spi_deadline/firmware.py": "6e666b103caf52aed5acf9a8126446c07692f82a3e5ee2a7fed96239620d169b",
+    "experiments/spi_deadline/proof.py": "4e297349fd3aebe93e1ff4996e2a861011c759bf57d7f13704e291b8941ac54f",
+    "experiments/spi_deadline/rules.sv": "c194d4ee1cd13bc75ae7422820d929ab8ff746cd65e50c8910c97288b5c45c3f",
+    "experiments/spi_deadline/run.py": "c44c79e3bafd695eb54042f7d478a895153e8fa0d663c2019021a92c57fe2baf",
+    "experiments/spi_deadline/workloads.py": "8e9226d3677aff7994afdc08862cb77ecccbf318cf1ebf99f835075d1e1ec86d",
+    "experiments/spi_window/firmware.py": "0cce3f86f79b1db24502956ee03c51c1ee8f4c771f0d4e9934286323ee5d105d",
+    "experiments/spi_window/graph.py": "82ba92b4952f10980d0a15d1847a4ce31050cadd9b4d83c5f32c9cc2719bc6d1",
+    "experiments/spi_window/hdl.py": "a90ed5f0740e19a3e0f4f60ee11dbef46be3d85d22cfdc471195d5de43482f6f",
+    "experiments/spi_window/limit.py": "4a10dbed223a4c80626f9607deae67495e633b67072765d23cf0d50497207b62",
+    "experiments/spi_window/peer.py": "d56556382c23d085cfe322328f105979b767a97c833c747cfe3119d37a9785bf",
+    "experiments/spi_window/proof.py": "6cd789549a1a8f5f01cd89e8cf35659d3aa16ed5b4e8c845b73f707f74e543f8",
+    "experiments/spi_window/public.py": "f6b6d1f9d2bb9296f5c45cea9a459d541923c828401133f93ebff1d64fef13fa",
+    "experiments/spi_window/run.py": "5f2aed84a3228a8c9c890d3fa27ff98ef6932df34e4dd2965fa524bfa3c77b1b",
+    "experiments/spi_window/shadow.sv": "82e96192bc5ec0eb25c61aeb163760e07fa5d23f289b4bed13d457e44672836a",
+    "experiments/subset_frontier/census.py": "6f451900f780f8454f4597ec22eb5422cc74c7d3e89068ca46365f6d8851207c",
+    "experiments/subset_frontier/exclude.sv": "60669374547b55cac5d670d66891346fff67c3107a15504912d72f38832f3800",
+    "experiments/subset_frontier/program.py": "1abbf7a266d44b5ddc4b7def2d53235f7c895ad230ab896c70738b0f81da8d60",
+    "experiments/subset_frontier/proof.py": "fa19fbd8bb020107fc65e48f709184217717b17d1311a4d94a76268f1bb4eb7c",
+    "experiments/subset_frontier/run.py": "2389f2f2dd0d787e2710b7f2965c20bb25016d2bd9759566511e3b31507cd010",
+    "experiments/subset_frontier/workloads.py": "e718fc9e925e35952766a52a8c9e4ca84ca69091fb94c4bc80d021106c4bf79d",
+    "experiments/token_stream/hdl.py": "29f9c0e966db73884cdb7d767242048dde937b66029497f88fe26a71779f0475",
+    "experiments/trimmed/engine.py": "300a95a532430bad4c65ea2b1ba430c8cea6f632435e9f0b9c56cecc69b5a46a",
+    "experiments/uart_training/cells.sv": "cd30f3793b73ef1597a691bd098937779e82a430cfe2a5d3d829c0486bf18406",
+    "experiments/uart_training/effects.sv": "c0c68f6d652bfca9e3bf86c9b9a914fb424772ec23a421a34ad9eed3bbba5fbf",
+    "experiments/uart_training/firmware.py": "958f3a9bf50f9d61b65c9a4572b8b8ebe51a9ec8c756b76bcc6b414f71664d84",
+    "experiments/uart_training/limit.py": "aa596533f85fae3834a451e341f8b2bb29bc82a07f6419b0989f181c506e6cc4",
+    "experiments/uart_training/projection.sv": "3961f282e525f74ccfc63df94e1797d577db49097c9236d37ae7875e62bde52c",
+    "experiments/uart_training/proof.py": "fc6b5f9d9dad1e9245c333ffc922e324b2dcd94cd65e7a199eacf4c1ef4548f5",
+    "experiments/uart_training/run.py": "abc38ec02b9e6a0e41ed2e4db27d7e53be133acdad8fdeba08660aed767a30b1",
+    "experiments/uart_training/workloads.py": "2a65e50cb96fdaa3b6f4778181db0390db6cf20b14166096150b48403b7a149e",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_pareto_spi_ext_public.py": "47bc6947d76b82a71633dc0e1a2590ecf79bbbaa21bbb35052083c58906e4135",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93",
+    "tools/workbench/toolchain.lock.json": "e2c31a35607ce0c86503e4252d4eb5342c8f00c8ff5f059dfde62dd7fbd52153"
+  },
+  "model": {
+    "full": {
+      "crossing": [
+        126,
+        127,
+        128,
+        127,
+        128,
+        127,
+        128,
+        129,
+        129,
+        1,
+        1
+      ],
+      "guard": {
+        "bad_loop": {
+          "pc": 254,
+          "state": 3
+        },
+        "bad_skip": {
+          "pc": 254,
+          "state": 3
+        },
+        "burst": {
+          "pc": 240,
+          "state": 1
+        },
+        "delayed": {
+          "pc": 255,
+          "state": 3
+        },
+        "direct": {
+          "pc": 255,
+          "state": 3
+        },
+        "fall": {
+          "pc": 255,
+          "state": 3
+        },
+        "last_jump": {
+          "pc": 1,
+          "state": 2
+        },
+        "loop": {
+          "pc": 255,
+          "state": 3
+        },
+        "manual": {
+          "pc": 241,
+          "state": 0
+        },
+        "short": {
+          "pc": 254,
+          "state": 3
+        },
+        "skip": {
+          "pc": 255,
+          "state": 3
+        }
+      },
+      "invalid": {
+        "beyond_next": 254,
+        "empty_commit": 1,
+        "invalid_banks": 224,
+        "invalid_lengths_after_one": 255,
+        "skipped_first": 1,
+        "total": 735
+      },
+      "legacy": {
+        "cases": 1,
+        "compared_sha256": "8a251301b73dd74fd958620b44e5898482a3579b1601223135113083b0549142",
+        "edges": 35350,
+        "vectors_sha256": "8a22bb07ebe529381cce95ea1e7e196e42d9e820c97fa0a4b6234b93bc39c1bd"
+      },
+      "linear": {
+        "paused_after": [
+          1,
+          127,
+          128,
+          129,
+          254,
+          254
+        ],
+        "terminal": 190,
+        "words_executed": 255
+      },
+      "long": [
+        {
+          "halt": 61195,
+          "payloads": [
+            165,
+            60
+          ],
+          "pc": 252,
+          "wire_sha256": "e54ae4fb8f1a5cdc46050dfffc91ba14f319478a4666534c86559b8221ae0999"
+        },
+        {
+          "halt": 61195,
+          "payloads": [
+            0,
+            255
+          ],
+          "pc": 252,
+          "wire_sha256": "76bc7c47d2597a550ca877f8696ca7d9ab8287f17ac94f10aa320aa8b81c0299"
+        }
+      ],
+      "memory": {
+        "first_touch_positions": 1020,
+        "guard_lanes": 4,
+        "initialized_words": 255,
+        "passes": 4,
+        "reverse_patches": 4080,
+        "scan_and_first_touch_reads": 17388
+      },
+      "programs": {
+        "cross": {
+          "all_edges": 1096,
+          "binary_sha256": "00576fcbdb2c8d48341577fc176c23bee09917e8cc9188f2acf4d45c0d0eb254",
+          "compact_edges": 710,
+          "operations": [
+            "HALT",
+            "LOOP",
+            "SET",
+            "WAIT_PIN"
+          ],
+          "target": "dense255-a1",
+          "words": 131
+        },
+        "stairs": {
+          "all_edges": 2118,
+          "binary_sha256": "dc262c45c23ec2f74ac8d0b82632966b9f2da525239d3a66102e45e62498c567",
+          "compact_edges": 1861,
+          "operations": [
+            "HALT",
+            "SET"
+          ],
+          "target": "dense255-a1",
+          "words": 255
+        },
+        "train": {
+          "all_edges": 2102,
+          "binary_sha256": "490a5e923d8e8a7a7d7e3fc791616354d907a68befeeaa8f1164d6ef259f25ae",
+          "compact_edges": 1912,
+          "operations": [
+            "HALT",
+            "SET",
+            "SHIFT_BURST",
+            "WAIT_PIN"
+          ],
+          "target": "dense255-a1",
+          "words": 253
+        }
+      },
+      "trace": {
+        "edges": 205221,
+        "offsets": {
+          "boundaries": 44504,
+          "crossing": 44840,
+          "legacy": 45561,
+          "linear": 42110,
+          "long": 80911,
+          "memory": 0,
+          "rejections": 29136
+        },
+        "vectors_sha256": "aa4bd9c8da21a147c0b22c5b46d93c646d22c6ef07ba76b75e7ba515652d5165"
+      }
+    },
+    "seven": {
+      "crossing": [
+        126,
+        127,
+        128,
+        127,
+        128,
+        127,
+        128,
+        129,
+        129,
+        1,
+        1
+      ],
+      "guard": {
+        "bad_loop": {
+          "pc": 254,
+          "state": 3
+        },
+        "bad_skip": {
+          "pc": 254,
+          "state": 3
+        },
+        "burst": {
+          "pc": 240,
+          "state": 3
+        },
+        "delayed": {
+          "pc": 255,
+          "state": 3
+        },
+        "direct": {
+          "pc": 255,
+          "state": 3
+        },
+        "fall": {
+          "pc": 255,
+          "state": 3
+        },
+        "last_jump": {
+          "pc": 1,
+          "state": 2
+        },
+        "loop": {
+          "pc": 255,
+          "state": 3
+        },
+        "manual": {
+          "pc": 240,
+          "state": 3
+        },
+        "short": {
+          "pc": 254,
+          "state": 3
+        },
+        "skip": {
+          "pc": 255,
+          "state": 3
+        }
+      },
+      "invalid": {
+        "beyond_next": 254,
+        "empty_commit": 1,
+        "invalid_banks": 224,
+        "invalid_lengths_after_one": 255,
+        "skipped_first": 1,
+        "total": 735
+      },
+      "legacy": {
+        "cases": 1,
+        "compared_sha256": "8a251301b73dd74fd958620b44e5898482a3579b1601223135113083b0549142",
+        "edges": 35350,
+        "vectors_sha256": "8a22bb07ebe529381cce95ea1e7e196e42d9e820c97fa0a4b6234b93bc39c1bd"
+      },
+      "linear": {
+        "paused_after": [
+          1,
+          127,
+          128,
+          129,
+          254,
+          254
+        ],
+        "terminal": 190,
+        "words_executed": 255
+      },
+      "long": [
+        {
+          "halt": 52515,
+          "payloads": [
+            165,
+            60
+          ],
+          "pc": 242,
+          "wire_sha256": "29465f210f75028f8fd36a7e18f804b445f7bccb8739a7eaa28a8edb6a20f47b"
+        },
+        {
+          "halt": 52515,
+          "payloads": [
+            0,
+            255
+          ],
+          "pc": 242,
+          "wire_sha256": "22a088988943edc92441fc75a842aaaeac9d2985b922ba55360bd1f636f063b0"
+        }
+      ],
+      "memory": {
+        "first_touch_positions": 1020,
+        "guard_lanes": 4,
+        "initialized_words": 255,
+        "passes": 4,
+        "reverse_patches": 4080,
+        "scan_and_first_touch_reads": 17388
+      },
+      "programs": {
+        "cross": {
+          "all_edges": 1096,
+          "binary_sha256": "00576fcbdb2c8d48341577fc176c23bee09917e8cc9188f2acf4d45c0d0eb254",
+          "compact_edges": 710,
+          "operations": [
+            "HALT",
+            "LOOP",
+            "SET",
+            "WAIT_PIN"
+          ],
+          "target": "dense255-a2",
+          "words": 131
+        },
+        "stairs": {
+          "all_edges": 2118,
+          "binary_sha256": "dc262c45c23ec2f74ac8d0b82632966b9f2da525239d3a66102e45e62498c567",
+          "compact_edges": 1861,
+          "operations": [
+            "HALT",
+            "SET"
+          ],
+          "target": "dense255-a2",
+          "words": 255
+        },
+        "train": {
+          "all_edges": 2020,
+          "binary_sha256": "41b3385d4b2ef62f9b6c02dfb43cd673289e3e15bc8fee8c87594e62a6f2ec0e",
+          "compact_edges": 1836,
+          "operations": [
+            "DRIVE",
+            "HALT",
+            "SAMPLE",
+            "SET",
+            "WAIT_PIN"
+          ],
+          "target": "dense255-a2",
+          "words": 243
+        }
+      },
+      "trace": {
+        "edges": 187785,
+        "offsets": {
+          "boundaries": 44504,
+          "crossing": 44840,
+          "legacy": 45561,
+          "linear": 42110,
+          "long": 80911,
+          "memory": 0,
+          "rejections": 29136
+        },
+        "vectors_sha256": "f5ca01aab46054e257f756f88065c947521322197aef975489df784aa3a2791c"
+      }
+    }
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "schema": "dense-store-v1",
+  "status": "PASS_DENSE_STORE_RTL"
+}

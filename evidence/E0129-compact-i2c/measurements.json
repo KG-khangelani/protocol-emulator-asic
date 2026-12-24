@@ -1,0 +1,103 @@
+{
+  "backends": {
+    "gates": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    },
+    "icarus": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    },
+    "verilator": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    }
+  },
+  "cells": {
+    "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "netlist_sha256": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+  "selectors": {
+    "backends": {
+      "gates": {
+        "selectors": 310527
+      },
+      "icarus": {
+        "selectors": 310527
+      },
+      "verilator": {
+        "selectors": 310527
+      }
+    },
+    "build": {
+      "cells": {
+        "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+      },
+      "netlist": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+      "sources": {
+        "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+        "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+        "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+        "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+        "project.v": "055374a9b56308ef237b80943ad86b619e92046054be511fd5e9bac4f97e7119"
+      },
+      "versions": {
+        "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+        "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+        "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+      }
+    },
+    "high_address_changes": {
+      "23": 6,
+      "40": 8,
+      "41": 8,
+      "42": 8,
+      "43": 8,
+      "44": 8,
+      "45": 8,
+      "46": 8
+    },
+    "inputs": {
+      "simulation": "f687853f9ef3612d625347cd9fb85cfc224117349d306e4114a9efe4e9fda29b",
+      "sources": {
+        "experiments/compact_i2c/replay.py": "b28326bc1712b7006a07b09bdfec3cf8a5d1a25f145ed43f5da04ad575db2991",
+        "experiments/compact_i2c/selectors.py": "2d52f1ff05674c64cba87bb0e447bbdfba2a3e7e9c241557969fe1e70cfebed7",
+        "experiments/dense_store/model.py": "18269e95392bec6a4e4070cfbe090556737833615573a5c610ccee869779ff37",
+        "experiments/dense_store/public.sv": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+        "experiments/dense_store/run.py": "7601e191a5b9f70755b538f6b14439aa86b5dda6d22c22bceda1d5ed7d5da707",
+        "experiments/timed_rows/hdl.py": "845929a33d0839df262337d846a7e888383b8d3ef16a70c28332e7cea0bc45b8",
+        "experiments/timed_rows/model.py": "f62efc071f828f7c9bbf72a3ed54ff0b08a4e8bd0f7a79032d79cd43e203838f",
+        "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+        "tools/workbench/toolchain.lock.json": "e2c31a35607ce0c86503e4252d4eb5342c8f00c8ff5f059dfde62dd7fbd52153"
+      }
+    },
+    "negative": {
+      "gates": "edge 11718 stimulus 030000 expected 28001f2880000000 got 28001f4880000000",
+      "icarus": "edge 11718 stimulus 030000 expected 28001f2880000000 got 28001f4880000000"
+    },
+    "trace": {
+      "edges": 310527,
+      "offsets": {
+        "before": 179470,
+        "before-3": 221725,
+        "partial-3": 242841,
+        "warm": 200586,
+        "write_read-00": 0,
+        "write_read-deadline-late-38": 108797,
+        "write_read-nack-read_address": 21116,
+        "write_read-seam-37-199672": 37763
+      },
+      "vectors_sha256": "52645bfe526c6f4ac9c25d165f4b6eb13fade540ca6a53820504479d0a25fa28"
+    }
+  },
+  "simulation_inputs": "f687853f9ef3612d625347cd9fb85cfc224117349d306e4114a9efe4e9fda29b",
+  "versions": {
+    "cocotb-config": "2.0.1",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)"
+  }
+}

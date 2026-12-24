@@ -1,8 +1,8 @@
-# What fits in the existing 128 words?
+# What fits in 128 words, and what changes at 255?
 
 **Resident programs for protocol emulation · 20 December 2026**
 
-[Goals G15–G42](../goals.md) · [Evidence E0091–E0114](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
+[Goals from G15](../goals.md) · [Evidence from E0091](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
 
 **Keep the qualified 0x22 unchanged.** A 126-word program accepts
 a serial command, chooses a reply, serves an external SPI requester,
@@ -197,18 +197,288 @@ reply contract just one interior bit requires at least 137 addresses.
 The [counting argument and scope](../../evidence/E0113-spi-ceiling/README.md#what-the-same-argument-prices-at-787)
 distinguish these bounds from minimum program length.
 
+## Can seven operations still run the original programs?
+
+The smaller controller keeps SET, WAIT, WAIT_PIN, LOOP, DRIVE, SAMPLE
+and HALT. Splitting drive and sample is useful for SPI. It also rules
+out some simultaneous actions available on v1.
+
+| Test on [the repaired seven-class layout](../../evidence/E0116-seven-serial/README.md) | Preserved | Difference |
+|---|---|---|
+| SPI controller, both orders, all four modes | All 1,052 archived traces including four rejected inputs | No program changes |
+| [I²C write, read and combined](../../evidence/E0115-seven-i2c/README.md) | All 1,160 archived outcomes and RX timing | One added word per read program and some SCL falls one clock earlier |
+| UART TX, two arbitrary bytes | Signal, status and HALT with 40 words | Dummy RX valid at 3,476 instead of 3,475 |
+| UART RX with first sample centered | All sixteen centers and both raw commits | First dummy output enabled one tick early |
+| UART RX with first dummy output unchanged | Fifteen centers and both raw commits | First sample one tick late |
+
+At 434 clocks per bit the older 16-word transmitter decodes the two
+expected bytes and still differs on four edges. The replacement matches
+the wire in all 263 TX trials. Eight variable data launches are necessary
+for a dummy byte. The last launch and sample require separate steps,
+so the one-tick delay cannot be removed under the stated pin contract.
+On receive the original host deadline still works. Icarus, Verilator
+and the repaired gates agreed on 1,126,029 public edges. The separate
+exhaustive pair tests used short periods on Verilator only.
+
+The 97-word I²C program had previously been assembled. Both simulators
+and the repaired gates now agree on 294,352 public records for the
+three programs and decoder probes. The surprising case is a read
+that lowers SCL **before** SAMPLE. Through the two input registers the
+earliest legal target change reaches the engine three clocks after the
+fall. SAMPLE at +1 still sees the high-phase bit. Delaying it to +3
+turns a valid `0xaa` into `0xfe` on read and `0xff` after repeated START
+at the fastest response. All three images take the last permitted
+stretch observation on clock 50,000 and reject the next one.
+
+### When do all seven become necessary?
+
+[Two separately loaded programs](../../evidence/E0117-uart-training/README.md)
+give a precise answer within the nine-family alphabet. Send sixteen
+UART training frames of 0x55 and two independent bytes at 434 steps
+per cell. With all sampled inputs at zero, omitting either WAIT or
+LOOP requires at least 20N + 13 distinct addresses for N training
+frames. Five frames fit in 113 words without either instruction. Six
+would need at least 133. With both, the 22-word split transmitter
+sends all eighteen frames and halts on edge 78,555.
+
+The last-tick SPI program already needs SET, WAIT_PIN, DRIVE, SAMPLE
+and HALT. Of all 512 subsets, 26 can run the sixteen-frame training
+task, 16 can run SPI and four can do both. The intersection contains
+one smallest member, exactly the seven families retained by the
+repaired controller. The [lower bound](../../evidence/E0117-uart-training/README.md#charging-distinct-addresses)
+accounts for delayed samples and shared loop bodies. It depends
+on capacity, output ownership and the absence of an external timer.
+
+## How many instructions can the same memory hold?
+
+The production chip uses half of its 256×32 SRAM. A resettable
+bitmap tracks which 128 words have ever been written since reset.
+[Two isolated experiments](../../evidence/E0118-dense-store/README.md)
+replace that bitmap with a count. The first write to a new word must
+append it in order. All previously initialized bytes can still be
+patched in any order. A hole or invalid control prevents reactivation
+until reset. The last physical word is a guard at PC 255,
+leaving **255 usable words at PCs 0 through 254**.
+
+The [A1 and A2 programming guide](../../experiments/dense_store/README.md)
+includes a program that jumps up to a loop across 127 and 128, then
+returns to word one. A 253-word A1 transmitter sends twelve training
+bytes plus both live bytes with neither WAIT nor LOOP. A thirteenth
+training frame would need 273 addresses under that omission. The
+seven-family A2 uses a 243-word image for ten training frames.
+The two new IDs, first-write contract and error behavior require
+their own host support. The qualified 0x22 and its assembler stay
+at 128 words.
+
+The [two measured routes](../../evidence/E0119-dense-route/README.md)
+each recover 118 flip-flops. Fewer flip-flops were useful even after
+paying for the new loader. A1 saves 16.05% of cell area against the
+full reference. A2 saves 18.43% against the repaired seven-class
+reference. Including the same SRAM reduces the savings to 8.88% and
+9.93%. Neither layout changes the die dimensions.
+
+Both unbuffered layouts failed an electrical limit. After repair,
+the lowest setup and hold margins were 4.946 and 0.122 ns on A1,
+3.451 and 0.120 ns on A2. The [public comparison](../../evidence/E0119-dense-route/gates.json)
+replayed 2,571,889 edges across both chips on each of Icarus,
+Verilator and functional gates. This includes the last legal A2
+address on the centered service below. The separate off-center
+disturbance matrix was measured on RTL.
+
+## Can every command byte select an independent response?
+
+On A1 and A2, [a 250-word construction](../../experiments/byte_reply/BOUNDS.md)
+implements any binary map on 256 commands. Each command chooses one of
+two independent TX bytes. The 250 words include all retry and error
+handling. The earlier table that needed 308 words for classification
+alone now takes 241 with the entire service. The [programming guide](../../experiments/byte_reply/README.md)
+accepts an ordinary JSON list.
+
+The price is a stronger input assumption. Use stable, aligned bit
+cells and hold CS high. A timed wait can recognize a matching bit on
+the first tick and use CS to pay the remaining delay. A mismatch
+waits out the whole cell and takes the other branch. Changing even
+one off-center tick can change which case executes.
+
+The [disturbance sweep](../../evidence/E0120-byte-reply/README.md)
+compares every isolated one-clock flip on an irregular table. Out
+of 30,720 flips away from the data centers, 7,701 changed the reply.
+In 532 of those the requester saw no delay at all. The two RTL
+designs agreed. Correct timing by itself cannot detect these errors.
+
+### Use one clock per decision to read the pin
+
+[A3](../../evidence/E0121-timed-choice/README.md) changes the previously
+illegal double-flag form of WAIT_PIN. BRANCH_AT waits a programmed
+interval and acts only on the last synchronized sample. It uses the
+idle loop-start register for the second destination. This abandons
+any loop and partial shift on entry. The 128 bits of declared engine
+state are unchanged.
+
+| Same byte function and requester | A2 | A3 |
+|---|---:|---:|
+| Words with both retry paths | 250 | 173 |
+| Off-center flips changing the answer | 7,701 | 0 |
+| Of those, changed with no delay | 532 | 0 |
+| Center flips changing the answer | 491 | 1,064 |
+| Maximum READY delay in clocks | 16 | 0 |
+
+On A3 the 1,064 center changes are exactly the cases where one flipped
+command bit should change the response. The [larger construction](../../experiments/timed_choice/BOUNDS.md)
+fits any binary map on 512 commands. Its 147 decision rows and 90
+service and framing words leave 18 free. The 237-word example ran
+every command once with stable cells and again with every off-center
+data sample inverted. Both series worked without reloading.
+
+An [alternative program](../../experiments/timed_choice/README.md#use-other-pins-and-other-spacings)
+needs no serial input. In 27 words it observes nine events on four
+pins, checks two groups of detectors and three vetoes, then pulses
+one of two outputs at clock 626 of every 630. An induction compares
+the real input synchronizer and engine against arbitrary raw samples.
+
+The [two layouts](../../evidence/E0122-choice-route/README.md) both
+use 219 flip-flops. A3 needs 5.10% more cell area than A2 and
+20.53% more wire. The area cost falls to 2.49% including the same
+memory. The first A3 layout failed slew, capacitance and fanout
+checks. Adding 35 buffers brought it within the original limits.
+Both RTL simulators and [the repaired gates](../../evidence/E0122-choice-route/gates.json)
+matched 1,485,002 public clocks each. The full disturbance sweep
+remains a separate RTL test.
+
+### Can A2 use only the centers too?
+
+Yes for some tables. A [new arrangement of A2 delays](../../experiments/center_layout/PROOF.md)
+uses one branch per sensitive residual. Draw each pair of child
+functions as an edge. In a connected component with e edges and v
+children the optimal arrangement needs max(e, v) delays. A tree needs
+one extra delay beyond the e private fallthroughs. A cycle can cover
+all its children with the fallthroughs alone.
+
+| Complete byte service | Aligned A2 | Centered A2 | Centered A3 |
+|---|---:|---:|---:|
+| Exact A2 fit | 234 | 255 | 165 |
+| Original G48 table | 250 | 276 | 173 |
+| Worst centered A2 table | 250 | 281 | 173 |
+
+The [255-word example](../../evidence/E0123-center-layout/README.md)
+runs on both simulators. Change only the answer to command `0x0b`
+and it needs 256. The maximum of 281 assumes a fixed phase for every
+decision address, fresh PC control and separate reply routines. It
+does not rule out a different general A2 strategy.
+
+## What has to survive between edges?
+
+[B1](../../evidence/E0124-timed-rows/README.md) treats a program as
+a table. A wait rereads the current row, so the row itself can keep
+its input selectors and targets. The engine retains only an address,
+countdown, two state bits, pin values and enables, and one byte of
+scratch. The full top passed an induction check that the instruction
+stays put as long as the wait lasts. Disabled clocks stop the count
+and still advance the two input samples.
+
+| Isolated engine | State bits | Generic cells | Consequence |
+|---|---:|---:|---|
+| A3 | 112 | 1,752 | Separate counted loop and bit position |
+| B1 first try | 50 | 558 | Could not drive two low status pins at once |
+| B1 with PORT | 50 | 601 | Can change every direction and output together |
+
+The correction spends the otherwise unused branch target on an
+enable mask. B1 names each transferred bit explicitly, and the
+counter and receive operations share scratch. A shorter circuit
+may therefore demand a longer program. The generic synthesis counts
+exclude the rest of the design.
+
+### How fast can a stopped clock release the bus?
+
+For the last-tick SPI workload, a [67-word B1 program](../../evidence/E0125-rows-standalone/README.md)
+reduces the stationary release deadline from 22 to **18 synchronized
+samples** and halts by 19. A 16-clock legal half and a stall first
+differ on sample 17. The legal case still requires drive. Two
+identical engine states cannot produce different output vectors on
+that edge even if they choose different next addresses. The release
+can happen on 18. A halt holds the pins, so the earliest released
+halt is 19. This bound holds for any program on this machine
+under the exact G24 waveform.
+
+In the working program, two clocks of continued selection and the
+old level on ages 15 and 16 signal a stall. A clock change or
+deselection transfers to a guard. The design still samples on the
+last usable tick of a shortest bit. Move capture one clock earlier
+and the request `0x69` can become `0x96` with a valid DONE.
+
+The same circuit sends the sixteen-frame training prefix and both
+live UART bytes in 48 words. This program unrolls the data bits
+and repeats a short pattern for the prefix. An independent induction
+checks all 78,554 clocks before HALT for arbitrary live bytes.
+
+### How much of the protocol can the pins remember?
+
+The [B1 decision service](../../evidence/E0128-rows-bridge/README.md)
+initially cost 265 rows for the largest nine-bit case. There are only
+255. At the first guard of either half, the clock already tells us
+whether to send or receive. Returning to the same guard on the rising
+edge saves one row per bit on each reply path. The result fits any
+binary decision on 512 commands in **249 rows**.
+
+An induction on the hardest image admits each half width independently
+from 7 through 16, giving 10^16 schedules per byte. It needs MOSI on
+high age two. For a 15-clock low, that is bit tick 17. A different
+249-row schedule takes data at tick 29. It gives up the wider range
+and needs a looser stationary release limit of 36 synchronized samples
+instead of 20. Both survived 504 interrupted requests.
+
+The separate byte image matches all 32,768 A3 disturbance outcomes.
+A 25-row image on the same engine runs the nine-sample detector.
+The two replies in the command service still come from host-initialized
+bytes. A conditional retry with arbitrary incoming and outgoing bytes
+raises a different question about how much state can affect the pins.
+
+### Can the received byte become the reply?
+
+[B2](../../evidence/E0131-staged-rows/README.md) tests a small change.
+One previously reserved TAKE bit requests a copy from scratch to TX0.
+The data store copies the value from before the edge while TAKE updates
+one scratch bit. The same operation can commit the updated byte to RX.
+In a direct public test, TX0 received `0x54` while RX received `0x55`.
+Deliberately forwarding `0x55` instead failed at clock 40 on both
+simulators.
+
+The engine still has 50 bits of state and now synthesizes to 614
+generic cells. The physical price must include the new TX0 data path
+outside the engine.
+
+[B1 provably cannot](../../evidence/E0130-payload-bound/README.md) hold both
+bytes of a two-way exchange past the SPI turnaround. At most 64,768 of the
+65,536 required histories can still be told apart. The same task fits
+[B2 in 102 rows](../../evidence/E0132-payload-exchange/README.md). It passed
+for every byte pair at two UART rates, with cuts at every permitted tick,
+64 consecutive retries and recovery from each specified error.
+
+### A complete I²C transfer on the small engine
+
+B1 runs the [write, read and repeated-start transfers](../../evidence/E0127-rows-i2c/README.md)
+within 221 rows. A second program shares one comparison chain between two
+phases of the clock and fits the [combined transfer into 128 rows](../../evidence/E0129-compact-i2c/README.md),
+the size of the submitted program memory. Both simulators and the routed
+gates agreed on every bus case.
+
 ## What the layouts cost
 
-Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
-20 ns target and electrical limits. Each row below passed the measured
+Fix the 8×4 outline, 49,488.5 µm² SRAM, synchronized inputs, 20 ns
+target and electrical limits. The dense variants change the loader
+contract. Each row below passed the measured
 checks in its own flow. Experimental layouts disabled Magic DRC and
 KLayout XOR. The submitted reference comes from the original G4 archive.
 
 | Controller | Flip-flops | Standard cells µm² | With SRAM µm² | Wire µm | What distinguishes it |
 |---|---:|---:|---:|---:|---|
+| [B1, timed rows](../../evidence/E0126-rows-route/README.md) | 157 | 30,745.0 | 80,233.5 | 100,712 | 255 rows, I²C, nine-bit decisions and last-tick SPI |
+| [A2, dense seven](../../evidence/E0119-dense-route/README.md) | 219 | 47,154.4 | 96,642.9 | 196,662 | 255 words and aligned byte decisions |
 | [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
 | [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |
+| [A3, timed choice](../../evidence/E0122-choice-route/README.md) | 219 | 49,560.3 | 99,048.8 | 237,038 | Any nine-bit decision using only the centers |
 | [Five, split and reduced](../../evidence/E0108-constant-state/README.md) | 312 | 51,231.4 | 100,719.9 | 146,231 | Independently timed drive and sample |
+| [A1, dense nine](../../evidence/E0119-dense-route/README.md) | 235 | 51,454.6 | 100,943.1 | 226,693 | 255 words and both shift instructions |
 | [Five, held reply](../../evidence/E0114-held-route/README.md) | 334 | 53,553.8 | 103,042.3 | 163,433 | 7–87 independent SPI widths with a preserving branch |
 | [Seven, repaired](../../evidence/E0096-repaired-routes/README.md) | 337 | 57,805.0 | 107,293.5 | 199,073 | Compact code and the serial-to-SPI service |
 | [Nine, submitted](../../evidence/E0092-routed-controls/README.md) | 353 | 61,294.1 | 110,782.6 | 226,973 | Qualified production reference |
@@ -364,8 +634,8 @@ python -I -B build/resident-delivery/resident-demo.zip --case bridge --vcd build
 For a fresh checkout, verify the records, regenerate the software
 campaigns and create a new portable ZIP. The first command checks
 the [manifest](../../evidence/resident-research.sha256), the digital
-source and production locks, the physical captures and the two
-exhaustive timing receipts. The second also runs all 19 software
+source and production locks, compressed pin observations, the physical captures and the two
+exhaustive timing receipts. The second also runs all 20 software
 campaigns and an independent token cross-check.
 
 ```sh

@@ -40,6 +40,26 @@ extend the completed v0.2 programme independently.
 | G40 | Vary all sixteen SPI half widths independently. Separate the price of an exact update from the price of a stable reply at the requester. | Done · [E0112](../evidence/E0112-spi-window/README.md) |
 | G41 | Maximize independent half widths with a held reply, full interruption recovery and a fixed halt deadline. Price the required instruction classes. | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
 | G42 | Route just the five families required by the held reply and test that layout against both the full engine and the smaller alternatives. | Done · [E0114](../evidence/E0114-held-route/README.md) |
+| G43 | Can the seven-class engine execute the combined I²C transaction with the original input timing and error behavior? | Done · [E0115](../evidence/E0115-seven-i2c/README.md) |
+| G44 | Compare all four SPI modes and the two UART directions on seven classes. Separate exact wire timing, capture timing and host-visible behavior. | Done · [E0116](../evidence/E0116-seven-serial/README.md) |
+| G45 | Find the shortest training prefix that forces WAIT and LOOP. How many classes suffice for both that transmitter and last-tick SPI? | Done · [E0117](../evidence/E0117-uart-training/README.md) |
+| G46 | Can the same SRAM support 255 words by restricting first writes? Test capacity, reset and invalid access behavior. | Done · [E0118](../evidence/E0118-dense-store/README.md) |
+| G47 | Measure the full and seven-family engines on the new store with matched layout, electrical checks and public gate replay. | Done · [E0119](../evidence/E0119-dense-route/README.md) |
+| G48 | Can any binary truth table on a serial byte select a retriable SPI reply in 255 words? | Done · [E0120](../evidence/E0120-byte-reply/README.md) and [gates](../evidence/E0119-dense-route/gates.json) |
+| G49 | Does a two-destination timed choice fit any nine-bit decision with arbitrary data away from each center? | Done · [E0121](../evidence/E0121-timed-choice/README.md) |
+| G50 | How much does that choice cost in the same technology and does it survive routing? | Done · [E0122](../evidence/E0122-choice-route/README.md) |
+| G51 | How much of the centered byte task can A2 do with a more efficient arrangement of delays? | Done · [E0123](../evidence/E0123-center-layout/README.md) |
+| G52 | Can a [timed transition table](specs/timed-rows.md) use only 50 engine bits and the same 255-word memory? | Done · [E0124](../evidence/E0124-timed-rows/README.md) |
+| G53 | Does this different machine recover the independent command, detector, UART and last-tick SPI tasks? | Done · [E0125](../evidence/E0125-rows-standalone/README.md) and [E0128](../evidence/E0128-rows-bridge/README.md) |
+| G54 | How do its logic, routing, electrical limits and functional gates compare at a matched footprint? | Done · [E0126](../evidence/E0126-rows-route/README.md) |
+| G55 | Can it also perform repeated-start I²C with exact stretch deadlines? | Done · [E0127](../evidence/E0127-rows-i2c/README.md) |
+| G56 | Can the complete write, repeated START and read fit into the older 128-word budget on B1? | Done · [E0129](../evidence/E0129-compact-i2c/README.md) |
+| G57 | Can B1 retain an arbitrary byte for retransmission while returning an unrelated byte to the sender? | Done · [E0130](../evidence/E0130-payload-bound/README.md) |
+| G58 | Does one route from scratch into TX suffice for that exchange with no extra state? | Done · [E0131](../evidence/E0131-staged-rows/README.md) and [E0132](../evidence/E0132-payload-exchange/README.md) |
+| G59 | What does byte forwarding cost after routing? | First layout had one slew violation and was not kept. Layout, proof and gate replay open |
+| G60 | Which independent transmitter rates and sampling disturbances can a program tolerate under a stated clock model? | Parked. Not started |
+| G61 | Does the implementation fit a smaller supplied pin template and still pass the full electrical checks? | Parked. [Specified](specs/rows-size.md), no layout |
+| G62 | Can a single image use a UART command to read a live I²C register and return its byte over UART? | Next after G59. [Specified](specs/live-i2c.md), no firmware |
 
 ## Submission goals and earlier milestones
 

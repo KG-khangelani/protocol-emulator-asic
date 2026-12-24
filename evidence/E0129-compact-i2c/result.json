@@ -1,0 +1,656 @@
+{
+  "artifacts": {
+    "events.jsonl.xz": "5abcdc463f9d2f8c48a4227b578951bdc9c6144d42bb8210592cef2431957e3c",
+    "measurements.json": "b96a5f2f61926b54e547d8a7f5600e8095e7423ebd8376c6d7ae31803e9c92a5"
+  },
+  "backends": {
+    "gates": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    },
+    "icarus": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    },
+    "verilator": {
+      "cases": 612,
+      "events_sha256": "cf74d6c3bcd9cc96ca634e2a223d677e0686be01767198dab6cd3176a22e80f4"
+    }
+  },
+  "cells": {
+    "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "first_trial": {
+    "binary_sha256": "f941be10da273861162027a29114a4bbdf0134c2de36b6797c8f2a591280000e",
+    "model": [
+      {
+        "halt": 21031,
+        "max_period": 564,
+        "min_period": 501,
+        "rx": 85
+      },
+      {
+        "halt": 21033,
+        "max_period": 564,
+        "min_period": 501,
+        "rx": 170
+      }
+    ],
+    "words": 128
+  },
+  "gate_cases": 612,
+  "hardware": {
+    "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+    "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "project.v": "055374a9b56308ef237b80943ad86b619e92046054be511fd5e9bac4f97e7119"
+  },
+  "inputs": {
+    "docs/specs/compact-i2c.md": "e58c15be99602addd2ecb70e36e2c9eb7da2b41ecc829eab9e6d3b7614aee2fc",
+    "docs/specs/p-i2c-controller-100k.md": "1cadae36c84107c64ccfbfbc8bc3fb3398bde089ee9c7f7f6280b965d08f7424",
+    "docs/specs/rows-i2c.md": "19a34ae30763800a0560021fc01ecdd7a3cdee733442e2b108c9734d616a9d6b",
+    "docs/specs/timed-rows.md": "397f98e2fecb4a069519690e699e33d53f5b9d930d5627ab153cb5190772e38f",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0049-review-council/powered-netlist/i2c-matrix/cases.jsonl.gz": "aed1ba4f23a5cb4e0d98a3835d022df7df748f33c3af7e0e61760f82c97f23f0",
+    "evidence/E0049-review-council/powered-netlist/i2c-matrix/result.json": "cd1e140c4e32cec2d9089419356cf1d1ad45d3e98a58c0f05340670d45e7a3e8",
+    "evidence/E0126-rows-route/result.json": "b662513abae87c142c0658c8d1bfd10e543ae0102ded60e6951b83d27b8affcd",
+    "evidence/E0127-rows-i2c/events.jsonl.xz": "c7aad3a1819fdf332f10d01848ab9fbd215db27356242409e12220ee7367fca8",
+    "experiments/compact_i2c/cases.py": "f052f232ee41033f43e40bbf0915814125f23326a1fc6d7b57f7e1d52b99a062",
+    "experiments/compact_i2c/certificate.py": "ffc28c702b5d2a6e7ed1aab92bbf7a1bd6b661bce14dacd6ab0083fd4c5098c2",
+    "experiments/compact_i2c/combined.asm": "4664fddc625fb58e519fe02907526c5bcfa83e1ab4b615c0f8b7b78b3484ace1",
+    "experiments/compact_i2c/first.hex": "accce832458accd25003a28c31a1684b249358d2adf30e11a1de2f3ba00095a9",
+    "experiments/compact_i2c/replay.py": "b28326bc1712b7006a07b09bdfec3cf8a5d1a25f145ed43f5da04ad575db2991",
+    "experiments/compact_i2c/run.py": "63b72bfe8723d95e132c46bca4676cae0b0bb0b4bbf0878b4068ca137c7da285",
+    "experiments/compact_i2c/simulate.py": "a79ea75109e67a83712e918afe5079507bf59f481d4586a7b407f4f027628ff5",
+    "experiments/dense_store/assembler.py": "4f86cc49bafa3c17af0bd37aace24a87ec64eda36e9e2eb3acc32a2f8825f988",
+    "experiments/dense_store/hdl.py": "406e976d4916e1b2eacaac74159af37a92075aa26424f21f0a0c29d138c8d087",
+    "experiments/dense_store/model.py": "18269e95392bec6a4e4070cfbe090556737833615573a5c610ccee869779ff37",
+    "experiments/dense_store/rtl.py": "e492cb725782871902e82cbd481d4b8dc3868c9febb8568ee44ee352a911d275",
+    "experiments/dense_store/store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+    "experiments/i2c/public_bus.py": "766256aabea90003864d55874b10a1356d5f3cc3eda15f2f86ba14afcf8910bc",
+    "experiments/i2c/target.py": "997940d87cf83e55392fddc679d0f2afa5f559b4edb13b06aad54ceff4f6b661",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/rows_i2c/cases.py": "e0f8dcb1253e5929acf120a4e49187abe60117154e5b4b7deb4182551ac8e845",
+    "experiments/rows_i2c/firmware.py": "3d79ddc33a5fcb89d1c35e8692959685e2246a46bcb8f6f32a350c81dc3627af",
+    "experiments/rows_i2c/reference.py": "8e3173d7ffb90037660927ab60cec0103a6a49d25f859bb805e5c2592b5bfc14",
+    "experiments/rows_i2c/replay.py": "fa3cfeca5a26aa7e7b565fff786704ae64b5b3504e421a57acf9aa88d2bf0f2b",
+    "experiments/rows_i2c/run.py": "fb6f87ed3992e5fe9d916bebc7d634add59e94a9f97dd920ee0ea200cd05020d",
+    "experiments/rows_i2c/simulate.py": "9ef03205ddbf4ac4ab6f80cdc91d44140a6833787879a92d2dd7c7961d761620",
+    "experiments/seven_i2c/cases.py": "f997ea48edfd8d4cd948c5594650c475ddfe188949e151d00f07826f5b14f1b1",
+    "experiments/seven_i2c/run.py": "cafcf759596bfcf7484fc66ef981a1d72eff953784264331230a4f5ad1631c61",
+    "experiments/timed_choice/assembler.py": "1e47989223303e821a85f6109b919822297aa4b74c2b4bbe1c3a7ccad79c026e",
+    "experiments/timed_rows/assembler.py": "59aaca4b2952cc07ea1fcaaf5b66ce1aa2c12611eab787efadb18cabfc7d37d0",
+    "experiments/timed_rows/engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+    "experiments/timed_rows/model.py": "f62efc071f828f7c9bbf72a3ed54ff0b08a4e8bd0f7a79032d79cd43e203838f",
+    "experiments/timed_rows/rtl.py": "f0018f5fa389dcc4a8b2ef8fbc90b5c4487ba3a488d25d6eb9372ce657f7374a",
+    "test/Makefile": "6ca5cccd3bdd101d3cf6ef9c83444c062464f95b25b719cda1932a1b7ce864e4",
+    "test/tb.v": "fff1e902e9594f4703795c31bd3377a8a982fadaa2c529c7d502255fca9814b0",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_compact_i2c_public.py": "ee15c1699c0b07500d17c89626b7b45098dddfe51ae4cd1f1c202aa9e62f7925",
+    "test/test_rows_i2c_public.py": "9b33ef45da969257a55d50c65f6fd940c955681297924345fdbb0d4b2a534367",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/i2c_oracle.py": "f2d9bb590a32b260e66b86a9008227cad4ea49800771987f5b74f280fe8b8709",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
+  },
+  "netlist_sha256": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+  "observations": {
+    "accepted_outcomes": {
+      "NACK": 4,
+      "OK": 506,
+      "TIMEOUT": 85
+    },
+    "accepted_primary": 594,
+    "cases": 612,
+    "changed_low_by_fall": {
+      "10": 96,
+      "18": 302,
+      "9": 449
+    },
+    "changed_low_cases": 449,
+    "g55_matches": 572,
+    "halt_delta_clocks": {
+      "-10": 72,
+      "-6": 2,
+      "-8": 2,
+      "0": 493,
+      "40": 3
+    },
+    "public_events": 1005068,
+    "rejections": {
+      "early-timeout": {
+        "errors": [
+          "bus_free_before_halt",
+          "clock_release_count",
+          "early_outcome",
+          "outcome_marker",
+          "received_byte",
+          "segment_length",
+          "stop_setup",
+          "terminal_outcome_or_release"
+        ],
+        "releases": 4,
+        "rx": 0
+      },
+      "lost-prefix": {
+        "errors": [
+          "received_byte"
+        ],
+        "releases": 38,
+        "rx": 42
+      },
+      "mark-only": {
+        "errors": [
+          "marker_direction"
+        ],
+        "releases": 4,
+        "rx": 0
+      },
+      "negative-active-high": {
+        "errors": [
+          "controller_active_high",
+          "sda_ownership",
+          "wired_and"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "negative-cleanup-holds-sda": {
+        "errors": [
+          "terminal_outcome_or_release"
+        ],
+        "releases": 4,
+        "rx": 0
+      },
+      "negative-late-input-accepted": {
+        "errors": [
+          "clocks_after_timeout",
+          "outcome_marker",
+          "terminal_outcome_or_release",
+          "timeout_cleanup_deadline",
+          "timeout_marker_deadline"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "negative-sda-high-glitch": {
+        "errors": [
+          "boundary_owner",
+          "bus_not_free_after_stop",
+          "clock_outside_transaction",
+          "clock_release_count",
+          "outcome_marker",
+          "received_byte",
+          "repeated_start_setup",
+          "segment_length",
+          "stop_setup",
+          "stop_without_start",
+          "terminal_outcome_or_release"
+        ],
+        "releases": 10,
+        "rx": 0
+      },
+      "negative-wrong-address": {
+        "errors": [
+          "clock_release_count",
+          "outcome_marker",
+          "received_byte",
+          "sda_ownership",
+          "segment_length",
+          "terminal_outcome_or_release",
+          "wire_bit"
+        ],
+        "releases": 10,
+        "rx": 0
+      },
+      "negative-wrong-order": {
+        "errors": [
+          "received_byte"
+        ],
+        "releases": 38,
+        "rx": 89
+      },
+      "no-commit": {
+        "errors": [
+          "received_byte"
+        ],
+        "releases": 38,
+        "rx": 0
+      },
+      "no-echo": {
+        "errors": [
+          "clock_frequency"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "write_read-edge-691": {
+        "errors": [
+          "data_valid_delay"
+        ],
+        "releases": 38,
+        "rx": 170
+      },
+      "write_read-short-1": {
+        "errors": [
+          "clock_frequency"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "write_read-short-2": {
+        "errors": [
+          "clock_frequency"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "write_read-short-3": {
+        "errors": [
+          "clock_frequency"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "wrong-pin": {
+        "errors": [
+          "outcome_marker",
+          "terminal_outcome_or_release"
+        ],
+        "releases": 38,
+        "rx": 105
+      },
+      "wrong-seed": {
+        "errors": [
+          "clock_release_count",
+          "received_byte",
+          "sda_ownership",
+          "segment_length",
+          "wire_bit"
+        ],
+        "releases": 19,
+        "rx": 255
+      }
+    },
+    "release_delay_ticks": {
+      "0": 20692,
+      "1": 1,
+      "1001": 38,
+      "199667": 38,
+      "199671": 38,
+      "199672": 38,
+      "199987": 38,
+      "199991": 76,
+      "199992": 38,
+      "2": 1,
+      "3": 1,
+      "None": 47
+    },
+    "release_delta_clocks": {
+      "-10": 19242,
+      "-6": 498,
+      "-8": 534
+    },
+    "terminal_valid": {
+      "NACK/0": 4,
+      "OK/1": 505,
+      "TIMEOUT/0": 80,
+      "TIMEOUT/1": 5
+    },
+    "unsampled_pc_only": {
+      "23": 520,
+      "40": 563,
+      "41": 561,
+      "42": 559,
+      "43": 557,
+      "44": 555,
+      "45": 553,
+      "46": 551
+    },
+    "warm_take_rx_valid": {
+      "partial-0": [
+        0,
+        90,
+        0
+      ],
+      "partial-1": [
+        1,
+        90,
+        0
+      ],
+      "partial-2": [
+        2,
+        90,
+        0
+      ],
+      "partial-3": [
+        3,
+        90,
+        0
+      ],
+      "partial-4": [
+        4,
+        90,
+        0
+      ],
+      "partial-5": [
+        5,
+        90,
+        0
+      ],
+      "partial-6": [
+        6,
+        90,
+        0
+      ],
+      "partial-7": [
+        7,
+        90,
+        0
+      ],
+      "partial-8": [
+        8,
+        165,
+        1
+      ],
+      "warm": [
+        8,
+        165,
+        1
+      ],
+      "warm-reject": [
+        0,
+        90,
+        0
+      ]
+    }
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "program": {
+    "binary_sha256": "a306ce7e604d027b7e41bfcafa06515d18dcd62836f080eb33810e9b4d457786",
+    "load_clocks": 1046,
+    "words": 128
+  },
+  "schedule": {
+    "entry_scratch": {
+      "11": 30,
+      "13": 19,
+      "14": 26,
+      "15": 31,
+      "16": 157,
+      "17": 29,
+      "18": 32,
+      "19": 2,
+      "20": 11,
+      "22": 28,
+      "23": 3,
+      "24": 4,
+      "25": 27,
+      "26": 25,
+      "27": 24,
+      "28": 23,
+      "29": 22,
+      "30": 21,
+      "31": 20,
+      "32": 1,
+      "33": 18,
+      "34": 17,
+      "35": 16,
+      "36": 15,
+      "37": 14,
+      "38": 13,
+      "39": 12,
+      "40": 33,
+      "41": 10,
+      "42": 9,
+      "43": 8,
+      "44": 7,
+      "45": 6,
+      "46": 5
+    },
+    "nack_halts": [
+      5683,
+      10192,
+      15400
+    ],
+    "nack_paths": 3,
+    "nominal_halt": 19869,
+    "positive_paths": [
+      {
+        "dispatch": [
+          28,
+          27,
+          25,
+          24,
+          23,
+          22,
+          21,
+          20,
+          19,
+          1,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          31,
+          33,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          26,
+          2,
+          29,
+          3,
+          30
+        ],
+        "rx_bytes": 128
+      },
+      {
+        "dispatch": [
+          28,
+          27,
+          25,
+          24,
+          23,
+          22,
+          21,
+          20,
+          19,
+          1,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          31,
+          33,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          26,
+          2,
+          157,
+          3,
+          30
+        ],
+        "rx_bytes": 128
+      }
+    ],
+    "postcommit_timeouts": 512,
+    "precommit_timeouts": 9274,
+    "symbolic_live_combinations": 7340032,
+    "timing": {
+      "latest_completion_clocks": {
+        "address": 505653,
+        "data": 960135,
+        "ok": 1919755,
+        "read_address": 1465313
+      },
+      "latest_expiry_halt_clocks": {
+        "address": 505173,
+        "data": 959655,
+        "ok": 1919315,
+        "read_address": 1464833
+      },
+      "min_high_ticks": 1001,
+      "min_low_ticks": 1000,
+      "min_restart_setup_ticks": 985,
+      "min_sampling_interval_ticks": 2001,
+      "min_stop_setup_ticks": 833
+    },
+    "verified_rows": 128,
+    "wait_pairs": [
+      9,
+      87,
+      93,
+      99,
+      105,
+      111,
+      117
+    ]
+  },
+  "schema": "compact-i2c-v1",
+  "selectors": {
+    "backends": {
+      "gates": {
+        "selectors": 310527
+      },
+      "icarus": {
+        "selectors": 310527
+      },
+      "verilator": {
+        "selectors": 310527
+      }
+    },
+    "build": {
+      "cells": {
+        "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+      },
+      "netlist": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
+      "sources": {
+        "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+        "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
+        "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+        "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+        "project.v": "055374a9b56308ef237b80943ad86b619e92046054be511fd5e9bac4f97e7119"
+      },
+      "versions": {
+        "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+        "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+        "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+      }
+    },
+    "high_address_changes": {
+      "23": 6,
+      "40": 8,
+      "41": 8,
+      "42": 8,
+      "43": 8,
+      "44": 8,
+      "45": 8,
+      "46": 8
+    },
+    "inputs": {
+      "simulation": "f687853f9ef3612d625347cd9fb85cfc224117349d306e4114a9efe4e9fda29b",
+      "sources": {
+        "experiments/compact_i2c/replay.py": "b28326bc1712b7006a07b09bdfec3cf8a5d1a25f145ed43f5da04ad575db2991",
+        "experiments/compact_i2c/selectors.py": "2d52f1ff05674c64cba87bb0e447bbdfba2a3e7e9c241557969fe1e70cfebed7",
+        "experiments/dense_store/model.py": "18269e95392bec6a4e4070cfbe090556737833615573a5c610ccee869779ff37",
+        "experiments/dense_store/public.sv": "fe6c38ab826e36a255220d3c064f313a7d8e7ad2dbf5e1564be165edf4dc68f6",
+        "experiments/dense_store/run.py": "7601e191a5b9f70755b538f6b14439aa86b5dda6d22c22bceda1d5ed7d5da707",
+        "experiments/timed_rows/hdl.py": "845929a33d0839df262337d846a7e888383b8d3ef16a70c28332e7cea0bc45b8",
+        "experiments/timed_rows/model.py": "f62efc071f828f7c9bbf72a3ed54ff0b08a4e8bd0f7a79032d79cd43e203838f",
+        "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+        "tools/workbench/toolchain.lock.json": "e2c31a35607ce0c86503e4252d4eb5342c8f00c8ff5f059dfde62dd7fbd52153"
+      }
+    },
+    "negative": {
+      "gates": "edge 11718 stimulus 030000 expected 28001f2880000000 got 28001f4880000000",
+      "icarus": "edge 11718 stimulus 030000 expected 28001f2880000000 got 28001f4880000000"
+    },
+    "trace": {
+      "edges": 310527,
+      "offsets": {
+        "before": 179470,
+        "before-3": 221725,
+        "partial-3": 242841,
+        "warm": 200586,
+        "write_read-00": 0,
+        "write_read-deadline-late-38": 108797,
+        "write_read-nack-read_address": 21116,
+        "write_read-seam-37-199672": 37763
+      },
+      "vectors_sha256": "52645bfe526c6f4ac9c25d165f4b6eb13fade540ca6a53820504479d0a25fa28"
+    }
+  },
+  "status": "PASS_COMPACT_I2C_PUBLIC",
+  "versions": {
+    "cocotb-config": "2.0.1",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)"
+  }
+}

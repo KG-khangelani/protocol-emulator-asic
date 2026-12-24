@@ -1,0 +1,475 @@
+{
+  "coverage": "A1 and A2 directed public reachability. Negative controls on A1.",
+  "index_bits": 8,
+  "induction_environment": "First edge reset. All later inputs unrestricted.",
+  "inputs": {
+    "analysis_sha256": {
+      "experiments/dense_formal/__init__.py": "fa9c47ec1bca91b36433f52f3fcf487b0ec4e41cb07eef97da275b903672239b",
+      "experiments/dense_formal/engine.svh": "7810fed3d3d4983898e7d3649fb1b2d3852ad0217337e9f9673454ac4df94f16",
+      "experiments/dense_formal/reach.py": "bf40bd4919db8a51373b8b501ab062de58ba7f6071d388b5d242690bd8f227bd",
+      "experiments/dense_formal/run.py": "9e3ae6ac216a1a95d67034aaff9a555ce530162b0df415865705be12b0a53ba6",
+      "experiments/dense_formal/stage.py": "e1b12a6cb835121c179d3f3f277de24513ac78941178a155bf5e5eacf0a51d3a",
+      "experiments/dense_formal/store.svh": "f9b1b67810fcc049efa6b72df87da4d584abef1fd6bfcb2796145ba3b72587d2",
+      "experiments/dense_formal/top.svh": "76beff87359c648b6ddc4dd64ffb4cf4e692daf644b99f67db8e1d45cf441e6d",
+      "experiments/dense_formal/witness.py": "2026343a537118e24a20f3768e27fb8039f0441134dd5de09fcc032b67489145",
+      "experiments/dense_store/rtl.py": "e492cb725782871902e82cbd481d4b8dc3868c9febb8568ee44ee352a911d275",
+      "test/test_dense_formal.py": "05e2c5b1ba36a82fabe99403e8e6734723f55985250784592625ec838cb78b55"
+    },
+    "generated_sha256": {
+      "full": {
+        "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+        "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+        "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+        "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+        "project.v": "adc86bd693d9da24413fc7f9c8b036c337adc75e9593377dc01f30d6fc78d7a2"
+      },
+      "seven": {
+        "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+        "m1_engine.v": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+        "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+        "m1_program_store.v": "c22fa3faee1bb20c29ec6be451c6aad85920609aeac3c929e1250e380a3ca025",
+        "project.v": "c499817ee97f816dc56e4c33111ab3f5108072d5dcfd630b506c3c40643c09bb"
+      }
+    },
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f"
+  },
+  "public": {
+    "checks": [
+      [
+        5,
+        "warm-low",
+        0,
+        0
+      ],
+      [
+        7,
+        "warm-top",
+        197,
+        197
+      ],
+      [
+        10,
+        "warm-patch",
+        254,
+        254
+      ],
+      [
+        12,
+        "empty",
+        0,
+        0
+      ],
+      [
+        298,
+        "bank31",
+        31,
+        31
+      ],
+      [
+        299,
+        "count",
+        255,
+        255
+      ],
+      [
+        301,
+        "last",
+        106,
+        106
+      ],
+      [
+        304,
+        "guard",
+        0,
+        0
+      ],
+      [
+        305,
+        "disabled-write",
+        0,
+        0
+      ],
+      [
+        307,
+        "short",
+        1,
+        1
+      ],
+      [
+        309,
+        "low-after-high",
+        0,
+        0
+      ],
+      [
+        311,
+        "shadow-byte",
+        197,
+        197
+      ],
+      [
+        314,
+        "word127",
+        127,
+        127
+      ],
+      [
+        317,
+        "word128",
+        153,
+        153
+      ],
+      [
+        320,
+        "tail",
+        106,
+        106
+      ],
+      [
+        322,
+        "entry",
+        0,
+        0
+      ],
+      [
+        323,
+        "branch",
+        254,
+        254
+      ],
+      [
+        324,
+        "resume",
+        254,
+        254
+      ],
+      [
+        325,
+        "fallthrough",
+        255,
+        255
+      ],
+      [
+        326,
+        "fault",
+        255,
+        255
+      ],
+      [
+        327,
+        "guard-pc",
+        255,
+        255
+      ],
+      [
+        330,
+        "no-wrap",
+        255,
+        255
+      ],
+      [
+        331,
+        "reject-guard",
+        1,
+        1
+      ],
+      [
+        335,
+        "blocked-length",
+        0,
+        0
+      ],
+      [
+        336,
+        "blocked-bank",
+        0,
+        0
+      ],
+      [
+        338,
+        "blocked-byte",
+        0,
+        0
+      ],
+      [
+        340,
+        "hole-reset",
+        0,
+        0
+      ],
+      [
+        342,
+        "hole-error",
+        1,
+        1
+      ],
+      [
+        343,
+        "hole-count",
+        0,
+        0
+      ],
+      [
+        345,
+        "bad-bank-reset",
+        0,
+        0
+      ],
+      [
+        347,
+        "bad-bank-error",
+        1,
+        1
+      ],
+      [
+        348,
+        "bad-bank-count",
+        0,
+        0
+      ],
+      [
+        350,
+        "zero-reset",
+        0,
+        0
+      ],
+      [
+        352,
+        "zero-error",
+        1,
+        1
+      ],
+      [
+        353,
+        "zero-count",
+        0,
+        0
+      ],
+      [
+        355,
+        "long-reset",
+        0,
+        0
+      ],
+      [
+        357,
+        "long-error",
+        1,
+        1
+      ],
+      [
+        358,
+        "long-count",
+        0,
+        0
+      ]
+    ],
+    "execution": [
+      [
+        322,
+        0,
+        0,
+        3321757696,
+        1
+      ],
+      [
+        323,
+        254,
+        0,
+        6946816,
+        1
+      ],
+      [
+        324,
+        254,
+        0,
+        6946816,
+        1
+      ],
+      [
+        325,
+        255,
+        0,
+        0,
+        0
+      ],
+      [
+        326,
+        255,
+        3,
+        0,
+        0
+      ],
+      [
+        327,
+        255,
+        3,
+        0,
+        0
+      ]
+    ]
+  },
+  "schema": "dense-store-formal-v1",
+  "status": "PASS_DENSE_STORE_INDUCTION_AND_PUBLIC_REACHABILITY",
+  "tasks": {
+    "mutant-alias": {
+      "checked_responses": 11,
+      "config_sha256": "8abf3b4cd79bf62c8ea55dc8edccc52f09772536b8214dcda2f7dcff5ddb9c2e",
+      "depth": 310,
+      "discrepancy": [
+        309,
+        "low-after-high",
+        0,
+        153
+      ],
+      "mode": "bmc",
+      "projection_sha256": "2358a018cf879770bc7351f1a84c03d2d56cdc64140d8f75f40fa69dcb09675b",
+      "solver": "btor btormc",
+      "staged_sha256": "cd4d89f3528697de6c9463c7102c5d38de9f851bcf32bd4cae61bf28accb8989",
+      "status": "FAIL",
+      "step": 309,
+      "top": "public_reach"
+    },
+    "mutant-guard": {
+      "checked_responses": 22,
+      "config_sha256": "5f3ba6e49ffe846e61575df1a9ef0bfcb34b006ebf529a66827582802d176084",
+      "depth": 331,
+      "discrepancy": [
+        330,
+        "no-wrap",
+        255,
+        0
+      ],
+      "mode": "bmc",
+      "projection_sha256": "c538063da134c173978e8088ab70d2adc24b46a33a7d6166c0b977eaa8593055",
+      "solver": "btor btormc",
+      "staged_sha256": "587f4546780758c6ba54d4e18578d9a03e063d67c2bdc6b4cf02a5274ff32a07",
+      "status": "FAIL",
+      "step": 330,
+      "top": "public_reach"
+    },
+    "mutant-prefetch": {
+      "checked_responses": 19,
+      "config_sha256": "eb53a9c95659b7d221aa00cebb37b15255cc9f482030bb42ac9ef02fc0545be1",
+      "depth": 326,
+      "discrepancy": [
+        325,
+        "fallthrough",
+        255,
+        254
+      ],
+      "mode": "bmc",
+      "projection_sha256": "2c139d9ff8cd5d626520056c530a8466c863dad775b8cf362f592ffa280f3387",
+      "solver": "btor btormc",
+      "staged_sha256": "e913735084c12c3287f6b86baa4bd5802353a822bafc678c218a8297d2c9aa68",
+      "status": "FAIL",
+      "step": 325,
+      "top": "public_reach"
+    },
+    "mutant-stale": {
+      "checked_responses": 1,
+      "config_sha256": "2e25ddd928c6d2a43f1bd0233386b32250ca6c17e3f657a79b80595b6be69448",
+      "depth": 6,
+      "discrepancy": [
+        5,
+        "warm-low",
+        0,
+        90
+      ],
+      "mode": "bmc",
+      "projection_sha256": "34a3c48d133d9f605d9bbede1b2d2868fbeb31a0a9901e6e26936cf92df4ce34",
+      "solver": "btor btormc",
+      "staged_sha256": "e79dcd57e24ce9fdc029c43af2e260ce71da7fce07cc0b7bb24d9ecb7d019b63",
+      "status": "FAIL",
+      "step": 5,
+      "top": "public_reach"
+    },
+    "prefetch-full": {
+      "assertions_in_smt2": 43,
+      "base_steps_checked": 5,
+      "basecase": "PASS",
+      "config_sha256": "3759e31098299b2b21d6291227141032330f4e86850eb01e52f93ac29086e589",
+      "depth": 5,
+      "induction": "PASS",
+      "induction_steps_tried": [
+        5,
+        4,
+        3
+      ],
+      "mode": "prove",
+      "solver": "smtbmc z3",
+      "staged_sha256": "1128eee866e634068c1bac9a1951d6353d8bce87605908488fea4dd40772fed8",
+      "status": "PASS",
+      "top": "tt_um_khangelani_protocol_emulator"
+    },
+    "prefetch-seven": {
+      "assertions_in_smt2": 43,
+      "base_steps_checked": 5,
+      "basecase": "PASS",
+      "config_sha256": "3759e31098299b2b21d6291227141032330f4e86850eb01e52f93ac29086e589",
+      "depth": 5,
+      "induction": "PASS",
+      "induction_steps_tried": [
+        5,
+        4,
+        3
+      ],
+      "mode": "prove",
+      "solver": "smtbmc z3",
+      "staged_sha256": "499bee3311f65288a2611c592c6add733209c0415c71fc922955b657fd011f71",
+      "status": "PASS",
+      "top": "tt_um_khangelani_protocol_emulator"
+    },
+    "reach-full": {
+      "checked_responses": 38,
+      "config_sha256": "e85e532a55600fc73bc9b699cb93c765ffec485c5c78e7ee690c2f9f7a9e0d32",
+      "depth": 359,
+      "mode": "cover",
+      "projection_sha256": "1e76201d15c4afa2650e96ad262f7ec6c57a94ed042a2babe4f11a9319a10485",
+      "solver": "btor btormc",
+      "staged_sha256": "c6d7543ce5c8307b47b4e9ae54bdce8b27735ff9ce67195baf14a12c65fc645e",
+      "status": "PASS",
+      "step": 358,
+      "top": "public_reach"
+    },
+    "reach-seven": {
+      "checked_responses": 38,
+      "config_sha256": "e85e532a55600fc73bc9b699cb93c765ffec485c5c78e7ee690c2f9f7a9e0d32",
+      "depth": 359,
+      "mode": "cover",
+      "projection_sha256": "1e76201d15c4afa2650e96ad262f7ec6c57a94ed042a2babe4f11a9319a10485",
+      "solver": "btor btormc",
+      "staged_sha256": "d483598436d8e37de9458b79a10e6cc1b3510b54ce0b874de19444eb9d72bf15",
+      "status": "PASS",
+      "step": 358,
+      "top": "public_reach"
+    },
+    "store": {
+      "assertions_in_smt2": 21,
+      "base_steps_checked": 5,
+      "basecase": "PASS",
+      "config_sha256": "5e368ddf1490e49c224bad96f6ebaf23d650073c2c8a09f6c987c31d6fb09c64",
+      "depth": 5,
+      "induction": "PASS",
+      "induction_steps_tried": [
+        5,
+        4
+      ],
+      "mode": "prove",
+      "solver": "smtbmc z3",
+      "staged_sha256": "d3656f75e6ee32063b0ff4a58abfcad88283c74d5e8afebd2fe413f544bafe1f",
+      "status": "PASS",
+      "top": "m1_program_store"
+    }
+  },
+  "versions": {
+    "btormc": "3.2.4",
+    "sby": "SBY v0.67-4-gfea6e46",
+    "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  }
+}

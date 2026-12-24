@@ -1,0 +1,4 @@
+PUBLIC edges=340
+[10509989] %Fatal: serial.sv:78: Assertion failed in serial_public.batch: RX pair 00 02 edge 1
+%Error: /workspace/experiments/seven_serial/serial.sv:78: Verilog $stop
+Aborting...

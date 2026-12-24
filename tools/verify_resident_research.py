@@ -44,9 +44,30 @@ JOBS = {
     111: ("four_capture", "FOUR_CAPTURE", 1156620, (2, 2, 0, 2)),
     112: ("spi_window", "SPI_WINDOW", 890311, (19, 5, 0, 8)),
     113: ("spi_ceiling", "SPI_CEILING", 399643, (7, 4, 0, 4)),
+    117: ("uart_training", "UART_TRAINING", 719691, (12, 2, 0, 3)),
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
-          98: "four_op.price", 108: "trimmed.price", 114: "held_route.price"}
+          98: "four_op.price", 108: "trimmed.price", 114: "held_route.price",
+          119: "dense_route.price", 122: "choice_route.price", 126: "rows_route.price"}
+GATE_REPLAYS = {119: ("dense_gates.run", "PASS_DENSE_PUBLIC_GATES"),
+                122: ("choice_gates.run", "PASS_CHOICE_PUBLIC_GATES"),
+                126: ("rows_gates.run", "PASS_ROWS_PUBLIC_GATES")}
+# Re-score public recordings or reconstruct a source-bound RTL comparison.
+# These suites can retain differences from the production configuration.
+PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
+          116: ("seven_serial.run", "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES"),
+          118: ("dense_store.run", "PASS_DENSE_STORE_RTL"),
+          120: ("byte_reply.run", "PASS_BYTE_REPLY_ALIGNED"),
+          121: ("timed_choice.run", "PASS_TIMED_CHOICE_RTL"),
+          123: ("center_layout.run", "PASS_CENTER_LAYOUT_A2"),
+          124: ("timed_rows.run", "PASS_TIMED_ROWS_RTL"),
+          125: ("rows_service.run", "PASS_ROWS_STANDALONE_RTL"),
+          127: ("rows_i2c.run", "PASS_ROWS_I2C_PUBLIC"),
+          128: ("rows_service.bridge", "PASS_ROWS_BRIDGE_RTL"),
+          129: ("compact_i2c.run", "PASS_COMPACT_I2C_PUBLIC"),
+          130: ("payload_bound.run", "PASS_B1_PAYLOAD_EXCLUSION"),
+          131: ("staged_rows.run", "PASS_STAGED_ROWS_RTL"),
+          132: ("payload_exchange.run", "PASS_PAYLOAD_EXCHANGE_RTL")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}
@@ -54,7 +75,7 @@ LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 105
 
 def folders():
     locations = {}
-    for number in range(91, 115):
+    for number in sorted(set(JOBS) | set(ROUTES) | set(PUBLIC)):
         candidates = list(EVIDENCE.glob(f"E{number:04d}-*"))
         check(len(candidates) == 1 and candidates[0].is_dir(), f"missing or ambiguous E{number:04d}")
         folder = candidates[0]
@@ -133,6 +154,10 @@ def gate_edges(number, report):
           "missing RTL stimulus")
     if number == 104:
         check(backend["min7"] == gate, "incomplete alternate implementation")
+    if number == 117:
+        reduced = {k: gate[k] for k in ("split", "six", "tight")}
+        check(gate == backend["verilated"] and backend["min7"] == reduced and
+              sum(reduced.values()) == 358898, "incomplete paired training and SPI replay")
     return sum(gate.values())
 
 
@@ -149,7 +174,7 @@ def digital(number, path, production):
     expected = Counter(dict(zip((("prove", "PASS"), ("cover", "PASS"),
                                  ("bmc", "PASS"), ("bmc", "FAIL")), tally)))
     check(Counter(proofs(report)) == expected, f"formal verdict drift E{number:04d}")
-    if number in (112, 113):
+    if number in (112, 113, 117):
         runner.audit(report)
     if number == 95:
         check(runner.check_timing(path.parent / "timing", production) == report["block_sta"] and
@@ -171,6 +196,11 @@ def audit():
         path = folder / "result.json"
         if n in JOBS:
             digital(n, path, production)
+        elif n in PUBLIC:
+            name, verdict = PUBLIC[n]
+            measured = import_module("experiments."+name).replay_audit(folder)
+            check(path.read_bytes() == json_bytes(measured) and measured["status"] == verdict,
+                  "public comparison drift "+folder.name)
         else:
             module = import_module("experiments."+ROUTES[n])
             measured = module.replay_audit(folder)
@@ -178,7 +208,15 @@ def audit():
             if n != 92:
                 check(measured["status"] == {96: "PASS_REPAIRED_ROUTES", 98: "PASS_MINIMUM_ROUTES",
                                               108: "PASS_CONSTANT_STATE",
-                                              114: "PASS_HELD_ROUTE"}[n], "incomplete routes")
+                                              114: "PASS_HELD_ROUTE",
+                                              119: "PASS_DENSE_ROUTES",
+                                              122: "PASS_CHOICE_ROUTE",
+                                              126: "PASS_ROWS_ROUTE"}[n], "incomplete routes")
+            if n in GATE_REPLAYS:
+                name, verdict = GATE_REPLAYS[n]
+                gates = import_module("experiments."+name).replay_audit(folder)
+                check(gates["status"] == verdict and json_bytes(gates) == (folder / "gates.json").read_bytes(),
+                      "different functional gate replay "+folder.name)
         print("verified", folder.name, flush=True)
     cross = json.loads((locations[102] / "crosscheck.json").read_bytes())
     check(cross["status"] == "PASS_TOKEN_CROSSCHECK_MODEL" and
@@ -187,7 +225,8 @@ def audit():
     forks.audit(json.loads(forks.RECORD.read_bytes()), production)
     period.audit(json.loads(period.RECORD.read_bytes()), production)
     check(verify() == production and manifest(locations) == sealed == MANIFEST.read_bytes(), "audit input drift")
-    print("PASS_RESIDENT_RESEARCH_RECEIPTS", len(JOBS), "digital campaigns", len(ROUTES), "route audits")
+    print("PASS_RESIDENT_RESEARCH_RECEIPTS", len(JOBS), "digital campaigns", len(ROUTES), "route audits",
+          len(PUBLIC), "public comparisons")
 
 
 def replay(folder):

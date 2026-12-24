@@ -1,5 +1,12 @@
 # Current state
 
+**2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the
+B1 exchange bound now have complete records, using gate runs the 20 December session
+had finished but not filed. The [two-way byte exchange](../evidence/E0132-payload-exchange/README.md)
+runs on B2 for all 65,536 byte pairs. The first G59 layout had one slow-corner slew
+violation at the SRAM enable pin. Its files were not kept, so G59 restarts from layout. G60 and G61
+are parked. G62 is specified. No RTL, locked input or release change.
+
 **2026-12-24 One CI run per pull request commit.** `test`, `atlas`, `i2c-general`,
 `spi-program-sensitivity`, `spi-timed-gpio` and `sram-candidate` ran twice for each
 pull request commit. Their push trigger now covers only `main` and tags. A branch
@@ -20,10 +27,9 @@ record or locked input changed.
 
 **2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing and holds the entry text. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
 
-**20 December 2026 · Resident-firmware research G15–G42 complete.** Later work from
-G43 stays on `codex/resident-reactive-io` until it is finished.
+**Resident-firmware research G15–G58 complete.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
-[Evidence E0091–E0114](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
+[Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
 - A 126-word resident program handled 1,024 consecutive serial decisions
   and SPI replies. Two groups of 252 interrupted requests retained the
@@ -51,6 +57,61 @@ G43 stays on `codex/resident-reactive-io` until it is finished.
   uses 53,553.8 µm², saving 17.53% versus the full preserving engine.
   All retain the same die. The local flow omitted Magic DRC and
   KLayout XOR. The production lock is unchanged.
+- The [seven-class controller](../evidence/E0116-seven-serial/README.md)
+  preserves 1,052 archived SPI transactions. A new UART transmitter
+  matches the signal and HALT. Its first dummy RX valid flag rises
+  one clock late. The [97-word I²C program](../evidence/E0115-seven-i2c/README.md)
+  completes the repeated START and read. Both simulators and the
+  repaired gates agree on 294,352 public events across all three images.
+- Six [UART training frames](../evidence/E0117-uart-training/README.md)
+  before two live bytes force WAIT and LOOP at 434 steps per cell.
+  Paired with last-tick SPI as separate programs, this gives a
+  unique seven-family minimum.
+- [Two isolated designs](../evidence/E0118-dense-store/README.md)
+  execute 255 words in the existing SRAM. The first write to each
+  word must append in order. Both simulators matched all 393,006
+  public clocks. [The two repaired layouts](../evidence/E0119-dense-route/README.md)
+  each save 118 flip-flops against their respective 128-word references.
+  The full and seven-class designs save 16.05% and 18.43% of standard
+  cells by area. Across both chips 2,571,889 clocks matched on each
+  RTL simulator and the selected functional gates. Same die outline.
+  Production remains 128 words.
+- The [byte-to-reply compiler](../evidence/E0120-byte-reply/README.md)
+  fits all binary decisions on a stable, aligned byte into 250 words
+  with both retry paths. A single off-center tick can silently change
+  the reply. [A3](../evidence/E0121-timed-choice/README.md) keeps
+  the correct reply and deadline on all 30,720 off-center trials.
+  It fits every nine-bit binary function and both retry paths in
+  237 words. The same instruction runs a 27-word four-pin detector
+  without serial framing. [The repaired A3 layout](../evidence/E0122-choice-route/README.md)
+  keeps 219 flip-flops. Against A2 it costs 5.10% more standard-cell
+  area and 20.53% more wire. The RTL simulators and functional gates
+  each matched 1,485,002 public clocks.
+- [Centered A2](../evidence/E0123-center-layout/README.md) can still
+  serve some difficult byte functions using only the data centers.
+  The worst case in the fixed layout is exactly 281 words. A fitting
+  255-word image executes at PC 254 and survives all 504 interruptions.
+- [Timed rows](../evidence/E0124-timed-rows/README.md) need 50 engine
+  bits and 601 generic cells in the corrected B1 design. Three proofs,
+  all instruction encodings, 4,288 timers and 114,313 public edges
+  passed. Keep the 0x22 engine unchanged.
+- [B1 standalone](../evidence/E0125-rows-standalone/README.md) needs
+  67 words to recover the exact late-input transfer. Earliest
+  stationary release and HALT are 18 and 19 synchronized samples.
+  A 48-word program on the same engine sends sixteen training frames
+  and two arbitrary live bytes.
+- [A 249-row B1 service](../evidence/E0128-rows-bridge/README.md)
+  fits any binary function of nine command bits. Sharing a clock
+  test saves 16 rows and preserves both retries. The model and both
+  RTL simulators agree on 1,779,061 public edges. The same engine
+  runs a 25-row coincidence detector.
+- [B2](../evidence/E0131-staged-rows/README.md) writes the old scratch
+  byte to TX0 on the same edge as a new sample. Three inductions and
+  539,415 public edges per RTL simulator passed. All five deliberately
+  broken implementations failed on the predicted edge. The isolated
+  engine still has 50 state bits. It completes the
+  [two-way exchange](../evidence/E0132-payload-exchange/README.md) that
+  [no B1 image can](../evidence/E0130-payload-bound/README.md). Routed cost is G59.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

@@ -1,0 +1,952 @@
+{
+  "analysis_sha256": {
+    "experiments/seven_serial/judge.py": "d53955b231493054fb974f985b032d95e0cc167428d030b535233128507a7e72",
+    "experiments/seven_serial/run.py": "c270d7a3c9bf6ee24f33dcfab794d729c88aea3582c54c4117fcfadf5ad44b4c",
+    "experiments/seven_serial/timing.py": "6f73bd4259e00c28e58aa07019faa742c941c2c74026a35f95494a3f3b6ec679",
+    "test/test_seven_serial.py": "a68dea74327ae1416e3cf008be710bb2cf20a8575829690465907f77b7cdd530"
+  },
+  "exhaustive_verilator_pairs": {
+    "center4": 65536,
+    "pin4": 65536,
+    "tx2": 65536
+  },
+  "hardware": {
+    "cells": {
+      "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+    },
+    "engine_sha256": "fc92dd85abedd62f688e800b4a5ca2dc38ad59d5a1478757369018e50d44166b",
+    "netlist_sha256": "f09b49289796e8f03c799a00d0c6a34ec4e2958ea1ea3f1fbc7b08d1fe8f501a",
+    "route": "seven-triple",
+    "variant": "minimal_complete_7op"
+  },
+  "initial_failure": {
+    "first-sweep.json": "f7c13e77aadf09e5d88489a71dd75e4141863b5f60f35c74cc9529bbac273ca3",
+    "first-sweep.sv.gz": "9ce69c7d4abdd0be193f939f2a1edf8dc482b96b30a17b6da96c3d0129a29741",
+    "first-sweep.txt": "30e903820528eebe053a92829c051baa10e89af8822e8985033c260813770706"
+  },
+  "observations_sha256": "bddfc1701714128ad7b1e505819b3629dc8c6e52379bd169977a48c06676e723",
+  "programs": {
+    "burst": {
+      "sha256": "1d5fd0189612340238a9622cb66b8aa139da9739eac727d8084bc6dce86a07a1",
+      "words": 2
+    },
+    "center4": {
+      "sha256": "797a84d89ece566e0e24539c8a57a04d01c92f9944c211f9a50823afdee4eafc",
+      "words": 40
+    },
+    "center434": {
+      "sha256": "3b8ed676e71ce36c0aafc3dd8d1116f35fb3fc4054eca83581357bd85b0853f7",
+      "words": 40
+    },
+    "drive_trap": {
+      "sha256": "f5318b9ec3c2848df463f9142d4cde459e3bc626e41ce867e7d5c51dda1b8a1c",
+      "words": 4
+    },
+    "early": {
+      "sha256": "b72905e5a910da58495b87cc09a2282f16183bd360afbf9e9c83ea23acc81af9",
+      "words": 8
+    },
+    "late": {
+      "sha256": "719cd2b24e56fce2e66a3f21be37c1d4eb3151e13f987cdd45645fb1715d4b91",
+      "words": 8
+    },
+    "legacy": {
+      "sha256": "cb5751e92bb8f28817313b1818e5ee830dea339feca5b9bba50d9b9e47fa63e9",
+      "words": 16
+    },
+    "orphan": {
+      "sha256": "af0c52c39edcfa502b8c69c41b3b15c8ede80f716e4a145791c101e0f20620e9",
+      "words": 2
+    },
+    "overlap": {
+      "sha256": "80d0c5c0426a52ecf31241aa64b4774477494bfdd0a42aa4151a86c38d1b6e8e",
+      "words": 2
+    },
+    "pin4": {
+      "sha256": "b4e99ae553304135cfd1f8d9ded6b1ae38fbddab2cdc5c880a0209195d3f1b79",
+      "words": 40
+    },
+    "pin434": {
+      "sha256": "85b4e37a2be18fa15b4039223dc91f8fb46df132e09a8fc7e796b1870eff2885",
+      "words": 40
+    },
+    "plain": {
+      "sha256": "575c079c32f732bca93c422709e107e48ac793485f5e16e5a6494940cbac4a23",
+      "words": 4
+    },
+    "sample_trap": {
+      "sha256": "157e10d4a3179abb62858ceb32f95c3e848897eb64dd34dfb24b69f38e7238a0",
+      "words": 4
+    },
+    "spi_mode0_lsb": {
+      "sha256": "e2cf7272d751545f8b297314d73529046677bca03d661d38d687c3d4a2e34043",
+      "words": 8
+    },
+    "spi_mode0_msb": {
+      "sha256": "1a1f7b923ebc7f1d0b6fe3a3866315a5cd4df4e62cd992e5d4e0855902b5aa1a",
+      "words": 8
+    },
+    "spi_mode1_lsb": {
+      "sha256": "9373cc0632eb54baffa53f80ec1aacb701eff0d07b8bf7033953ffd9e172cb33",
+      "words": 10
+    },
+    "spi_mode1_msb": {
+      "sha256": "91355bd57d792e1f4813ab64da039709a8c3bcdea06427771f6cbacfe24e1b73",
+      "words": 10
+    },
+    "spi_mode2_lsb": {
+      "sha256": "9d4af787ad4d45a90ae14e50fe18ca03e35ec45621055636e1883c2b7bf71efa",
+      "words": 8
+    },
+    "spi_mode2_msb": {
+      "sha256": "d8db6dafc02177bb83e0603a343c95ae3f8286745c9fb8763d0116459c50f6be",
+      "words": 8
+    },
+    "spi_mode3_lsb": {
+      "sha256": "c51c6aeba9057c3e301d603aeeedaa3d1ae39cead515808919b26b083d3c352a",
+      "words": 10
+    },
+    "spi_mode3_msb": {
+      "sha256": "8771970000345ca80010c3e9255b36058d5b315c56e5d71a3d3a7ad3089db5ba",
+      "words": 10
+    },
+    "step": {
+      "sha256": "42ffaa2296a83e79408455f43e094845b79884fd6b40c1dd5a4da8ceea3c99d9",
+      "words": 2
+    },
+    "tx2": {
+      "sha256": "fa5545906245662238f23addf59836a346be711497e6f9a2611945069f185f9e",
+      "words": 40
+    },
+    "tx434": {
+      "sha256": "ecebc6b02df08731c81d069778ef15ca527c564660d91b221eb7c031487cb1a5",
+      "words": 40
+    }
+  },
+  "receipt_sha256": "2b26afe62ce9dd032c5b478f84849e803e7f5f191e66e8ecbf6691d82496b91c",
+  "schema": "seven-serial-v1",
+  "scores": {
+    "decoder": {
+      "if_bit21_ignored": {
+        "drive": 458752,
+        "prepared_sample": 1835008
+      },
+      "legal_bursts": 7339808,
+      "orders_and_pin_pairs": 112,
+      "trials": {
+        "burst": {
+          "pc": 0,
+          "raw_valid": 0,
+          "status": 224
+        },
+        "drive_trap": {
+          "pc": 1,
+          "raw_valid": 0,
+          "status": 225
+        },
+        "orphan": {
+          "pc": 0,
+          "raw_valid": 0,
+          "status": 224
+        },
+        "overlap": {
+          "pc": 0,
+          "raw_valid": 0,
+          "status": 224
+        },
+        "plain": {
+          "pc": 3,
+          "raw_valid": 1,
+          "status": 163
+        },
+        "sample_trap": {
+          "pc": 2,
+          "raw_valid": 0,
+          "status": 226
+        },
+        "step": {
+          "pc": 0,
+          "raw_valid": 0,
+          "status": 224
+        }
+      }
+    },
+    "edges": 1126029,
+    "loader_edges": 322214,
+    "rx": {
+      "controls": {
+        "false-4": {
+          "captures": [],
+          "changed": false,
+          "dummy": null,
+          "edge": 9,
+          "last_raw": 0,
+          "status": 227,
+          "valid": 0
+        },
+        "false-434": {
+          "captures": [],
+          "changed": false,
+          "dummy": null,
+          "edge": 224,
+          "last_raw": 0,
+          "status": 227,
+          "valid": 0
+        },
+        "interrupted": {
+          "captures": [
+            3696
+          ],
+          "changed": false,
+          "dummy": 658,
+          "edge": 5866,
+          "last_raw": 90,
+          "status": 62,
+          "valid": 1
+        },
+        "missing0-4": {
+          "captures": [],
+          "changed": false,
+          "dummy": null,
+          "edge": 10,
+          "last_raw": 0,
+          "status": 225,
+          "valid": 0
+        },
+        "missing0-434": {
+          "captures": [],
+          "changed": false,
+          "dummy": null,
+          "edge": 870,
+          "last_raw": 0,
+          "status": 225,
+          "valid": 0
+        },
+        "missing1-4": {
+          "captures": [
+            41
+          ],
+          "changed": false,
+          "dummy": 13,
+          "edge": 54,
+          "last_raw": 90,
+          "status": 247,
+          "valid": 1
+        },
+        "missing1-434": {
+          "captures": [
+            3696
+          ],
+          "changed": false,
+          "dummy": 658,
+          "edge": 4999,
+          "last_raw": 90,
+          "status": 247,
+          "valid": 1
+        },
+        "stop0-4": {
+          "captures": [
+            41
+          ],
+          "changed": false,
+          "dummy": 13,
+          "edge": 45,
+          "last_raw": 90,
+          "status": 246,
+          "valid": 1
+        },
+        "stop0-434": {
+          "captures": [
+            3696
+          ],
+          "changed": false,
+          "dummy": 658,
+          "edge": 4130,
+          "last_raw": 90,
+          "status": 246,
+          "valid": 1
+        },
+        "stop1-4": {
+          "captures": [
+            41,
+            81
+          ],
+          "changed": false,
+          "dummy": 13,
+          "edge": 85,
+          "last_raw": 165,
+          "status": 230,
+          "valid": 1
+        },
+        "stop1-434": {
+          "captures": [
+            3696,
+            8036
+          ],
+          "changed": false,
+          "dummy": 658,
+          "edge": 8470,
+          "last_raw": 165,
+          "status": 230,
+          "valid": 1
+        }
+      },
+      "events": {
+        "disable": 1,
+        "false": 2,
+        "good": 279,
+        "missing0": 2,
+        "missing1": 2,
+        "stop0": 2,
+        "stop1": 2,
+        "stress": 102
+      },
+      "host": {
+        "center-434-1": {
+          "accepted": 12373,
+          "captures": [
+            3696,
+            8036
+          ],
+          "changed": false,
+          "dummy": 657,
+          "edge": 12810,
+          "first_copy": 8035,
+          "last_raw": 0,
+          "last_safe": true,
+          "status": 167,
+          "valid": 1
+        },
+        "fresh": {
+          "accepted": 87,
+          "captures": [
+            41,
+            81
+          ],
+          "changed": false,
+          "dummy": 13,
+          "edge": 87,
+          "first_copy": 42,
+          "last_raw": 105,
+          "last_safe": false,
+          "status": 167,
+          "valid": 1
+        },
+        "host-434-1": {
+          "accepted": 12373,
+          "captures": [
+            3696,
+            8036
+          ],
+          "changed": false,
+          "dummy": 658,
+          "edge": 12810,
+          "first_copy": 8035,
+          "last_raw": 105,
+          "last_safe": true,
+          "status": 167,
+          "valid": 1
+        },
+        "rx-96": {
+          "accepted": 118,
+          "captures": [
+            41,
+            81
+          ],
+          "changed": false,
+          "dummy": 13,
+          "edge": 125,
+          "first_copy": 80,
+          "last_raw": 105,
+          "last_safe": true,
+          "status": 167,
+          "valid": 1
+        }
+      },
+      "observed_offsets": {
+        "center4": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "pin4": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ]
+      },
+      "overwritten": [
+        [
+          40,
+          116,
+          0,
+          null
+        ],
+        [
+          79,
+          100,
+          1,
+          null
+        ],
+        [
+          81,
+          37,
+          1,
+          165
+        ],
+        [
+          86,
+          167,
+          1,
+          165
+        ]
+      ],
+      "strobe_tests": {
+        "center4-changed": 16,
+        "center4-held": 32,
+        "center434-changed": 1,
+        "center434-held": 2,
+        "pin4-changed": 16,
+        "pin4-held": 32,
+        "pin434-changed": 1,
+        "pin434-held": 2
+      }
+    },
+    "spi": {
+      "controls": {
+        "early": {
+          "first_edge": 27,
+          "kinds": [
+            "pins"
+          ],
+          "raw": 105
+        },
+        "late": {
+          "first_edge": 28,
+          "kinds": [
+            "pins"
+          ],
+          "raw": 105
+        },
+        "m0-o0-edge-only": {
+          "first_edge": 402,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m0-o1-edge-only": {
+          "first_edge": 402,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m1-o0-edge-only": {
+          "first_edge": 426,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m1-o1-edge-only": {
+          "first_edge": 426,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m2-o0-edge-only": {
+          "first_edge": 402,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m2-o1-edge-only": {
+          "first_edge": 402,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m3-o0-edge-only": {
+          "first_edge": 426,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        },
+        "m3-o1-edge-only": {
+          "first_edge": 426,
+          "kinds": [
+            "received_byte"
+          ],
+          "raw": 150
+        }
+      },
+      "original": {
+        "mode0_accepted": 6,
+        "mode1_accepted": 518,
+        "mode1_rejected": 2,
+        "mode2_accepted": 6,
+        "mode3_accepted": 518,
+        "mode3_rejected": 2
+      }
+    },
+    "sweep_loads": {
+      "center4": "5f0ac7c26c02a443b909b27c4c652521f6bf326dcf7b64d48e219c090a1a8539",
+      "pin4": "1eab73cc0a15a5b91468fa29bc75e2abba4aaa37b25702b3ff9ef13ddf4c67aa",
+      "tx2": "823eeed0c86b91c7be7e96a5877907f2c69d1c478fb20a036b9545d7e70f343e"
+    },
+    "trials": {
+      "encoding": 7,
+      "rx": 392,
+      "spi": 1052,
+      "stress": 6,
+      "tx": 264
+    },
+    "tx": {
+      "cases": {
+        "old-16": {
+          "decoded": [
+            165,
+            60
+          ],
+          "eighth_launch": 3475,
+          "first_valid": 3908,
+          "halt": 8684,
+          "mismatch_edges": [
+            2,
+            5645,
+            7381,
+            8249
+          ],
+          "status": 175
+        },
+        "tx-00": {
+          "decoded": [
+            0,
+            255
+          ],
+          "eighth_launch": 19,
+          "first_valid": 20,
+          "halt": 43,
+          "mismatch_edges": [],
+          "status": 167
+        },
+        "tx-434-55": {
+          "decoded": [
+            85,
+            170
+          ],
+          "eighth_launch": 3475,
+          "first_valid": 3476,
+          "halt": 8683,
+          "mismatch_edges": [],
+          "status": 167
+        },
+        "tx-rx-overwrite": {
+          "decoded": [
+            128,
+            127
+          ],
+          "eighth_launch": 3475,
+          "first_valid": 3476,
+          "halt": 8683,
+          "mismatch_edges": [],
+          "status": 167
+        }
+      },
+      "exact_wire_and_halt": 263,
+      "first_dummy_valid_lag": 1,
+      "original_eighth_bit_probe_rejections": 263
+    }
+  },
+  "status": "MEASURED_SEVEN_SERIAL_WITH_UART_DIFFERENCES",
+  "timing": {
+    "rx": {
+      "center4": {
+        "data_offsets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "phases": [
+          {
+            "commits": [
+              40,
+              80
+            ],
+            "dummy": 11,
+            "halt": 85,
+            "quarter": 16
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 12,
+            "halt": 86,
+            "quarter": 17
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 12,
+            "halt": 86,
+            "quarter": 18
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 12,
+            "halt": 86,
+            "quarter": 19
+          }
+        ]
+      },
+      "center434": {
+        "data_offsets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "phases": [
+          {
+            "commits": [
+              3695,
+              8035
+            ],
+            "dummy": 656,
+            "halt": 8470,
+            "quarter": 16
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 657,
+            "halt": 8471,
+            "quarter": 17
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 657,
+            "halt": 8471,
+            "quarter": 18
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 657,
+            "halt": 8471,
+            "quarter": 19
+          }
+        ]
+      },
+      "pin4": {
+        "data_offsets": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "phases": [
+          {
+            "commits": [
+              40,
+              80
+            ],
+            "dummy": 12,
+            "halt": 85,
+            "quarter": 16
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 13,
+            "halt": 86,
+            "quarter": 17
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 13,
+            "halt": 86,
+            "quarter": 18
+          },
+          {
+            "commits": [
+              41,
+              81
+            ],
+            "dummy": 13,
+            "halt": 86,
+            "quarter": 19
+          }
+        ]
+      },
+      "pin434": {
+        "data_offsets": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "phases": [
+          {
+            "commits": [
+              3695,
+              8035
+            ],
+            "dummy": 657,
+            "halt": 8470,
+            "quarter": 16
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 658,
+            "halt": 8471,
+            "quarter": 17
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 658,
+            "halt": 8471,
+            "quarter": 18
+          },
+          {
+            "commits": [
+              3696,
+              8036
+            ],
+            "dummy": 658,
+            "halt": 8471,
+            "quarter": 19
+          }
+        ]
+      }
+    },
+    "tx": {
+      "2": {
+        "commits": [
+          20,
+          40
+        ],
+        "complement_pairs": 256,
+        "coordinate_writes": 16,
+        "halt": 43
+      },
+      "434": {
+        "commits": [
+          3476,
+          7816
+        ],
+        "complement_pairs": 256,
+        "coordinate_writes": 16,
+        "halt": 8683
+      }
+    }
+  },
+  "versions": {
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+    "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)"
+  }
+}

@@ -45,6 +45,96 @@
   reduces the preserving engine by 17.53% in standard cells and
   9.95% with SRAM. Both staged RTL and routed gates matched 1,456,981
   edges including deliberate failures. The 8×4 outline never changes.
+- **Confirmed.** The E0072 seven-class I²C read can sample one clock
+  after SCL falls. [E0115](../evidence/E0115-seven-i2c/README.md)
+  proves the receive rewrite and checks all 1,160 historical cases
+  on RTL and repaired gates. The next SDA change cannot reach the
+  engine before fall + 3 in the digital model. Adding two clocks
+  of sample delay corrupts a legal byte while the wire stays correct.
+- **Qualified.** The E0072 seven-class UART example decodes correctly
+  but fails the G2 waveform. [E0116](../evidence/E0116-seven-serial/README.md)
+  repairs TX wire timing and proves one extra tick is necessary for
+  its dummy RX commit. On receive, moving the first sample or enabling
+  the dummy pin one tick earlier preserves both raw deadlines. The
+  same implementation reproduces all 1,052 archived SPI traces.
+- **Exact for the pair.** Without WAIT or LOOP, the 434-step training
+  workload requires at least 20N + 13 addresses under the 128-word
+  hypothesis. [E0117](../evidence/E0117-uart-training/README.md)
+  reaches this limit for N = 0…5. At six or sixteen training bytes
+  both operations are required. For the sixteen-byte case together
+  with last-tick SPI, exactly four of the 512 masks suffice. Their
+  common seven-family subset also suffices.
+- **Storage trade.** [E0118](../evidence/E0118-dense-store/README.md)
+  proves the 255-word loader on two isolated designs. Replacing
+  the word-valid bitmap with a count imposes an order on first
+  writes. All 255 words execute. Both RTL simulators detect stale
+  lanes, high-bit aliasing, early reactivation and an incorrect
+  entry word. A1 raises the last feasible training count from five
+  to twelve under the WAIT or LOOP omission.
+- **Measured in matched layouts.** [E0119](../evidence/E0119-dense-route/README.md)
+  recovers 118 flip-flops on both controllers, including all added
+  bank and control state. Both first routes failed electrical checks.
+  After repair, gate replay and physical audits, the respective cell
+  savings including SRAM are 8.88% and 9.93% at the original outline.
+  A1 and A2 keep the ordered first-write restriction from G46.
+- **Constructive.** [E0120](../evidence/E0120-byte-reply/README.md)
+  fits any 256-entry binary command map and the complete SPI retry
+  service into 250 words on A1 and A2 with stable, aligned cells.
+  Reading only at centers costs at least 265 words for one table
+  in a more restrictive layout. On both designs, 532 off-center
+  disturbances changed the reply with READY still on time.
+- **Sample instant matters.** Under [D123](decisions/0123-test-a-timed-choice.md),
+  a new two-target choice keeps A2's declared state count and
+  requires the input on just the final clock. [E0121](../evidence/E0121-timed-choice/README.md)
+  fits any nine-bit binary function with both services in 237 words
+  and fixes every off-center failure on the matched byte sweep.
+  Arbitrary off-center values were checked by induction for two images.
+  A separate 27-word program classifies nine samples from four pins
+  every 630 clocks. [G50](../evidence/E0122-choice-route/README.md)
+  measured an extra 2,405.9 µm² of standard cells and 40,376 µm of
+  routed wire over A2. That includes 35 buffers on A3 after the
+  first layout failed slew, fanout and capacitance checks.
+- **Exact for the layout.** [E0123](../evidence/E0123-center-layout/README.md)
+  prices a center-only A2 program using one test per sensitive
+  residual and shared delays. A connected layer component with v
+  children and e tests needs max(e, v) delays. The worst case is
+  190 decision words and 91 fixed words. Some tables fit. Both RTL
+  simulations exercised a 255-word service and its final address.
+  Other uses of the A2 loop and shared service code remain open.
+- **Verified in RTL.** [D126](decisions/0126-test-timed-rows.md)
+  replaces saved transition state with an SRAM address held through
+  the wait. [E0124](../evidence/E0124-timed-rows/README.md) proves
+  that address, row and timer behavior under pauses and arbitrary
+  loads. The first variant fails a simultaneous output requirement.
+  The corrected engine needs 50 flip-flops, down from 112 in A3.
+  Measure both software and routed system costs.
+- **Tight under exact pin timing.** [D127](decisions/0127-use-dwell-for-exact-spi.md)
+  and [E0125](../evidence/E0125-rows-standalone/README.md) show that
+  B1 pin updates are independent of the current synchronized input
+  when the entering state agrees. A legal half still needs output on
+  sample 17. The first possible stationary release is 18, with HALT
+  on 19. An actual 67-word program attains both while retaining the
+  final data sample and parked retries. V1's 22-sample minimum is
+  specific to its own instruction and timing contract.
+- **Constructed.** [D130](decisions/0130-share-spi-phase.md) and
+  [E0128](../evidence/E0128-rows-bridge/README.md) fit every nine-bit
+  binary decision into 249 B1 rows including both retriable replies.
+  Reusing one phase test per bit avoids a 265-row layout. Testing
+  clock and data together at tick 29 preserves later input at the
+  cost of a weaker stationary release guarantee.
+- **Measured on B2.** [D133](decisions/0133-stage-an-old-byte.md)
+  and [E0131](../evidence/E0131-staged-rows/README.md) establish
+  same-edge forwarding of the old scratch value to TX0 with a
+  simultaneous, independent bit update and optional commit to RX.
+  B1 faults on each of the 1,024 newly enabled encodings. The new
+  data path has its own target and ID.
+- **Separated.** [D132](decisions/0132-count-both-live-bytes.md) and
+  [E0130](../evidence/E0130-payload-bound/README.md) show that no fixed
+  B1 image can complete one two-way byte exchange.
+  [D134](decisions/0134-forward-live-bytes.md) and
+  [E0132](../evidence/E0132-payload-exchange/README.md) construct it on
+  B2 for all 65,536 pairs. The engines have the same 50 state bits, so
+  the difference is a data path, not storage.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)
