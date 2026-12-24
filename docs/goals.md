@@ -56,7 +56,7 @@ extend the completed v0.2 programme independently.
 | G56 | Can the complete write, repeated START and read fit into the older 128-word budget on B1? | Done · [E0129](../evidence/E0129-compact-i2c/README.md) |
 | G57 | Can B1 retain an arbitrary byte for retransmission while returning an unrelated byte to the sender? | Done · [E0130](../evidence/E0130-payload-bound/README.md) |
 | G58 | Does one route from scratch into TX suffice for that exchange with no extra state? | Done · [E0131](../evidence/E0131-staged-rows/README.md) and [E0132](../evidence/E0132-payload-exchange/README.md) |
-| G59 | What does byte forwarding cost after routing? | First layout finished with one slew violation. Repair, proof and gate replay open |
+| G59 | What does byte forwarding cost after routing? | First layout had one slew violation and was not kept. Layout, proof and gate replay open |
 | G60 | Which independent transmitter rates and sampling disturbances can a program tolerate under a stated clock model? | Parked. Not started |
 | G61 | Does the implementation fit a smaller supplied pin template and still pass the full electrical checks? | Parked. [Specified](specs/rows-size.md), no layout |
 | G62 | Can a single image use a UART command to read a live I²C register and return its byte over UART? | Next after G59. [Specified](specs/live-i2c.md), no firmware |

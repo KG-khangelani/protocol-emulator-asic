@@ -3,8 +3,8 @@
 **2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the
 B1 exchange bound now have complete records, using gate runs the 20 December session
 had finished but not filed. The [two-way byte exchange](../evidence/E0132-payload-exchange/README.md)
-runs on B2 for all 65,536 byte pairs. G59 has a first layout with one slow-corner slew
-violation at the SRAM enable pin; its repair, proofs and gate replay are open. G60 and G61
+runs on B2 for all 65,536 byte pairs. The first G59 layout had one slow-corner slew
+violation at the SRAM enable pin. Its files were not kept, so G59 restarts from layout. G60 and G61
 are parked. G62 is specified. No RTL, locked input or release change.
 
 **2026-12-24 One CI run per pull request commit.** `test`, `atlas`, `i2c-general`,
