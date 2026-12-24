@@ -82,7 +82,7 @@ Open. It must contain these answers' evidence and have a passing Actions run.
 
 **Which protocols have you demonstrated? (max 100 words)**
 
-> In simulation: UART, SPI host (all four modes), SPI target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S, DMX512 and triggered waveforms. UART, SPI target, I2C and 1-Wire also ran on iCE40 boards at 12.5 MHz. The chip does all pin timing; the host loads programs, supplies the clock and reads results. To try a new protocol, edit programs/od128-sram-v1/uart_tx.asm, build it with `python tools/assembler.py FILE --out build/new`, then load and run it in the Docker workbench with `python3 tools/cold_load.py --image build/new --out build/run`. Guide: docs/programming.md.
+> In simulation: UART, SPI host (all four modes), SPI target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S, DMX512 and triggered waveforms. UART, SPI target, I2C and 1-Wire also ran on iCE40 boards at 12.5 MHz. The host loads programs, clocks the chip and reads results. To try a new protocol, edit programs/od128-sram-v1/uart_tx.asm, build it with `python tools/assembler.py FILE --out build/new` and read its edge timing in build/new/program.lst. In the Docker workbench, `python3 tools/cold_load.py --image build/new --out build/run` checks only that it loads and starts; protocol behaviour needs your own testbench. Guide: docs/programming.md.
 
 **Which 2-3 capabilities are you most proud of? (max 100 words)**
 
