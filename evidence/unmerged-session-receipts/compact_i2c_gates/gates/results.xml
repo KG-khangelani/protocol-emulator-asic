@@ -1,6 +1,0 @@
-<testsuites name="results">
-  <testsuite name="all" package="all">
-    <property name="random_seed" value="20261112" />
-    <testcase name="rows_public" classname="test_compact_i2c_public" file="/work/test/test_compact_i2c_public.py" lineno="52" time="2082.9830224514008" sim_time_ns="557418317.136" ratio_time="267605.7899310149" />
-  </testsuite>
-</testsuites>

@@ -1,5 +1,9 @@
 {
   "backends": {
+    "gates": {
+      "cases": 1435,
+      "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
+    },
     "icarus": {
       "cases": 1435,
       "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
@@ -9,6 +13,12 @@
       "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
     }
   },
+  "cells": {
+    "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "netlist_sha256": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
   "simulation_inputs": "5aafb65c96d3491e0d878036b18d3379f7ca8ca0f66bf6038a6189bd12e7dca6",
   "versions": {
     "cocotb-config": "2.0.1",

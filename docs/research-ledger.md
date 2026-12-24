@@ -128,6 +128,13 @@
   simultaneous, independent bit update and optional commit to RX.
   B1 faults on each of the 1,024 newly enabled encodings. The new
   data path has its own target and ID.
+- **Separated.** [D132](decisions/0132-count-both-live-bytes.md) and
+  [E0130](../evidence/E0130-payload-bound/README.md) show that no fixed
+  B1 image can complete one two-way byte exchange.
+  [D134](decisions/0134-forward-live-bytes.md) and
+  [E0132](../evidence/E0132-payload-exchange/README.md) construct it on
+  B2 for all 65,536 pairs. The engines have the same 50 state bits, so
+  the difference is a data path, not storage.
 - **Conditional.** W16's missing arithmetic unit does not preclude an
   [online CRC-5 component](../evidence/E0093-token-stream/README.md).
   A [specialized IN responder](../evidence/E0102-checked-reply/README.md)

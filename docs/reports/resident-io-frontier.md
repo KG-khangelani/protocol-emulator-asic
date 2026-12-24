@@ -445,8 +445,22 @@ simulators.
 
 The engine still has 50 bits of state and now synthesizes to 614
 generic cells. The physical price must include the new TX0 data path
-outside the engine. A full service must also keep the previous reply
-available until the peer accepts the new byte.
+outside the engine.
+
+[B1 provably cannot](../../evidence/E0130-payload-bound/README.md) hold both
+bytes of a two-way exchange past the SPI turnaround. At most 64,768 of the
+65,536 required histories can still be told apart. The same task fits
+[B2 in 102 rows](../../evidence/E0132-payload-exchange/README.md). It passed
+for every byte pair at two UART rates, with cuts at every permitted tick,
+64 consecutive retries and recovery from each specified error.
+
+### A complete I²C transfer on the small engine
+
+B1 runs the [write, read and repeated-start transfers](../../evidence/E0127-rows-i2c/README.md)
+within 221 rows. A second program shares one comparison chain between two
+phases of the clock and fits the [combined transfer into 128 rows](../../evidence/E0129-compact-i2c/README.md),
+the size of the submitted program memory. Both simulators and the routed
+gates agreed on every bus case.
 
 ## What the layouts cost
 
@@ -458,6 +472,7 @@ KLayout XOR. The submitted reference comes from the original G4 archive.
 
 | Controller | Flip-flops | Standard cells µm² | With SRAM µm² | Wire µm | What distinguishes it |
 |---|---:|---:|---:|---:|---|
+| [B1, timed rows](../../evidence/E0126-rows-route/README.md) | 157 | 30,745.0 | 80,233.5 | 100,712 | 255 rows, I²C, nine-bit decisions and last-tick SPI |
 | [A2, dense seven](../../evidence/E0119-dense-route/README.md) | 219 | 47,154.4 | 96,642.9 | 196,662 | 255 words and aligned byte decisions |
 | [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
 | [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |

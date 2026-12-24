@@ -9,8 +9,10 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+// Use the global `process`: importing 'node:process' makes piped stdin non-blocking
+// on Linux, and synchronous reads of more than ~64 KiB then fail with EAGAIN.
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

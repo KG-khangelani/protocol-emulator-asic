@@ -1,9 +1,13 @@
 {
   "artifacts": {
     "events.jsonl.xz": "c7aad3a1819fdf332f10d01848ab9fbd215db27356242409e12220ee7367fca8",
-    "measurements.json": "400e32aefd6ccfe3585b7dbcf2b2722468de214357c1c257c82977c1369c1e6f"
+    "measurements.json": "f99e2ac21bd3e4cf8922b0faea6e1600c3d88512662638fc7145d8c9aaa22df0"
   },
   "backends": {
+    "gates": {
+      "cases": 1435,
+      "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
+    },
     "icarus": {
       "cases": 1435,
       "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
@@ -13,8 +17,12 @@
       "events_sha256": "5e8aa087b9f1ba99cf2c0fc6c84223578ec60570f864ca73a23550403347a5af"
     }
   },
-  "cells": null,
-  "gate_cases": 0,
+  "cells": {
+    "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "gate_cases": 1435,
   "hardware": {
     "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
     "m1_engine.v": "ceb4fa4fb815b2e9af0f9df8c67ed9ce2792d7f832c63a36899b87b4f8a43a99",
@@ -32,6 +40,7 @@
     "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
     "evidence/E0115-seven-i2c/events.jsonl.xz": "2d6935610ff08f349c2f64dc0f76640753e758e900d2b3f05477066d1b8d80e7",
     "evidence/E0115-seven-i2c/result.json": "856d60e91f2f9f684bb0e5879fe35cd543987489aa7f2e9728fa4c483f6c8e86",
+    "evidence/E0126-rows-route/result.json": "b662513abae87c142c0658c8d1bfd10e543ae0102ded60e6951b83d27b8affcd",
     "experiments/dense_store/assembler.py": "4f86cc49bafa3c17af0bd37aace24a87ec64eda36e9e2eb3acc32a2f8825f988",
     "experiments/dense_store/hdl.py": "406e976d4916e1b2eacaac74159af37a92075aa26424f21f0a0c29d138c8d087",
     "experiments/dense_store/model.py": "18269e95392bec6a4e4070cfbe090556737833615573a5c610ccee869779ff37",
@@ -66,7 +75,7 @@
     "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
     "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
   },
-  "netlist_sha256": null,
+  "netlist_sha256": "625de628c906bf160ea3138e975016adcaa5a37a8e47be0f629565f8f01aa91b",
   "observations": {
     "accepted": {
       "matrix": 1154,
@@ -502,7 +511,7 @@
     }
   },
   "schema": "rows-i2c-v1",
-  "status": "PASS_ROWS_I2C_RTL",
+  "status": "PASS_ROWS_I2C_PUBLIC",
   "timing": {
     "last_winning_delay_ticks": 199991,
     "latest_success_halt_clocks": {

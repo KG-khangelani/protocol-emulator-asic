@@ -6,10 +6,12 @@
 
 **B1 meets the G2 digital bus tests.** Its three images fit the 255-row
 store with a common 501-clock bit period. Icarus and Verilator each ran
-1,435 transactions on the isolated RTL top. Both produced the same
+1,435 transactions on the isolated RTL top, and Icarus repeated them on the
+[E0126](../E0126-rows-route/README.md) functional gates. All three produced the same
 356,150 snapshots, including each initial and terminal observation.
 The independent row-model replay matched all 11,777,737 uncompressed
-bytes. The retained RTL receipt contains no gate result.
+bytes. The gate run finished on 20 December and was added to the record on
+24 December 2026.
 
 | Transaction | B1 rows | Load clocks | SCL releases | Nominal HALT | E0115 HALT |
 |---|---:|---:|---:|---:|---:|

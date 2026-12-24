@@ -48,9 +48,10 @@ JOBS = {
 }
 ROUTES = {92: "routed_pareto.audit_routes", 96: "routed_pareto.closures",
           98: "four_op.price", 108: "trimmed.price", 114: "held_route.price",
-          119: "dense_route.price", 122: "choice_route.price"}
+          119: "dense_route.price", 122: "choice_route.price", 126: "rows_route.price"}
 GATE_REPLAYS = {119: ("dense_gates.run", "PASS_DENSE_PUBLIC_GATES"),
-                122: ("choice_gates.run", "PASS_CHOICE_PUBLIC_GATES")}
+                122: ("choice_gates.run", "PASS_CHOICE_PUBLIC_GATES"),
+                126: ("rows_gates.run", "PASS_ROWS_PUBLIC_GATES")}
 # Re-score public recordings or reconstruct a source-bound RTL comparison.
 # These suites can retain differences from the production configuration.
 PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
@@ -61,8 +62,12 @@ PUBLIC = {115: ("seven_i2c.run", "PASS_SEVEN_I2C_PUBLIC"),
           123: ("center_layout.run", "PASS_CENTER_LAYOUT_A2"),
           124: ("timed_rows.run", "PASS_TIMED_ROWS_RTL"),
           125: ("rows_service.run", "PASS_ROWS_STANDALONE_RTL"),
+          127: ("rows_i2c.run", "PASS_ROWS_I2C_PUBLIC"),
           128: ("rows_service.bridge", "PASS_ROWS_BRIDGE_RTL"),
-          131: ("staged_rows.run", "PASS_STAGED_ROWS_RTL")}
+          129: ("compact_i2c.run", "PASS_COMPACT_I2C_PUBLIC"),
+          130: ("payload_bound.run", "PASS_B1_PAYLOAD_EXCLUSION"),
+          131: ("staged_rows.run", "PASS_STAGED_ROWS_RTL"),
+          132: ("payload_exchange.run", "PASS_PAYLOAD_EXCHANGE_RTL")}
 MODES = {105: "window", 106: "exact"}
 LONG = {105: 166634294, 106: 400008784, 107: 213492560, 109: 600013020, 110: 1050022890,
         111: 1500032400}
@@ -205,7 +210,8 @@ def audit():
                                               108: "PASS_CONSTANT_STATE",
                                               114: "PASS_HELD_ROUTE",
                                               119: "PASS_DENSE_ROUTES",
-                                              122: "PASS_CHOICE_ROUTE"}[n], "incomplete routes")
+                                              122: "PASS_CHOICE_ROUTE",
+                                              126: "PASS_ROWS_ROUTE"}[n], "incomplete routes")
             if n in GATE_REPLAYS:
                 name, verdict = GATE_REPLAYS[n]
                 gates = import_module("experiments."+name).replay_audit(folder)

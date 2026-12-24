@@ -142,9 +142,10 @@ fails. These are additional model checks.
 
 ## Public observations
 
-Icarus and Verilator each ran 612 transactions on the B1 RTL.
+Icarus and Verilator each ran 612 transactions on the B1 RTL. Icarus also
+ran them on the [E0126](../E0126-rows-route/README.md) functional gates.
 The [unchanged G2 oracle](../../tools/i2c_oracle.py) checked the
-observations in each simulator. They agree byte for byte on
+observations in each run. All three agree byte for byte on
 1,005,068 snapshots including initial and terminal observations.
 The unmodified image passed 505 successful transfers, four NACKs
 and 85 timeouts. One deliberately shortened image passed on an

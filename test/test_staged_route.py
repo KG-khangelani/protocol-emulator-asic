@@ -55,13 +55,15 @@ class StagedDesign(unittest.TestCase):
             proof.match("b2", gold, gate, variant=route)
 
 
+# G59 is open. These checks start running when its record is filed.
+@unittest.skipUnless((price.E133 / "result.json").is_file(), "G59 has no accepted layout yet")
 class StagedEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.production = verify()
         cls.inputs, cls.old, cls.control = price.baseline(cls.production)
-        cls.records = {p.name[:-8]: price.unpack(p) for p in price.E132.glob("*.json.gz")}
-        cls.result = load(price.E132 / "result.json")
+        cls.records = {p.name[:-8]: price.unpack(p) for p in price.E133.glob("*.json.gz")}
+        cls.result = load(price.E133 / "result.json")
         cls.label = cls.result["selected"]["b2"]
         cls.data = cls.records[cls.label]
         cls.ref = cls.records["b2-plain"]["control"]
@@ -69,8 +71,8 @@ class StagedEvidence(unittest.TestCase):
         cls.row = cls.rows[cls.label]
 
     def test_reconstruct_and_compare(self):
-        result = price.replay_audit(price.E132)
-        self.assertEqual(json_bytes(result), (price.E132 / "result.json").read_bytes())
+        result = price.replay_audit(price.E133)
+        self.assertEqual(json_bytes(result), (price.E133 / "result.json").read_bytes())
         self.assertEqual(result["status"], "PASS_STAGED_ROUTE")
         self.assertEqual(result["inputs"], self.inputs)
         self.assertEqual(self.row["sources"], route.identities("b2"))

@@ -20,7 +20,7 @@ from tools.assembler import json_bytes
 from tools.production_sram import verify
 from . import paths, route, transfer
 
-E132 = ROOT / "evidence/E0132-staged-route"
+E133 = ROOT / "evidence/E0133-staged-route"
 PLANS = {"plain"} | {name for kind, name in route.REPAIRS if kind == route.KEY}
 
 
@@ -168,7 +168,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--out", type=Path)
-    mode.add_argument("--check", type=Path, default=E132)
+    mode.add_argument("--check", type=Path, default=E133)
     cli.add_argument("--attempt", nargs=2, action="append", metavar=("PLAN", "PARENT"))
     cli.add_argument("--verification", type=Path, default=ROOT / "build/staged")
     cli.add_argument("--reference", type=Path, default=ROOT / "build/routed_pareto/rows-a/b1")
@@ -179,6 +179,6 @@ if __name__ == "__main__":
     directory = collect(args.out, args.attempt, args.verification, args.reference,
                         args.reference_proof) if args.out else args.check
     result = replay_audit(directory)
-    check(json_bytes(result) == (directory / "result.json").read_bytes(), "E0132 drift")
+    check(json_bytes(result) == (directory / "result.json").read_bytes(), "E0133 drift")
     print(result["status"], result["selected"])
     print(result["comparison"][route.KEY])

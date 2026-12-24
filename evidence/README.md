@@ -94,8 +94,13 @@
 | E0123 | G51 · Centered A2 grammar | Exact 281-word worst case and a 255-word complete witness, 418,625 edges per simulator | [Record](E0123-center-layout/README.md) |
 | E0124 | G52 · Timed rows | 50 engine bits, 65,536 field patterns, 4,288 waits, three proofs and six public counterexamples | [Record](E0124-timed-rows/README.md) |
 | E0125 | G53 · Standalone B1 | Tight stationary release and HALT at samples 18 and 19, all 65,536 SPI pairs, 48-word UART training | [Record](E0125-rows-standalone/README.md) |
+| E0126 | G54 · Routed B1 | 157 flip-flops, 34.80% less standard-cell area and 48.79% less wire than A2. Gates matched all 2,462,464 public clocks | [Record](E0126-rows-route/README.md) |
+| E0127 | G55 · I²C on timed rows | Write, read and repeated-start transfers in at most 221 rows. 1,435 bus cases on both simulators and the routed gates | [Record](E0127-rows-i2c/README.md) |
 | E0128 | G53 · Combined B1 service | Every nine-bit binary map in 249 rows, 7…16 independent half widths, 25-row nonserial detector, 1,779,061 public edges per simulator | [Record](E0128-rows-bridge/README.md) |
+| E0129 | G56 · Compact I²C | The combined transfer in 128 rows. 612 bus cases on both simulators and the routed gates | [Record](E0129-compact-i2c/README.md) |
+| E0130 | G57 · Two-way exchange bound | No fixed B1 image can keep both live bytes past the SPI turnaround: 65,536 histories, at most 64,768 states | [Record](E0130-payload-bound/README.md) |
 | E0131 | G58 · B2 simultaneous transfer | Old scratch to TX0 while capturing new input. Three proofs, all 65,536 field patterns and five negative controls over the public pins | [Record](E0131-staged-rows/README.md) |
+| E0132 | G58 · Two-way exchange on B2 | All 65,536 byte pairs at two UART rates in 102 rows, 1,501,484 further public edges per simulator, three broken programs | [Record](E0132-payload-exchange/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

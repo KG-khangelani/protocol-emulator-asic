@@ -1,6 +1,28 @@
 # Current state
 
-**20 December 2026 · G15–G53 complete on the research branch.**
+**2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the
+B1 exchange bound now have complete records, using gate runs the 20 December session
+had finished but not filed. The [two-way byte exchange](../evidence/E0132-payload-exchange/README.md)
+runs on B2 for all 65,536 byte pairs. G59 has a first layout with one slow-corner slew
+violation at the SRAM enable pin; its repair, proofs and gate replay are open. G60 and G61
+are parked. G62 is specified. No RTL, locked input or release change.
+
+**2026-12-24 Host tests on GitHub and G8 Linux repair.** 15 of the 34 host test
+files had no GitHub Actions job. The `host-tests` workflow now runs all of them.
+It exposed two astronomy tests that always fail on Linux; the piped-input repair
+and fresh G8 receipt are in the
+[requalification record](../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-24.md).
+No RTL, locked input or release change.
+
+**2026-12-23 Judge audit prerequisites.** On a fresh clone `tools/verify_v1_release.py`
+failed two of ten checks because Z3 and `web/dist` were absent and undocumented.
+The README now gives the setup, `requirements-judge.txt` pins the Python side, and
+the audit names each missing prerequisite while still failing. No check, evidence
+record or locked input changed.
+
+**2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing and holds the entry text. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
+
+**Resident-firmware research G15–G58 complete.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
 [Evidence from E0091](../evidence/README.md) · [Decisions from D95](decisions/0095-resident-control.md)
 
@@ -82,8 +104,9 @@
   byte to TX0 on the same edge as a new sample. Three inductions and
   539,415 public edges per RTL simulator passed. All five deliberately
   broken implementations failed on the predicted edge. The isolated
-  engine still has 50 state bits. Bidirectional service and its routed
-  cost are separate checks.
+  engine still has 50 state bits. It completes the
+  [two-way exchange](../evidence/E0132-payload-exchange/README.md) that
+  [no B1 image can](../evidence/E0130-payload-bound/README.md). Routed cost is G59.
 - For [one isolated arrival](../evidence/E0111-four-capture/README.md)
   in 50 million samples plus absence, three, four and five synchronized
   copies respectively need eight, two and zero fixed count pins under

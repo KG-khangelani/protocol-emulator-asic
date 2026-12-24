@@ -8,8 +8,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+
+// Use the global `process`: importing 'node:process' makes piped stdin non-blocking
+// on Linux, and synchronous reads of more than ~64 KiB then fail with EAGAIN.
 
 const SCHEMA_ID = 'astro-ts-v1';
 const PROVENANCE_ID = 'OFFLINE_SYNTHETIC_FIXTURE';
