@@ -1,0 +1,1483 @@
+{
+  "certificate": {
+    "alternatives": {
+      "4_bit_medium": {
+        "allocated_words": 384,
+        "both_counters_observed": 49873690,
+        "both_missed": 0,
+        "distinct_nonempty_codes_any_duration": 50126310,
+        "distinct_ticks": 50000000,
+        "engines": 3,
+        "event_pins_per_engine": 2,
+        "feedback_pins": 10,
+        "fine_period": 63,
+        "first_medium_miss": 1134,
+        "first_slow_miss": 781244,
+        "images": {
+          "medium": {
+            "binary_sha256": "56b62711a82af1c7c96c4b8c569a525e98a8519648978f61a947b69015b0bdc1",
+            "free": 61,
+            "load_edges": 564,
+            "source_sha256": "56002b7719023aafa792d14a1e3068f223a9aabe6dc40c26b43bd3c46673a644",
+            "words": 67
+          }
+        },
+        "joint_intervals": 880281,
+        "last_medium_miss": 49999688,
+        "last_slow_miss": 49999998,
+        "load_edges": 2688,
+        "max_full_pc_reads": 3,
+        "medium_gaps_per_period": 46,
+        "medium_max": 63,
+        "medium_missed": 126122,
+        "medium_period": 18236,
+        "peak_medium_misses_per_slow_bin": 46,
+        "phase_checks": 3969,
+        "slow_max": 17756,
+        "slow_missed": 188,
+        "widest": 63,
+        "words": 322
+      },
+      "5_bit_medium": {
+        "allocated_words": 384,
+        "both_counters_observed": 49834391,
+        "both_missed": 0,
+        "distinct_nonempty_codes_any_duration": 50165609,
+        "distinct_ticks": 50000000,
+        "engines": 3,
+        "event_pins_per_engine": 2,
+        "feedback_pins": 11,
+        "fine_period": 63,
+        "first_medium_miss": 882,
+        "first_slow_miss": 781244,
+        "images": {
+          "medium": {
+            "binary_sha256": "c06ad79e2601506bc7887c3fb06e308a2e993107cb7fdb75c19a54221fc1f532",
+            "free": 63,
+            "load_edges": 548,
+            "source_sha256": "3fc3e4552758fc755fbc97924550cc92202cfa379810f83d4a9e1364e368a103",
+            "words": 65
+          }
+        },
+        "joint_intervals": 903915,
+        "last_medium_miss": 49999788,
+        "last_slow_miss": 49999998,
+        "load_edges": 2672,
+        "max_full_pc_reads": 3,
+        "medium_gaps_per_period": 94,
+        "medium_max": 63,
+        "medium_missed": 165421,
+        "medium_period": 28412,
+        "peak_medium_misses_per_slow_bin": 60,
+        "phase_checks": 3969,
+        "slow_max": 17756,
+        "slow_missed": 188,
+        "widest": 63,
+        "words": 320
+      }
+    },
+    "compiler_bound": {
+      "alphabet_sizes": [
+        {
+          "bits": 0,
+          "cyclic": 64,
+          "finite": 64
+        },
+        {
+          "bits": 1,
+          "cyclic": 119,
+          "finite": 121
+        },
+        {
+          "bits": 2,
+          "cyclic": 225,
+          "finite": 232
+        },
+        {
+          "bits": 3,
+          "cyclic": 425,
+          "finite": 440
+        },
+        {
+          "bits": 4,
+          "cyclic": 801,
+          "finite": 832
+        },
+        {
+          "bits": 5,
+          "cyclic": 1505,
+          "finite": 1568
+        },
+        {
+          "bits": 6,
+          "cyclic": 2817,
+          "finite": 2944
+        }
+      ],
+      "engines": 3,
+      "max_codes_with_eight_pins": 44915200,
+      "maximizing_split": [
+        2,
+        3,
+        3
+      ],
+      "minimum_feedback_pins": 9,
+      "required": 50000001
+    },
+    "controls": {
+      "aliases_with_zero_if_omitted": {
+        "medium": 63,
+        "phase63": 1,
+        "slow": 17829
+      },
+      "g35_medium_with_six_bit_slow_alias": [
+        1760,
+        3524
+      ],
+      "mixed_status_times": {
+        "decoded": 2223,
+        "medium_read": 2288,
+        "onset": 2286
+      },
+      "rejected_elapsed": 50000002,
+      "skew": {
+        "decoded": 18,
+        "onset": 17,
+        "phase63": 18
+      },
+      "two_pulses": {
+        "decoded": 2286,
+        "first": 2223,
+        "second": 2286
+      }
+    },
+    "earliest_status_tick": 50000003,
+    "max_success_tick": 50000002,
+    "no_event": {
+      "medium": null,
+      "phase63": null,
+      "slow": [
+        127,
+        63
+      ]
+    },
+    "no_event_halts": {
+      "medium": null,
+      "phase63": null,
+      "slow": 50000003
+    },
+    "primary": {
+      "allocated_words": 384,
+      "both_counters_observed": 49938113,
+      "both_missed": 0,
+      "distinct_nonempty_codes_any_duration": 50061887,
+      "distinct_ticks": 50000000,
+      "engines": 3,
+      "event_pins_per_engine": 2,
+      "feedback_pins": 9,
+      "fine_period": 63,
+      "first_medium_miss": 2223,
+      "first_slow_miss": 781244,
+      "images": {
+        "medium": {
+          "binary_sha256": "33856d6142f8793a4fffd168502e9b7dd92c9cf85751ac165e18dd3a9ad17361",
+          "free": 31,
+          "load_edges": 812,
+          "source_sha256": "22ca127f9dcd1b6591ba96c38a0266d730ec7ce5e399d34ea7388078cdb2e440",
+          "words": 97
+        },
+        "phase63": {
+          "binary_sha256": "8815359720f578e908c8822cf80026cddcdb84e2e31552c9e7a80086cf8e5494",
+          "free": 1,
+          "load_edges": 1058,
+          "source_sha256": "b134fe1cbc70b45d1a49655e946b0013ff38dc09d32399c246f7a5071243745b",
+          "words": 127
+        },
+        "slow": {
+          "binary_sha256": "9d9efbdc2e371e950d9a05b451ea9c83d09973b11f631ebf71edd777546b5f97",
+          "free": 0,
+          "load_edges": 1066,
+          "source_sha256": "c314ca8a2f255955de12ee718ef7767838b6d492f49d5c22f7a086c153d5ba72",
+          "words": 128
+        }
+      },
+      "joint_intervals": 855484,
+      "last_medium_miss": 49998624,
+      "last_slow_miss": 49999998,
+      "load_edges": 2936,
+      "max_full_pc_reads": 3,
+      "medium_gaps_per_period": 22,
+      "medium_max": 63,
+      "medium_missed": 61699,
+      "medium_period": 17828,
+      "peak_medium_misses_per_slow_bin": 22,
+      "phase_checks": 3969,
+      "slow_max": 17756,
+      "slow_missed": 188,
+      "widest": 63,
+      "words": 352
+    },
+    "restricted_bound": {
+      "binary_feedback_bits": 6,
+      "codes_per_copy_at_most": 4097,
+      "minimum_engines": 3,
+      "reachable_halts_at_most": 64,
+      "required": 50000001,
+      "running_codes": 1,
+      "two_copies_at_most": 16785409
+    },
+    "status": "PASS_SINGLE_TICK",
+    "stop_high_ticks": 1,
+    "ticks": [
+      0,
+      49999999
+    ]
+  },
+  "digital": {
+    "backends": {
+      "gates-short": {
+        "clocks": 72450,
+        "engine_edges": 217350,
+        "observations": {
+          "first": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                2,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 3,
+              "phase63": 3,
+              "slow": 3
+            },
+            "latched_tick": 0
+          },
+          "held": {
+            "codes": {
+              "medium": [
+                96,
+                0
+              ],
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17830,
+              "phase63": 17829,
+              "slow": 17829
+            },
+            "latched_tick": 17826
+          },
+          "last-gap": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 17829,
+              "slow": 17829
+            }
+          },
+          "late-only": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2289,
+              "slow": 2289
+            },
+            "latched_tick": 2286
+          },
+          "one": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 2226,
+              "slow": 2226
+            }
+          },
+          "repeat": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2286
+          },
+          "skew": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 20,
+              "phase63": 21,
+              "slow": 20
+            },
+            "latched_tick": 18
+          },
+          "two": {
+            "codes": {
+              "medium": [
+                13,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2227,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2223
+          },
+          "wrap": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                126,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17831,
+              "phase63": 17831,
+              "slow": 17831
+            },
+            "latched_tick": 17828
+          }
+        }
+      },
+      "icarus-short": {
+        "clocks": 72450,
+        "engine_edges": 217350,
+        "observations": {
+          "first": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                2,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 3,
+              "phase63": 3,
+              "slow": 3
+            },
+            "latched_tick": 0
+          },
+          "held": {
+            "codes": {
+              "medium": [
+                96,
+                0
+              ],
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17830,
+              "phase63": 17829,
+              "slow": 17829
+            },
+            "latched_tick": 17826
+          },
+          "last-gap": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 17829,
+              "slow": 17829
+            }
+          },
+          "late-only": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2289,
+              "slow": 2289
+            },
+            "latched_tick": 2286
+          },
+          "one": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 2226,
+              "slow": 2226
+            }
+          },
+          "repeat": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2286
+          },
+          "skew": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 20,
+              "phase63": 21,
+              "slow": 20
+            },
+            "latched_tick": 18
+          },
+          "two": {
+            "codes": {
+              "medium": [
+                13,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2227,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2223
+          },
+          "wrap": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                126,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17831,
+              "phase63": 17831,
+              "slow": 17831
+            },
+            "latched_tick": 17828
+          }
+        }
+      },
+      "verilated-long": {
+        "clocks": 200004340,
+        "engine_edges": 600013020,
+        "observations": {
+          "absent": {
+            "codes": {
+              "medium": null,
+              "phase63": null,
+              "slow": [
+                127,
+                63
+              ]
+            },
+            "deadline_tick": null,
+            "halt_edges": {
+              "medium": null,
+              "phase63": null,
+              "slow": 50000003
+            }
+          },
+          "last": {
+            "codes": {
+              "medium": [
+                59,
+                4
+              ],
+              "phase63": [
+                100,
+                0
+              ],
+              "slow": [
+                25,
+                63
+              ]
+            },
+            "deadline_tick": 49999999,
+            "halt_edges": {
+              "medium": 50000002,
+              "phase63": 50000002,
+              "slow": 50000002
+            }
+          },
+          "medium-gap": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                115,
+                63
+              ]
+            },
+            "deadline_tick": 49998624,
+            "halt_edges": {
+              "medium": null,
+              "phase63": 49998627,
+              "slow": 49998627
+            }
+          },
+          "slow-gap": {
+            "codes": {
+              "medium": [
+                59,
+                4
+              ],
+              "phase63": [
+                98,
+                0
+              ],
+              "slow": [
+                127,
+                63
+              ]
+            },
+            "deadline_tick": 49999998,
+            "halt_edges": {
+              "medium": 50000001,
+              "phase63": 50000001,
+              "slow": 50000003
+            }
+          }
+        }
+      },
+      "verilated-short": {
+        "clocks": 72450,
+        "engine_edges": 217350,
+        "observations": {
+          "first": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                2,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 3,
+              "phase63": 3,
+              "slow": 3
+            },
+            "latched_tick": 0
+          },
+          "held": {
+            "codes": {
+              "medium": [
+                96,
+                0
+              ],
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17830,
+              "phase63": 17829,
+              "slow": 17829
+            },
+            "latched_tick": 17826
+          },
+          "last-gap": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                122,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 17829,
+              "slow": 17829
+            }
+          },
+          "late-only": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2289,
+              "slow": 2289
+            },
+            "latched_tick": 2286
+          },
+          "one": {
+            "codes": {
+              "medium": null,
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": null,
+              "phase63": 2226,
+              "slow": 2226
+            }
+          },
+          "repeat": {
+            "codes": {
+              "medium": [
+                17,
+                1
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2289,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2286
+          },
+          "skew": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 20,
+              "phase63": 21,
+              "slow": 20
+            },
+            "latched_tick": 18
+          },
+          "two": {
+            "codes": {
+              "medium": [
+                13,
+                0
+              ],
+              "phase63": [
+                38,
+                0
+              ],
+              "slow": [
+                29,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 2227,
+              "phase63": 2226,
+              "slow": 2226
+            },
+            "latched_tick": 2223
+          },
+          "wrap": {
+            "codes": {
+              "medium": [
+                17,
+                0
+              ],
+              "phase63": [
+                126,
+                0
+              ],
+              "slow": [
+                31,
+                0
+              ]
+            },
+            "halt_edges": {
+              "medium": 17831,
+              "phase63": 17831,
+              "slow": 17831
+            },
+            "latched_tick": 17828
+          }
+        }
+      }
+    },
+    "build": {
+      "bench_sha256": "1628cb8e299a798d3ff88f35afad0534324b92f5dd74def08266be114cc026d5",
+      "cells": {
+        "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+      },
+      "versions": {
+        "bitwuzla": "0.9.1",
+        "btormc": "3.2.4",
+        "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+        "sby": "SBY v0.67-4-gfea6e46",
+        "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+        "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)"
+      }
+    },
+    "graph": {
+      "control": {
+        "counterexample_step": 2,
+        "depth": 6,
+        "engine": "btor btormc",
+        "mode": "bmc",
+        "status": "FAIL"
+      },
+      "cover": {
+        "depth": 10,
+        "engine": "btor btormc",
+        "mode": "cover",
+        "reached_steps": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "status": "PASS"
+      },
+      "fanout": {
+        "depth": 5,
+        "engine": "smtbmc bitwuzla",
+        "mode": "prove",
+        "status": "PASS"
+      }
+    },
+    "proofs": {
+      "cover": {
+        "depth": 12,
+        "engine": "btor btormc",
+        "mode": "cover",
+        "reached_steps": [
+          3,
+          4,
+          4,
+          4,
+          5
+        ],
+        "status": "PASS"
+      },
+      "mutant": {
+        "counterexample_step": 4,
+        "depth": 8,
+        "engine": "btor btormc",
+        "mode": "bmc",
+        "status": "FAIL"
+      },
+      "rules": {
+        "depth": 5,
+        "engine": "smtbmc bitwuzla",
+        "mode": "prove",
+        "status": "PASS"
+      }
+    }
+  },
+  "inputs": {
+    "docs/specs/arrival.md": "fa8c16d8e8b942e5b80042638baac72f03bede087f8fc5ac0b247f3fabeef8b9",
+    "docs/specs/interleaved.md": "1343ffec9e0b3e463f1d8e17461e5ac17d23d149a037da223ace0ae67a3abaf4",
+    "docs/specs/single-tick.md": "b807529eca57655d6e167b7abd3346b945e754f0fc126a805b4960423df9db14",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "experiments/arrival/arrival.sv": "3f747bf843c03c2c547c0e09c5818b9650120e4ccb1a9a249ac998ee48939256",
+    "experiments/arrival/certificate.py": "7cc44976437a3da5f91c0718521d945d445bbcf764448e12e0abd5e662233699",
+    "experiments/arrival/decode.py": "e876ce7838eafcf3a5a06f9094bc2d69dec49c7923e526b7da9997f132524b99",
+    "experiments/arrival/exact.py": "b7f4a74d2fa3841ec3bb7aba82ae1e8ed43901fc338cd91de05bb0ac81947339",
+    "experiments/arrival/firmware.py": "23aa04c67142321a71937ae7b03515b32afdacdf7d9d95a249b28b6fcd936de3",
+    "experiments/arrival/proof.py": "8926869b0eefb79dcb3de8096a52a3aeda6a9a1144e905c231732098bd11e5bb",
+    "experiments/arrival/rules.sv": "06aa4b26594fa0af91490bb4d5991bdc0acb2a58c5f5cfea2491c110464019ef",
+    "experiments/arrival/run.py": "32aaa54e30e1d04fe9d1186453b73fda521e95bacf97e0174f4e385dab52def4",
+    "experiments/arrival/stimulus.py": "2a1770c3c81cadeefbb681e7ac2fe32f7bbb037dfd88ff4ac019f3f896dbc587",
+    "experiments/four_op/proof.py": "c7ea47b76520be58917fba7a67132d56b2b5adac8583196d4cd123e89502d3ad",
+    "experiments/interleaved/certificate.py": "3d46fd2f675c784bd5cf9b3eae8db3ede2fd9d4215593aa661a76b87e6e0113a",
+    "experiments/interleaved/decode.py": "06f7327a9d6378691abc10576e863ab0b70df26e57cb12a827e0660f29fc9f4d",
+    "experiments/interleaved/firmware.py": "8f71e630192ed2dc80eee4c2108a713d26308d3920b166dc566f813e6dbf14c2",
+    "experiments/interleaved/run.py": "89997e3bae091cabcd1e76743b276154ef4c6cd0f3496b3777d998a9b30d7df5",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/single_tick/bank.sv": "1628cb8e299a798d3ff88f35afad0534324b92f5dd74def08266be114cc026d5",
+    "experiments/single_tick/bound.py": "07f3ec9ded1626dcd06d203da89fcf17e8ed8166279484810f26d50d51ea91fd",
+    "experiments/single_tick/campaign.py": "9be0ac19e9eafb5a4823c6c6494a785da9035a925c4cce35b3053e150d2ec592",
+    "experiments/single_tick/certificate.py": "432e5e8bde18241e7f4d93a8a5420fa109126b89c012907687e3a2d01d34d53a",
+    "experiments/single_tick/decode.py": "14d72d531a91109aab2ec9671a204ce274bef851156eeea3724a2c60159ba55d",
+    "experiments/single_tick/run.py": "d37e0b13463787da25bf49e626bcca6c6e791aa7d9f69709520b7ae8c104fe7c",
+    "experiments/single_tick/successors.sv": "f936ebc9da8f1f9cb860f9f5dcae297424ca70beb0c76adfcf5f3cbe49dbdf93",
+    "experiments/subset_frontier/proof.py": "fa19fbd8bb020107fc65e48f709184217717b17d1311a4d94a76268f1bb4eb7c",
+    "experiments/token_stream/hdl.py": "29f9c0e966db73884cdb7d767242048dde937b66029497f88fe26a71779f0475",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
+  },
+  "model": {
+    "long": {
+      "cases": {
+        "absent": {
+          "deadline": 50000003,
+          "last": 50000003,
+          "name": "absent",
+          "onset": 0,
+          "second": -1,
+          "skew": 0,
+          "width": 0
+        },
+        "last": {
+          "deadline": 50000003,
+          "last": 50000003,
+          "name": "last",
+          "onset": 49999999,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "medium-gap": {
+          "deadline": 50000003,
+          "last": 50000003,
+          "name": "medium-gap",
+          "onset": 49998624,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "slow-gap": {
+          "deadline": 50000003,
+          "last": 50000003,
+          "name": "slow-gap",
+          "onset": 49999998,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        }
+      },
+      "clocks": 200004340,
+      "engine_edges": 600013020,
+      "input_sha256": "409a08f446fb0479b6e5c405464cf8ca6d0d197f313c1411dd8081a3c9c7c343"
+    },
+    "short": {
+      "cases": {
+        "first": {
+          "deadline": null,
+          "last": 21,
+          "name": "first",
+          "onset": 0,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "held": {
+          "deadline": null,
+          "last": 17855,
+          "name": "held",
+          "onset": 17826,
+          "second": -1,
+          "skew": 0,
+          "width": 9
+        },
+        "last-gap": {
+          "deadline": null,
+          "last": 17847,
+          "name": "last-gap",
+          "onset": 17826,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "late-only": {
+          "deadline": null,
+          "last": 2307,
+          "name": "late-only",
+          "onset": 2286,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "one": {
+          "deadline": null,
+          "last": 2244,
+          "name": "one",
+          "onset": 2223,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        },
+        "repeat": {
+          "deadline": null,
+          "last": 2306,
+          "name": "repeat",
+          "onset": 2223,
+          "second": 2286,
+          "skew": 0,
+          "width": 1
+        },
+        "skew": {
+          "deadline": null,
+          "last": 38,
+          "name": "skew",
+          "onset": 17,
+          "second": -1,
+          "skew": 1,
+          "width": 1
+        },
+        "two": {
+          "deadline": null,
+          "last": 2245,
+          "name": "two",
+          "onset": 2223,
+          "second": -1,
+          "skew": 0,
+          "width": 2
+        },
+        "wrap": {
+          "deadline": null,
+          "last": 17849,
+          "name": "wrap",
+          "onset": 17828,
+          "second": -1,
+          "skew": 0,
+          "width": 1
+        }
+      },
+      "clocks": 72450,
+      "engine_edges": 217350,
+      "input_sha256": "ac57666634347900d38671c571350473dcc5e2f2b3bda8e1f333946d82deca4c",
+      "observations": {
+        "first": {
+          "codes": {
+            "medium": [
+              17,
+              0
+            ],
+            "phase63": [
+              2,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 3,
+            "phase63": 3,
+            "slow": 3
+          },
+          "latched_tick": 0
+        },
+        "held": {
+          "codes": {
+            "medium": [
+              96,
+              0
+            ],
+            "phase63": [
+              122,
+              0
+            ],
+            "slow": [
+              31,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 17830,
+            "phase63": 17829,
+            "slow": 17829
+          },
+          "latched_tick": 17826
+        },
+        "last-gap": {
+          "codes": {
+            "medium": null,
+            "phase63": [
+              122,
+              0
+            ],
+            "slow": [
+              31,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": null,
+            "phase63": 17829,
+            "slow": 17829
+          }
+        },
+        "late-only": {
+          "codes": {
+            "medium": [
+              17,
+              1
+            ],
+            "phase63": [
+              38,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 2289,
+            "phase63": 2289,
+            "slow": 2289
+          },
+          "latched_tick": 2286
+        },
+        "one": {
+          "codes": {
+            "medium": null,
+            "phase63": [
+              38,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": null,
+            "phase63": 2226,
+            "slow": 2226
+          }
+        },
+        "repeat": {
+          "codes": {
+            "medium": [
+              17,
+              1
+            ],
+            "phase63": [
+              38,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 2289,
+            "phase63": 2226,
+            "slow": 2226
+          },
+          "latched_tick": 2286
+        },
+        "skew": {
+          "codes": {
+            "medium": [
+              17,
+              0
+            ],
+            "phase63": [
+              38,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 20,
+            "phase63": 21,
+            "slow": 20
+          },
+          "latched_tick": 18
+        },
+        "two": {
+          "codes": {
+            "medium": [
+              13,
+              0
+            ],
+            "phase63": [
+              38,
+              0
+            ],
+            "slow": [
+              29,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 2227,
+            "phase63": 2226,
+            "slow": 2226
+          },
+          "latched_tick": 2223
+        },
+        "wrap": {
+          "codes": {
+            "medium": [
+              17,
+              0
+            ],
+            "phase63": [
+              126,
+              0
+            ],
+            "slow": [
+              31,
+              0
+            ]
+          },
+          "halt_edges": {
+            "medium": 17831,
+            "phase63": 17831,
+            "slow": 17831
+          },
+          "latched_tick": 17828
+        }
+      }
+    }
+  },
+  "mutations": {
+    "medium": {
+      "rejected": 3104,
+      "tested": 3104
+    },
+    "phase63": {
+      "rejected": 4064,
+      "tested": 4064
+    },
+    "slow": {
+      "rejected": 4096,
+      "tested": 4096
+    }
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "schedules": {
+    "medium": {
+      "binary_sha256": "33856d6142f8793a4fffd168502e9b7dd92c9cf85751ac165e18dd3a9ad17361",
+      "bins": 304,
+      "bits": 3,
+      "blind_ticks": 22,
+      "carries_by_bit": [
+        4,
+        2,
+        1
+      ],
+      "carry_ticks": 36,
+      "hold": 2,
+      "intervals_sha256": "8c507fafa736f6d7fada80a25f2bcac3cee3efa227b68e16e10a813e2ce50b66",
+      "max_blind_ticks": 1,
+      "max_extra_feedback_ticks": 2222,
+      "max_width": 63,
+      "min_width": 2,
+      "observations_sha256": "7187b53a3b26ac8769f1938bc5637c1ebd7ec678e15d9f7d79bafda9fc65e7bd",
+      "observed_ticks": 17806,
+      "overflow": null,
+      "period": 17828,
+      "slots": 36,
+      "terminal_ticks": 8,
+      "wrap": true
+    },
+    "phase63": {
+      "binary_sha256": "8815359720f578e908c8822cf80026cddcdb84e2e31552c9e7a80086cf8e5494",
+      "bins": 63,
+      "bits": 0,
+      "blind_ticks": 0,
+      "carries_by_bit": [],
+      "hold": 1,
+      "intervals_sha256": "14b510d834512ee92c2267a46a2b33e2b1bee6d4d4e0e228855a17e7639041fc",
+      "max_blind_ticks": 0,
+      "max_extra_feedback_ticks": null,
+      "max_width": 1,
+      "min_width": 1,
+      "observed_ticks": 63,
+      "overflow": null,
+      "period": 63,
+      "slots": 63,
+      "wrap": true
+    },
+    "slow": {
+      "binary_sha256": "9d9efbdc2e371e950d9a05b451ea9c83d09973b11f631ebf71edd777546b5f97",
+      "bins": 2943,
+      "bits": 6,
+      "blind_ticks": 188,
+      "carries_by_bit": [
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "carry_ticks": 374,
+      "hold": 2,
+      "intervals_sha256": "ffdf2358012cbe90035b4902f5165a8b09f7ccc198a8ac4dd2781f4d38239f0d",
+      "max_blind_ticks": 1,
+      "max_extra_feedback_ticks": 781243,
+      "max_width": 17756,
+      "min_width": 2,
+      "observations_sha256": "a6fecd3b511d61766128ce728549819c37397a55d9669d72f6ee4b623c1d6901",
+      "observed_ticks": 49999812,
+      "overflow": [
+        127,
+        63
+      ],
+      "period": 50000000,
+      "slots": 44,
+      "terminal_ticks": 10,
+      "wrap": false
+    }
+  },
+  "schema": "single-tick-v1",
+  "status": "PASS_SINGLE_TICK_DIGITAL"
+}

@@ -1,4 +1,41 @@
+
 # Executable backlog
+
+## Codex research on resident firmware
+
+The [initial contract](specs/resident-io.md) defines the first three workloads and controls.
+See the [findings and reproduction commands](reports/resident-io-frontier.md).
+
+| ID | Task | Acceptance | Status |
+|---|---|---|---|
+| G15-EVENT | Compile recurring event responses | Independent pin oracle, gap sweep, held input, no-event, timeout, reset, host-service comparison | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G16-SPI | Compile a clock window around each external edge | All byte pairs, both abort polarities and fresh selection, selected stalls, timing counterexamples | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G17-STREAM | Compile serial predicates with equal sampling times | Exhaustive decisions, long back-to-back run, framing errors, capacity rejection and measured cost | Done · [E0091](../evidence/E0091-resident-io/README.md) |
+| G18-FLOOR | Quantify the existing E0072 GPIO-only design after routing | Matched die and memory, three timing corners, physical checks, gate replay of G15 and G17, payload-independence proof with a production counterexample | Done · [E0092](../evidence/E0092-routed-controls/README.md) |
+| G19-TOKEN | Check the W16 subclaims at the digital interface | [Token contract](specs/token-stream.md), independent published vectors, exhaustive CRC fields, stuffed and corrupted lines, length and clock controls | Done · [E0093](../evidence/E0093-token-stream/README.md) |
+| G20-REPLY | Compile a one-chip IN responder | [Response contract](specs/token-reply.md), all encoded endpoints, timed digital NAK, shared-pin ownership and autonomous rearm | Done · [E0094](../evidence/E0094-token-reply/README.md) |
+| G21-PIPE | Move bit preparation off the Manchester output | [Rate contract](specs/manchester-pipeline.md), all raw bytes, both polarities, preamble, feedback controls, 60 MHz block STA | Done · [E0095](../evidence/E0095-manchester-pipeline/README.md) |
+| G22-FRAME | Compress a minimum digital Ethernet frame | [Frame contract](specs/manchester-pipeline.md), recover all 576 bits, independent FCS and timing checks, reject overflow | Done · [E0095](../evidence/E0095-manchester-pipeline/README.md) |
+| G23-ROUTE | Repair the archived seven-opcode and extended routes | [Physical contract](specs/route-repairs.md), unchanged constraints, electrical audit, equivalence, mutant and dynamic target replay | Done · [E0096](../evidence/E0096-repaired-routes/README.md) |
+| G24-MIN | Classify subsets for a full-duplex target | [Subset contract](specs/four-operations.md), accepted and rejected schedules, arbitrary inputs, matched abort/stall probes, formal necessity arguments and a second application | Done · [E0097](../evidence/E0097-four-opcode-controller/README.md) |
+| G25-COST | Measure operation count against cells and wires | [Physical contract](specs/four-operations.md), isolated ablation, zero production edits, exact projection proof, three corners, violations and equivalence controls | Done · [E0098](../evidence/E0098-four-opcode-route/README.md) |
+| G26-ALL | Classify all 512 v1 subsets | [Classification contract](specs/subset-frontier.md), independent necessity proofs, abort and completion constraints, constructive witnesses and sensitivity controls | Done · [E0099](../evidence/E0099-subset-frontier/README.md) |
+| G27-APERTURE | Separate input and output deadlines | [Aperture contract](specs/spi-aperture.md), proof with arbitrary early data, search all receive pins, both orders and both transmit slots, independent check and failing controls | Done · [E0100](../evidence/E0100-spi-aperture/README.md) |
+| G28-SPLIT | Price the minimal split-phase controller | [Physical contract](specs/split-five-cost.md), full decoder projection, matched layout, independent electrical check, equivalence, replay and measured price versus G18 and G25 | Done · [E0098](../evidence/E0098-four-opcode-route/README.md) |
+| G29-SELECT | Emit a verified SPI image from a timing and resource request | [Selection contract](specs/spi-profiles.md), compact loop alternatives, proof of sampling and protected release, complete subset checks, public execution and rejection boundaries | Done · [E0101](../evidence/E0101-spi-profiles/README.md) |
+| G30-GUARD | Recheck both line bits during SE0 and turnaround | [Guard contract](specs/checked-reply.md), retain both failures, prove the new sampling schedule, retest clean endpoints, measure residual blind spots | Done · [E0102](../evidence/E0102-checked-reply/README.md) |
+| G31-TIGHT | Search for a construction matching the K=29 lower bound | [Deadline contract](specs/spi-deadline.md), arbitrary histories, full repeated-prefix proof, public sensitivity controls and comparison with E0100 | Done · [E0103](../evidence/E0103-spi-deadline/README.md) |
+| G32-BRIDGE | Use a serial classification to choose the SPI payload | [Bridge contract](specs/serial-spi.md), exhaustive input decisions, alternating replies, interrupt and retry, loaded once, measured errors and proof | Done · [E0104](../evidence/E0104-serial-spi/README.md) |
+| G33-TIME | Capture a START to STOP interval as a stable result | [Arrival contract](specs/arrival.md), charged feedback, all bins, boundary tests, long runs, independent receiver and a failing pulse | Done · [E0105](../evidence/E0105-arrival-windows/README.md) |
+| G34-EXACT | Combine coarse windows with a fast phase measurement | [Arrival contract](specs/arrival.md), proof over all 50 million integer ticks, actual RTL and public gate samples, skew and alias probes | Done · [E0106](../evidence/E0106-exact-arrival/README.md) |
+| G35-SHORT | Observe STOP between counter operations | [Interleaved contract](specs/interleaved.md), certify all intervals, audit two-tick coverage, pin and word costs, one-tick failures and full-duration digital traces | Done · [E0107](../evidence/E0107-interleaved-arrival/README.md) |
+| G36-STATE | Remove only provably constant register bits from the two minimal subsets | [Physical comparison](specs/constant-state.md), arbitrary-word projection, matched routes, gate proof, control and public tests | Done · [E0108](../evidence/E0108-constant-state/README.md) |
+| G37-PULSE | Decode a one-tick event, including a missing observation | [Single sample](specs/single-tick.md), charge deadline and sensing, prove uniqueness, test absence and skew, establish lower bound with its assumptions | Done · [E0109](../evidence/E0109-single-tick/README.md) |
+| G38-PINS | Resolve the one-pin gap between the terminal-code bound and the G35 layout | [Eight pins](specs/eight-pins.md), whole-horizon proof, explicit lost observations, full RTL, gates, shortest pulse, absence and a failing control | Done · [E0110](../evidence/E0110-eight-pins/README.md) |
+| G39-FOUR | Close the missing four-engine case | [Four copies](specs/four-capture.md), two-pin lower bound, period proof, direct RTL checks, gate controls and all engine-count tradeoffs | Done · [E0111](../evidence/E0111-four-capture/README.md) |
+| G40-CLOCK | Compare variation inside a byte | [Two timing contracts](specs/spi-window.md), consecutive high-width bound, at least seven choices per half, arbitrary release and retry checks, RTL and gate comparisons | Done · [E0112](../evidence/E0112-spi-window/README.md) |
+| G41-HOLD | Bound independent widths for a held reply | [Held MISO](specs/spi-ceiling.md), construction and exclusion, both decoder rules, class count, wider failing image, two simulators and E0096 gates | Done · [E0113](../evidence/E0113-spi-ceiling/README.md) |
+| G42-ROUTE | Price the five-class preserving engine | [Matched flow](specs/held-route.md), decoder inclusion and exclusions, proved period removal, routed equivalence and public SPI replay | Done · [E0114](../evidence/E0114-held-route/README.md) |
 
 ## Post-`v1.0.0` Programmability Research Programme (`v0.2`, [D86](decisions/0086-adopt-programmability-research-programme-v0.2.md))
 

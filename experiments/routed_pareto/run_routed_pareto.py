@@ -33,6 +33,7 @@ from analyze_v010 import (  # noqa: E402
     sha256_file,
 )
 from tools.production_sram import verify as verify_production  # noqa: E402
+from experiments.routed_pareto.quality import quality  # noqa: E402
 
 PDK_BASE = "/pdk/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008"
 TEMPLATE_DEF_GZ = ROOT / "evidence/E0043-sram-physical-integration/aligned-staging/tt_block_8x4_pgvdd.def.gz"
@@ -234,8 +235,9 @@ def run_variant_pnr(variant: str, work_root: Path, lef_sizes: dict[str, list[flo
     summary["lvs_errors"] = raw_metrics.get("design__lvs_error__count")
     summary["setup_violations"] = raw_metrics.get("timing__setup_vio__count")
     summary["hold_violations"] = raw_metrics.get("timing__hold_vio__count")
-    summary["max_slew_violations"] = raw_metrics.get("timing__drv__max_slew_violation_count")
-    summary["max_cap_violations"] = raw_metrics.get("timing__drv__max_cap_violation_count")
+    summary["quality"] = quality(raw_metrics)
+    for rule in ("slew", "cap", "fanout"):
+        summary[f"max_{rule}_violations"] = summary["quality"]["worst"][rule]
     summary["sequential_cell_count"] = raw_metrics.get("design__instance__count__class:sequential_cell")
     summary["timing_repair_buffer_count"] = raw_metrics.get("design__instance__count__class:timing_repair_buffer")
     summary["clock_buffer_count"] = raw_metrics.get("design__instance__count__class:clock_buffer")
@@ -247,7 +249,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--variants", nargs="+", default=list(DEFAULT_ROUTED_VARIANTS))
     ap.add_argument("--work-dir", type=Path, default=Path("build/routed_pareto"))
-    ap.add_argument("--evidence-dir", default="evidence/E0075-routed-cmos5l-pareto")
+    ap.add_argument("--evidence-dir", help="default to the work directory, preserving the historical E0075 record")
     args = ap.parse_args()
 
     try:
@@ -266,7 +268,7 @@ def main() -> int:
     else:
         lef_sizes = extract_lef_sizes(work_root)
 
-    ev_dir = ROOT / args.evidence_dir
+    ev_dir = ROOT / args.evidence_dir if args.evidence_dir else work_root
     ev_dir.mkdir(parents=True, exist_ok=True)
 
     results: dict[str, Any] = {}
@@ -281,6 +283,10 @@ def main() -> int:
 
     # Guardrail: re-verify all 20 production files untouched after completion
     verify_production(ROOT)
+    failed = [key for key in variants if results[key]["quality"]["status"] != "PASS_MEASURED_CHECKS"]
+    if failed:
+        print("FAIL_ROUTED_PHYSICAL_CHECKS", *failed)
+        return 1
     print("PASS_E0075_ROUTED_CMOS5L_PARETO")
     return 0
 

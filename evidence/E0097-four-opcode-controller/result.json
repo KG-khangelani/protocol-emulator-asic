@@ -1,0 +1,451 @@
+{
+  "digital": {
+    "backends": {
+      "four": {
+        "events": 81412,
+        "reject": 144,
+        "spi": 218574,
+        "uart": 56380
+      },
+      "gates": {
+        "events": 81412,
+        "spi": 218574,
+        "split": 581,
+        "uart": 56380
+      },
+      "icarus": {
+        "events": 81412,
+        "spi": 218574,
+        "split": 581,
+        "uart": 56380
+      },
+      "verilated": {
+        "BYTE_PAIRS": 65536,
+        "WIDTH_SCHEDULES": 65536,
+        "events": 81412,
+        "pairs": 952,
+        "spi": 218574,
+        "split": 581,
+        "uart": 56380
+      }
+    },
+    "build": {
+      "cells": {
+        "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+        "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+      },
+      "versions": {
+        "bitwuzla": "0.9.1",
+        "btormc": "3.2.4",
+        "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+        "sby": "SBY v0.67-4-gfea6e46",
+        "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+        "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)"
+      }
+    },
+    "expected_failures": {
+      "NO_HALT": {
+        "depth": 12,
+        "failed_step": 3,
+        "mode": "bmc",
+        "solver": "btor btormc",
+        "status": "FAIL"
+      },
+      "NO_RECEIVE": {
+        "depth": 12,
+        "failed_step": 9,
+        "mode": "bmc",
+        "solver": "btor btormc",
+        "status": "FAIL"
+      },
+      "NO_SET_DRIVE": {
+        "depth": 12,
+        "failed_step": 3,
+        "mode": "bmc",
+        "solver": "btor btormc",
+        "status": "FAIL"
+      },
+      "NO_WAIT_PIN": {
+        "depth": 12,
+        "failed_step": 2,
+        "mode": "bmc",
+        "solver": "btor btormc",
+        "status": "FAIL"
+      },
+      "alias": {
+        "depth": 4,
+        "failed_step": 2,
+        "mode": "bmc",
+        "solver": "btor btormc",
+        "status": "FAIL"
+      }
+    },
+    "proofs": {
+      "NO_HALT": {
+        "depth": 4,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "NO_RECEIVE": {
+        "depth": 4,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "NO_SET_DRIVE": {
+        "depth": 4,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "NO_WAIT_PIN": {
+        "depth": 4,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "exchange": {
+        "assertions": 8,
+        "binary_sha256": "0dfe139fe3a3a75c9f1373a4b1fc04695d246dcfe11c2fba2415a802e11cecd3",
+        "byte_pairs": 65536,
+        "depth": 280,
+        "engine": "btor btormc",
+        "mode": "bmc",
+        "schedules": 65536,
+        "status": "PASS"
+      },
+      "projection": {
+        "depth": 4,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "recovery": {
+        "binary_sha256": "0dfe139fe3a3a75c9f1373a4b1fc04695d246dcfe11c2fba2415a802e11cecd3",
+        "depth": 24,
+        "engine": "smtbmc bitwuzla",
+        "mode": "prove",
+        "status": "PASS"
+      },
+      "recovery_cover": {
+        "binary_sha256": "0dfe139fe3a3a75c9f1373a4b1fc04695d246dcfe11c2fba2415a802e11cecd3",
+        "depth": 40,
+        "engine": "btor btormc",
+        "mode": "cover",
+        "reached_steps": [
+          8,
+          22
+        ],
+        "status": "PASS"
+      },
+      "stream": {
+        "depth": 10,
+        "mode": "prove",
+        "solver": "smtbmc bitwuzla",
+        "status": "PASS"
+      },
+      "stream_cover": {
+        "binary_sha256": "0dfe139fe3a3a75c9f1373a4b1fc04695d246dcfe11c2fba2415a802e11cecd3",
+        "depth": 300,
+        "engine": "btor btormc",
+        "mode": "cover",
+        "reached_steps": [
+          15,
+          243,
+          275
+        ],
+        "status": "PASS"
+      }
+    }
+  },
+  "engine_sha256": "1fcf70979f12744cfe5175c009ee6700714b7e5f6262fc53cb492ab6e173863d",
+  "inputs": {
+    "docs/specs/four-operations.md": "454a7edb9f06dc438305a4fd4b96b8aac064c98396d9f2142411be65e817d2bc",
+    "docs/specs/od128-isa-reference-v1.json": "dc309bda1faac9239f8de07e5c020af7b6eeb074a14684074f53930ba5f9a4eb",
+    "docs/specs/resident-io.md": "7d49b646e7fc991c0036473bff5721466cf4d2c009bbd7a696ca84433acae7f8",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "evidence/E0072-isa-pareto-ablation/pareto_report.json": "e04798b0ee5639a7d1cd482ddd6e2501380e1a7da6065e14ab10601091e9b624",
+    "evidence/E0075-routed-cmos5l-pareto/gl_verification.json": "167b5a17cec3b48f773ca4fdc43009eb55932ef466f4f5987ba0407e9a3c481a",
+    "experiments/event_program/detector.json": "7e0d371105bbd6bc390dbdccf553f2b438768f521d72c4203e5c2df9ad70db4a",
+    "experiments/event_program/feed_fixture.json": "630e21ed47fdab63d45914702859246921873fa47e86d19f3a864fdbf9962c8d",
+    "experiments/four_op/necessity.sv": "53f3427f8620efe02d9743ad506a4ca78f9b1a315d8b6adc479c8879fec5fb85",
+    "experiments/four_op/pair.sv": "cb7f9a5aa9fe9f29e49ae4c8960ab023eaecb49e4947acd85811e7415172dc3f",
+    "experiments/four_op/programs.py": "1940b1911bcb6a92dc6dba317d68da70545afe2be8b4d2f5e3fa84796565ec26",
+    "experiments/four_op/proof.py": "c7ea47b76520be58917fba7a67132d56b2b5adac8583196d4cd123e89502d3ad",
+    "experiments/four_op/run.py": "f305d01f7671ae05f8ff1410d487dcda41b429d4c13863f031e436d1795d1fa0",
+    "experiments/four_op/stream.sv": "485e42d984d9a5354f1a94aeef78d6c4dc500c14d67665ec0943d73facec380c",
+    "experiments/four_op/strengthen.svh": "b3dac0698163d72bd9a2b10567d2cc330a129e8ba11ddcf62a6d7a68f19e7ab3",
+    "experiments/four_op/subset.py": "f1f9f2fb54390da378223eed2767142900c7c257e7c6d43f1b4da73014f40130",
+    "experiments/four_op/workloads.py": "733d4517d33b58b840cfd80d185bb698a3f92764bc7f0565d8c8a5e9362c0422",
+    "experiments/isa_pareto/run_pareto.py": "052568a41e594a98a27c15bdc6bf6e4357d7eb4dff2b30282bdbb554889deacd",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/compare.py": "f4416fe4fdfe06c785fe0f084e9ec3aaf7f3570fc46aeaf4678264883888caf6",
+    "experiments/resident_io/events.py": "26206105487433631ffb04748e890b337e4675fadd9a2c8d042f857a3f1c552d",
+    "experiments/resident_io/exchange.sv": "bf0c0e9c11ca245e42ac194c98e8619a8bb3f38042913d394fbee7f76bbafe40",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/payload.sv": "799f9e617b5b4e900070f5c543eeee1cd55a0ac56ad3757c453c3f1b711dff9a",
+    "experiments/resident_io/pins.sv": "9182371d9d6db389b4733bb9a2ce61c1b78b64824e791aa63fec3f8aa4c0be1f",
+    "experiments/resident_io/properties.sv": "9eab1592d17ff4aa1e8f96a06d751b3a0ebe02f66aaf68e90147bff881e2368d",
+    "experiments/resident_io/replay.py": "3505272354f6857fc0f0fc04cfcf587f6100c9009470c6621ebd2b46dee0530b",
+    "experiments/resident_io/run.py": "5b42fa521e18b48266482ff2e26fc5e3a35c013c24d4ae654af6e403e5805afa",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/spi.py": "19b9382159a267a0f2fc401806d677e65a181e67f6c2a715eb797cf173dbc096",
+    "experiments/resident_io/strengthen.svh": "3f62ddaa25c72581ea0e22cee7fa414b678058cc8eec2431931d6a6570b7d6f0",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/resident_io/uart.py": "30f7b8b6ecc8ed7100dfc3a909f64411cbd36333b9a6a4aea2660cedba54ebde",
+    "experiments/token_stream/hdl.py": "29f9c0e966db73884cdb7d767242048dde937b66029497f88fe26a71779f0475",
+    "test/test.py": "e3c66f306a02c3cbf5d5c65598264f395a404c5e77f9dbf4a73c51edb0422472",
+    "test/test_pareto_spi_ext_public.py": "47bc6947d76b82a71633dc0e1a2590ecf79bbbaa21bbb35052083c58906e4135",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/m1_contract_model.py": "14f64ed43d257f0688ccca4452c58d34b0c69042e59b98b3f1f6214f7370e2c0",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
+  },
+  "model": {
+    "controls": {
+      "events": {
+        "detector": 300,
+        "feed": 300,
+        "first_accepted_gap": 15,
+        "held": 65600
+      },
+      "late_split_phase": 165,
+      "spi": {
+        "final_deselect_ticks": 88,
+        "interrupted_before_success": 300,
+        "late_mosi": {
+          "expected": 165,
+          "received": 90
+        },
+        "matched": {
+          "aborts_passed": 252,
+          "cases": 331,
+          "fixed_outcomes": {
+            "delivered": 2,
+            "stall": 60
+          },
+          "fixed_ticks_delivered": [
+            15,
+            16
+          ],
+          "sampled_sha256": "efa10e852acf46989e76ada78dba297907dccc9f7f70c8c8ff78b1406530fcac",
+          "stalls_passed": 16,
+          "uneven": "stall",
+          "worst_abort_ticks": 6,
+          "worst_stall_ticks": 22
+        },
+        "premature_raw_rx": 105
+      },
+      "uart": {
+        "controls": {
+          "after": {
+            "first_error_tick": 33,
+            "halt_tick": 8715
+          },
+          "before": {
+            "first_error_tick": null,
+            "halt_tick": 8715
+          }
+        },
+        "glitch_at": 30,
+        "normal_halt_tick": 9115,
+        "pairs": 4
+      }
+    },
+    "traces": {
+      "events": {
+        "cases": 6,
+        "edges": 81412,
+        "vectors_sha256": "e6b4d7b01c2f7c7e358cefc2e47665709227e35dacd03d05a9f60b503d74eb30"
+      },
+      "pairs": {
+        "cases": 1,
+        "edges": 952,
+        "vectors_sha256": "0b526084924047e23f14cf15f87e4766f46e8b245030e3913e150669ac17fc52"
+      },
+      "reject": {
+        "cases": 6,
+        "edges": 144,
+        "vectors_sha256": "881607a8b4183940ad6697e9bc6d61d0c2676458edb7eaa2ca2bcad59841b186"
+      },
+      "spi": {
+        "cases": 21,
+        "edges": 218574,
+        "vectors_sha256": "4cedf182f29ceb819acd92205a4df78f3abcbad635e3e73877bd5975fbe7cfe2"
+      },
+      "split": {
+        "cases": 1,
+        "edges": 581,
+        "vectors_sha256": "e45360397e012bbaefbbe31f6d2dfbda95027ccca7063755c1d4035d5ceb9159"
+      },
+      "uart": {
+        "cases": 3,
+        "edges": 56380,
+        "vectors_sha256": "89997d1bd238b8f34d72347559846507d3d9f00633a534a56809c0f749753ddc"
+      }
+    }
+  },
+  "operations": {
+    "exclusions": {
+      "NO_HALT": [
+        "HALT"
+      ],
+      "NO_RECEIVE": [
+        "SAMPLE",
+        "SHIFT_BURST",
+        "SHIFT_STEP"
+      ],
+      "NO_SET_DRIVE": [
+        "DRIVE",
+        "SET"
+      ],
+      "NO_WAIT_PIN": [
+        "WAIT_PIN"
+      ]
+    },
+    "lower_bound": 4,
+    "operations": [
+      "DRIVE",
+      "HALT",
+      "LOOP",
+      "SAMPLE",
+      "SET",
+      "SHIFT_BURST",
+      "SHIFT_STEP",
+      "WAIT",
+      "WAIT_PIN"
+    ],
+    "smaller_subsets_excluded": 130,
+    "smallest": [
+      [
+        "DRIVE",
+        "HALT",
+        "SAMPLE",
+        "WAIT_PIN"
+      ],
+      [
+        "DRIVE",
+        "HALT",
+        "SHIFT_BURST",
+        "WAIT_PIN"
+      ],
+      [
+        "DRIVE",
+        "HALT",
+        "SHIFT_STEP",
+        "WAIT_PIN"
+      ],
+      [
+        "HALT",
+        "SAMPLE",
+        "SET",
+        "WAIT_PIN"
+      ],
+      [
+        "HALT",
+        "SET",
+        "SHIFT_BURST",
+        "WAIT_PIN"
+      ],
+      [
+        "HALT",
+        "SET",
+        "SHIFT_STEP",
+        "WAIT_PIN"
+      ]
+    ],
+    "surviving_by_size": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 6,
+      "5": 21,
+      "6": 29,
+      "7": 20,
+      "8": 7,
+      "9": 1
+    },
+    "tested": 512
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "programs": {
+    "detector": {
+      "binary_sha256": "01cb78ab0e754f01a312a0192c25111df551f5a1449087113dad5bea9294d46e",
+      "free": 105,
+      "load_edges": 200,
+      "source_sha256": "347f1c2a92a73ebc12530fb2056b25a65beb32b6792e018d90fc0e108d338181",
+      "words": 23
+    },
+    "feed": {
+      "binary_sha256": "e9b9b06b992887f4035f2c5109e312aaa69789fb47440df3128024639382daaf",
+      "free": 106,
+      "load_edges": 192,
+      "source_sha256": "5271082a65f4a24e57429dab250c0264a3b343af091672e663d319b84acea358",
+      "words": 22
+    },
+    "spi": {
+      "binary_sha256": "0dfe139fe3a3a75c9f1373a4b1fc04695d246dcfe11c2fba2415a802e11cecd3",
+      "free": 14,
+      "load_edges": 952,
+      "source_sha256": "89e1cb47d36d369366803dd9f6f197660ab2f43a0ab7b5a6de4e281577f51ae2",
+      "words": 114
+    },
+    "uart": {
+      "binary_sha256": "e5cb5fdd40e1cfec430d09606b515e9586782e418a162652bf63718130550122",
+      "free": 63,
+      "load_edges": 548,
+      "source_sha256": "2b917b3b92f83f8b0056c65d4c3c53eed738d3160ab9fcc630750aabcf4a7beb",
+      "words": 65
+    }
+  },
+  "schema": "four-operations-v1",
+  "status": "PASS_FOUR_OPERATION_DIGITAL"
+}

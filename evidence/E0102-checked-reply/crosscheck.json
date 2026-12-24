@@ -1,0 +1,130 @@
+{
+  "challenge": {
+    "cases": {
+      "K_1150": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "K_1150_1184": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "K_1184": {
+        "drive_ticks": 0,
+        "halt_tick": 1188,
+        "next_drive_ticks": 0
+      },
+      "K_at_drive_minus_1": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "K_at_drive_minus_2": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "K_at_drive_minus_3": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "K_at_drive_minus_4": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "SE0_1150": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "SE0_1150_1184": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "SE0_1184": {
+        "drive_ticks": 0,
+        "halt_tick": 1188,
+        "next_drive_ticks": 0
+      },
+      "SE1_readback_while_driven": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "before_drive_K": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "before_drive_SE0": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "before_drive_SE1": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "clean": {
+        "drive_ticks": 633,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      },
+      "no_EOP": {
+        "drive_ticks": 0,
+        "halt_tick": null,
+        "next_drive_ticks": 633
+      }
+    },
+    "drive_offset_from_token_end": 100,
+    "eop_interval": [
+      1133,
+      1200
+    ],
+    "payload": 1343,
+    "period_ticks": "100/3",
+    "phase": 0,
+    "token_ticks": 1233
+  },
+  "endpoint": {
+    "edges": 370241378,
+    "image_sequence_sha256": "65059623954d5b545c74c64149cedbe7388f97656c648ac981e9ed5156604cf8",
+    "loads": 2049,
+    "max_ticks": 147,
+    "min_ticks": 119,
+    "packets": 237568,
+    "replies": 38915,
+    "stimulus_sha256": "ee05e4e88f9ae5734906c520677f676f48ff637bdbf6969b9d2dd62ce4e57b87",
+    "words": {
+      "122": 1858,
+      "125": 185,
+      "128": 5
+    }
+  },
+  "inputs": {
+    "evidence/E0093-token-stream/result.json": "d3adb74972d7832b3fef9604f835f08eaa5139260db0a3093e759c578503b76f",
+    "evidence/E0094-token-reply/result.json": "0296f4fe9e7e46e8ced624c4f6b2e8eca10037e845c8028f18e60f3731d66400",
+    "experiments/token_crosscheck.py": "3790b872d4dcab35dc0e220218b80e2c62c1ff16375ef7c80ed4d64ed1e5dff3"
+  },
+  "monitor": {
+    "fields": 65536,
+    "final_stuffed": 16,
+    "inputs_sha256": "1b25a68b5e551de7ea4c5f2d80545bfbd469af312fc33766ade9de32292959c4",
+    "pid_boundary_stuffed": 256,
+    "valid": 2048,
+    "valid_stuffed": {
+      "0": 1648,
+      "1": 377,
+      "2": 23
+    }
+  },
+  "production_profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+  "schema": "token-crosscheck-v1",
+  "status": "PASS_TOKEN_CROSSCHECK_MODEL"
+}

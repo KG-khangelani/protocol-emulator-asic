@@ -1,0 +1,190 @@
+OpenSTA 2.7.0 GITDIR-NOT Copyright (c) 2025, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+worst slack max 6.559730
+worst slack min 0.120791
+=== max out
+Startpoint: _7230_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: uio_out[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.432430    0.432430   clock network delay (propagated)
+   0.000000    0.432430 ^ _7230_/CLK (sg13cmos5l_dfrbpq_1)
+   0.177897    0.610327 ^ _7230_/Q (sg13cmos5l_dfrbpq_1)
+   0.157658    0.767985 ^ _5186_/X (sg13cmos5l_mux2_1)
+   0.005504    0.773489 ^ uio_out[1] (out)
+               0.773489   data arrival time
+
+  16.666666   16.666666   clock clk (rise edge)
+   0.000000   16.666666   clock network delay (propagated)
+  -0.250000   16.416668   clock uncertainty
+   0.000000   16.416668   clock reconvergence pessimism
+  -4.000000   12.416667   output external delay
+              12.416667   data required time
+-----------------------------------------------------------------
+              12.416667   data required time
+              -0.773489   data arrival time
+-----------------------------------------------------------------
+              11.643178   slack (MET)
+
+
+=== max oe
+Startpoint: _7238_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: uio_oe[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.428015    0.428015   clock network delay (propagated)
+   0.000000    0.428015 ^ _7238_/CLK (sg13cmos5l_dfrbpq_1)
+   0.138632    0.566647 ^ _7238_/Q (sg13cmos5l_dfrbpq_1)
+   0.033241    0.599889 v _5252_/Y (sg13cmos5l_nor2_1)
+   0.082214    0.682103 ^ _5253_/Y (sg13cmos5l_nor2_1)
+   0.001325    0.683428 ^ uio_oe[1] (out)
+               0.683428   data arrival time
+
+  16.666666   16.666666   clock clk (rise edge)
+   0.000000   16.666666   clock network delay (propagated)
+  -0.250000   16.416668   clock uncertainty
+   0.000000   16.416668   clock reconvergence pessimism
+  -4.000000   12.416667   output external delay
+              12.416667   data required time
+-----------------------------------------------------------------
+              12.416667   data required time
+              -0.683428   data arrival time
+-----------------------------------------------------------------
+              11.733239   slack (MET)
+
+
+=== max in
+Startpoint: uio_in[1] (input port clocked by clk)
+Endpoint: _7340_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   4.000000    4.000000 ^ input external delay
+   0.029305    4.029305 ^ uio_in[1] (in)
+   0.215866    4.245171 ^ _3789_/X (sg13cmos5l_buf_1)
+   0.140463    4.385634 v _5964_/Y (sg13cmos5l_nand2_1)
+   0.032118    4.417752 ^ _7153_/Y (sg13cmos5l_inv_1)
+   0.000185    4.417937 ^ _7340_/D (sg13cmos5l_dfrbpq_1)
+               4.417937   data arrival time
+
+  16.666666   16.666666   clock clk (rise edge)
+   0.359239   17.025906   clock network delay (propagated)
+  -0.250000   16.775906   clock uncertainty
+   0.000000   16.775906   clock reconvergence pessimism
+              16.775906 ^ _7340_/CLK (sg13cmos5l_dfrbpq_1)
+  -0.077059   16.698847   library setup time
+              16.698847   data required time
+-----------------------------------------------------------------
+              16.698847   data required time
+              -4.417937   data arrival time
+-----------------------------------------------------------------
+              12.280910   slack (MET)
+
+
+=== min out
+Startpoint: _7230_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: uio_out[1] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.375855    0.375855   clock network delay (propagated)
+   0.000000    0.375855 ^ _7230_/CLK (sg13cmos5l_dfrbpq_1)
+   0.149141    0.524996 v _7230_/Q (sg13cmos5l_dfrbpq_1)
+   0.146531    0.671527 v _5186_/X (sg13cmos5l_mux2_1)
+   0.004972    0.676499 v uio_out[1] (out)
+               0.676499   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   0.250000    0.250000   clock uncertainty
+   0.000000    0.250000   clock reconvergence pessimism
+  -4.000000   -3.750000   output external delay
+              -3.750000   data required time
+-----------------------------------------------------------------
+              -3.750000   data required time
+              -0.676499   data arrival time
+-----------------------------------------------------------------
+               4.426499   slack (MET)
+
+
+=== min oe
+Startpoint: _7238_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: uio_oe[1] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.371998    0.371998   clock network delay (propagated)
+   0.000000    0.371998 ^ _7238_/CLK (sg13cmos5l_dfrbpq_1)
+   0.120606    0.492604 v _7238_/Q (sg13cmos5l_dfrbpq_1)
+   0.040200    0.532805 ^ _5252_/Y (sg13cmos5l_nor2_1)
+   0.041827    0.574632 v _5253_/Y (sg13cmos5l_nor2_1)
+   0.001195    0.575827 v uio_oe[1] (out)
+               0.575827   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   0.250000    0.250000   clock uncertainty
+   0.000000    0.250000   clock reconvergence pessimism
+  -4.000000   -3.750000   output external delay
+              -3.750000   data required time
+-----------------------------------------------------------------
+              -3.750000   data required time
+              -0.575827   data arrival time
+-----------------------------------------------------------------
+               4.325828   slack (MET)
+
+
+=== min in
+Startpoint: uio_in[1] (input port clocked by clk)
+Endpoint: _7340_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   4.000000    4.000000 v input external delay
+   0.022041    4.022041 v uio_in[1] (in)
+   0.161996    4.184037 v _3789_/X (sg13cmos5l_buf_1)
+   0.088127    4.272164 ^ _5964_/Y (sg13cmos5l_nand2_1)
+   0.024304    4.296469 v _7153_/Y (sg13cmos5l_inv_1)
+   0.000149    4.296618 v _7340_/D (sg13cmos5l_dfrbpq_1)
+               4.296618   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.413602    0.413602   clock network delay (propagated)
+   0.250000    0.663602   clock uncertainty
+   0.000000    0.663602   clock reconvergence pessimism
+               0.663602 ^ _7340_/CLK (sg13cmos5l_dfrbpq_1)
+  -0.021082    0.642520   library hold time
+               0.642520   data required time
+-----------------------------------------------------------------
+               0.642520   data required time
+              -4.296618   data arrival time
+-----------------------------------------------------------------
+               3.654098   slack (MET)
+
+

@@ -1,0 +1,387 @@
+{
+  "backends": {
+    "gates": {
+      "compact": 6028,
+      "delayed": 21506,
+      "ethernet": 113186,
+      "gpio": 211084,
+      "slots": 1601598,
+      "stuck": 21506,
+      "thomas": 21506
+    },
+    "gpio5": {
+      "gpio": 211084
+    },
+    "icarus": {
+      "compact": 6028,
+      "delayed": 21506,
+      "ethernet": 113186,
+      "gpio": 211084,
+      "slots": 1601598,
+      "stuck": 21506,
+      "thomas": 21506
+    },
+    "verilated": {
+      "compact": 6028,
+      "delayed": 21506,
+      "ethernet": 113186,
+      "gpio": 211084,
+      "slots": 1601598,
+      "stuck": 21506,
+      "thomas": 21506
+    }
+  },
+  "block_sta": {
+    "constrained_copy": "75c858908db3ac60a38cc0f382bb659a70dbc37284c804b37fa9159b2244e915",
+    "corners": {
+      "nom_fast_1p32V_m40C": {
+        "full_hold_ns": 0.120791,
+        "full_setup_ns": 6.55973,
+        "pad_allowance_max_ns": 15.507421,
+        "pad_allowance_min_ns": -0.229925,
+        "paths": {
+          "max in": {
+            "arrival": 4.417937,
+            "end": "_7340_",
+            "slack": 12.28091,
+            "start": "uio_in[1]"
+          },
+          "max oe": {
+            "arrival": 0.683428,
+            "end": "uio_oe[1]",
+            "slack": 11.733239,
+            "start": "_7238_"
+          },
+          "max out": {
+            "arrival": 0.773489,
+            "end": "uio_out[1]",
+            "slack": 11.643178,
+            "start": "_7230_"
+          },
+          "min in": {
+            "arrival": 4.296618,
+            "end": "_7340_",
+            "slack": 3.654098,
+            "start": "uio_in[1]"
+          },
+          "min oe": {
+            "arrival": 0.575827,
+            "end": "uio_oe[1]",
+            "slack": 4.325828,
+            "start": "_7238_"
+          },
+          "min out": {
+            "arrival": 0.676499,
+            "end": "uio_out[1]",
+            "slack": 4.426499,
+            "start": "_7230_"
+          }
+        }
+      },
+      "nom_slow_1p08V_125C": {
+        "full_hold_ns": 0.668029,
+        "full_setup_ns": 2.262552,
+        "pad_allowance_max_ns": 14.225394,
+        "pad_allowance_min_ns": -0.952142,
+        "paths": {
+          "max in": {
+            "arrival": 5.009096,
+            "end": "_7340_",
+            "slack": 12.030555,
+            "start": "uio_in[1]"
+          },
+          "max oe": {
+            "arrival": 1.598547,
+            "end": "uio_oe[1]",
+            "slack": 10.818121,
+            "start": "_7238_"
+          },
+          "max out": {
+            "arrival": 1.805161,
+            "end": "uio_out[1]",
+            "slack": 10.611506,
+            "start": "_7230_"
+          },
+          "min in": {
+            "arrival": 4.739656,
+            "end": "_7340_",
+            "slack": 3.599071,
+            "start": "uio_in[1]"
+          },
+          "min oe": {
+            "arrival": 1.353071,
+            "end": "uio_oe[1]",
+            "slack": 5.103071,
+            "start": "_7238_"
+          },
+          "min out": {
+            "arrival": 1.591541,
+            "end": "uio_out[1]",
+            "slack": 5.341541,
+            "start": "_7230_"
+          }
+        }
+      },
+      "nom_typ_1p20V_25C": {
+        "full_hold_ns": 0.323277,
+        "full_setup_ns": 5.552734,
+        "pad_allowance_max_ns": 15.034578,
+        "pad_allowance_min_ns": -0.485538,
+        "paths": {
+          "max in": {
+            "arrival": 4.636496,
+            "end": "_7340_",
+            "slack": 12.191663,
+            "start": "uio_in[1]"
+          },
+          "max oe": {
+            "arrival": 1.021695,
+            "end": "uio_oe[1]",
+            "slack": 11.394973,
+            "start": "_7238_"
+          },
+          "max out": {
+            "arrival": 1.157085,
+            "end": "uio_out[1]",
+            "slack": 11.259582,
+            "start": "_7230_"
+          },
+          "min in": {
+            "arrival": 4.450617,
+            "end": "_7340_",
+            "slack": 3.628615,
+            "start": "uio_in[1]"
+          },
+          "min oe": {
+            "arrival": 0.856923,
+            "end": "uio_oe[1]",
+            "slack": 4.606923,
+            "start": "_7238_"
+          },
+          "min out": {
+            "arrival": 1.007263,
+            "end": "uio_out[1]",
+            "slack": 4.757263,
+            "start": "_7230_"
+          }
+        }
+      }
+    },
+    "image": "ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5",
+    "inputs": {
+      "def": "d648f325cbf58cfa76f2e7c9fd52b8f8c879217d8afcbc52968cb820f607d6c5",
+      "nl_v": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+      "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+      "spef": "c1727ffa140a937f8f385511ea554335f7fd7b671e6b2be6e2ab1db593d4e3b8"
+    },
+    "pdk": "/pdk/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008/ihp-sg13cmos5l",
+    "schema": "scratch-readback-60-v1"
+  },
+  "build": {
+    "cells": {
+      "sg13cmos5l_io/verilog/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+    },
+    "versions": {
+      "bitwuzla": "0.9.1",
+      "btormc": "3.2.4",
+      "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-328-geda9fdcd1-dirty)",
+      "sby": "SBY v0.67-4-gfea6e46",
+      "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)",
+      "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)"
+    }
+  },
+  "bytes": {
+    "delayed": {
+      "bytes_tested": 256,
+      "cases": 1,
+      "correct": 1,
+      "edges": 21506,
+      "feedback": "delayed",
+      "program": {
+        "binary_sha256": "2470acf1937a56e79485e4c3d842d37ac12ff5a224ac6f1e213507b76c944b64",
+        "free": 5,
+        "load_edges": 1026,
+        "source_sha256": "6e8b91f4321b9efe87bfb7ca0123c4c4a41903dc7dcaac2a4b03b3a819b7f982",
+        "words": 123
+      },
+      "vectors_sha256": "2d968336ba5bf3dcc04170d85b3de8cd2e8bc14c1ce52b10387350adb27205a2"
+    },
+    "ethernet": {
+      "bytes_tested": 256,
+      "cases": 1,
+      "correct": 256,
+      "edges": 113186,
+      "feedback": "direct",
+      "program": {
+        "binary_sha256": "602fb23281cadddd277aec51c7ce696fd076ed9e89580836253916b18b8c104e",
+        "free": 1,
+        "load_edges": 1058,
+        "source_sha256": "bc032f8dc3de94e38893c0667e10a5c58352b57b8c3bffe53bb303f5a208d479",
+        "words": 127
+      },
+      "vectors_sha256": "90413703fba9c77a85cc5ceb234a586b8f64889e8bb839739689c1055de3fab0"
+    },
+    "stuck": {
+      "bytes_tested": 256,
+      "cases": 1,
+      "correct": 1,
+      "edges": 21506,
+      "feedback": "stuck",
+      "program": {
+        "binary_sha256": "2470acf1937a56e79485e4c3d842d37ac12ff5a224ac6f1e213507b76c944b64",
+        "free": 5,
+        "load_edges": 1026,
+        "source_sha256": "6e8b91f4321b9efe87bfb7ca0123c4c4a41903dc7dcaac2a4b03b3a819b7f982",
+        "words": 123
+      },
+      "vectors_sha256": "d032cab1cecc4f579610fb764f86a0afe5bbf1b8ee4163f104d357c61dd9f8f1"
+    },
+    "thomas": {
+      "bytes_tested": 256,
+      "cases": 1,
+      "correct": 256,
+      "edges": 21506,
+      "feedback": "direct",
+      "program": {
+        "binary_sha256": "2470acf1937a56e79485e4c3d842d37ac12ff5a224ac6f1e213507b76c944b64",
+        "free": 5,
+        "load_edges": 1026,
+        "source_sha256": "6e8b91f4321b9efe87bfb7ca0123c4c4a41903dc7dcaac2a4b03b3a819b7f982",
+        "words": 123
+      },
+      "vectors_sha256": "fc745756c69407b027b71ead95c2ee7d7612f97e372c841d0c6db1c2cd53c635"
+    }
+  },
+  "frames": {
+    "compact": {
+      "cases": 1,
+      "edges": 6028,
+      "program": {
+        "binary_sha256": "87310fcfb56087b03c62ef98fabec23090e401133c4291605f85aa2a1de8aa41",
+        "free": 51,
+        "load_edges": 646,
+        "source_sha256": "3a15405a9d909adbf3e51e4847b209b2cbf6a5f3126fbb46a50482b8a4016858",
+        "words": 77
+      },
+      "slots": [
+        "10100110",
+        "01100101"
+      ],
+      "vectors_sha256": "491d9bb56652bacf3e75c304971d04f080334d8609c745f7e8513f15ba67af24"
+    },
+    "gpio": {
+      "cases": 33,
+      "edges": 211084,
+      "frame_sequence_sha256": "e60790013526be886329ed5a04c478e052b30188557c64d71db7a460ca4e7c5a",
+      "frames": 66,
+      "maximum": 128,
+      "minimum": 101,
+      "vectors_sha256": "cab725e52096401ead1897aab0b6bd632d2f3d40637e820b295417e30b7c9c33"
+    },
+    "ramp_rejection": "frame needs 544 words in this layout, capacity is 128",
+    "slots": {
+      "cases": 256,
+      "edges": 1601598,
+      "frame_sequence_sha256": "0f24ccfb829bf77fc6e17eac526ae35a7b2205c74f179c9a2b5b44ed80977548",
+      "frames": 512,
+      "maximum": 120,
+      "minimum": 86,
+      "vectors_sha256": "dd21f424826f0c12e9a89cb657999b6749a0a52669109c2d409dc9dd68a2323c"
+    },
+    "survey_sha256": "9e7e33164e1fdb84a3cd939be6798a7831d00fb2058a1d01097c1386da9ab243"
+  },
+  "gpio5_netlist_sha256": "1bed217578f3d0975ef8410cf9515a20c5a8851ae2adf620a540da5cfc571610",
+  "inputs": {
+    "docs/specs/manchester-pipeline.md": "5bb657637869be3c060dde136c10b4653582fe76e2c16d866773a34550959990",
+    "evidence/E0049-review-council/panel-c/selector_orders.py": "669402e5f6738c7edaf4f0756666471f326f2168e6ac67cb176e47c73114b487",
+    "experiments/line_rate/build.py": "d9a71e3f36574badd76e3c7be0308f103d735729a207be1c633d080854ef3002",
+    "experiments/line_rate/frame.py": "fc5a38d81f26ca9741d379666f27af02e08a5289b56155da262063acdc1d1980",
+    "experiments/line_rate/oracle.py": "b0ed23fa1e7ea79ea746724a253557c65e0cd159cb03a6e758e84b69e90185ad",
+    "experiments/line_rate/pipeline.py": "7e6a8bd2d944d1cac1865c7bfb705274b3d5d838d3fe4ed444d9cb65b6ad4c55",
+    "experiments/line_rate/pipeline.sv": "721fa13a1d490abdff5e9e0e3fbf939b0b86c783f44a5d5c85f70a803a0ac15b",
+    "experiments/line_rate/proof.py": "f17120c284fa78460b3d092fcd0f308ec84e32a5b3ac568daa30c508c4da8981",
+    "experiments/line_rate/rate.sv": "20d9e342bef928b8d41b7fed8ee620a0ac40f802b661a7807cd6748cd2cbdd3c",
+    "experiments/line_rate/run.py": "839987950477f81c83059e85f8e9b74ea8471ee9875148158a986372c3fcd6c7",
+    "experiments/line_rate/timing.py": "b6010293b840dff82e1f00db10f8a13c3702d63958ed3b3e3b49fc10ead6de18",
+    "experiments/protocol_pack/run.py": "e473a23099f1b3ea79151e4d1486f0876bc42258313ebf1da4b17d564b198b7d",
+    "experiments/resident_io/build.py": "542c955351601ccf5d4f367f03d29ee001d4e55b088862487ec3b1b29a44db02",
+    "experiments/resident_io/certificates.py": "be644968b101af81b00615fe18b82f9f56c7a88ecdef5dee64d1569a33306923",
+    "experiments/resident_io/firmware.py": "5283d176a517e6e0ccccc3dc5e82d98843e17340d59706854d0f534ce1844c99",
+    "experiments/resident_io/formal.py": "2307333ceab0dc216500353383010448627cd326399b20d6e456a7d90fc6933b",
+    "experiments/resident_io/serial.py": "57ee7437fda4fcf09ae65d66c58ec68fa4087e0b10654941ea371c43659c9085",
+    "experiments/resident_io/traces.py": "f56597c62d40945d4b67fa2113a24609371f9d32eb9881063d6c2102fce4371e",
+    "experiments/silicon_characterization/analyze_v010.py": "933808c02ac2963d3dfd6e19a4169764070965aad5efe010609e60d4c6f1e813",
+    "experiments/token_stream/hdl.py": "29f9c0e966db73884cdb7d767242048dde937b66029497f88fe26a71779f0475",
+    "tools/assembler.py": "8f953ea22782a6d9e8cc8ed1a92ae77ff523775ecaaa310b8e6cf7a60894dad9",
+    "tools/event_program.py": "0e2b26ebfe22dc925b1299168513db5ede03a8cb39284b10110bba6c126d3324",
+    "tools/od128_sim.py": "4010db7b132de3c6d986e1788aa85f5102e910074294e5fe262e971ef65185d8",
+    "tools/production_sram.py": "28ac97efea1a74ccb1eeebf46f8f8ce9d9137d5be6f98256d2c83d79a3309a93"
+  },
+  "production": {
+    "files_sha256": {
+      "align_sram_magic.py": "af54fb7a43e8869391d45c6cd9f9308596d6bd735dab2e285a1eac90a81ed262",
+      "audit_sram_input_buffers.py": "6025fa37fdf53f9da2b321e9f5c5214dc6ada6579e78f19bfc52684426131a67",
+      "audit_sram_pin_power.py": "30beef8ed5a0111fe00e5776a983e3263233b07ec1785f57e96b6f5bffca2bce",
+      "check_sram_power.tcl": "35dc7da1d169f0a912f0864f968e553eeaa056b37dc836a77c2a60858d2cde4e",
+      "connect_sram_power.py": "075eb3600aaab53db647afebcb5026c4490a0b80d174ed3b9c89b0c99f24ceb9",
+      "librelane_plugin_sram.py": "430e5ffc5b248926ed93cba6bf7c0b1ff8d7192e74361c0379a722b7a764f399",
+      "select_sram_power_ports.py": "2820addb69ccffe7953b77c5fd8f46a9365340028c4640627b049a5c89f9988c",
+      "sram_input_buffers.tcl": "e8cc56ab1ea9ca620016df3b373669e29ea630335fe7044b997f684654bd9d86",
+      "sram_magicrc.tcl": "3f71bdc5fc89377925a397b7f648781f7a1ea10d1654c1a73ee2d647cb6c4f95",
+      "sram_power_ports_step.py": "6784f67c9c23a1b07f43a04b6bfe7129000762c399f00fad765dc776ad66892c",
+      "sram_power_step.py": "c99f19f99a475bb79ecd8594b9051dd9207b88ed831474a054f468cf90d2702f",
+      "src/RM_IHPSG13_1P_256x32_c2_bm_bist.vh": "ef9519a465bd374d37365f7a15b3b2e16573712f27ccdd61e37b1c03a5b54c7f",
+      "src/config.json": "6dc18b0921c2e2031e1a3cda06d7770a70638b3693a5cac3e78c03b28ecdf4d4",
+      "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18",
+      "src/sram-preparation.json": "7198def5229240f6e4b40ce76dbb36251f32dc2daeaaf18d89e695cf95e745b9",
+      "src/sram_pdn.tcl": "e697f5d0e9d8e1b908d360f2f1d755f872929f1a0f8a58703ace8c3b4db2b873"
+    },
+    "metadata_sha256": "81bacf39188db2a2938e41d920789cc326da95be4799930e6eff1840058c39f8",
+    "model_sha256": {
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+    },
+    "profile": "od128-sram",
+    "profile_sha256": "85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f",
+    "qualified_netlist_sha256": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "qualified_run_id": 43348171110,
+    "qualified_source_commit": "94a30825c633778b8fb1b8374b79d1a419d3fc96",
+    "source_sha256": {
+      "m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+      "m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+      "m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+      "m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+      "project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+    },
+    "status": "PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM"
+  },
+  "proofs": {
+    "delayed": {
+      "binary_sha256": "2470acf1937a56e79485e4c3d842d37ac12ff5a224ac6f1e213507b76c944b64",
+      "depth": 30,
+      "solver": "btor btormc",
+      "status": "FAIL",
+      "step": 27
+    },
+    "ethernet": {
+      "binary_sha256": "602fb23281cadddd277aec51c7ce696fd076ed9e89580836253916b18b8c104e",
+      "depth": 440,
+      "solver": "btor btormc",
+      "status": "PASS"
+    },
+    "thomas": {
+      "binary_sha256": "2470acf1937a56e79485e4c3d842d37ac12ff5a224ac6f1e213507b76c944b64",
+      "depth": 82,
+      "solver": "btor btormc",
+      "status": "PASS"
+    }
+  },
+  "schema": "line-rate-v1",
+  "status": "PASS_LINE_RATE_DIGITAL"
+}
