@@ -1,0 +1,146 @@
+{
+  "constrained_copy": "75c858908db3ac60a38cc0f382bb659a70dbc37284c804b37fa9159b2244e915",
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "full_hold_ns": 0.120791,
+      "full_setup_ns": 6.55973,
+      "pad_allowance_max_ns": 15.507421,
+      "pad_allowance_min_ns": -0.229925,
+      "paths": {
+        "max in": {
+          "arrival": 4.417937,
+          "end": "_7340_",
+          "slack": 12.28091,
+          "start": "uio_in[1]"
+        },
+        "max oe": {
+          "arrival": 0.683428,
+          "end": "uio_oe[1]",
+          "slack": 11.733239,
+          "start": "_7238_"
+        },
+        "max out": {
+          "arrival": 0.773489,
+          "end": "uio_out[1]",
+          "slack": 11.643178,
+          "start": "_7230_"
+        },
+        "min in": {
+          "arrival": 4.296618,
+          "end": "_7340_",
+          "slack": 3.654098,
+          "start": "uio_in[1]"
+        },
+        "min oe": {
+          "arrival": 0.575827,
+          "end": "uio_oe[1]",
+          "slack": 4.325828,
+          "start": "_7238_"
+        },
+        "min out": {
+          "arrival": 0.676499,
+          "end": "uio_out[1]",
+          "slack": 4.426499,
+          "start": "_7230_"
+        }
+      }
+    },
+    "nom_slow_1p08V_125C": {
+      "full_hold_ns": 0.668029,
+      "full_setup_ns": 2.262552,
+      "pad_allowance_max_ns": 14.225394,
+      "pad_allowance_min_ns": -0.952142,
+      "paths": {
+        "max in": {
+          "arrival": 5.009096,
+          "end": "_7340_",
+          "slack": 12.030555,
+          "start": "uio_in[1]"
+        },
+        "max oe": {
+          "arrival": 1.598547,
+          "end": "uio_oe[1]",
+          "slack": 10.818121,
+          "start": "_7238_"
+        },
+        "max out": {
+          "arrival": 1.805161,
+          "end": "uio_out[1]",
+          "slack": 10.611506,
+          "start": "_7230_"
+        },
+        "min in": {
+          "arrival": 4.739656,
+          "end": "_7340_",
+          "slack": 3.599071,
+          "start": "uio_in[1]"
+        },
+        "min oe": {
+          "arrival": 1.353071,
+          "end": "uio_oe[1]",
+          "slack": 5.103071,
+          "start": "_7238_"
+        },
+        "min out": {
+          "arrival": 1.591541,
+          "end": "uio_out[1]",
+          "slack": 5.341541,
+          "start": "_7230_"
+        }
+      }
+    },
+    "nom_typ_1p20V_25C": {
+      "full_hold_ns": 0.323277,
+      "full_setup_ns": 5.552734,
+      "pad_allowance_max_ns": 15.034578,
+      "pad_allowance_min_ns": -0.485538,
+      "paths": {
+        "max in": {
+          "arrival": 4.636496,
+          "end": "_7340_",
+          "slack": 12.191663,
+          "start": "uio_in[1]"
+        },
+        "max oe": {
+          "arrival": 1.021695,
+          "end": "uio_oe[1]",
+          "slack": 11.394973,
+          "start": "_7238_"
+        },
+        "max out": {
+          "arrival": 1.157085,
+          "end": "uio_out[1]",
+          "slack": 11.259582,
+          "start": "_7230_"
+        },
+        "min in": {
+          "arrival": 4.450617,
+          "end": "_7340_",
+          "slack": 3.628615,
+          "start": "uio_in[1]"
+        },
+        "min oe": {
+          "arrival": 0.856923,
+          "end": "uio_oe[1]",
+          "slack": 4.606923,
+          "start": "_7238_"
+        },
+        "min out": {
+          "arrival": 1.007263,
+          "end": "uio_out[1]",
+          "slack": 4.757263,
+          "start": "_7230_"
+        }
+      }
+    }
+  },
+  "image": "ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5",
+  "inputs": {
+    "def": "d648f325cbf58cfa76f2e7c9fd52b8f8c879217d8afcbc52968cb820f607d6c5",
+    "nl_v": "2a0304aebbb2c9a287cc16ac0e61221116c4f2001420baa7df9c0ab1f035cd2e",
+    "sdc": "2b9b4aa28941b605190a19bde0403ee85bef5395a2e98054970f6999fa7125e1",
+    "spef": "c1727ffa140a937f8f385511ea554335f7fd7b671e6b2be6e2ab1db593d4e3b8"
+  },
+  "pdk": "/pdk/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008/ihp-sg13cmos5l",
+  "schema": "scratch-readback-60-v1"
+}

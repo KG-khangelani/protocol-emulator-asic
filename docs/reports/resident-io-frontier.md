@@ -1,0 +1,414 @@
+# What fits in the existing 128 words?
+
+**Resident programs for protocol emulation · 20 December 2026**
+
+[Goals G15–G42](../goals.md) · [Evidence E0091–E0114](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
+
+**Keep the qualified 0x22 unchanged.** A 126-word program accepts
+a serial command, chooses a reply, serves an external SPI requester,
+survives repeated interruptions and returns to listening. The program
+ran 1,024 consecutive services after one load. The next useful design
+choice is which timing guarantees and state the application needs.
+Instruction count alone gave a poor prediction of either program space
+or circuit area.
+
+This research extends revision `1f17356`. It leaves the
+[dated v0.2 report](programmability-research-v0.2-report.md), release,
+competition submission and all [20 physical inputs](../../tools/production-profile.json)
+intact. The physical alternatives below live in isolated experiment
+directories. None replaces the submitted design.
+
+## A service that uses the program address as memory
+
+The [serial-to-SPI program](../../experiments/serial_spi/README.md)
+branches to one of two addresses on each bit. Two histories that imply
+the same decision on every remaining suffix can share code. For parity,
+only two partial answers matter. Each final answer has its own SPI
+retry path, so a deselection preserves the choice without a register
+write. The peer must wait for READY. A second command during service
+can be lost.
+
+```mermaid
+flowchart LR
+    A[Listen for a serial start] --> B[Check nine bits and stop]
+    B -->|Even| C[Ready with TX0]
+    B -->|Odd| D[Ready with TX1]
+    C -->|Interrupted| C
+    D -->|Interrupted| D
+    C -->|Complete| E[Pulse DONE with received byte]
+    D -->|Complete| E
+    E --> A
+    B -->|Bad stop| F[Signal error]
+    F -->|Idle guard passes| A
+```
+
+The two reply bytes were `A5` and `3C`. The [public run](../../evidence/E0104-serial-spi/README.md)
+covered all 512 symbols and all 512 combinations of reply choice and
+request byte. A separate trial cut 252 requests on each path before
+finishing one on each. MISO released within six public clocks. Icarus
+and Verilator on production RTL, the submitted functional gates and a
+repaired seven-class netlist each matched 761,269 clocks. Induction
+covered the parity image with arbitrary fixed payload bytes under the
+stated peer contract. A different 128-word image served 256 character
+requests. Its trace used the same value for command and request.
+
+**Consume a bridge result on DONE.** A stale received byte and its valid
+flag survived a later bad serial stop. Waiting for HALT would miss the
+running service. The standalone target below has a different completion
+rule and needs DONE **and** HALT.
+
+Two simpler programs expose the same principle.
+
+- A [17-word detector](../../evidence/E0091-resident-io/README.md)
+  handled 300 requests, including both acknowledged and timed-out
+  exposures. It waits for two inactive samples after service. In the
+  early-acknowledgement test a second request at offset 15 succeeded,
+  at 14 halted quietly, and at 1–13 merged or arrived while busy.
+  A held input did not retrigger. A different 20-word program made
+  300 primary, backup or missing-event decisions.
+- The [serial compiler](../../experiments/resident_io/serial.py)
+  fits every binary decision based on the count of ones across eight
+  or nine bits. All 1,536 tables fit after sharing tails. A raw word
+  checker tested 655,360 decisions. An arbitrary eight-bit table at
+  seed 1729 required 308 words in this compiler. The matching argument
+  for the direct layout ceases to bound the packed layout.
+
+## Exactly when SPI needs another operation
+
+The [contract](../specs/spi-aperture.md) requires a byte in each
+direction, five initial idle ticks, two status outputs driven together,
+a prescribed MISO waveform, recovery after interruption, and bounded
+release when the peer stops. Each of 16 half-periods independently
+lasts 15 or 16 clocks. Count from zero at the beginning of the low
+half of **each bit**. K is the first raw tick on which MOSI is reliable.
+Earlier samples are arbitrary. All guarantees here are digital.
+
+A fixed program must serve every request and reply. TX0 holds the
+reply and TX1 may be any fixed function of it. The proof assumes
+correct fetch, continuous enable, no host service, no pad feedback and
+zero unused input pins. Every feasible set includes SET, WAIT_PIN and
+HALT. The following counts allow a stationary release bound of 33
+synchronized samples.
+
+| First reliable tick K | Feasible subsets of 512 | Minimum classes | Minimal additional classes |
+|---|---:|---:|---|
+| 0–2 | 40 | 4 | SHIFT_STEP, or both DRIVE and SAMPLE |
+| 3–28 | 16 | 5 | DRIVE and SAMPLE |
+| 29 | 16 | 5 | DRIVE and SAMPLE, with a tighter timing constraint below |
+| 30 or later | 0 | — | No reliable sample remains on the shortest bit |
+
+The [four-class witness](../../evidence/E0097-four-opcode-controller/README.md)
+uses 114 words. The [subset census](../../evidence/E0099-subset-frontier/README.md)
+excludes every smaller set and retains a 122-word split alternative.
+[E0100](../../evidence/E0100-spi-aperture/README.md) adds arbitrary early
+data and the initial idle interval to the stream proof. The abrupt change
+at K = 3 comes from needing to separate when the next reply is driven
+from when the input is sampled. At K = 30, distinct requests can
+generate the same input waveform for a whole transfer.
+
+**With one reliable tick left, 22 is the minimum stationary release
+deadline.** Count consecutive selected samples of one SCK level from
+one. Four high CS samples must release MISO even while SCK changes.
+Malformed early clocks also count. The [finite exclusion of 21](../../evidence/E0103-spi-deadline/README.md)
+allows all nine classes. It finds incompatible duties on paired input
+histories. Independent RTL induction checks a 128-word five-class
+program at 22. The two external synchronizer stages give **24 public
+clocks to release on a stationary clock, six on deselection, 38 to
+halt on a stationary clock**. The 24-clock bound was reached. Changing
+the guard by one tick can reject a legal transfer.
+
+Code space is a separate decision. At K = 28 with release by 20
+stationary samples, allowing seven classes cuts the [measured program](../../evidence/E0101-spi-profiles/README.md)
+from 123 words to 35. That leaves 93 words in the store. The
+[selector](../../tools/spi_target.py) checks a catalogue of 13 images,
+replays an interruption and a successful retry, and separates a proved
+timing conflict from an unfilled catalogue request. Minimum word counts
+remain open.
+
+## A clock that changes inside the byte
+
+Which part of the timing guarantee does the requester use? Keep the
+same six-public-sample deselection bound, 95-sample stopped-clock halt
+bound, legal interruptions and arbitrary request and reply. Require
+MOSI to be valid from the start of each bit. The [matched experiment](../../evidence/E0112-spi-window/README.md)
+makes each of the sixteen widths independent.
+
+| What the requester needs | Core | Half widths | Words | What the result establishes |
+|---|---|---|---:|---|
+| MISO changes exactly four clocks after every fall | v1 | 15–16 | 114 | Maximum consecutive high choices from 15, all nine classes allowed |
+| Same exact transitions | Experimental jump | 15–17 | 128 | Maximum under the one-pin observation rule |
+| Correct MISO from rise−3 through rise+2 | v1 | 15–21 | 115 | Thirteen words left |
+| Same sampling window | v1 or reduced four | 15–22 | 127 | Four instruction classes, 2^64 combinations of schedule and bytes |
+| Same sampling window | v1 | 15–23 | 127 | LOOP buys one more choice on both halves |
+| Same sampling window | Experimental jump | 7–81 | 120 | Repaired program on the original experimental hardware |
+| Also hold the correct reply from low age 2 through the entire high | Experimental jump | 7–87 | 121 | Maximum number of choices under this stronger contract |
+
+**Why the exact limit exists.** Three adjacent possible falling
+edges force two consecutive SCK decisions and a CS decision on the
+late paths. The early path already needs its next reply bit. Every
+v1 placement of those branches either misses a decision, loses the
+live shift or reaches another test when it must transmit. A jump
+that keeps the shift can reach the transmit instruction in time.
+A fourth possible fall would fill all three decision slots with
+clock tests and miss the deselection deadline on either core.
+
+**Why relaxing it helps.** In the four-class version, an SCK test
+either runs a timed wait on CS or skips straight to a guard. Two such
+choices absorb the spread in arrival time. The next shift always
+lands two to ten synchronized ticks into the next bit. This leaves
+at least three public clocks of setup. Each independent width from
+15 to 22 can change on every half. The reduced four-class gates ran
+this program as well as the earlier exact one. The wider
+sampling-only intervals are achieved ranges. Their optimality remains open.
+
+**A recovered failure.** The original 88-word experimental program
+passed all 252 previous interruption tests at width 16. At width 66,
+interrupting just when the last fall was due left DONE and the stale
+byte `0x69` through a retry of `0x96`. The 120-word repair and the old
+program both released on sample five. Only the repair accepted the
+retry. The [portable lab](../../experiments/spi_window/LAB.md) lets
+you interrupt and retry the four production profiles with new bytes
+and clocks. The experimental encoding stays outside the loader exports.
+
+### How far the preserving branch can go
+
+Suppose the requester also needs a continuously driven reply that is
+correct from the second synchronized tick after each fall through
+the entire high. [E0113](../../evidence/E0113-spi-ceiling/README.md)
+finds a maximum of **81 independent choices per half**. One 121-word
+program serves all 7–87 combinations, including an interrupted 87-tick
+request followed by a fresh byte. It takes 93 stationary samples to
+halt in the worst case. A 105-word program appeared better on legal
+traffic at 7–88. Two short prefixes followed by a stopped clock took
+95 and 98 samples to halt. Both violate the same deadline.
+
+The limit comes from detecting a clock that stops just before an
+expected edge. Missing even two ticks can hide how long the clock
+has been stationary. At 7–88 the program must check SCK at least
+once every two ticks and CS at least once every three. With these
+constraints a loop cannot keep its count through the middle of a
+long low. Six bits alone require 180 distinct instruction addresses.
+The 128-word store rules that out.
+
+At 7–87 five instruction families are necessary and sufficient on
+the extension. Even all nine v1 families cannot cover this interval.
+The timeout jump on v1 loses the live shift. Under the arbitrary
+reply contract just one interior bit requires at least 137 addresses.
+The [counting argument and scope](../../evidence/E0113-spi-ceiling/README.md#what-the-same-argument-prices-at-787)
+distinguish these bounds from minimum program length.
+
+## What the layouts cost
+
+Fix the 8×4 outline, 49,488.5 µm² SRAM, loader, synchronized inputs,
+20 ns target and electrical limits. Each row below passed the measured
+checks in its own flow. Experimental layouts disabled Magic DRC and
+KLayout XOR. The submitted reference comes from the original G4 archive.
+
+| Controller | Flip-flops | Standard cells µm² | With SRAM µm² | Wire µm | What distinguishes it |
+|---|---:|---:|---:|---:|---|
+| [Five, GPIO](../../evidence/E0092-routed-controls/README.md) | 298 | 47,281.4 | 96,769.9 | 160,318 | Recognition and fixed responses. No TX-dependent output |
+| [Four, reduced](../../evidence/E0108-constant-state/README.md) | 309 | 48,101.6 | 97,590.1 | 135,118 | Early input plus a runtime reply |
+| [Five, split and reduced](../../evidence/E0108-constant-state/README.md) | 312 | 51,231.4 | 100,719.9 | 146,231 | Independently timed drive and sample |
+| [Five, held reply](../../evidence/E0114-held-route/README.md) | 334 | 53,553.8 | 103,042.3 | 163,433 | 7–87 independent SPI widths with a preserving branch |
+| [Seven, repaired](../../evidence/E0096-repaired-routes/README.md) | 337 | 57,805.0 | 107,293.5 | 199,073 | Compact code and the serial-to-SPI service |
+| [Nine, submitted](../../evidence/E0092-routed-controls/README.md) | 353 | 61,294.1 | 110,782.6 | 226,973 | Qualified production reference |
+| [Nine plus preserving branch](../../evidence/E0096-repaired-routes/README.md) | 353 | 64,933.7 | 114,422.2 | 257,865 | Wider tested range of external clocks in one program |
+
+The held-reply layout costs **4.53% more standard-cell area** than
+the split five. Its loop counter and preserving jump serve the wider
+clock range. The split design can sample late in a bit. Neither one
+covers both needs. Removing the four unused operations from the full
+preserving engine saved 17.53% of standard cells, or 9.95% including
+memory. The new layout needed no buffers beyond the nine standard
+SRAM buffers. Its lowest setup and hold margins at the 20 ns target
+were 5.852 and 0.138 ns. Two equivalence checks and 1,456,981 public
+edges per implementation tested both successes and rejected encodings.
+
+Two findings changed the ranking of the earlier designs.
+
+1. The older E0075 summary looked up unavailable electrical metrics
+   and printed fixed zeros for some checks. [The corrected audit](../../evidence/E0092-routed-controls/README.md)
+   found a ninth load on a seven-class driver and 31 slew, three
+   capacitance and three fanout violations on the extended design.
+   Antenna diodes count. Three and 21 extra buffers respectively
+   repaired the measured violations. The original records remain.
+2. The first [four- and split five-class routes](../../evidence/E0098-four-opcode-route/README.md)
+   differed by just 32.6 µm², slightly favoring five. Their inconclusive
+   equivalence checks exposed 25 and nine routed bits that stay zero
+   after reset. Proving this invariant and explicitly removing the
+   state before rerouting shifted the difference to **3,129.8 µm² in
+   favor of four**. Split still needs its delayed-sample flag. Holding
+   that bit low changes the fetch address at step five.
+
+The reduced four-class core saves 21.52% of standard cells and 11.91%
+including SRAM against production. It occupies exactly the same die.
+Area includes placement and repair effects. A single route per design
+cannot establish an absolute silicon minimum or the marginal cost of
+one instruction. Gate comparisons abstract SRAM read data at the
+macro boundary. Functional replays check actual public loading and
+behavior on finite stimuli without annotated delays.
+
+## Measuring time by remembering which wait succeeded
+
+An isolated STOP pulse can leave a lasting answer in the address of
+the HALT after a successful wait. Adjacent waits name time windows.
+A counter built from driven pins and their sampled values extends the
+time range. Carry operations create blind intervals. At a fixed deadline,
+a healthy running copy can tell the decoder that the pulse fell entirely
+inside one of these intervals. That one symbol changes the design.
+
+[One engine](../../evidence/E0105-arrival-windows/README.md) gives
+3,392 windows in 50 million ticks if STOP remains high for nine samples.
+[Interleaving probes](../../evidence/E0107-interleaved-arrival/README.md)
+reduces the requirement to two at the cost of 449 windows. For a pulse
+as short as **one sample**, the following choices recover the exact onset
+or report true absence. Use a common status read after tick 50,000,008.
+Tick zero is the raw sample after START.
+
+| Engines | Fixed count pins | Separate event inputs | Words loaded | Method |
+|---:|---:|---:|---:|---|
+| 3 | 8 | 6 | 383 | [Phase, medium windows and finite counter](../../evidence/E0110-eight-pins/README.md) |
+| 4 | 2 | 8 | 492 | [Three phases and one cyclic counter](../../evidence/E0111-four-capture/README.md) |
+| 5 | 0 | 10 | 505 | [Five phase programs](../../evidence/E0106-exact-arrival/README.md) |
+
+**Why these pairs are minimal.** With SET, WAIT_PIN with an explicit
+timeout target, zero-count LOOP and HALT, each reachable nonterminal
+has at most two non-self successors. The [control-flow proof](../../evidence/E0109-single-tick/README.md)
+bounds reachable HALT addresses by 64 per store. With b fixed binary
+outputs and a single active marker there are at most `64 × 2^b + 1`
+results per engine. The [product bound](../../evidence/E0111-four-capture/README.md)
+excludes two engines, three with at most seven count pins and four with
+at most one. These are the nondominated pairs for copies and count pins
+under one fixed read with no live PC, fault data, timed transitions or
+cross-engine communication. Counting the event inputs too makes the
+last two rows equal in total event and count pins.
+
+**How the check could have failed.** The three-engine RTL sweep
+branched from the complete loaded model at every possible tick and
+tried widths 1–9 on all 44,090 duration-sensitive onsets. Every missed
+observation rejoined its silent state byte for byte. A direct bitmap
+of public answers found no collision between distinct onsets. The
+910,416,276 rising edges include these branches and shared quiet
+prefixes. Early reads of halted copies rely on sticky HALT. For four
+and five engines, an [independent driver](../../experiments/four_capture/period.cpp)
+established exact quiet-state recurrence for each full model, then
+enumerated all 50 million joint readings from the measured periods.
+Shortening one wait in the four-engine design by a clock made ticks
+2,213 and 240,479 indistinguishable in RTL.
+
+**Physical limitation.** All copies must sample both events together
+on a continuously enabled clock. Delaying one phase by a single tick
+can make onset 17 decode as 25,377,237. A second pulse can manufacture
+a third, plausible time. A nominal second assumes 50 MHz. The result
+is a relative interval under a specific readout contract. There is
+no free-running UTC clock, physical synchronization result or queue.
+
+## Which earlier conclusions change?
+
+The [v1 inventory](../research/v1-capability-inventory.md) records
+the evidence available for G7. Keep its historical classifications.
+Use these narrower interpretations when choosing a future architecture.
+
+| Workload | What the new evidence establishes | What remains open |
+|---|---|---|
+| W15 · Ethernet | [E0095](../../evidence/E0095-manchester-pipeline/README.md) prepares a raw byte on an extra feedback pin in parallel with output. Three clocks per half suffice for either Manchester polarity. A separate precomputed 576-bit packet runs at two clocks per half. | The older five-clock model applies to its particular sequence. A continuous arbitrary-frame source, the physical return path and Ethernet PHY remain unqualified. |
+| W16 · Stuffing and CRC | [E0093](../../evidence/E0093-token-stream/README.md) uses the PC for 32 online CRC-5 states. Three programs totaling 218 words recover, unstuff and check a digital USB OUT token. | Four intermediate signals and three stores are required here. No general single-engine receiver, CAN, enumeration or link claim. |
+| W17 · Autonomous recurrence | [E0091](../../evidence/E0091-resident-io/README.md) and [E0104](../../evidence/E0104-serial-spi/README.md) rearm before HALT and reuse a bounded decision. | No queue, DMA, arbitrary history, simultaneous inputs or automatic departure from sticky HALT. |
+| W18 · Time | [Timing experiments](../../experiments/four_capture/README.md) recover a relative window or single tick over a known epoch. | The UTC limitation stands. Multiple copies, alignment and the acquisition deadline are real costs. |
+| W20 · Abort without a new branch | [E0091](../../evidence/E0091-resident-io/README.md) serves a dynamic TX0 byte in 34 words. Successful waits fall through. The timeout branch that clears shift state is taken only on failure. | The [T3 branch result](../../evidence/E0073-full-isa-sim-and-formal/README.md) still holds. A preserving branch supports a wider set of clock schedules within one image. |
+
+Three controls are especially useful when evaluating a proposed new
+instruction.
+
+- **Clock flexibility.** A 280-step symbolic engine check covers the
+  Cartesian product of two arbitrary bytes and all 65,536 independent
+  half-period choices, or 4,294,967,296 complete 15/16-clock exchanges.
+  Abort and stall tests are separate. In the matched fixed-width sweep
+  over 7–68 ticks, the 34-word program delivered only at 15–16. The
+  88-word preserving-branch program delivered at 7–66 and on a mixed
+  schedule. The [wider interruption tests](#a-clock-that-changes-inside-the-byte)
+  exposed a stale reply in that image. Use the corrected comparison.
+- **Feedback.** Every raw byte worked at three clocks per half. One
+  extra clock of readback delay corrupted 255 of 256 Thomas bytes.
+  The 60 MHz block timing study leaves at most 14.225394 ns for the
+  unmeasured return path in its tightest setup model. The 50 MHz
+  production constraint remains. In the fixed-frame experiment 580
+  transmissions matched the functional gate bench. All 256 uniform
+  fills fit a rotated-slot compilation. A 46-byte ramp needed 544
+  words under that search. The full frame and its FCS were known in
+  advance. See the [frame construction and wire checks](../../evidence/E0095-manchester-pipeline/README.md#g22-precompute-a-complete-test-packet).
+- **Specialization.** One [fixed digital IN responder](../../evidence/E0094-token-reply/README.md)
+  can recognize an address and endpoint, answer NAK on the same pins
+  and rearm. Each of 2,048 combinations needs its own image. The
+  [119–125 word revision](../../evidence/E0102-checked-reply/README.md)
+  suppressed two previously demonstrated false replies. Its single-tick
+  fault sweep suppressed 88 escapes and introduced 56 new ones.
+  Some malformed alternating input pairs still trigger a reply without
+  ever presenting the intended complete symbol. A correct residue
+  also failed to guarantee the correct length in the OUT monitor.
+  Neither program is a USB device.
+
+## Run the experiments
+
+Use Python 3.11+ at the repository root. Build outputs use fresh
+directories under `build/`. The six-case ZIP also works away from
+the repository. It checks firmware identity and public output bytes
+on 1,068,186 recorded edges across six software replays. It needs
+only a standard Python installation with ZIP compression support.
+
+```sh
+python -I -B build/resident-delivery/resident-demo.zip
+python -I -B build/resident-delivery/resident-demo.zip --case bridge --vcd build/bridge-example.vcd
+```
+
+For a fresh checkout, verify the records, regenerate the software
+campaigns and create a new portable ZIP. The first command checks
+the [manifest](../../evidence/resident-research.sha256), the digital
+source and production locks, the physical captures and the two
+exhaustive timing receipts. The second also runs all 19 software
+campaigns and an independent token cross-check.
+
+```sh
+python -B tools/verify_resident_research.py
+python -B tools/verify_resident_research.py --replay build/new-replays
+python -B tools/resident_demo.py --campaigns build/new-replays --out build/resident-delivery
+python -B tools/spi_window.py --pack build/window-kit
+python -I -B build/window-kit/spi-window.zip --widths 15 23 --reply 0x96 --out build/variable-example
+```
+
+Generate a new deliverable from a different timing requirement or
+choose the number of timer engines.
+
+```sh
+python -B tools/spi_target.py build --first-valid 28 --stationary 20 --minimize words --out build/select-35
+python -B tools/spi_target.py build --first-valid 29 --stationary 22 --tx0 0x96 --out build/select-128
+python -B tools/spi_target.py check build/select-128
+python -B -m experiments.serial_spi.firmware --period 16 --yes 0xa5 --no 0x3c --out build/decision
+python -B tools/time_capture.py build --engines 4 --out build/reader-four
+python -B tools/time_capture.py read build/reader-four build/reader-four/examples/last-gap.json
+```
+
+The SPI exports include assembly, program bytes, a public load plan
+and an abort/retry model result. The timer returns 49,974,331 for
+this example even though the counter missed the pulse.
+[Timing and readout instructions](../../experiments/four_capture/README.md)
+cover all three choices.
+
+For a new EDA run, use the [workbench setup](../../experiments/resident_io/README.md#reproduce)
+and the individual evidence links. The separate [physical procedure](../../experiments/routed_pareto/REPRODUCE.md)
+requires the matched libraries, tools and larger run directories.
+The fast audit checks retained observations. It does not invoke
+solvers, reroute the design or regenerate silicon evidence.
+
+## Decision for the next experiment
+
+Retain the qualified v1 for the competition. Use the seven-class
+comparison as the reference for compact, programmable services.
+Require a future hardware proposal to beat a matched firmware example
+on an observable requirement. Use the 15–22 four-class target as
+the baseline when the requester samples the rising edge. For an
+existing instrumented board the next useful measurement is a capture
+of the same interrupted transfer and its replacement, including
+output enable and RX readback. Follow [D69](../decisions/0069-prioritize-submission-readiness-and-live-demo.md)
+on optional analog work. Feedback delay, physical release and ASIC
+pad behavior remain unmeasured here.

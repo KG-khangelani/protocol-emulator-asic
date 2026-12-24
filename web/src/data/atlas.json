@@ -721,19 +721,19 @@
   "hypotheses": [
     {
       "id": "H1",
-      "status": "E0045–E0047 demonstrate the nine named workloads on one routed core. Comparative compactness is open. E0049 supplies a second programmable implementation for two tasks"
+      "status": "E0045–E0047 cover nine workloads on the shared core. E0104 composes two serial interfaces in 126 words. E0049 supplies a second implementation for two tasks. Broad comparative compactness remains open"
     },
     {
       "id": "H2",
-      "status": "E0046, E0048 and E0049 support trace prediction and mutation detection for named loads. Lower verification effort than a competing architecture has not been measured"
+      "status": "E0046, E0048 and E0049 support trace prediction. E0103 combines an exclusion argument with induction and a public counterexample. Relative verification effort remains unmeasured"
     },
     {
       "id": "H3",
-      "status": "Falsified through full 130 nm CMOS5L place-and-route at 7 ops (E0072, E0075): removing SHIFT_BURST + SHIFT_STEP saves 5.75% routed stdcell area (13.47% pre-PnR), 12.22% routed wirelength, 16 FFs, and raises slow Fmax from 69.42 to 71.73 MHz (0 DRC/LVS, 7/7 post-route GL checks) while preserving all 10/10 protocol families within 128 words; v0.1.0 stays frozen for 0x22 submission"
+      "status": "Falsified for the named subsets. The repaired seven-operation route uses 5.69% fewer standard cells by area than the submission. E0100 proves four or five classes minimal for specific SPI contracts. E0108 measures both. These results do not establish a universal minimum"
     },
     {
       "id": "H4",
-      "status": "Supported for G2/E0068/E0071 digital envelopes and E0074 post-route STA Fmax (69.42 MHz slow, 89.98 MHz typ; hold cliff 0.371 ns); Z3 E0076 proves WS2812B min clock 5.0 MHz (12.5 MHz SAT), Manchester 0-skew limit 5.00/6.94 Mbit/s, and 10BASE-T 10 Mbit/s UNSAT (<100 MHz). E0049/E0057 found host, bus-load, and 12.5 MHz SPI-target counterexamples; calibrated analog MISO turnoff and fabricated silicon remain open. E0056 · E0074 · E0076"
+      "status": "Supported for the specified digital workloads. E0076's five-clock Manchester half applies to its particular sequence. E0095 achieves three for an arbitrary byte with feedback and two for a precomputed packet. E0112 separates exact SPI transitions from the clock range at the requester. E0049 and E0057 retain their host and bus-load counterexamples. Pad timing, link operation and fabricated behavior remain open"
     }
   ],
   "deferred": {

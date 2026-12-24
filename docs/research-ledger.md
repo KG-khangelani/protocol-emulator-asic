@@ -1,5 +1,69 @@
 # Research ledger
 
+## 20 December 2026 · Resident firmware and its limits
+
+[Report and executable examples](reports/resident-io-frontier.md) · [Goals](goals.md) · [Evidence index](../evidence/README.md)
+
+- **Supported.** On the production interface a 126-word program makes
+  a nine-bit serial decision, keeps the chosen TX path through interruptions
+  and rearms after SPI. [E0104](../evidence/E0104-serial-spi/README.md)
+  checked 1,024 parity services in sequence. A bad stop left stale RX
+  visible. Consume the bridge result on its DONE pulse.
+- **Falsified as a general exclusion.** The timeout jump in E0073 T3
+  clears shift state. [E0091](../evidence/E0091-resident-io/README.md)
+  keeps successful clock waits on fall-through and takes that jump
+  only on failure. W20 therefore needs a specific clock contract.
+  Narrow W17 to sustained data retention and concurrency. Resident
+  event handling, repeated classification and one pending reply fit.
+- **Exact under the named contract.** [E0099](../evidence/E0099-subset-frontier/README.md)
+  and [E0100](../evidence/E0100-spi-aperture/README.md) classify all
+  512 v1 masks for independent 15/16-tick SPI halves. The minimum
+  changes at the third uncertain input tick. At K = 29 the stationary
+  release deadline is at least 22 synchronized samples and the
+  [128-word witness](../evidence/E0103-spi-deadline/README.md) attains it.
+- **Exact versus sampled SPI.** [E0112](../evidence/E0112-spi-window/README.md)
+  fixes MOSI validity from the start of each bit. With a prescribed
+  update at +4, two consecutive high widths from 15 are possible on
+  v1 and three on E0072. For the six-tick sampling window, v1 reaches
+  15–22 on each half with four classes and 15–23 with five. The
+  original 88-word experimental image lost a fresh request after an
+  interrupted last fall at width 66. Its replacement covers 7–81
+  under the same failure policy. Sampling maxima remain open.
+- **Held reply.** With the reply driven from synchronized low age 2
+  through the high half, [E0113](../evidence/E0113-spi-ceiling/README.md)
+  establishes a maximum of 81 independent choices per half across
+  the two decoders. E0072 attains 7–87 with five classes, the minimum
+  at that interval. The v1 requirement exceeds 128 addresses. A
+  105-word alternative handles 7–88 on legal input and misses the
+  stationary deadline on both levels. The v1 maximum remains open.
+- **Measured.** The corrected [route reader](../evidence/E0092-routed-controls/README.md)
+  finds electrical violations on both E0075 alternatives. [E0096](../evidence/E0096-repaired-routes/README.md)
+  repairs them. [E0098](../evidence/E0098-four-opcode-route/README.md)
+  and [E0108](../evidence/E0108-constant-state/README.md) reverse the
+  ranking of the two minimal SPI designs after removal of proved
+  constant bits. [E0114](../evidence/E0114-held-route/README.md)
+  reduces the preserving engine by 17.53% in standard cells and
+  9.95% with SRAM. Both staged RTL and routed gates matched 1,456,981
+  edges including deliberate failures. The 8×4 outline never changes.
+- **Conditional.** W16's missing arithmetic unit does not preclude an
+  [online CRC-5 component](../evidence/E0093-token-stream/README.md).
+  A [specialized IN responder](../evidence/E0102-checked-reply/README.md)
+  fixes two false replies, yet misses other malformed inputs. W15's
+  five-clock Manchester calculation is sequence-specific. The
+  [new implementation](../evidence/E0095-manchester-pipeline/README.md)
+  trades a pin for advance preparation. Link operation remains open.
+- **Limited to relative time.** The [window](../evidence/E0105-arrival-windows/README.md)
+  and [isolated-event](../evidence/E0110-eight-pins/README.md)
+  experiments use the terminal PC and a deadline. [E0111](../evidence/E0111-four-capture/README.md)
+  closes the copies versus count-pins comparison at (3, 8), (4, 2)
+  and (5, 0) for the restricted grammar and one isolated event.
+  One-clock skew and repeated pulses can create plausible incorrect
+  timestamps. The W18 UTC limitation remains.
+- **Open.** Minimum program length over all encodings, comparative
+  verification effort, physical pad limits, multi-chip synchrony and
+  fabricated behavior. No changes to the v1 production inputs,
+  submission or owner-knowledge gates.
+
 ## 9 December G8 reader repair and requalification (PR #21)
 
 The bounded astronomy readers retain dual-reader parity at supplementary
@@ -533,10 +597,10 @@ successful remote physical runs and Linux replays.
 
 | ID | Claim | Falsification gate | State |
 |---|---|---|---|
-| H1 | A temporal VM covers UART, SPI and I2C compactly | Requires protocol-specific RTL escape paths or misses timing/fit | E0045–E0047 demonstrate the nine named workloads on one routed core. Comparative compactness is open. E0049 supplies a second programmable implementation for two tasks. |
-| H2 | Explicit timing instructions simplify verification | A program plus timing table cannot predict every required edge/response, or hidden latency prevents bounded properties | E0046, E0048 and E0049 support trace prediction and mutation detection for named loads. Lower verification effort than a competing architecture has not been measured. |
-| H3 | The candidate instruction set is near minimal | Removing/merging an instruction preserves coverage at acceptable cost | Falsified through full 130 nm CMOS5L place-and-route at 7 ops (E0072, E0075): removing SHIFT_BURST + SHIFT_STEP saves 5.75% routed stdcell area (13.47% pre-PnR), 12.22% routed wirelength, 16 FFs, and raises slow Fmax from 69.42 to 71.73 MHz (0 DRC/LVS, 7/7 post-route GL checks) while preserving all 10/10 protocol families within 128 words; v0.1.0 stays frozen for 0x22 submission. |
-| H4 | Interpretation overhead fits useful bit timing | Measured execution/post-route timing misses required sample/edge windows | Supported for G2/E0068/E0071 digital envelopes and E0074 post-route STA Fmax (69.42 MHz slow, 89.98 MHz typ; hold cliff 0.371 ns); Z3 E0076 proves WS2812B min clock 5.0 MHz (12.5 MHz SAT), Manchester 0-skew limit 5.00/6.94 Mbit/s, and 10BASE-T 10 Mbit/s UNSAT (<100 MHz). E0049/E0057 found host, bus-load, and 12.5 MHz SPI-target counterexamples; calibrated analog MISO turnoff and fabricated silicon remain open. [E0056](../evidence/E0056-spi-target-watchdog/README.md) · [E0074](../evidence/E0074-postroute-silicon-characterization/README.md) · [E0076](../evidence/E0076-z3-temporal-compiler/README.md) |
+| H1 | A temporal VM covers UART, SPI and I2C compactly | Requires protocol-specific RTL escape paths or misses timing/fit | E0045–E0047 cover nine workloads on the shared core. [E0104](../evidence/E0104-serial-spi/README.md) composes two serial interfaces in 126 words. E0049 supplies a second implementation for two tasks. Broad comparative compactness remains open. |
+| H2 | Explicit timing instructions simplify verification | A program plus timing table cannot predict every required edge/response, or hidden latency prevents bounded properties | E0046, E0048 and E0049 support trace prediction. [E0103](../evidence/E0103-spi-deadline/README.md) combines an exclusion argument with induction and a public counterexample. Relative verification effort remains unmeasured. |
+| H3 | The candidate instruction set is near minimal | Removing/merging an instruction preserves coverage at acceptable cost | Falsified for the named subsets. The repaired [seven-operation route](../evidence/E0096-repaired-routes/README.md) uses 5.69% fewer standard cells by area than the submission. [E0100](../evidence/E0100-spi-aperture/README.md) proves four or five classes minimal for specific SPI contracts. [E0108](../evidence/E0108-constant-state/README.md) measures both. These results do not establish a universal minimum. |
+| H4 | Interpretation overhead fits useful bit timing | Measured execution/post-route timing misses required sample/edge windows | Supported for the specified digital workloads. E0076's five-clock Manchester half applies to its particular sequence. [E0095](../evidence/E0095-manchester-pipeline/README.md) achieves three for an arbitrary byte with feedback and two for a precomputed packet. [E0112](../evidence/E0112-spi-window/README.md) separates exact SPI transitions from the clock range at the requester. E0049 and E0057 retain their host and bus-load counterexamples. Pad timing, link operation and fabricated behavior remain open. |
 
 ## Design decisions
 

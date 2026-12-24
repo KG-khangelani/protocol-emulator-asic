@@ -59,6 +59,33 @@
 | E0088 | G11 `v0.2` programmability research report, one-command programme verifier & shared-index rollup (`D91`) | `PASS_G11_PROGRAMMABILITY_RESEARCH_REPORT`: DAG validation, cryptographic handoffs `G7`–`G11`, read-only live re-execution of `G7`–`G10`, programme pytest suite, report/rollup checks (with Negative Results & SAAO/CASPER collaboration gate), and full `verify_v1_release.py` (`PASS_V1_RELEASE_READINESS_AUDIT`) passing | [G11 research report & programme verifier](E0088-programmability-research-report/README.md) |
 | E0089 | G12 automated 3-layer RTL mutation-testing kill matrix across all 5 frozen `src/*.v` modules (`D92`) | `PASS_E0089_RTL_MUTATION_KILL_MATRIX`: `30/30` (`100.00%`) union kill rate (`L1 Directed 29/30 = 96.67%`, `L2 40-Seed Fuzzer 28/30 = 93.33%`, `L3 SymbiYosys + Z3 Formal 24/30 = 80.00%`, `0` survivors, `BASELINE` `0` mismatches); proves non-redundant complementarity (`M27` formal-only kill) | [G12 RTL mutation kill matrix](E0089-rtl-mutation-kill-matrix/README.md) |
 | E0090 | G13 Verilator 5.051 RTL coverage + 282,271-edge constrained-random adversarial bus fuzzer & functional covergroups (`D93`) | `PASS_E0090_VERILATOR_COVERAGE_AND_BUS_FUZZER`: `282,271` Verilator↔Python edges (`0` mismatches), `63/63` (`100.00%`) functional covergroup bins, raw `src/*.v` Verilator coverage `95.71%` Line / `98.31%` Branch / `99.78%` Toggle / `96.11%` MC/DC Expr with all `18` uncovered points audited (`0` unexplained reachable gaps) | [G13 Verilator coverage & bus fuzzer](E0090-verilator-coverage-and-bus-fuzzer/README.md) |
+| E0091 | G15–G17 · Resident events, SPI and serial decisions | 300 events, 34-word target and all 1,536 count predicates fit | [Record](E0091-resident-io/README.md) |
+| E0092 | G18 · Control-only route and E0075 audit | 47,281.4 µm² of cells. Two older experimental routes failed electrical checks | [Record](E0092-routed-controls/README.md) |
+| E0093 | G19 · Digital OUT monitor | Three programs, 218 words and 221,184 packets in the large RTL sweep | [Record](E0093-token-stream/README.md) |
+| E0094 | G20 · Fixed digital IN response | One image per address and endpoint. See E0102 for malformed-input limits | [Record](E0094-token-reply/README.md) |
+| E0095 | G21–G22 · Manchester transmitters | Three clocks per half for one raw byte. Two for a fixed test frame | [Record](E0095-manchester-pipeline/README.md) |
+| E0096 | G23 · Repaired comparison routes | Three and 21 additional buffers. Both passed the enabled local checks | [Record](E0096-repaired-routes/README.md) |
+| E0097 | G24 · Minimal SPI target | Four operation classes suffice when MOSI is held. A 114-word witness attains the bound | [Record](E0097-four-opcode-controller/README.md) |
+| E0098 | G25 and G28 · Route both minimal instruction sets | Four- and five-class cell areas differ by 32.6 µm² before constant removal | [Record](E0098-four-opcode-route/README.md) |
+| E0099 | G26 · Complete subset classification | 40 of 512 masks feasible with held MOSI. Two inclusion-minimal instruction sets | [Record](E0099-subset-frontier/README.md) |
+| E0100 | G27 · First reliable MOSI sample | At tick 3 the minimum rises from four to five classes. At 30 no subset suffices | [Record](E0100-spi-aperture/README.md) |
+| E0101 | G29 · SPI firmware selection | At K = 28 a seven-class program saves 88 words over the five-class example | [Record](E0101-spi-profiles/README.md) |
+| E0102 | G30 · Two-wire input guards | Two original false replies suppressed. 56 new single-tick misses on the model grid | [Record](E0102-checked-reply/README.md) |
+| E0103 | G31 · Last-tick SPI deadline | 21 stationary samples excluded. Five classes and 128 words attain 22 | [Record](E0103-spi-deadline/README.md) |
+| E0104 | G32 · Serial decision followed by SPI | 1,024 parity services under one load and 504 interrupted exchanges in the retry test | [Record](E0104-serial-spi/README.md) |
+| E0105 | G33 · Relative arrival windows | 3,392 intervals over 50 million ticks. Nine high samples guarantee capture | [Record](E0105-arrival-windows/README.md) |
+| E0106 | G34 · Exact relative ticks | Three engines with eight high samples, or five engines with one | [Record](E0106-exact-arrival/README.md) |
+| E0107 | G35 · Interleave STOP and counter work | One engine gives 2,943 windows. Three give an exact tick for two high samples | [Record](E0107-interleaved-arrival/README.md) |
+| E0108 | G36 · Remove proven constant state | 48,101.6 and 51,231.4 µm² of cells after rerouting and gate verification | [Record](E0108-constant-state/README.md) |
+| E0109 | G37 · One-sample relative timing | Three engines and nine count pins. Misses at a fixed deadline carry information | [Record](E0109-single-tick/README.md) |
+| E0110 | G38 · Eight count pins | Minimum for three copies. Direct RTL branches at all 50 million onset ticks | [Record](E0110-eight-pins/README.md) |
+| E0111 | G39 · Count engine copies and pins | Four engines attain two count pins. Closed tradeoff under the terminal readout rules | [Record](E0111-four-capture/README.md) |
+| E0112 | G40 · Independent widths inside an SPI byte | Exact high-width limits, four classes for 15–22, stale completion reproduced and repaired on the experimental core | [Record](E0112-spi-window/README.md) |
+| E0113 | G41 · Hold the reply across each high phase | Maximum 81 independent choices per half on the extension. Five classes suffice. The 7–87 interval exceeds v1 capacity | [Record](E0113-spi-ceiling/README.md) |
+| E0114 | G42 · Route the five-class held reply engine | 53,553.8 µm² of cells, 334 flip-flops and 1,456,981 public edge comparisons per backend | [Record](E0114-held-route/README.md) |
+
+For E0091–E0114, see the [research report](../docs/reports/resident-io-frontier.md),
+the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).
 
 Intermediate hardware, FPGA-surrogate, protocol-pack, formal-EQY, and post-route signoff manifests (`E0050`–`E0083`) are cryptographically indexed in [`E0084-v1-capability-inventory/README.md`](E0084-v1-capability-inventory/README.md) and [`docs/research/v1-capability-inventory.md`](../docs/research/v1-capability-inventory.md).
 

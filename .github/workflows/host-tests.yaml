@@ -1,0 +1,37 @@
+name: host-tests
+# Host-side Python tests that need no simulator container. Any test/test_*.py that
+# does not import cocotb is picked up here, so new host tests cannot be missed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: host-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source, history and release tags
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node 24
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.18.0'
+      - name: Install pinned Python packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check -r requirements-judge.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Run every host test
+        run: |
+          mapfile -t files < <(grep -LE '^[[:space:]]*(import|from) cocotb' test/test_*.py)
+          printf '%s\n' "${files[@]}"
+          test "${#files[@]}" -ge 34
+          python -B -m pytest -q -p no:cacheprovider "${files[@]}"
