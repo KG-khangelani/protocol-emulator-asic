@@ -1,5 +1,12 @@
 # Current state
 
+**2026-12-24 Host tests on GitHub and G8 Linux repair.** 15 of the 34 host test
+files had no GitHub Actions job. The `host-tests` workflow now runs all of them.
+It exposed two astronomy tests that always fail on Linux; the piped-input repair
+and fresh G8 receipt are in the
+[requalification record](../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-24.md).
+No RTL, locked input or release change.
+
 **2026-12-23 Judge audit prerequisites.** On a fresh clone `tools/verify_v1_release.py`
 failed two of ten checks because Z3 and `web/dist` were absent and undocumented.
 The README now gives the setup, `requirements-judge.txt` pins the Python side, and
