@@ -1,6 +1,8 @@
 name: sram-candidate
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths:
       - 'experiments/i2c/**'
       - 'experiments/spi_phase/**'

@@ -1,6 +1,8 @@
 name: i2c-general
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths:
       - 'src/**'
       - 'experiments/i2c/**'

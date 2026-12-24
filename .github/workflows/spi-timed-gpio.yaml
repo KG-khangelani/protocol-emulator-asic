@@ -1,6 +1,8 @@
 name: spi-timed-gpio
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths:
       - 'src/**'
       - 'experiments/spi_phase/**'
