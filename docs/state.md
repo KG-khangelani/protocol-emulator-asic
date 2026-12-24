@@ -1,5 +1,10 @@
 # Current state
 
+**2026-12-24 One CI run per pull request commit.** `test`, `atlas`, `i2c-general`,
+`spi-program-sensitivity`, `spi-timed-gpio` and `sram-candidate` ran twice for each
+pull request commit. Their push trigger now covers only `main` and tags. A branch
+without a pull request can still be checked with a manual run.
+
 **2026-12-23 Judge audit prerequisites.** On a fresh clone `tools/verify_v1_release.py`
 failed two of ten checks because Z3 and `web/dist` were absent and undocumented.
 The README now gives the setup, `requirements-judge.txt` pins the Python side, and

@@ -1,6 +1,12 @@
 # Modified 2026-09-25: run the same locked Docker workbench as local Windows.
 name: test
-on: [push, pull_request, workflow_dispatch]
+on:
+  # Pull requests cover branches; pushing a branch must not start a second run.
+  push:
+    branches: [main]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

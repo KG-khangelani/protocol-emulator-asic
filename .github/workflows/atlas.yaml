@@ -1,6 +1,8 @@
 name: atlas
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths:
       - 'web/**'
       - 'tools/export_atlas.mjs'
