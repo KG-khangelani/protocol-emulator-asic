@@ -24,8 +24,8 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | External parts documented | Met | [Host and electrical requirements](#external-host-and-electrical-requirements) |
 | One entry per team | Owner to observe | The form can be sent again to update the entry; only the latest version before the deadline is judged |
 | Final submission form | Open since 2026-12-24 | [Form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform); every question was read without sending anything |
-| Hosted `ttihp27a` precheck on the exact GDS | Met for the retained GDS | The hosted precheck changed after the qualified runs. The 23 December version passes all 10 checks on the unchanged GDS in run [51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078), started by [`precheck-hosted`](../.github/workflows/precheck-hosted.yaml). A fresh build needs the same GDS hash or its own run |
-| Passing GitHub Actions run for the judged version | Open | The qualified runs built commit `45c55f7`. The form asks for a run of the submitted version |
+| Hosted `ttihp27a` precheck on the exact GDS | Met for the retained GDS | The hosted precheck changed after the qualified runs. The 23 December version passes all 10 checks on the unchanged GDS in run [51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078), started by [`precheck-hosted`](../.github/workflows/precheck-hosted.yaml). The judged build has the same layout with new timestamps, so its own file was not put through that version |
+| Passing GitHub Actions run for the judged version | Met | [Run 51664181313](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) built `99596a8` on 2026-12-24: build, precheck and netlist tests pass. Its GDS (SHA-256 `a5984dd5…7364`) differs from the qualified `2ae494dd…5a17` only in timestamps, by `tools/compare_gds_records.py`; the netlist is identical |
 | Entry sent | Missing: owner action | Paste the [form answers](#form-answers) into the form |
 
 USB low-speed and 10 Mbit Ethernet are stretch goals on the page and are not
@@ -44,8 +44,8 @@ Open points for the owner:
   the macro, and that cell names use allowed characters. The qualified workflow keeps
   its fixed November versions.
 - `v1.0.0` predates the mutation and fuzzing records (E0089, E0090), the corrected
-  claims and the fresh-clone audit fix. The answers below cite E0089 and E0090, so the
-  judged version needs to be a later commit or release.
+  claims and the fresh-clone audit fix. The answers below cite E0089 and E0090, so they
+  name the later commit `99596a8`.
 - Selected designs must be submitted to the March 2027 shuttle by Tiny Tapeout's
   deadline. The form asks the entrant to agree to the
   [Tiny Tapeout terms](https://tinytapeout.com/terms/), last updated 14 December 2026.
@@ -72,7 +72,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which commit SHA or release tag should we judge?**
 
-Open. It must contain these answers' evidence and have a passing Actions run.
+> 99596a83c7de2c44457f0d5735176ea723180b6d
 
 ### Your chip
 
@@ -116,11 +116,11 @@ This one speaks for the owner. Edit it until it is true of what you did yourself
 
 > Yes, built on GitHub Actions
 
-Choose this only once the run linked in the next answer is a passing run of the judged version.
+The linked run includes the November version of the precheck. The 23 December version passed on the same layout.
 
 **Link to the passing GitHub Actions run for the submitted version.**
 
-Open. The qualified build is https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/43543626249, at commit `45c55f7`.
+> https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313
 
 ### Flow, licenses and shuttle
 
