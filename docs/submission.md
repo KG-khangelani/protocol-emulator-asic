@@ -24,7 +24,7 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | External parts documented | Met | [Host and electrical requirements](#external-host-and-electrical-requirements) |
 | One entry per team | Owner to observe | The form can be sent again to update the entry; only the latest version before the deadline is judged |
 | Final submission form | Open since 2026-12-24 | [Form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform); every question was read without sending anything |
-| Hosted `ttihp27a` precheck on the exact GDS | Met for the November version; current version under test | The hosted precheck changed after the qualified runs. [`precheck-hosted`](../.github/workflows/precheck-hosted.yaml) runs the 23 December version on the unchanged GDS |
+| Hosted `ttihp27a` precheck on the exact GDS | Met for the retained GDS | The hosted precheck changed after the qualified runs. The 23 December version passes all 10 checks on the unchanged GDS in run [51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078), started by [`precheck-hosted`](../.github/workflows/precheck-hosted.yaml). A fresh build needs the same GDS hash or its own run |
 | Passing GitHub Actions run for the judged version | Open | The qualified runs built commit `45c55f7`. The form asks for a run of the submitted version |
 | Entry sent | Missing: owner action | Paste the [form answers](#form-answers) into the form |
 
