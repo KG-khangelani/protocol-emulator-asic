@@ -7,6 +7,11 @@ runs on B2 for all 65,536 byte pairs. G59 has a first layout with one slow-corne
 violation at the SRAM enable pin; its repair, proofs and gate replay are open. G60 and G61
 are parked. G62 is specified. No RTL, locked input or release change.
 
+**2026-12-24 One CI run per pull request commit.** `test`, `atlas`, `i2c-general`,
+`spi-program-sensitivity`, `spi-timed-gpio` and `sram-candidate` ran twice for each
+pull request commit. Their push trigger now covers only `main` and tags. A branch
+without a pull request can still be checked with a manual run.
+
 **2026-12-24 Host tests on GitHub and G8 Linux repair.** 15 of the 34 host test
 files had no GitHub Actions job. The `host-tests` workflow now runs all of them.
 It exposed two astronomy tests that always fail on Linux; the piped-input repair
