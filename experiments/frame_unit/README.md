@@ -23,20 +23,19 @@ python -m experiments.frame_unit.route --out build/routed_pareto/frame-new   # D
   every clock, for 3 seeds of 15,000 clocks each.
 
 Ethernet runs that passed, each a 60- and a 1,514-byte frame at +100 or −100 ppm
-with uniform random jitter on every edge:
+with uniform random jitter on every edge. A 10BASE-T receiver must accept
+±13.5 ns, according to the
+[UNH-IOL test suite](https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/CL14_MAU/10BASE-Te_MAU_Test_Suite_v1.1.pdf)
+(test 14.2.2, citing 802.3 clause 14.3.1.3.1).
 
 | Jitter | ±8 ns | ±10 ns | ±12 ns | ±13.5 ns | ±15 ns |
 |---|---|---|---|---|---|
-| Passed | 24/24 | 24/24 | 142/144 | 139/144 | 4/24 |
+| Sampling once per clock (first version) | 24/24 | 24/24 | 142/144 | 139/144 | 4/24 |
+| Sampling on both clock edges (now) | 24/24 | 24/24 | 24/24 | 24/24 | 24/24 |
 
-**Limit**: a 10BASE-T receiver must accept ±13.5 ns, according to the
-[UNH-IOL test suite](https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/CL14_MAU/10BASE-Te_MAU_Test_Suite_v1.1.pdf)
-(test 14.2.2, citing 802.3 clause 14.3.1.3.1). This receiver does not
-always meet that. A small model of the tracker suggests that sampling on both clock edges is enough: 0 of 300 random frames failed at ±13.5 ns, against 7 of 300 now. It is not built yet.
+## First trial layout at 16.666 ns, 25 December 2026
 
-## Trial layout at 16.666 ns, 25 December 2026
-
-One run of `route.py` with the pinned flow, on the official 8×4 outline.
+This layout has the first receiver. One run of `route.py` with the pinned flow, on the official 8×4 outline.
 
 | Check | Result |
 |---|---|

@@ -85,6 +85,7 @@ def top():
                                (byte_address == 5'd13) ? events[15:8] :
                                (byte_address[4]) ? rx_front[7:0] : register_data_out_raw;""")
     t = edit(t, "        .program_bank(program_bank),\n", "        .program_bank(program_bank), .initialized_count(initialized_count),\n        .load_error(load_error),\n")
+    t = edit(t, ".sampled_in(sampled_inputs)\n", ".sampled_in(sampled_inputs),\n        .half_in(half_inputs)\n")
     t = edit(t, "    wire engine_rst_n =", """    wire [7:0] cfg_top;
     wire [15:0] events;
     wire [23:0] frame_head;
@@ -96,6 +97,7 @@ def top():
     wire [4:0] rx_count;
     wire [4:0] tx_count;
     wire tx_error = events[11];
+    wire [1:0] half_inputs;
     wire engine_rst_n =""")
     t = edit(t, "        .tx_payload_alt(tx_payload_alt),\n        .pc(pc)", """        .tx_payload_alt(tx_payload_alt),
         .events(events), .frame_head(frame_head),
@@ -140,6 +142,7 @@ def top():
         .cfg_write(load_mode && load_write && load_register && (byte_address == 5'd8)),
         .cfg_data(uio_in), .cfg_top(cfg_top),
         .line_same(sampled_inputs[1:0]), .line_split(sampled_inputs[3:2]),
+        .line_half(half_inputs),
         .line_out(line_out), .line_drive(line_drive),
         .op(frame_op), .op_word(frame_word), .events(events), .head(frame_head),
         .host_push(byte_new && !next_alt), .host_last(next_last), .host_byte(host_byte),
@@ -171,11 +174,51 @@ def data_store():
     return t
 
 
+def store():
+    """The A1 store. Write lanes and enables no longer wait for the next fetch address.
+
+    A write happens only on a program access, whose address comes from the loader,
+    so comparing the loader address alone gives the same result.
+    """
+    t = (ROOT / "experiments/dense_store/store.v").read_text()
+    t = edit(t, "    wire append = (memory_address == initialized_count) && (memory_address != 8'hff);\n",
+             """    wire [7:0] load_address = {program_bank, byte_address[4:2]};
+    wire load_present = load_address < initialized_count;
+    wire append = (load_address == initialized_count) && (load_address != 8'hff);
+""")
+    t = edit(t, "program_access && (present || append);", "program_access && (load_present || append);")
+    t = edit(t, "write_mask = present ?", "write_mask = load_present ?")
+    t = edit(t, "!length_valid : !(present || append);", "!length_valid : !(load_present || append);")
+    t = edit(t, "if (memory_address == 8'd0)", "if (load_address == 8'd0)")
+    return edit(t, "        {program_bank, byte_address[4:2]} : prefetch_pc;", "        load_address : prefetch_pc;")
+
+
+def input_sync():
+    """Also sample the two receive pins on the falling edge, for Manchester edge timing."""
+    t = (ROOT / "src/m1_input_sync.v").read_text()
+    t = edit(t, "    output reg [7:0] sampled_in\n", "    output reg [7:0] sampled_in, output reg [1:0] half_in\n")
+    t = edit(t, "    always @(posedge clk) begin\n", """    reg [1:0] half_fall;
+    reg [1:0] half_rise;
+    always @(negedge clk) half_fall <= {async_in[2], async_in[0]};
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            half_rise <= 2'd0;
+            half_in <= 2'd0;
+        end else begin
+            half_rise <= half_fall;
+            half_in <= half_rise;
+        end
+    end
+    always @(posedge clk) begin
+""")
+    return t
+
+
 def sources():
     return {
         "project.v": top(), "m1_engine.v": engine(), "m1_data_store.v": data_store(),
-        "m1_program_store.v": (ROOT / "experiments/dense_store/store.v").read_text(),
-        "m1_input_sync.v": (ROOT / "src/m1_input_sync.v").read_text(),
+        "m1_program_store.v": store(),
+        "m1_input_sync.v": input_sync(),
         "frame_unit.v": (ROOT / "experiments/frame_unit/frame_unit.v").read_text(),
     }
 

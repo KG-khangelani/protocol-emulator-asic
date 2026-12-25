@@ -46,7 +46,11 @@ class Line:
 
     def __call__(self, t, drive):
         self.log.append(drive[0] & 3 if drive[1] & 3 == 3 else None)
-        now = t * NS
+        return self.at(t * NS)
+
+    def half(self, t): return self.at((t - 0.5) * NS)
+
+    def at(self, now):
         while self.i < len(self.edges) and self.edges[self.i][0] <= now:
             self.level = self.edges[self.i][1]; self.i += 1
         return self.level << 2

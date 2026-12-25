@@ -86,7 +86,8 @@ A send while the unit is sending is ignored.
 NRZI samples each bit half a bit after the last edge. Manchester keeps a
 phase estimate in 1/64 clocks and corrects it at every mid-bit edge: an
 eighth of the error between frames and a 32nd inside one. That smooths
-edge jitter, which 6 samples per bit could not otherwise absorb.
+edge jitter. The two receive pins are also sampled on the falling clock
+edge, so an edge is timed to half a clock.
 
 ## What must hold
 

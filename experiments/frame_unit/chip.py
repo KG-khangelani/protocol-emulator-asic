@@ -94,7 +94,7 @@ class Chip:
     def __init__(self, line=lambda t, drive: 0):
         self.lib = ctypes.CDLL(str(build()))
         self.lib.chip_new.restype = ctypes.c_void_p
-        self.lib.chip_tick.argtypes = [ctypes.c_void_p] + [ctypes.c_uint] * 3
+        self.lib.chip_tick.argtypes = [ctypes.c_void_p] + [ctypes.c_uint] * 4
         self.lib.chip_free.argtypes = [ctypes.c_void_p]
         self.p = self.lib.chip_new()
         self.line, self.t, self.ui, self.trace = line, 0, 0, None
@@ -106,8 +106,13 @@ class Chip:
 
     def tick(self, ui=None, uio=None, rst=1):
         if ui is not None: self.ui = ui
-        if uio is None: uio = self.line(self.t, self.drive)
-        r = self.lib.chip_tick(self.p, self.ui, uio, rst)
+        half = uio
+        if uio is None:
+            early = getattr(self.line, "half", None)   # level at the falling edge
+            half = early(self.t) if early else None
+            uio = self.line(self.t, self.drive)
+            if half is None: half = uio
+        r = self.lib.chip_tick(self.p, self.ui, half, uio, rst)
         self.t += 1
         self.uo, self.drive = r & 255, ((r >> 8) & 255, (r >> 16) & 255)
         return self.uo

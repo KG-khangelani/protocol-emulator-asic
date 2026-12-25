@@ -24,15 +24,24 @@ def stage(out, period):
                VERILOG_FILES=[f"dir::{n}" for n in names])
     path.write_text(json.dumps(cfg, indent=2) + "\n")
     runner = folder / script.name
-    runner.write_text(script.read_text().replace(seed.relative_to(flow.ROOT).as_posix(),
-                                                 folder.relative_to(flow.ROOT).as_posix()))
+    code = script.read_text()
+    for old, new in ((seed.relative_to(flow.ROOT).as_posix(), folder.relative_to(flow.ROOT).as_posix()),
+                     ("import librelane_plugin_sram\n", "import relief_step\n"),
+                     ("'SramPortsClassic'", "'ReliefFlow'")):
+        if code.count(old) != 1:
+            raise ValueError("changed launcher: " + old)
+        code = code.replace(old, new)
+    runner.write_text(code)
+    for name in ("relief.tcl", "relief_step.py"):
+        shutil.copyfile(Path(__file__).with_name(name), folder / name)
     return folder, runner
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True, help="new directory below build/routed_pareto")
-    p.add_argument("--period", type=float, default=16.666)
+    p.add_argument("--period", type=float, default=15.0,
+                   help="layout target in ns; the chip runs at 16.666")
     a = p.parse_args()
     before = verify()
     folder, runner = stage(a.out, a.period)

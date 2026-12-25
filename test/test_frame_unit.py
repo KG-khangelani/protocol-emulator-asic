@@ -78,7 +78,7 @@ class FrameUnit(unittest.TestCase):
         self.assertEqual(h.get(0), (usb.NAK, b""))
 
     def test_ethernet_full_duplex(self):
-        for ppm, jitter, seed in ((0, 0, 1), (100, 12, 2), (-100, 12, 3)):
+        for ppm, jitter, seed in ((0, 0, 1), (100, 15, 2), (-100, 15, 3)):
             ethernet.run(seed=seed, sizes=(60, 61, 333, 1514, 60), ppm=ppm, jitter=jitter)
 
     def test_ethernet_damage_is_flagged(self):

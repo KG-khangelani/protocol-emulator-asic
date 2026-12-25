@@ -10,6 +10,8 @@ module frame_unit (
     input wire cfg_write, input wire [7:0] cfg_data, output wire [7:0] cfg_top,
     // Synchronized line inputs {rx1, rx0}
     input wire [1:0] line_same, input wire [1:0] line_split,
+    // The same two receive pins half a clock earlier {split, same}
+    input wire [1:0] line_half,
     output reg [1:0] line_out, output reg line_drive,
     // Program side
     input wire op, input wire [26:0] op_word,
@@ -237,21 +239,25 @@ module frame_unit (
     reg [31:0] rcrc_a;
     reg [15:0] rcrc_b;
     wire edge_seen = line_in[0] != prev;
+    wire half_in = split_pins ? line_half[1] : line_half[0];
+    // The level had already changed half a clock ago, so the edge is that much older.
+    wire [11:0] older = (half_in != prev) ? 12'd32 : 12'd0;
+    wire [11:0] edge_at = rcnt - older;
     wire [11:0] full = {3'b000, half, 1'b0};
     // Manchester runs in 1/64 clocks, for half cells up to 20 clocks. A mid-cell
     // edge counts once 3/4 of a cell has passed. Each edge corrects part of the
     // phase error, an eighth while hunting and a 32nd inside a frame, rounded, so
-    // jitter on single edges averages out. Quiet reloads the phase. The count is
+    // jitter on single edges averages out. Edges are timed to half a clock. Quiet reloads the phase. The count is
     // offset by three clocks because an early edge puts the estimate in the future.
     localparam [11:0] Bias = 12'd192;
     wire [11:0] half_q = {half[5:0], 6'b000000};
     wire [11:0] cell_q = {half_q[10:0], 1'b0};
     wire [11:0] three_quarter = half_q + {1'b0, half_q[11:1]} + Bias;
     wire m_quiet = rcnt >= cell_q + half_q + Bias;
-    wire m_bit = manchester && edge_seen && (rcnt >= three_quarter);
-    wire signed [12:0] late = $signed({1'b0, rcnt}) - $signed({1'b0, cell_q + Bias});
+    wire m_bit = manchester && edge_seen && (edge_at >= three_quarter);
+    wire signed [12:0] late = $signed({1'b0, edge_at}) - $signed({1'b0, cell_q + Bias});
     wire signed [12:0] keep = late - (in_frame ? ((late + 13'sd16) >>> 5) : ((late + 13'sd4) >>> 3));
-    wire [11:0] m_next = Bias + 12'd64 + keep[11:0];
+    wire [11:0] m_next = Bias + 12'd64 + older + keep[11:0];
     wire n_sample = !manchester && !edge_seen && (rcnt == {4'b0000, half} - 12'd1);
     wire both_low = line_in == 2'b00;
     wire n_bit = n_sample && !both_low;
@@ -284,7 +290,7 @@ module frame_unit (
         end else if (ena) begin
             prev <= line_in[0];
             if (manchester)
-                rcnt <= m_bit ? (m_quiet ? Bias + 12'd64 : m_next) : m_quiet ? rcnt : rcnt + 12'd64;
+                rcnt <= m_bit ? (m_quiet ? Bias + 12'd64 + older : m_next) : m_quiet ? rcnt : rcnt + 12'd64;
             else
                 rcnt <= edge_seen ? 12'd1 : (rcnt == full - 12'd1) ? 12'd0 : rcnt + 12'd1;
             if (n_sample) last_level <= line_in[0];
