@@ -4,6 +4,7 @@
  * Uses the repository's preinstalled Playwright + Chromium under web/node_modules and build/atlas-browsers.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -14,6 +15,11 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SITE_DIR = resolve(ROOT, 'site');
 const SHOTS_DIR = resolve(ROOT, 'build/studio_screenshots');
 mkdirSync(SHOTS_DIR, { recursive: true });
+
+// Test the current sources, not whatever bundle was last committed.
+execFileSync('npm', ['run', 'build:studio'], {
+  cwd: resolve(ROOT, 'web'), stdio: 'inherit', shell: process.platform === 'win32',
+});
 
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = resolve(ROOT, 'build/atlas-browsers');

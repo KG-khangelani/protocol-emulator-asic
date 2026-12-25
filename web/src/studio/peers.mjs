@@ -302,7 +302,7 @@ export function runWithPeer(image, opts = {}) {
     } else if (peerMode === 'uart_rx') {
       uioIn = cyc < uartRxStream.seq.length ? uartRxStream.seq[cyc] : 0x02;
     } else {
-      uioIn = (curOut & curOe) & 0xFF;
+      uioIn = (curOut & curOe) | (idleInputs & ~curOe & 0xFF);
     }
 
     const prePc = chip.pc;
