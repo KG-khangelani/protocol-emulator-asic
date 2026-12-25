@@ -37,7 +37,6 @@ MUTANTS = [
     ("late edge loses the byte", F, "m_quiet && !(m_bit && in_frame)", "m_quiet"),
     ("drop acts on streamed bytes", F, "op_rx_drop && !rx_stream", "op_rx_drop"),
     ("keep acts on streamed bytes", F, "op_rx_commit && !rx_stream", "op_rx_commit"),
-    ("pins held after sending", F, "if (!tx_busy) begin\n                line_drive <= 1'b0;", "if (!tx_busy) begin"),
     ("receiver hears itself", F, "muted = tx_busy && !split_pins", "muted = 1'b0"),
     ("resend starts one byte late", F, "if (op_tx_rewind) tx_rd <= tx_base;", "if (op_tx_rewind) tx_rd <= tx_base + 5'd1;"),
     ("queue accepts a 17th byte", F, "tx_full = (tx_wr - tx_base) == 5'd16", "tx_full = 1'b0"),

@@ -281,6 +281,10 @@ class FrameUnit(unittest.TestCase):
     def test_empty_queue_command_and_reload_forget_marks(self):
         a = Asm(); a.halt()
         c = Chip(); c.load(a.build(), usb.CFG, tx1=5)
+        c.push(9, alt=True); self.assertEqual((c.look(4), c.look(11) >> 3), (9, 0))   # not queued
+        c.push(5, alt=True)
+        for i in range(20): c.push(i)
+        self.assertEqual(c.look(11) >> 3, 16)                               # the queue is full
         c.command(1); c.command(6); c.push(0xAA)
         self.assertEqual((c.look(11) >> 3, c.event("tx_ready")), (1, 0))
         c.command(2); c.command(6); c.push(0xAB, last=True)
@@ -334,8 +338,9 @@ class FrameUnit(unittest.TestCase):
         for wait in range(100, 2400, 150):
             h = usb.Host(); mcu = usb.Controller(h.chip)
             self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
-            mcu.answer(b"A" * 8); h.packet(usb.token(usb.IN, 0, 0)); h.idle(wait)
-            h.chip.command(6); mcu.answer(b"BC"); h.idle(6000)
+            mcu.answer(b"A" * 8); h.packet(usb.token(usb.IN, 0, 0)); mark = len(h.bus.log); h.idle(wait)
+            h.chip.command(6); mcu.answer(b"BC"); h.idle(6000); r = usb.decode(h.bus.log[mark:])[1]
+            for k in range(1, 9): self.assertNotEqual(r, usb.data(usb.DATA1, b"A" * k + b"BC"), wait)
             self.assertEqual(h.get(0), (usb.DATA1, b"BC"), wait)
 
     def test_corrupt_ethernet_frame_is_marked(self):
@@ -409,6 +414,26 @@ class FrameUnit(unittest.TestCase):
         for _ in range(2_100_000): c.tick()
         self.assertGreaterEqual(sum(x[0] == "pulse" for x in ethernet.decode(line.log)), 2)
         c.close()
+
+    def test_sent_packet_is_not_offered_again(self):
+        h = usb.Host(); mcu = usb.Controller(h.chip)
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        mcu.answer(b"abc"); self.assertEqual(h.chip.event("tx_ready"), 1)
+        self.assertEqual(h.reply(h.packet(usb.token(usb.IN, 0, 0))), usb.data(usb.DATA1, b"abc"))
+        self.assertEqual((h.chip.event("tx_ready"), h.chip.look(11) >> 3), (0, 3))
+
+    def test_drop_and_keep_leave_streamed_bytes_alone(self):
+        raw = ethernet.wire(b"twelve bytes")
+        for op in ("drop", "commit"):
+            for wait in range(770, 850):
+                a = Asm(); a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(wait); a.frame(op); a.halt()
+                line = ethernet.Line(); c = Chip(line); c.load(a.build(), ethernet.CFG)
+                line.send(c.t * ethernet.NS + 200, raw)
+                got = []
+                for _ in range(1100): c.tick()
+                while c.rx_count(): got.append(c.pop())
+                self.assertEqual(got, [(b, i == 15) for i, b in enumerate(raw[8:])], (op, wait))
+                c.close()
 
     def test_random_traffic(self):
         h, rng = usb.Host(seed=11, jitter=3), random.Random(11)
