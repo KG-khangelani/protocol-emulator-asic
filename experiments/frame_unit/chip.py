@@ -91,6 +91,7 @@ def config(half, *, manchester=0, stuff=0, split=0, idle=0, skip=0, hold=0, stre
 
 class Chip:
     """The only access is through the public pins."""
+    record = None      # a list here collects every clock of every chip, for replay.py
     def __init__(self, line=lambda t, drive: 0):
         self.lib = ctypes.CDLL(str(build()))
         self.lib.chip_new.restype = ctypes.c_void_p
@@ -113,6 +114,8 @@ class Chip:
             uio = self.line(self.t, self.drive)
             if half is None: half = uio
         r = self.lib.chip_tick(self.p, self.ui, half, uio, rst)
+        if Chip.record is not None:
+            Chip.record.append(self.ui << 40 | half << 32 | uio << 24 | r | rst << 48)
         self.t += 1
         self.uo, self.drive = r & 255, ((r >> 8) & 255, (r >> 16) & 255)
         return self.uo

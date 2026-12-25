@@ -74,19 +74,10 @@ def engine():
 
 def top():
     t = (ROOT / "src/project.v").read_text()
-    t = edit(t, "    wire [3:0] program_bank;\n", "    wire [4:0] program_bank;\n    wire [7:0] initialized_count;\n    wire load_error;\n")
-    t = edit(t, "{4'd0, program_bank} :", "{3'd0, program_bank} :")
-    t = edit(t, "8'h22 : register_data_out_raw;", """8'h23 :
-                               (byte_address == 5'd8) ? cfg_top :
-                               (byte_address == 5'd9) ? {load_error, 7'd0} :
-                               (byte_address == 5'd10) ? {rx_count, rx_front[8], events[12], events[10]} :
-                               (byte_address == 5'd11) ? {tx_count, tx_error, events[13], events[9]} :
-                               (byte_address == 5'd12) ? events[7:0] :
-                               (byte_address == 5'd13) ? events[15:8] :
-                               (byte_address[4]) ? rx_front[7:0] : register_data_out_raw;""")
-    t = edit(t, "        .program_bank(program_bank),\n", "        .program_bank(program_bank), .initialized_count(initialized_count),\n        .load_error(load_error),\n")
-    t = edit(t, ".sampled_in(sampled_inputs)\n", ".sampled_in(sampled_inputs),\n        .half_in(half_inputs)\n")
-    t = edit(t, "    wire engine_rst_n =", """    wire [7:0] cfg_top;
+    t = edit(t, "    wire [3:0] program_bank;\n", """    wire [4:0] program_bank;
+    wire [7:0] initialized_count;
+    wire load_error;
+    wire [7:0] cfg_top;
     wire [15:0] events;
     wire [23:0] frame_head;
     wire frame_op;
@@ -98,7 +89,21 @@ def top():
     wire [4:0] tx_count;
     wire tx_error = events[11];
     wire [1:0] half_inputs;
-    wire engine_rst_n =""")
+    wire byte_new;
+    wire [7:0] host_byte;
+    reg next_alt;
+""")
+    t = edit(t, "{4'd0, program_bank} :", "{3'd0, program_bank} :")
+    t = edit(t, "8'h22 : register_data_out_raw;", """8'h23 :
+                               (byte_address == 5'd8) ? cfg_top :
+                               (byte_address == 5'd9) ? {load_error, 7'd0} :
+                               (byte_address == 5'd10) ? {rx_count, rx_front[8], events[12], events[10]} :
+                               (byte_address == 5'd11) ? {tx_count, tx_error, events[13], events[9]} :
+                               (byte_address == 5'd12) ? events[7:0] :
+                               (byte_address == 5'd13) ? events[15:8] :
+                               (byte_address[4]) ? rx_front[7:0] : register_data_out_raw;""")
+    t = edit(t, "        .program_bank(program_bank),\n", "        .program_bank(program_bank), .initialized_count(initialized_count),\n        .load_error(load_error),\n")
+    t = edit(t, ".sampled_in(sampled_inputs)\n", ".sampled_in(sampled_inputs),\n        .half_in(half_inputs)\n")
     t = edit(t, "        .tx_payload_alt(tx_payload_alt),\n        .pc(pc)", """        .tx_payload_alt(tx_payload_alt),
         .events(events), .frame_head(frame_head),
         .frame_op(frame_op), .frame_word(frame_word),
@@ -106,13 +111,13 @@ def top():
     t = edit(t, "    assign uio_out = load_mode ? loader_data_out : gpio_value;\n    assign uio_oe = load_mode ? (load_write ? 8'h00 : 8'hff) : gpio_oe;\n", """    // Host commands while running. Codes 001 (nibble) and 010 (command) carry
     // a toggle in bit 4. A value is accepted once seen equal on two samples.
     reg [7:0] host_a, host_b, host_c;
-    reg nibble_seen, command_seen, pop_seen, nibble_high, next_last, next_alt;
+    reg nibble_seen, command_seen, pop_seen, nibble_high, next_last;
     reg [3:0] low_nibble;
     wire host_stable = host_b == host_c;
     wire nibble_new = host_stable && (host_c[7:5] == 3'b001) && (host_c[4] != nibble_seen);
     wire command_new = host_stable && (host_c[7:5] == 3'b010) && (host_c[4] != command_seen);
     wire pop_new = host_stable && (host_c[7:4] == 4'b0111) && (host_c[3] != pop_seen);
-    wire byte_new = nibble_new && nibble_high;
+    assign byte_new = nibble_new && nibble_high;
     wire [3:0] command = host_c[3:0];
     always @(posedge clk) begin
         if (!engine_rst_n) begin
@@ -135,7 +140,7 @@ def top():
             if (pop_new) pop_seen <= host_c[3];
         end
     end
-    wire [7:0] host_byte = {host_c[3:0], low_nibble};
+    assign host_byte = {host_c[3:0], low_nibble};
 
     frame_unit frame (
         .clk(clk), .rst_n(rst_n), .ena(ena), .run(engine_rst_n),
@@ -181,9 +186,9 @@ def store():
     so comparing the loader address alone gives the same result.
     """
     t = (ROOT / "experiments/dense_store/store.v").read_text()
+    t = edit(t, "    wire [7:0] memory_address =", "    wire [7:0] load_address = {program_bank, byte_address[4:2]};\n    wire [7:0] memory_address =")
     t = edit(t, "    wire append = (memory_address == initialized_count) && (memory_address != 8'hff);\n",
-             """    wire [7:0] load_address = {program_bank, byte_address[4:2]};
-    wire load_present = load_address < initialized_count;
+             """    wire load_present = load_address < initialized_count;
     wire append = (load_address == initialized_count) && (load_address != 8'hff);
 """)
     t = edit(t, "program_access && (present || append);", "program_access && (load_present || append);")

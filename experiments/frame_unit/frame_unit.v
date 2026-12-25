@@ -60,10 +60,11 @@ module frame_unit (
     wire op_header   = op_word[25];
     wire op_payload  = op_word[24];
     wire [1:0] op_crc = op_word[23:22];
-    wire op_rx_commit = op && op_word[21];
+    // Contradictory pairs are safe: drop beats keep, and forget beats resend.
+    wire op_rx_commit = op && op_word[21] && !op_word[20];
     wire op_rx_drop   = op && op_word[20];
     wire op_tx_commit = op && op_word[19];
-    wire op_tx_rewind = op && op_word[18];
+    wire op_tx_rewind = op && op_word[18] && !op_word[19] && tx_hold;
     wire op_rx_ack    = op && op_word[17];
     wire op_host_clear = op && op_word[16];
 
@@ -276,7 +277,8 @@ module frame_unit (
     reg [4:0] rx_wr, rx_ok, rx_rd;
     wire rx_put = hold_valid && (byte_in || ended);
     wire rx_full = (rx_wr - rx_rd) == 5'd16;
-    assign rx_front = rx_mem[rx_rd[3:0]];
+    // Zero when empty, so storage that was never written cannot reach a pin.
+    assign rx_front = (rx_ok == rx_rd) ? 9'd0 : rx_mem[rx_rd[3:0]];
     assign rx_count = rx_ok - rx_rd;
 
     always @(posedge clk) begin

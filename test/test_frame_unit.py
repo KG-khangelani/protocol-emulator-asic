@@ -51,6 +51,30 @@ class FrameUnit(unittest.TestCase):
         self.assertEqual(h.setup(0, body), usb.ACK)
         self.assertEqual(mcu.take()[1:9], body)
 
+    def test_framing_errors_with_a_good_crc(self):
+        h = usb.Host(); mcu = usb.Controller(h.chip)
+
+        def send(bits, mutate=None):
+            h.packet(usb.token(usb.SETUP, 0, 0)); h.idle(100)
+            r = h.reply(h.packet(bits, mutate)); h.idle(100)
+            return r and usb.byte(r)
+        # Four extra bits, covered by a correct CRC
+        f = [b for x in bytes(8) for b in usb.lsb(x, 8)] + [1, 0, 1, 0]
+        self.assertIsNone(send(usb.lsb(usb.DATA0, 8) + f + usb.crc_bits(f, 0x8005, 16)))
+        self.assertEqual(mcu.take(), b"")
+        # A stuffed bit sent as a one: every payload bit and the CRC are still right
+        body = bytes([0xFF, 0, 1, 2, 3, 4, 5, 6])
+        flip = {"J": "K", "K": "J"}
+
+        def damage(s):
+            same = [i for i in range(16, len(s)) if s[i - 6:i] == [s[i - 7]] * 6 and s[i] == flip.get(s[i - 1])]
+            i = same[0]
+            return s[:i] + [flip.get(x, x) for x in s[i:-3]] + s[-3:]
+        self.assertIsNone(send(usb.data(usb.DATA0, body), damage))
+        self.assertEqual(mcu.take(), b"")
+        self.assertEqual(send(usb.data(usb.DATA0, body)), usb.ACK)
+        self.assertEqual(mcu.take()[1:9], body)
+
     def test_random_traffic(self):
         h, rng = usb.Host(seed=11, jitter=3), random.Random(11)
         mcu, up, down = usb.Controller(h.chip), 1, 1

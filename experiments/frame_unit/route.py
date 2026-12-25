@@ -37,12 +37,34 @@ def stage(out, period):
     return folder, runner
 
 
+ZERO = """antenna__violating__nets antenna__violating__pins design__critical_disconnected_pin__count
+design__lvs_error__count design__max_cap_violation__count design__max_fanout_violation__count
+design__max_slew_violation__count magic__illegal_overlap__count route__antenna_violation__count
+route__drc_errors""".split()
+
+
+def check(path):
+    """Fail unless every electrical, timing and connection count is clean."""
+    m = json.loads(Path(path).read_text())
+    bad = {k: m.get(k) for k in ZERO if m.get(k) != 0}
+    for k in ("klayout__drc_error__count", "magic__drc_error__count"):     # one of them always runs
+        if m.get(k, 0) != 0: bad[k] = m[k]
+    if "klayout__drc_error__count" not in m and "magic__drc_error__count" not in m: bad["drc"] = "not run"
+    slack = {k: m[f"timing__{k}__ws"] for k in ("setup", "hold")}
+    bad.update({k: v for k, v in slack.items() if v < 0})
+    print("slack ns", slack, "| core use", round((m["design__instance__area__stdcell"]
+          + m["design__instance__area__macros"]) / m["design__core__area"], 4), "| problems", bad or "none")
+    return not bad
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, required=True, help="new directory below build/routed_pareto")
+    p.add_argument("--check", type=Path, help="only judge this metrics.json")
+    p.add_argument("--out", type=Path, help="new directory below build/routed_pareto")
     p.add_argument("--period", type=float, default=15.0,
                    help="layout target in ns; the chip runs at 16.666")
     a = p.parse_args()
+    if a.check: raise SystemExit(not check(a.check))
     before = verify()
     folder, runner = stage(a.out, a.period)
     where = "/workspace/" + folder.relative_to(flow.ROOT).as_posix()
@@ -55,7 +77,8 @@ def main():
             stdout=log, stderr=subprocess.STDOUT).returncode
     assert verify() == before
     print("flow exit", code)
-    raise SystemExit(code)
+    if code: raise SystemExit(code)
+    raise SystemExit(not check(folder / "src/runs/routed/final/metrics.json"))
 
 
 if __name__ == "__main__":
