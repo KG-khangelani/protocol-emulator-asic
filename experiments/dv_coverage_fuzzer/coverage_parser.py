@@ -26,7 +26,8 @@ PRODUCTION_RTL_FILES = (
 
 # Verilator coverage.dat entry format:
 #   C '\x01f\x02<filename>\x01l\x02<line>\x01n\x02<col>\x01page\x02<page>\x01o\x02<comment>\x01h\x02<hier>\x01t\x02<type>' <count>
-_COV_LINE_RE = re.compile(r"^C\s+'([^']+)'\s+(\d+)\s*$")
+# The payload can itself contain apostrophes (Verilog literals such as 8'hfd).
+_COV_LINE_RE = re.compile(r"^C\s+'(.*)'\s+(\d+)\s*$")
 
 
 def _parse_kv_payload(payload: str) -> dict[str, str]:
@@ -93,6 +94,21 @@ def classify_uncovered_point(item: dict[str, Any]) -> dict[str, str]:
             'category': 'ARCHITECTURAL_INVARIANT',
             'explanation': 'Prefetch pipeline latches read_address <= pc_next and pc <= pc_next in lockstep when load_mode=0; when load_mode=1, engine_rst_n resets pc=0 (bypassing line 91 via line 89).',
         }
+    if f == 'src/m1_program_store.v' and line == 95 and metric == 'expr' and '(read_address == pc)==0' in comment:
+        return {
+            'category': 'ARCHITECTURAL_INVARIANT',
+            'explanation': 'Needs pc != 0 with read_address != pc, the same prefetch lockstep violation as line 91.',
+        }
+    if f == 'src/m1_engine.v' and line in (125, 131) and metric == 'expr' and 'COMPACT_PHASE==0' in comment:
+        return {
+            'category': 'COMPILE_TIME_PARAMETER',
+            'explanation': 'Parameter COMPACT_PHASE is frozen at 1\'b1 in od128-sram-v1; a term that needs COMPACT_PHASE==0 cannot occur.',
+        }
+    if f == 'src/m1_engine.v' and line in (318, 460) and metric == 'expr' and "(pc <= 8'hfd)==0" in comment:
+        return {
+            'category': 'CAPACITY_BOUND_INVARIANT',
+            'explanation': 'A decoded or waiting instruction has pc < 128 on od128-sram-v1 (instruction_valid enforces it and pc holds while waiting), so pc >= 254 cannot reach this term.',
+        }
     if f == 'src/m1_engine.v' and line in (118, 119) and metric in ('branch', 'expr'):
         return {
             'category': 'COMPILE_TIME_PARAMETER',
@@ -132,6 +148,8 @@ def parse_coverage_dat(dat_path: Path) -> dict[str, Any]:
     for raw in raw_lines:
         m = _COV_LINE_RE.match(raw)
         if not m:
+            if raw.startswith('C'):
+                raise ValueError(f'unparsed coverage point: {raw!r}')
             continue
         fields = _parse_kv_payload(m.group(1))
         count = int(m.group(2))

@@ -224,10 +224,10 @@ async function main() {
     const m06Verdict = await page.textContent('#dv-verdict-badge');
     assert.match(m06Verdict, /KILLED AT CYCLE #139/, `Expected M06 killed at cycle #139 on Manchester TX, got ${m06Verdict}`);
 
-    // Expand honest uncovered-point audit and verify all 18 points render
+    // Expand honest uncovered-point audit and verify all 23 points render
     await page.locator('.dv-audit-details > summary').click();
     const auditRows = await page.locator('.dv-audit-details tbody tr').count();
-    assert.equal(auditRows, 18, `Expected 18 audited uncovered points, got ${auditRows}`);
+    assert.equal(auditRows, 23, `Expected 23 audited uncovered points, got ${auditRows}`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(100);
     await page.screenshot({ path: resolve(SHOTS_DIR, '10-react-verification-dv-dark.png'), fullPage: true });

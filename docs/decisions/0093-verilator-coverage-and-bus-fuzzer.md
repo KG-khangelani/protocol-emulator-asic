@@ -1,5 +1,9 @@
 # D93: Verilator RTL Line/Branch/Toggle/Expr Coverage & Constrained-Random Adversarial Bus/Peer Fuzzer (`G13` / `E0090`)
 
+> Correction, 25 December 2026: expression coverage is 94.69% (214/226) with 23 uncovered points, not
+> 96.11% (173/180) with 18. The parser skipped 46 points; see the
+> [E0090 correction](../../evidence/E0090-verilator-coverage-and-bus-fuzzer/correction-2026-12-25.md).
+
 - **Date:** 2026-12-07
 - **Status:** Adopted (`G13` / `E0090` — RTL verification coverage closure on unchanged frozen `v1.0.0`; `0` RTL or physical-lock edits)
 - **Related:** D48, D49, D69, D77, D81, D91, [`experiments/dv_coverage_fuzzer/README.md`](../../experiments/dv_coverage_fuzzer/README.md), [`evidence/E0090-verilator-coverage-and-bus-fuzzer/result.json`](../../evidence/E0090-verilator-coverage-and-bus-fuzzer/result.json), [`test/test_dv_coverage_fuzzer.py`](../../test/test_dv_coverage_fuzzer.py)
