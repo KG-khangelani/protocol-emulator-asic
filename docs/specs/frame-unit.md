@@ -58,7 +58,7 @@ without the chip's clock must read a count until two reads agree.
 | `ui_in` | Action |
 |---|---|
 | `001t nnnn` | Next nibble, low first. Two make a byte for the transmit queue |
-| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue, and forget half a byte and marks 1 and 2. 7 and 8 set and clear the stall flag |
+| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue, and forget half a byte and marks 1 and 2. A frame being sent then ends without a CRC. 7 and 8 set and clear the stall flag |
 | `0111 tsss` | Read selector 16 + `sss`; a change of `t` also removes the front receive byte |
 
 ## Instructions
@@ -70,7 +70,7 @@ not zero). Each takes one normal instruction slot.
 |---|---|---|
 | `10001` | WAIT_EVENT | `26:23` event, `22` level, `21` zero, `20` jump at once, `19:12` target, `11:0` limit. Go on when the event has the level. Jump to the target at the limit, or at once when the limit is zero |
 | `10010` | MATCH | `26:25` received byte 0…2, or 3 for TX0. `24` compare with TX1, else `7:0`. `15:8` mask. `23:16` target on mismatch |
-| `10011` | FRAME | `26` send, `25` with header `7:0`, `24` with a queued payload, `23:22` CRC: 1 A, 2 B. `21` keep, `20` drop received bytes. `19` forget, `18` resend the sent frame. `17` acknowledge, `16` clear the host flag. `15:12` set and `11:8` clear f3…f0, both toggle |
+| `10011` | FRAME | `26` send, `25` with header `7:0`, `24` with a queued payload, `23:22` CRC: 1 A, 2 B. `21` keep, `20` drop received bytes; both do nothing when bytes are visible at once. `19` forget, `18` resend the sent frame. `17` acknowledge, `16` clear the host flag. `15:12` set and `11:8` clear f3…f0, both toggle |
 
 A send while the unit is sending is ignored.
 
@@ -79,7 +79,7 @@ A send while the unit is sending is ignored.
 | 0 | A frame has ended | 7 | 8 or more bytes wait to be sent |
 | 1 | A frame is arriving | 8 | No received byte is visible |
 | 2, 3 | CRC A, CRC B was good after the last whole byte. A is false if received bytes were lost | 9 | The host flag is set |
-| 4 | Framing or stuffing error | 10 | The transmit queue ran dry |
+| 4 | Framing or stuffing error | 10 | The transmit queue ran dry or was emptied during the last send. Stays until the next send |
 | 5 | The unit is sending | 11 | The stall flag is set |
 | 6 | A complete frame is queued and not yet sent | 12…15 | f0…f3 |
 
@@ -115,5 +115,10 @@ with both the end and the bad mark, so two frames never join.
 - **Controller**: descriptors, IP and other high-level data come from the
   host controller. The chip holds 16 bytes each way, so an Ethernet
   controller must move a byte every 800 ns in each direction.
+  While a USB packet waits to be read, IN and OUT get NAK. A new SETUP is
+  taken only if at most 5 bytes wait, so read each packet within about
+  100 µs, the time of one host retry. On reading the last byte of a SETUP
+  (event 14 true), empty the transmit queue and clear both flags first.
+  After an Ethernet underrun, empty the queue and set the host flag once.
 - **Not covered**: USB endpoints other than 0, USB suspend, USB host mode, hubs, full-speed USB, collision detection,
   back-off, address filtering and auto-negotiation.

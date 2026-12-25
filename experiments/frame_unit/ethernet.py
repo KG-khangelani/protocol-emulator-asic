@@ -16,12 +16,15 @@ def firmware():
     a.label("top"); a.loop(255, "pulse")
     a.event("tx_level", 0, 0, "send"); a.wait(3760)
     a.label("pulse"); a.set(3, 1, 3); a.wait(4); a.set(3, 0, 0); a.goto("top")   # 100 ns link pulse
-    a.label("send"); a.frame(send=True, payload=True, crc=1)
+    a.label("send"); a.frame("host_clear", send=True, payload=True, crc=1)
     a.label("busy"); a.event("tx_busy", 0, 4095, "busy")
     a.event("under", 0, 0, "cut")
-    a.wait(576); a.goto("top")                                                  # 9.6 us gap
-    # The controller was late. Send nothing until it has flushed and set the host flag.
-    a.label("cut"); a.event("host", 1, 4095, "cut"); a.frame("host_clear"); a.goto("top")
+    a.label("gap"); a.wait(576); a.goto("top")                                  # 9.6 us gap
+    # The controller was late. Send only link pulses until it has flushed and set the host flag.
+    a.label("cut"); a.loop(255, "pulse2")
+    a.event("host", 0, 0, "clear"); a.wait(3760)
+    a.label("pulse2"); a.set(3, 1, 3); a.wait(4); a.set(3, 0, 0); a.goto("cut")
+    a.label("clear"); a.frame("host_clear"); a.goto("gap")
     return a.build()
 
 

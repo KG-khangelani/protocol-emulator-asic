@@ -4,7 +4,7 @@
 changed. This is a candidate with interface ID 0x23.
 
 ```sh
-python test/test_frame_unit.py                     # needs Verilator, about 80 s
+python test/test_frame_unit.py                     # needs Verilator, about 90 s
 python -m experiments.frame_unit.usb               # one full USB set-up
 python -m experiments.frame_unit.ethernet          # frames in both directions
 python -m experiments.frame_unit.route --out build/routed_pareto/frame-new   # Docker and the pinned PDK
@@ -53,14 +53,14 @@ instruction decode and back to the SRAM. GDS SHA-256 starts `85e03d16`.
 
 ## After the review, 25 December 2026
 
-An independent review found about 20 weaknesses in the first version: packets
+Two independent reviews found about 30 weaknesses in the first version: packets
 refused after a stretched last bit, frames joined after a queue overflow,
 an endpoint that stopped answering after some retries, stale replies after a
 new set-up, and gaps in the checks. The hardware, both programs and the
 checks were changed, and each finding has its own test.
 
-- 24 tests pass in Verilator. The USB program is now 109 words, the Ethernet program 16.
-- Four recorded cases (222,827 clocks) give the same pins in Icarus with the vendor SRAM model.
+- 33 tests pass in Verilator. The USB program is now 123 words, the Ethernet program 22.
+- Four recorded cases (223,243 clocks) give the same pins in Icarus with the vendor SRAM model.
 - Five proofs pass: v1 engine equivalence, store, data registers, frame
   unit rules and new instructions. They cover control and queue accounting.
 - Only simulation covers clock recovery, line timing and what the two programs do.

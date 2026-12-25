@@ -118,6 +118,7 @@ def frame():
         assert (tx_used <= 5'd16);
         assert (tx_read <= tx_used);
         assert (tx_frames == marks);
+        if (rx_stream) assert (rx_ok == rx_wr);   // whatever the program does
         assert (tx_sent == marks_sent);
         if (!tx_hold) assert (tx_read == 5'd0);
         assert (rx_used <= 5'd16);

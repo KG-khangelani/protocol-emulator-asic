@@ -145,7 +145,11 @@ module frame_unit (
     wire want_pay = advance && byte_done &&
         (((tstate == TSync) && !has_head && has_pay) || ((tstate == THead) && has_pay) ||
          ((tstate == TPay) && !tlast));
-    assign tx_take = want_pay && !tx_none;
+    // Emptying the queue during a send ends that frame as an underrun, so bytes
+    // queued afterwards never join it.
+    reg tx_cut;
+    wire tx_stop = tx_none || tx_cut;
+    assign tx_take = want_pay && !tx_stop;
     // After the last body byte: CRC or the end sequence
     wire body_done = advance && byte_done &&
         (((tstate == TSync) && !has_head && !has_pay) || ((tstate == THead) && !has_pay) ||
@@ -158,8 +162,9 @@ module frame_unit (
             thead <= 8'd0; tbit <= 5'd0; tpre <= 3'd0; tones <= 3'd0; tend <= 3'd0;
             tlast <= 1'b0; has_head <= 1'b0; has_pay <= 1'b0; crc_sel <= 2'd0;
             tcrc_a <= 32'd0; tcrc_b <= 16'd0; level <= 1'b0; tx_under <= 1'b0;
-            cur_bit <= 1'b0; line_out <= 2'b00; line_drive <= 1'b0;
+            cur_bit <= 1'b0; line_out <= 2'b00; line_drive <= 1'b0; tx_cut <= 1'b0;
         end else if (ena) begin
+            tx_cut <= tx_busy && (tx_cut || host_flush);
             if (!tx_busy) begin
                 line_drive <= 1'b0;
                 if (op_send) begin
@@ -209,8 +214,8 @@ module frame_unit (
                         end else if ((tstate == TSync) && has_head) begin
                             tstate <= THead; tshift <= thead;
                         end else if (want_pay) begin
-                            tstate <= tx_none ? TEnd : TPay;
-                            tx_under <= tx_none;
+                            tstate <= tx_stop ? TEnd : TPay;
+                            tx_under <= tx_stop;
                             tshift <= tx_front[7:0]; tlast <= tx_front[8];
                         end else if (body_done)
                             tstate <= (crc_sel == 2'd0) ? TEnd : TCrc;
@@ -326,7 +331,8 @@ module frame_unit (
                 else if (rones != 3'd7) rones <= rones + 3'd1;
                 if (drop_bit && raw && in_frame) rx_err <= 1'b1;
             end
-            if (muted || (manchester && m_quiet)) begin
+            // An edge that arrives just as the line counts as quiet is still data.
+            if (muted || (manchester && m_quiet && !(m_bit && in_frame))) begin
                 rshift <= 8'hff; rones <= 3'd7;
             end else if (bit_strobe) rshift <= rnext;
             if (op_rx_ack) rx_done <= 1'b0;
@@ -363,12 +369,12 @@ module frame_unit (
                 if (odd_bits) rx_err <= 1'b1;
             end
             if (rx_offer && rx_full) rx_lost <= 1'b1;
-            if (op_rx_drop) rx_wr <= rx_ok;
+            if (op_rx_drop && !rx_stream) rx_wr <= rx_ok;
             else if (rx_put) begin
                 rx_wr <= rx_wr + 5'd1;
                 if (rx_stream) rx_ok <= rx_wr + 5'd1;
             end
-            if (op_rx_commit) rx_ok <= rx_wr;
+            if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;
             if (host_pop && (rx_count != 5'd0)) rx_rd <= rx_rd + 5'd1;
         end
     end

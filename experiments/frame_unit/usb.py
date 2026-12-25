@@ -19,7 +19,7 @@ TURN = 160      # clocks from the end of a packet to a reply, beyond the fixed p
 def firmware():
     """Endpoint 0 of a low-speed device.
 
-    f0: next IN data is DATA1. f1: next OUT data is DATA1. f2: last token was SETUP.
+    f0: next IN data is DATA1. f1: next OUT data is DATA1. f2: last accepted packet was a SETUP.
     f3: bus reset seen, until the next SETUP. host: send an empty packet. host2: answer STALL.
     While received bytes wait for the controller, IN and OUT get NAK. So a controller that
     flushes old replies before it takes the last SETUP byte can never answer with stale data.
@@ -61,19 +61,22 @@ def firmware():
     a.label("nak"); a.frame(send=True, head=NAK)
     a.label("finish"); a.event("tx_busy", 0, 4095, "finish"); a.goto("idle")
 
+    def body(name):
+        """Wait for the data packet. The longest one can take more than one full wait."""
+        a.event("in_frame", 1, 1200, "drop")
+        a.event("rx_done", 1, 4095, name + "_long"); a.goto(name + "_got")
+        a.label(name + "_long"); a.event("rx_done", 1, 4095, "drop")
+        a.label(name + "_got"); a.event("rx_err", 0, 0, "drop")
+        a.match(0, 0x43, "packet", 0x77)           # no data packet: the token was repeated
+
     a.label("not_in"); a.match(0, SETUP, "not_setup"); addressed()
-    a.frame("drop", "ack", raise_=[2], lower=[3]); a.goto("data")
+    a.frame("drop", "ack"); body("setup"); a.event("crc_a", 1, 0, "drop"); a.match(0, DATA0, "drop")
+    a.frame("commit", "ack", "host_clear", raise_=[0, 1, 2], lower=[3]); a.goto("reply")
+
     a.label("not_setup"); a.match(0, OUT, "drop"); addressed()
-    a.frame("drop", "ack", lower=[2])
-    a.label("data"); a.event("in_frame", 1, 1200, "drop")
-    a.label("more"); a.event("rx_done", 1, 4095, "drop")
-    a.event("rx_err", 0, 0, "drop")
-    a.match(0, 0x43, "packet", 0x77)               # no data packet: the token was repeated
-    a.event("crc_a", 1, 0, "drop")
-    a.event("f2", 1, 0, "plain")
-    a.match(0, DATA0, "drop")
-    a.frame("commit", "ack", "host_clear", raise_=[0, 1]); a.goto("reply")
-    a.label("plain"); a.event("rx_empty", 1, 0, "busy"); a.event("host2", 0, 0, "refuse")
+    a.event("rx_empty", 1, 0, "full")
+    a.frame("drop", "ack", lower=[2]); body("out"); a.event("crc_a", 1, 0, "drop")
+    a.event("host2", 0, 0, "refuse")
     a.match(0, DATA0, "is1")
     a.event("f1", 0, 0, "repeat"); a.goto("keep")
     a.label("is1"); a.match(0, DATA1, "drop")
@@ -81,7 +84,9 @@ def firmware():
     a.label("keep"); a.frame("commit", "ack", flip=[1]); a.goto("reply")
     a.label("repeat"); a.frame("drop", "ack")      # already taken, acknowledge again
     a.label("reply"); a.wait(TURN); a.frame(send=True, head=ACK); a.goto("finish")
-    a.label("busy"); a.frame("drop", "ack"); a.wait(TURN); a.goto("nak")
+    # The controller has not read the last packet, so this one may not fit. Its CRC is not needed.
+    a.label("full"); a.frame("drop", "ack"); body("full")
+    a.frame("drop", "ack"); a.wait(TURN); a.goto("nak")
     a.label("refuse"); a.frame("drop", "ack"); a.wait(TURN); a.goto("stall")
 
     # Both lines low at seven moments over 6 us is a bus reset. The spacings avoid
