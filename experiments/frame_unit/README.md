@@ -33,7 +33,7 @@ with uniform random jitter on every edge. A 10BASE-T receiver must accept
 | Sampling once per clock (first version) | 24/24 | 24/24 | 142/144 | 139/144 | 4/24 |
 | Sampling on both clock edges (now) | 24/24 | 24/24 | 24/24 | 24/24 | 24/24 |
 
-## First trial layout at 16.666 ns, 25 December 2026
+## First trial layout (old) at 16.666 ns, 25 December 2026
 
 This layout has the first receiver. One run of `route.py` with the pinned flow, on the official 8×4 outline.
 
@@ -67,6 +67,26 @@ checks were changed, and each finding has its own test.
   run found 51. Six needed new tests, which now find them. A fault counts as
   found only if a test fails or a proof gives a counterexample.
 - Only simulation covers clock recovery, line timing and what the two programs do.
+
+## Layout of the final design, 25 December 2026
+
+Official build [51836779007](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
+of commit `315b16b`, with the pinned Tiny Tapeout flow. Placement and routing aim at
+15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
+
+| Check | Result |
+|---|---|
+| Worst setup slack, slow corner | +2.424 ns |
+| Worst hold slack, fast corner | +0.071 ns |
+| Slew, capacitance, fanout | 0 violations in all three corners |
+| Routing, KLayout DRC, LVS, antenna, power grid | 0 violations each |
+| Area | 18.4% of the core |
+| Gate-level replay, zero delay | 4 cases, 223,243 clocks, 0 mismatches |
+| Tiny Tapeout precheck, pinned and current versions | Passed |
+
+It took six layouts. The step in `relief.tcl` adds 675 buffers on the
+SRAM pins and long wires. GDS SHA-256 starts `41ba5dd1`. A local run of the same
+commit gave the same numbers; its GDS (`d59c3eb7`) differs only in timestamps.
 
 ## Not done
 

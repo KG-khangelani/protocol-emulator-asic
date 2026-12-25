@@ -1,5 +1,13 @@
 # Current state
 
+**2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
+adds a configurable serial unit and three instructions, so programs can act as a
+low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
+passes: 60 MHz with +2.424 ns setup slack, no electrical or layout violations, both
+prechecks, and four gate-level replays. Not run on an FPGA or silicon. The entry stays
+0x22 until the owner decides; [draft form answers](submission-0x23.md) are ready. No RTL,
+locked input or release change.
+
 **2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
 checks. The main one: the coverage parser dropped every point whose expression holds a
 Verilog literal, so expression coverage of the production RTL is 94.69% (214 of 226),
