@@ -221,7 +221,7 @@ Z3_SPECS = [
 ]
 
 
-def z3_presets() -> list[dict[str, Any]]:
+def z3_presets(load=load_text) -> list[dict[str, Any]]:
     presets: list[dict[str, Any]] = []
     for pid, fname, label, mode, mhz, tx0, tx1, maxc, bit_clks in Z3_SPECS:
         entry: dict[str, Any] = {
@@ -234,7 +234,7 @@ def z3_presets() -> list[dict[str, Any]]:
             "tx1": tx1,
             "maxCycles": maxc,
             "channels": [{"bit": 0, "name": "OUT (uio0)"}, {"bit": 1, "name": "AUX (uio1)"}],
-            "asm": load_text(f"build/z3_compiler/{fname}"),
+            "asm": load(f"build/z3_compiler/{fname}"),
         }
         if bit_clks is not None:
             entry["bitClks"] = bit_clks
@@ -419,6 +419,8 @@ DIE_LABELS = {
     "minimal_complete_7op": ("Routed od128-min (7-op · No SHIFT_BURST/STEP · E0075)", "od128-min (7-op)"),
     "council_non_abort_waitpin": ("Routed Council 2'b11 (Non-Abort WAIT_PIN · E0075)", "Council 2'b11"),
 }
+DIE_FIELDS = ("label", "shortLabel", "die_um", "sram_macro", "active_cell_count", "category_names", "category_counts",
+              "category_area_um2", "pins", "critical_path_coords", "cells", "metal_wires")
 SIGNOFF_LAYERS = ("ir_heatmap", "pdn_stripes", "cts_tree", "cmp_density_grid")
 PUBLIC_PATH = ROOT / "web/studio/public/studio_data.json"
 SITE_PATH = ROOT / "site/studio/studio_data.json"
@@ -509,7 +511,9 @@ def check_studio_data(raw: str | None = None, site_raw: str | None = None) -> li
         errors.append(f"unexpected or missing blocks: {sorted(set(committed) ^ (set(expected) | {'dies'}))}")
     z3_ids = [spec[0] for spec in Z3_SPECS]
     presets = committed.get("presets", [])
-    if [p["id"] for p in presets if p["id"].startswith("z3_")] != z3_ids:
+    z3 = [p for p in presets if p["id"].startswith("z3_")]
+    # Everything but the assembly text is known here, so only that is checked for presence alone.
+    if [{**p, "asm": None} for p in z3] != z3_presets(lambda _: None) or not all(p.get("asm") for p in z3):
         errors.append("Z3 presets are incomplete")
     for key, block in expected.items():
         actual = [p for p in presets if p["id"] not in z3_ids] if key == "presets" else committed.get(key)
@@ -517,7 +521,7 @@ def check_studio_data(raw: str | None = None, site_raw: str | None = None) -> li
             errors.append(f"{key} differs from tracked files")
     for key in DIE_LABELS:
         die = committed.get("dies", {}).get(key, {})
-        needed = ("metal_wires", *(SIGNOFF_LAYERS if key == "v0.1.0-submitted" else ()))
+        needed = (*DIE_FIELDS, *(SIGNOFF_LAYERS if key == "v0.1.0-submitted" else ()))
         errors += [f"dies.{key}.{layer} is missing" for layer in needed if not die.get(layer)]
     return errors
 

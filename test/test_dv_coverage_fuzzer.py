@@ -244,6 +244,9 @@ def test_coverage_parser_counts_points_containing_verilog_literals(tmp_path: Pat
     assert [u['category'] for u in rtl['uncovered_points']] == [
         'CAPACITY_BOUND_INVARIANT', 'UNEXPLAINED_REACHABLE_GAP']
 
-    dat.write_text("C '\x01f\x02src/m1_engine.v 0\n", encoding='utf-8', newline='\n')
-    with pytest.raises(ValueError, match='unparsed coverage point'):
-        parse_coverage_dat(dat)
+    whole = point.format(line=318)
+    for broken in ("C '\x01f\x02src/m1_engine.v 0\n", "C '' 0\n", whole.replace('src/m1_engine.v', ''),
+                   whole.replace('\x01l\x02318', ''), whole.replace('v_expr', 'v_new').replace('t\x02expr', 't\x02new')):
+        dat.write_text(broken, encoding='utf-8', newline='\n')
+        with pytest.raises(ValueError, match='unparsed coverage point'):
+            parse_coverage_dat(dat)

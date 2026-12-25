@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * End-to-end Playwright Chromium functional & visual verification of the React 19 Silicon Studio (site/studio/).
+ * End-to-end Playwright Chromium functional & visual verification of the React 19 Silicon Studio built from web/.
  * Uses the repository's preinstalled Playwright + Chromium under web/node_modules and build/atlas-browsers.
  */
 import assert from 'node:assert/strict';
@@ -12,12 +12,12 @@ import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SITE_DIR = resolve(ROOT, 'site');
+const SITE_DIR = resolve(ROOT, 'build/studio_ui_site');
 const SHOTS_DIR = resolve(ROOT, 'build/studio_screenshots');
 mkdirSync(SHOTS_DIR, { recursive: true });
 
-// Test the current sources, not whatever bundle was last committed.
-execFileSync('npm', ['run', 'build:studio'], {
+// Test the current sources, not whatever bundle was last committed, and leave site/studio untouched.
+execFileSync('npm', ['run', 'build:studio', '--', '--outDir', '../../build/studio_ui_site/studio'], {
   cwd: resolve(ROOT, 'web'), stdio: 'inherit', shell: process.platform === 'win32',
 });
 

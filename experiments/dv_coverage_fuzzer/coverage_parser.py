@@ -160,8 +160,8 @@ def parse_coverage_dat(dat_path: Path) -> dict[str, Any]:
         comment = fields.get('o', '')
         hier = fields.get('h', '')
         bucket = _metric_bucket(page, ctype)
-        if bucket not in ('line', 'branch', 'toggle', 'expr'):
-            continue
+        if not fname or lineno <= 0 or bucket not in ('line', 'branch', 'toggle', 'expr'):
+            raise ValueError(f'unparsed coverage point (file, line or metric missing): {raw!r}')
 
         total_points += 1
         per_file[fname][bucket]['total'] += 1
