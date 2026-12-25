@@ -34,6 +34,24 @@ with uniform random jitter on every edge:
 (test 14.2.2, citing 802.3 clause 14.3.1.3.1). This receiver does not
 always meet that. A small model of the tracker suggests that sampling on both clock edges is enough: 0 of 300 random frames failed at ±13.5 ns, against 7 of 300 now. It is not built yet.
 
+## Trial layout at 16.666 ns, 25 December 2026
+
+One run of `route.py` with the pinned flow, on the official 8×4 outline.
+
+| Check | Result |
+|---|---|
+| Worst setup slack, slow corner | +0.096 ns |
+| Worst hold slack, fast corner | +0.120 ns |
+| Routing, KLayout DRC, LVS, antenna | 0 violations each |
+| Slew limit, slow corner | **9 violations**, up to 23 ps, all at SRAM inputs |
+| Capacitance limit | **4 violations**, up to 21 fF, all at SRAM outputs |
+| Fanout guideline | 10 over |
+| Area | 159,518 µm² cells + 49,489 µm² SRAM, 17.3% of the core (the submitted chip uses 9.17%) |
+
+This is a trial, not signoff: the electrical violations are open and the
+setup margin is thin. The slowest path runs from the SRAM output through
+instruction decode and back to the SRAM. GDS SHA-256 starts `85e03d16`.
+
 ## Not done
 
 The SRAM here is a functional stand-in, not the vendor model. There is no
