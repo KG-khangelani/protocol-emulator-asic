@@ -11,7 +11,7 @@ from experiments.frame_unit import rtl
 ROOT = rtl.ROOT
 TOP = "tt_um_khangelani_protocol_emulator"
 EV = {n: i for i, n in enumerate(
-    "rx_done in_frame crc_a crc_b rx_err tx_busy tx_ready tx_level rx_empty host under spare f0 f1 f2 f3".split())}
+    "rx_done in_frame crc_a crc_b rx_err tx_busy tx_ready tx_level rx_empty host under host2 f0 f1 f2 f3".split())}
 
 
 def build(out="build/frame_unit"):
@@ -58,7 +58,7 @@ class Asm:
         alt = value is None
         self.words.append((0x90000000 | index << 25 | alt << 24 | bits << 8 | (value or 0), 16, to))
 
-    def goto(self, to): self.event("spare", 1, 0, to)
+    def goto(self, to): self.words.append((0x88100000, 12, to))
 
     def frame(self, *ops, head=None, payload=False, crc=0, send=False, flip=(), raise_=(), lower=()):
         bit = dict(commit=21, drop=20, tx_commit=19, tx_rewind=18, ack=17, host_clear=16)
@@ -144,6 +144,7 @@ class Chip:
         self.write(4, tx1)
         self.write(0, len(words))
         for _ in range(3): self.tick(0xA7, 0)   # still stopped; flush the synchronizer
+        self.toggle = {"n": 0, "c": 0, "p": 0}       # the chip forgets its toggles in load mode
         if start: self.tick(0x60 | 12, 0)
 
     # ---- running; each host pin change is held for `gap` clocks

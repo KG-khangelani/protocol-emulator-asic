@@ -18,7 +18,10 @@ def firmware():
     a.label("pulse"); a.set(3, 1, 3); a.wait(4); a.set(3, 0, 0); a.goto("top")   # 100 ns link pulse
     a.label("send"); a.frame(send=True, payload=True, crc=1)
     a.label("busy"); a.event("tx_busy", 0, 4095, "busy")
+    a.event("under", 0, 0, "cut")
     a.wait(576); a.goto("top")                                                  # 9.6 us gap
+    # The controller was late. Send nothing until it has flushed and set the host flag.
+    a.label("cut"); a.event("host", 1, 4095, "cut"); a.frame("host_clear"); a.goto("top")
     return a.build()
 
 
@@ -34,10 +37,11 @@ class Line:
     """Peer transmitter on UIO2, recorder on UIO0/1."""
     def __init__(self): self.edges, self.level, self.log, self.i = [], 0, [], 0
 
-    def send(self, start_ns, raw, bit=100.0, jitter=0.0, rng=None):
+    def send(self, start_ns, raw, bit=100.0, jitter=0.0, rng=None, extra=0):
+        """extra: dribble bits after the last whole byte."""
         t, e = start_ns, []
-        for x in raw:
-            for k in range(8):
+        for x, n in [(x, 8) for x in raw] + [(0x55, extra)]:
+            for k in range(n):
                 b = x >> k & 1
                 e += [(t, 1 - b), (t + bit / 2, b)]; t += bit
         e += [(t, 1), (t + 3 * bit, 0)]
@@ -93,10 +97,11 @@ def run(seed=1, sizes=(60, 1514), ppm=0.0, jitter=0.0):
     def drain():
         n = c.rx_count()
         for _ in range(n):
+            bad = c.look(10) >> 1 & 1
             b, last = c.pop(); partial.append(b)
             if last:
                 e = c.look(12)
-                statuses.append((e >> 2 & 1, e >> 4 & 1)); got.append(bytes(partial)); partial.clear()
+                statuses.append((e >> 2 & 1, e >> 4 & 1, bad)); got.append(bytes(partial)); partial.clear()
         return n
     for body in [frame(rng, n) for n in sizes]:
         sent.append(body)
@@ -109,7 +114,7 @@ def run(seed=1, sizes=(60, 1514), ppm=0.0, jitter=0.0):
     tx = [x for x in decode(line.log) if x[0] != "pulse"]
     assert [x[0] for x in tx] == [wire(b) for b in sent], "transmit mismatch"
     assert got == [wire(b)[8:] for b in inbound], ("receive mismatch", [len(g) for g in got])
-    assert statuses == [(1, 0)] * len(inbound), statuses
+    assert statuses == [(1, 0, 0)] * len(inbound), statuses
     c.close()
     return dict(clocks=c.t, frames=len(tx) + len(got), bytes=sum(sizes) * 2)
 

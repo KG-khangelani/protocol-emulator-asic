@@ -46,8 +46,10 @@ def engine():
     reg phase_active;
 """)
     t = edit(t, "                                if (!instruction[29]) begin\n", """                                if (event_word) begin
-                                    if (instruction[21:20] != 2'b00)
+                                    if (instruction[21])
                                         state_next = Faulted;
+                                    else if (instruction[20])      // JUMP
+                                        abort_to(instruction[19:12]);
                                     else if (event_level == instruction[22])
                                         advance_pc();
                                     else if (instruction[11:0] == 12'd0)
@@ -84,10 +86,9 @@ def top():
     wire [26:0] frame_word;
     wire [1:0] line_out;
     wire line_drive;
-    wire [8:0] rx_front;
+    wire [9:0] rx_front;
     wire [4:0] rx_count;
     wire [4:0] tx_count;
-    wire tx_error = events[11];
     wire [1:0] half_inputs;
     wire byte_new;
     wire [7:0] host_byte;
@@ -97,8 +98,8 @@ def top():
     t = edit(t, "8'h22 : register_data_out_raw;", """8'h23 :
                                (byte_address == 5'd8) ? cfg_top :
                                (byte_address == 5'd9) ? {load_error, 7'd0} :
-                               (byte_address == 5'd10) ? {rx_count, rx_front[8], events[12], events[10]} :
-                               (byte_address == 5'd11) ? {tx_count, tx_error, events[13], events[9]} :
+                               (byte_address == 5'd10) ? {rx_count, rx_front[8], rx_front[9], events[10]} :
+                               (byte_address == 5'd11) ? {tx_count, 1'b0, events[11], events[9]} :
                                (byte_address == 5'd12) ? events[7:0] :
                                (byte_address == 5'd13) ? events[15:8] :
                                (byte_address[4]) ? rx_front[7:0] : register_data_out_raw;""")
@@ -136,6 +137,10 @@ def top():
                 command_seen <= host_c[4];
                 if (command == 4'd1) next_last <= 1'b1;
                 if (command == 4'd2) next_alt <= 1'b1;
+                // Emptying the queue also forgets a half byte and both marks.
+                if (command == 4'd6) begin
+                    next_last <= 1'b0; next_alt <= 1'b0; nibble_high <= 1'b0;
+                end
             end
             if (pop_new) pop_seen <= host_c[3];
         end
@@ -154,6 +159,8 @@ def top():
         .host_pop(pop_new), .host_flush(command_new && (command == 4'd6)),
         .host_set(command_new && (command == 4'd4)),
         .host_clear(command_new && (command == 4'd5)),
+        .host_set2(command_new && (command == 4'd7)),
+        .host_clear2(command_new && (command == 4'd8)),
         .rx_front(rx_front), .rx_count(rx_count), .tx_count(tx_count)
     );
 

@@ -39,7 +39,7 @@ def metadata():
 
 def configuration():
     cfg = json.loads((ROOT / "src/config.json").read_text())
-    cfg.update(CLOCK_PERIOD=PERIOD, meta={"flow": "ReliefFlow"})
+    cfg.update(CLOCK_PERIOD=PERIOD, SIGNOFF_SDC_FILE="dir::signoff.sdc", meta={"flow": "ReliefFlow"})
     return json.dumps(cfg, indent=2) + "\n"
 
 
@@ -58,7 +58,9 @@ def stage(root):
     # LibreLane loads every module called librelane_plugin_* from the project root.
     shutil.copyfile(HERE / "relief_step.py", root / "librelane_plugin_zz_relief.py")
     shutil.copyfile(HERE / "relief.tcl", root / "relief.tcl")
-    files = [f"src/{n}" for n in names] + ["src/config.json", "info.yaml", "relief.tcl", "librelane_plugin_zz_relief.py"]
+    shutil.copyfile(HERE / "signoff.sdc", root / "src/signoff.sdc")
+    shutil.copyfile(HERE / "info.md", root / "docs/info.md")
+    files = [f"src/{n}" for n in names] + ["src/config.json", "src/signoff.sdc", "info.yaml", "docs/info.md", "relief.tcl", "librelane_plugin_zz_relief.py"]
     return {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in sorted(files)}
 
 

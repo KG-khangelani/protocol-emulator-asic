@@ -19,7 +19,8 @@ module frame_unit (
     // Host side
     input wire host_push, input wire host_last, input wire [7:0] host_byte,
     input wire host_pop, input wire host_flush, input wire host_set, input wire host_clear,
-    output wire [8:0] rx_front, output wire [4:0] rx_count, output wire [4:0] tx_count
+    input wire host_set2, input wire host_clear2,
+    output wire [9:0] rx_front, output wire [4:0] rx_count, output wire [4:0] tx_count
 );
     reg [143:0] cfg;
     assign cfg_top = cfg[143:136];
@@ -69,12 +70,15 @@ module frame_unit (
     wire op_host_clear = op && op_word[16];
 
     reg [3:0] flags;
-    reg host_flag;
+    reg host_flag, host_flag2;
     always @(posedge clk)
         if (!rst_n || !run) begin
             flags <= 4'd0;
             host_flag <= 1'b0;
+            host_flag2 <= 1'b0;
         end else if (ena) begin
+            if (host_set2) host_flag2 <= 1'b1;
+            else if (host_clear2) host_flag2 <= 1'b0;
             if (op) flags <= (flags | op_word[15:12]) & ~op_word[11:8]
                              | (~flags & op_word[15:12] & op_word[11:8]);
             if (host_set) host_flag <= 1'b1;
@@ -83,18 +87,22 @@ module frame_unit (
 
     // ----------------------------------------------------------- tx queue
     reg [8:0] tx_mem [0:15];
-    reg [4:0] tx_wr, tx_rd, tx_base, tx_frames;
+    reg [4:0] tx_wr, tx_rd, tx_base;
+    // Complete frames held, and how many of them were sent but not yet forgotten
+    reg [4:0] tx_frames, tx_sent;
     wire tx_full = (tx_wr - tx_base) == 5'd16;
     wire tx_none = tx_wr == tx_rd;
     wire [8:0] tx_front = tx_mem[tx_rd[3:0]];
     wire tx_take;
     wire tx_push = host_push && !tx_full;
-    wire tx_finish = tx_hold ? op_tx_commit : (tx_take && tx_front[8]);
+    wire tx_took_last = tx_take && tx_front[8];
+    wire [4:0] tx_retired = !tx_hold ? {4'd0, tx_took_last} : op_tx_commit ? tx_sent : 5'd0;
     assign tx_count = tx_wr - tx_base;
     always @(posedge clk) begin
         if (tx_push && ena) tx_mem[tx_wr[3:0]] <= {host_last, host_byte};
         if (!rst_n || !run || (ena && host_flush)) begin
-            tx_wr <= 5'd0; tx_rd <= 5'd0; tx_base <= 5'd0; tx_frames <= 5'd0;
+            tx_wr <= 5'd0; tx_rd <= 5'd0; tx_base <= 5'd0;
+            tx_frames <= 5'd0; tx_sent <= 5'd0;
         end else if (ena) begin
             if (tx_push) tx_wr <= tx_wr + 5'd1;
             if (op_tx_rewind) tx_rd <= tx_base;
@@ -102,8 +110,10 @@ module frame_unit (
             if (tx_hold) begin
                 if (op_tx_commit) tx_base <= tx_rd;
             end else if (tx_take) tx_base <= tx_rd + 5'd1;
-            tx_frames <= tx_frames + {4'd0, tx_push && host_last}
-                         - {4'd0, tx_finish && (tx_frames != 5'd0)};
+            tx_frames <= tx_frames + {4'd0, tx_push && host_last} - tx_retired;
+            if (tx_hold)
+                tx_sent <= op_tx_rewind ? 5'd0 :
+                           (op_tx_commit ? 5'd0 : tx_sent) + {4'd0, tx_took_last};
         end
     end
 
@@ -243,7 +253,7 @@ module frame_unit (
     wire half_in = split_pins ? line_half[1] : line_half[0];
     // The level had already changed half a clock ago, so the edge is that much older.
     wire [11:0] older = (half_in != prev) ? 12'd32 : 12'd0;
-    wire [11:0] edge_at = rcnt - older;
+    wire [11:0] edge_at = (rcnt[11:5] == 7'd0) ? 12'd0 : rcnt - older;
     wire [11:0] full = {3'b000, half, 1'b0};
     // Manchester runs in 1/64 clocks, for half cells up to 20 clocks. A mid-cell
     // edge counts once 3/4 of a cell has passed. Each edge corrects part of the
@@ -258,7 +268,9 @@ module frame_unit (
     wire m_bit = manchester && edge_seen && (edge_at >= three_quarter);
     wire signed [12:0] late = $signed({1'b0, edge_at}) - $signed({1'b0, cell_q + Bias});
     wire signed [12:0] keep = late - (in_frame ? ((late + 13'sd16) >>> 5) : ((late + 13'sd4) >>> 3));
-    wire [11:0] m_next = Bias + 12'd64 + older + keep[11:0];
+    // A very early edge at a long half cell must not wrap below zero.
+    wire signed [13:0] m_sum = $signed({2'b00, Bias + 12'd64 + older}) + {keep[12], keep};
+    wire [11:0] m_next = m_sum[13] ? 12'd0 : m_sum[11:0];
     wire n_sample = !manchester && !edge_seen && (rcnt == {4'b0000, half} - 12'd1);
     wire both_low = line_in == 2'b00;
     wire n_bit = n_sample && !both_low;
@@ -273,22 +285,35 @@ module frame_unit (
     wire byte_in = bit_strobe && in_frame && (rbit == 3'd7);
     wire rx_covered = !(crc_skip && rx_first);
 
-    reg [8:0] rx_mem [0:15];
+    // The CRC result is held from the last whole byte, so extra bits before the
+    // end of a packet do not disturb it. Hubs and repeaters may add such bits.
+    reg byte_was, good_a_held, good_b_held;
+    wire odd_bits = !manchester && (rbit != 3'd0) && !((rbit == 3'd1) && rshift[7]);
+
+    // {bad, last, byte}. The sixteenth place is kept for the end of a frame, so
+    // an overflow never joins two frames. After a loss only the end is stored,
+    // and CRC A reads bad. CRC B stays, so short tokens work with a full queue.
+    reg [9:0] rx_mem [0:15];
     reg [4:0] rx_wr, rx_ok, rx_rd;
-    wire rx_put = hold_valid && (byte_in || ended);
-    wire rx_full = (rx_wr - rx_rd) == 5'd16;
+    reg rx_lost;
+    wire [4:0] rx_used = rx_wr - rx_rd;
+    wire rx_offer = hold_valid && (byte_in || ended);
+    wire rx_full = ended ? (rx_used == 5'd16) : (rx_lost || (rx_used >= 5'd15));
+    wire rx_put = rx_offer && !rx_full;
+    wire rx_bad = rx_err || rx_lost || odd_bits || (rx_stream && !good_a_held);
     // Zero when empty, so storage that was never written cannot reach a pin.
-    assign rx_front = (rx_ok == rx_rd) ? 9'd0 : rx_mem[rx_rd[3:0]];
+    assign rx_front = (rx_ok == rx_rd) ? 10'd0 : rx_mem[rx_rd[3:0]];
     assign rx_count = rx_ok - rx_rd;
 
     always @(posedge clk) begin
-        if (rx_put && !rx_full && ena) rx_mem[rx_wr[3:0]] <= {ended, hold};
+        if (rx_put && ena) rx_mem[rx_wr[3:0]] <= {ended && rx_bad, ended, hold};
         if (!rst_n || !run) begin
             prev <= 1'b0; last_level <= 1'b0; rcnt <= 12'd0; rshift <= 8'hff;
             rbit <= 3'd0; rones <= 3'd7; in_frame <= 1'b0; rx_done <= 1'b0;
             rx_err <= 1'b0; hold_valid <= 1'b0; hold <= 8'd0; head_n <= 2'd0;
             rx_first <= 1'b0; rcrc_a <= 32'd0; rcrc_b <= 16'd0; head <= 24'd0;
-            rx_wr <= 5'd0; rx_ok <= 5'd0; rx_rd <= 5'd0;
+            rx_wr <= 5'd0; rx_ok <= 5'd0; rx_rd <= 5'd0; rx_lost <= 1'b0;
+            byte_was <= 1'b0; good_a_held <= 1'b0; good_b_held <= 1'b0;
         end else if (ena) begin
             prev <= line_in[0];
             if (manchester)
@@ -305,6 +330,12 @@ module frame_unit (
                 rshift <= 8'hff; rones <= 3'd7;
             end else if (bit_strobe) rshift <= rnext;
             if (op_rx_ack) rx_done <= 1'b0;
+            byte_was <= byte_in;
+            if (sync_hit) begin
+                good_a_held <= 1'b0; good_b_held <= 1'b0; rx_lost <= 1'b0;
+            end else if (byte_was) begin
+                good_a_held <= rcrc_a == good_a; good_b_held <= rcrc_b == good_b;
+            end
             if (sync_hit) begin
                 in_frame <= 1'b1; rx_done <= 1'b0; rx_err <= 1'b0; rbit <= 3'd0;
                 hold_valid <= 1'b0; head_n <= 2'd0; rx_first <= 1'b1;
@@ -329,11 +360,11 @@ module frame_unit (
             end
             if (ended) begin
                 in_frame <= 1'b0; rx_done <= 1'b1; hold_valid <= 1'b0; rshift <= 8'hff;
-                if (rbit != 3'd0) rx_err <= 1'b1;
+                if (odd_bits) rx_err <= 1'b1;
             end
-            if (rx_put && rx_full) rx_err <= 1'b1;
+            if (rx_offer && rx_full) rx_lost <= 1'b1;
             if (op_rx_drop) rx_wr <= rx_ok;
-            else if (rx_put && !rx_full) begin
+            else if (rx_put) begin
                 rx_wr <= rx_wr + 5'd1;
                 if (rx_stream) rx_ok <= rx_wr + 5'd1;
             end
@@ -342,9 +373,9 @@ module frame_unit (
         end
     end
 
-    assign events = {flags, 1'b0, tx_under, host_flag, (rx_ok == rx_rd),
-                     (tx_count >= 5'd8), (tx_frames != 5'd0), tx_busy, rx_err,
-                     (rcrc_b == good_b), (rcrc_a == good_a), in_frame, rx_done};
+    assign events = {flags, host_flag2, tx_under, host_flag, (rx_ok == rx_rd),
+                     (tx_count >= 5'd8), (tx_frames != tx_sent), tx_busy, rx_err,
+                     good_b_held, good_a_held && !rx_lost, in_frame, rx_done};
 endmodule
 
 `default_nettype wire

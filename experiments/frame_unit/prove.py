@@ -101,20 +101,43 @@ def frame():
     always @* if (!started) assume (!rst_n);
     wire [4:0] tx_used = tx_wr - tx_base;
     wire [4:0] tx_read = tx_rd - tx_base;
-    wire [4:0] rx_used = rx_wr - rx_rd;
+    // Count the end marks actually stored, from the oldest kept byte and from the next to send.
+    reg [4:0] marks, marks_sent;
+    integer k;
+    always @* begin
+        marks = 5'd0; marks_sent = 5'd0;
+        for (k = 0; k < 16; k = k + 1) begin
+            if (({1'b0, k[3:0]} < tx_used) && tx_mem[tx_base[3:0] + k[3:0]][8]) begin
+                marks = marks + 5'd1;
+                if ({1'b0, k[3:0]} < tx_read) marks_sent = marks_sent + 5'd1;
+            end
+        end
+    end
     always @* if (started) begin
         // Queues never overflow, and nothing is read that was not written.
         assert (tx_used <= 5'd16);
         assert (tx_read <= tx_used);
+        assert (tx_frames == marks);
+        assert (tx_sent == marks_sent);
+        if (!tx_hold) assert (tx_read == 5'd0);
         assert (rx_used <= 5'd16);
         assert (rx_count <= rx_used);
         assert (!rx_count || (rx_ok != rx_rd));
         // An empty queue shows zero.
-        if (rx_ok == rx_rd) assert (rx_front == 9'd0);
+        if (rx_ok == rx_rd) assert (rx_front == 10'd0);
+        // A frame with stored bytes always has room for its end mark.
+        if (in_frame && wrote) assert (rx_used <= 5'd15);
+        if (!line_drive || tx_busy) begin end else assert (1'b0);
         assert (tstate <= TEnd);
         // Never more than six ones in a row are counted, so a stuffed bit always follows.
         assert (tones <= 3'd6);
     end
+    // tx_hold is a static setting: it changes only while the program is stopped.
+    always @* if (run) assume (!cfg_write);
+    reg wrote = 1'b0;
+    always @(posedge clk)
+        if (!rst_n || !run) wrote <= 1'b0;
+        else if (ena) wrote <= (sync_hit || ended) ? 1'b0 : wrote || rx_put;
     reg was_busy = 1'b0, was_run = 1'b0, was_ena = 1'b0, was_free = 1'b0;
     reg [4:0] ok_before = 5'd0;
     reg may_show = 1'b0;
@@ -137,7 +160,7 @@ def new():
     text = rtl.engine()
     return {"engine.v": rtl.edit(text, "endmodule", """
     reg started = 1'b0;
-    reg go = 1'b0, hit = 1'b0, is_match = 1'b0, is_event = 1'b0, is_frame = 1'b0, zero = 1'b0, clean = 1'b0, looped = 1'b0;
+    reg go = 1'b0, hit = 1'b0, is_match = 1'b0, is_event = 1'b0, is_frame = 1'b0, zero = 1'b0, clean = 1'b0, jump = 1'b0, looped = 1'b0;
     reg [7:0] old_pc = 8'd0, target_m = 8'd0, target_e = 8'd0;
     reg [11:0] limit = 12'd0;
     reg [15:0] old_gpio = 16'd0;
@@ -146,7 +169,7 @@ def new():
         go <= rst_n && ena && (state == Run) && instruction_valid && (opcode == OpHalt);
         is_match <= match_word; is_event <= event_word; is_frame <= frame_send_word;
         hit <= event_word ? (event_level == instruction[22]) : match_hit;
-        clean <= instruction[21:20] == 2'b00; zero <= instruction[11:0] == 12'd0; limit <= instruction[11:0];
+        clean <= !instruction[21]; jump <= instruction[20]; zero <= instruction[11:0] == 12'd0; limit <= instruction[11:0];
         looped <= loop_active; old_pc <= pc; target_m <= instruction[23:16]; target_e <= instruction[19:12];
         old_gpio <= {gpio_value, gpio_oe};
     end
@@ -155,14 +178,15 @@ def new():
         if (frame_op) assert (rst_n && ena && instruction_valid && (state == Run) && (instruction[31:27] == 5'b10011));
         if (go && (is_match || is_event || is_frame)) begin
             assert ({gpio_value, gpio_oe} == old_gpio);
-            if (is_frame || (is_match && hit) || (is_event && clean && hit)) begin
+            if (is_frame || (is_match && hit) || (is_event && clean && !jump && hit)) begin
                 assert (state == Run);
                 if (!looped) assert (pc == old_pc + 8'd1);
             end
             if (is_match && !hit) assert ((state == Run) && (pc == target_m) && !loop_active && !shift_active);
             if (is_event && !clean) assert (state == Faulted);
-            if (is_event && clean && !hit && zero) assert ((state == Run) && (pc == target_e) && !loop_active);
-            if (is_event && clean && !hit && !zero)
+            if (is_event && clean && jump) assert ((state == Run) && (pc == target_e) && !loop_active);
+            if (is_event && clean && !jump && !hit && zero) assert ((state == Run) && (pc == target_e) && !loop_active);
+            if (is_event && clean && !jump && !hit && !zero)
                 assert ((state == Waiting) && (pc == old_pc) && (wait_left == {4'd0, limit}) && (wait_failure_pc == target_e));
         end
     end

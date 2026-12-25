@@ -4,7 +4,7 @@
 changed. This is a candidate with interface ID 0x23.
 
 ```sh
-python test/test_frame_unit.py                     # needs Verilator, about 40 s
+python test/test_frame_unit.py                     # needs Verilator, about 80 s
 python -m experiments.frame_unit.usb               # one full USB set-up
 python -m experiments.frame_unit.ethernet          # frames in both directions
 python -m experiments.frame_unit.route --out build/routed_pareto/frame-new   # Docker and the pinned PDK
@@ -12,12 +12,12 @@ python -m experiments.frame_unit.route --out build/routed_pareto/frame-new   # D
 
 ## Measured in simulation, 25 December 2026
 
-- **USB**: 77 program words answer a full set-up: reset, descriptor in
+- **USB**: the first version, 77 program words, answered a full set-up: reset, descriptor in
   8-byte packets, NAKs, a lost ACK, SET_ADDRESS and the new address. Replies start 2.35…2.43
   bit times after a packet; USB allows 2…6.5. Passes at ±1.5% rate with
   ±3 clocks of edge jitter. A flipped cell at each tested position of a
   token or data packet never caused a reply or a delivery.
-- **Ethernet**: 12 program words send and receive 60- and 1,514-byte
+- **Ethernet**: the first version, 12 program words, sent and received 60- and 1,514-byte
   frames at once, at ±100 ppm. Corrupted frames show a bad CRC.
 - **Existing programs**: 20 v1 programs match the v1 Python model on
   every clock, for 3 seeds of 15,000 clocks each.
@@ -51,9 +51,21 @@ This is a trial, not signoff: the electrical violations are open and the
 setup margin is thin. The slowest path runs from the SRAM output through
 instruction decode and back to the SRAM. GDS SHA-256 starts `85e03d16`.
 
+## After the review, 25 December 2026
+
+An independent review found about 20 weaknesses in the first version: packets
+refused after a stretched last bit, frames joined after a queue overflow,
+an endpoint that stopped answering after some retries, stale replies after a
+new set-up, and gaps in the checks. The hardware, both programs and the
+checks were changed, and each finding has its own test.
+
+- 24 tests pass in Verilator. The USB program is now 109 words, the Ethernet program 16.
+- Four recorded cases (222,827 clocks) give the same pins in Icarus with the vendor SRAM model.
+- Five proofs pass: v1 engine equivalence, store, data registers, frame
+  unit rules and new instructions. They cover control and queue accounting.
+- Only simulation covers clock recovery, line timing and what the two programs do.
+
 ## Not done
 
-The SRAM here is a functional stand-in, not the vendor model. There is no
-formal proof, gate-level run, mutation test, second simulator or hardware
-test of this candidate. The USB and Ethernet peers were written for this
-experiment and are not a certified test suite.
+The candidate has not run on an FPGA board or on silicon. The USB and Ethernet
+peers were written for this experiment and are not a certified test suite.

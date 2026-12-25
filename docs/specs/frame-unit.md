@@ -23,8 +23,8 @@ A host must compare the ID before writing.
 |---|---|---|
 | 8 | Top configuration byte | Shift one byte in. 18 writes fill the chain |
 | 9 | Loader error in bit 7 | Ignored |
-| 10 | {RX count[4:0], RX front is last, f0, TX underrun} | Ignored |
-| 11 | {TX count[4:0], zero, f1, host flag} | Ignored |
+| 10 | {RX count[4:0], RX front is last, RX front ends a bad frame, TX underrun} | Ignored |
+| 11 | {TX count[4:0], zero, stall flag, host flag} | Ignored |
 | 12, 13 | Events 7…0, events 15…8 | Ignored |
 | 16…31 | Front byte of the receive queue | Ignored |
 
@@ -51,12 +51,14 @@ inverted. The unit drives UIO0 and UIO1 only while it sends.
 `ui_in` was ignored in run mode outside register reads. Now three codes
 act while the program runs. Each carries a toggle, and a value counts once
 it is equal on two successive samples, so an unsynchronized host is safe
-if it holds each value for four clocks.
+if it holds each value for four clocks. All toggles restart at 0 in load
+mode, so the first action of each kind after a load uses `t` = 1. A host
+without the chip's clock must read a count until two reads agree.
 
 | `ui_in` | Action |
 |---|---|
 | `001t nnnn` | Next nibble, low first. Two make a byte for the transmit queue |
-| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue |
+| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue, and forget half a byte and marks 1 and 2. 7 and 8 set and clear the stall flag |
 | `0111 tsss` | Read selector 16 + `sss`; a change of `t` also removes the front receive byte |
 
 ## Instructions
@@ -66,7 +68,7 @@ not zero). Each takes one normal instruction slot.
 
 | Bits 31:27 | Name | Fields |
 |---|---|---|
-| `10001` | WAIT_EVENT | `26:23` event, `22` level, `21:20` zero, `19:12` target, `11:0` limit. Go on when the event has the level. Jump to the target at the limit, or at once when the limit is zero |
+| `10001` | WAIT_EVENT | `26:23` event, `22` level, `21` zero, `20` jump at once, `19:12` target, `11:0` limit. Go on when the event has the level. Jump to the target at the limit, or at once when the limit is zero |
 | `10010` | MATCH | `26:25` received byte 0…2, or 3 for TX0. `24` compare with TX1, else `7:0`. `15:8` mask. `23:16` target on mismatch |
 | `10011` | FRAME | `26` send, `25` with header `7:0`, `24` with a queued payload, `23:22` CRC: 1 A, 2 B. `21` keep, `20` drop received bytes. `19` forget, `18` resend the sent frame. `17` acknowledge, `16` clear the host flag. `15:12` set and `11:8` clear f3…f0, both toggle |
 
@@ -76,10 +78,10 @@ A send while the unit is sending is ignored.
 |---|---|---|---|
 | 0 | A frame has ended | 7 | 8 or more bytes wait to be sent |
 | 1 | A frame is arriving | 8 | No received byte is visible |
-| 2, 3 | CRC A, CRC B residue is good | 9 | The host flag is set |
-| 4 | Framing, stuffing or overflow error | 10 | The transmit queue ran dry |
-| 5 | The unit is sending | 11 | Never |
-| 6 | A complete frame is queued | 12…15 | f0…f3 |
+| 2, 3 | CRC A, CRC B was good after the last whole byte. A is false if received bytes were lost | 9 | The host flag is set |
+| 4 | Framing or stuffing error | 10 | The transmit queue ran dry |
+| 5 | The unit is sending | 11 | The stall flag is set |
+| 6 | A complete frame is queued and not yet sent | 12…15 | f0…f3 |
 
 ## Receiver
 
@@ -88,6 +90,14 @@ phase estimate in 1/64 clocks and corrects it at every mid-bit edge: an
 eighth of the error between frames and a 32nd inside one. That smooths
 edge jitter. The two receive pins are also sampled on the falling clock
 edge, so an edge is timed to half a clock.
+
+Hubs may stretch the last USB bit, and repeaters may add bits after an
+Ethernet frame. So CRC results are kept from the last whole byte, one extra
+one-level NRZI bit is accepted, and Manchester accepts up to seven.
+
+The receive queue keeps its sixteenth place for the end of a frame. After an
+overflow the rest of that frame is dropped, but its last byte is stored
+with both the end and the bad mark, so two frames never join.
 
 ## What must hold
 
@@ -105,5 +115,5 @@ edge, so an edge is timed to half a clock.
 - **Controller**: descriptors, IP and other high-level data come from the
   host controller. The chip holds 16 bytes each way, so an Ethernet
   controller must move a byte every 800 ns in each direction.
-- **Not covered**: USB host mode, hubs, full-speed USB, collision detection,
+- **Not covered**: USB endpoints other than 0, USB suspend, USB host mode, hubs, full-speed USB, collision detection,
   back-off, address filtering and auto-negotiation.

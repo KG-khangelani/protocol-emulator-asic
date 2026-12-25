@@ -121,6 +121,174 @@ class FrameUnit(unittest.TestCase):
         self.assertEqual([x[0] for x in ethernet.decode(line.log)], [ethernet.wire(body)])
         c.close()
 
+    def test_stretched_last_bit(self):
+        # Hubs may lengthen the last bit before the end of a packet.
+        for stretch in (0, 10, 18, 20, 24, 30, 36):
+            h = usb.Host(); mcu = usb.Controller(h.chip); h.bus.stretch = stretch
+            for body in (bytes(8), bytes([255] * 8), bytes(range(8)), bytes([0x80] * 8)):
+                self.assertEqual(h.setup(0, body), usb.ACK, stretch)
+                self.assertEqual(mcu.take()[1:9], body)
+                mcu.answer(b"ok")
+                self.assertEqual(h.get(0), (usb.DATA1, b"ok"))
+
+    def test_second_reset(self):
+        h = usb.enumerate_device(usb.Host(), address=5)
+        c = h.chip
+        self.assertEqual(c.event("f3"), 0)
+        h.bus.reset = True; h.idle(12000); h.bus.reset = False; h.idle(200)
+        self.assertEqual(c.event("f3"), 1)
+        c.command(6); c.push(0, alt=True)               # the controller's part of a reset
+        usb.enumerate_device(h, address=77)
+
+    def test_keep_alive_is_not_a_reset(self):
+        def pulse(h, idle, gap):
+            h.idle(idle)
+            h.bus.reset = True; h.idle(80); h.bus.reset = False; h.idle(40 * gap)
+        h = usb.Host(); mcu = usb.Controller(h.chip)
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        pid = usb.DATA1
+        for k in range(700):                            # all phases of the idle loop
+            pulse(h, 4100 + 6 * k + k % 7, 2 + k % 3)
+            mcu.answer(b"x")
+            self.assertEqual(h.get(0), (pid, b"x"), k)
+            self.assertEqual(h.chip.event("f3"), 0, k)
+            pid ^= usb.DATA0 ^ usb.DATA1
+        self.assertLess(max(h.gaps), 3.5)
+
+    def test_quick_retry(self):
+        for wait in (120, 400, 700, 1000, 1300):
+            h = usb.Host(); mcu = usb.Controller(h.chip)
+            h.packet(usb.token(usb.SETUP, 0, 0)); h.idle(wait)       # its data packet is lost
+            self.assertEqual(h.setup(0, bytes(8)), usb.ACK, wait); mcu.take()
+            mcu.answer(b"abc")
+            for _ in range(3):                                       # no acknowledgement, retry at once
+                r = h.reply(h.packet(usb.token(usb.IN, 0, 0)))
+                self.assertEqual(r, usb.data(usb.DATA1, b"abc"), wait); h.idle(wait)
+            self.assertEqual(h.get(0), (usb.DATA1, b"abc"))
+
+    def test_new_setup_never_gets_an_old_reply(self):
+        h = usb.Host(); mcu = usb.Controller(h.chip)
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        mcu.answer(b"A" * 8); self.assertEqual(h.get(0), (usb.DATA1, b"A" * 8))
+        mcu.answer(b"B" * 8); h.chip.command(4)
+        self.assertEqual(h.out(0, usb.DATA1, b""), usb.ACK)          # status stage, left unread
+        self.assertEqual(h.setup(0, bytes(range(8))), usb.ACK)       # still accepted
+        for _ in range(3): self.assertEqual(h.get(0), (usb.NAK, b""))
+        self.assertEqual(mcu.take(), bytes([usb.DATA1, 0, 0]))
+        self.assertEqual(mcu.take()[1:9], bytes(range(8)))
+        self.assertEqual(h.get(0), (usb.NAK, b""))
+        mcu.answer(b"new"); self.assertEqual(h.get(0), (usb.DATA1, b"new"))
+
+    def test_replies_queued_around_an_acknowledgement(self):
+        h = usb.Host(); mcu = usb.Controller(h.chip); c = h.chip
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        def late(first, then):
+            """Queue `then` after the packet is sent and before it is acknowledged."""
+            first(); r = h.reply(h.packet(usb.token(usb.IN, 0, 0))); then(); h.packet(usb.lsb(usb.ACK, 8)); h.idle(100)
+            return r
+        self.assertEqual(late(lambda: mcu.answer(b""), lambda: mcu.answer(b"XY")), usb.data(usb.DATA1, b""))
+        self.assertEqual(h.get(0), (usb.DATA0, b"XY"))
+        self.assertEqual(late(lambda: mcu.answer(b"OLD"), lambda: (c.command(6), mcu.answer(b"NEW"))),
+                         usb.data(usb.DATA1, b"OLD"))
+        self.assertEqual(h.get(0), (usb.DATA0, b"NEW"))
+        # A full packet with an empty one queued behind it
+        mcu.answer(b"12345678"); mcu.answer(b"")
+        self.assertEqual(h.get(0), (usb.DATA1, b"12345678"))
+        self.assertEqual(h.get(0), (usb.DATA0, b""))
+        self.assertEqual(h.get(0), (usb.NAK, b""))
+
+    def test_stall_until_the_next_setup(self):
+        h = usb.Host(); mcu = usb.Controller(h.chip)
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        h.chip.command(7)
+        self.assertEqual(h.get(0), (usb.STALL, b""))
+        self.assertEqual(h.out(0, usb.DATA1, b"x"), usb.STALL)
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK); mcu.take()
+        self.assertEqual(h.get(0), (usb.NAK, b""))
+
+    def test_ethernet_overflow_never_joins_frames(self):
+        rng = random.Random(6)
+        for stop in (8, 14, 15, 16, 17, 20, 40, 100):      # byte times without reading, up to the frame end
+            line = ethernet.Line(); c = Chip(line); c.load(ethernet.firmware(), ethernet.CFG)
+            bodies = [ethernet.frame(rng, 60) for _ in range(3)]
+            t = c.t * ethernet.NS + 500; ends = []
+            for b in bodies:
+                t = line.send(t, ethernet.wire(b)) + 9600; ends.append(t - 9600)
+            frames, part = [], []
+            while c.t * ethernet.NS < t + 2000:
+                now = c.t * ethernet.NS
+                if ends[0] - 800 * stop < now < ends[0] + 500: c.tick(); continue
+                if c.rx_count():
+                    bad = c.look(10) >> 1 & 1
+                    b, last = c.pop(); part.append(b)
+                    if last: frames.append((bytes(part), bad)); part = []
+            whole = [ethernet.wire(b)[8:] for b in bodies]
+            self.assertEqual([len(frames), frames[1:]], [3, [(w, 0) for w in whole[1:]]], stop)
+            self.assertEqual(frames[0][1], int(frames[0][0] != whole[0]), stop)
+            if stop <= 14: self.assertEqual(frames[0][0], whole[0], stop)      # it fits
+            if stop >= 17: self.assertNotEqual(frames[0][0], whole[0], stop)   # it cannot fit
+            c.close()
+
+    def test_ethernet_extra_bits_before_the_end(self):
+        body = ethernet.frame(random.Random(1), 60)
+        for extra in range(8):
+            line = ethernet.Line(); c = Chip(line); c.load(ethernet.firmware(), ethernet.CFG)
+            line.send(c.t * ethernet.NS + 500, ethernet.wire(body), extra=extra)
+            got, bad = [], None
+            for _ in range(700):
+                while c.rx_count(): bad = c.look(10) >> 1 & 1; got.append(c.pop()[0])
+                for _ in range(4): c.tick()
+            self.assertEqual((bytes(got), bad), (ethernet.wire(body)[8:], 0), extra)
+            c.close()
+
+    def test_ethernet_late_controller(self):
+        line = ethernet.Line(); c = Chip(line); c.load(ethernet.firmware(), ethernet.CFG)
+        body = bytes(range(200))
+        for b in body[:50]:
+            while c.look(11) >> 3 >= 14: pass
+            c.push(b)
+        for _ in range(2500): c.tick()
+        for b in body[50:62]: c.push(b)
+        for _ in range(3000): c.tick()                   # nothing more may be sent
+        self.assertEqual(c.event("under"), 1)
+        c.command(6); c.command(4)
+        for i, b in enumerate(body[:60]):
+            while c.look(11) >> 3 >= 14: pass
+            c.push(b, last=i == 59)
+        for _ in range(2000): c.tick()
+        sent = [x[0] for x in ethernet.decode(line.log) if x[0] != "pulse"]
+        self.assertEqual(sent, [bytes([0x55] * 7 + [0xD5]) + body[:50], ethernet.wire(body[:60])])
+        c.close()
+
+    def test_manchester_at_other_speeds(self):
+        rng = random.Random(8)
+        for half in (3, 5, 10, 16, 20):
+            cfg = bytes([half]) + ethernet.CFG[1:]
+            bit = 2 * half * ethernet.NS
+            line = ethernet.Line(); c = Chip(line); c.load(ethernet.firmware(), cfg)
+            body = ethernet.frame(rng, 60)
+            line.send(c.t * ethernet.NS + 5 * bit, ethernet.wire(body), bit=bit, jitter=0.13 * bit, rng=rng)
+            got, bad = [], None
+            while c.t < 2 * half * 700:
+                while c.rx_count(): bad = c.look(10) >> 1 & 1; got.append(c.pop()[0])
+                for _ in range(4): c.tick()
+            self.assertEqual((bytes(got), bad), (ethernet.wire(body)[8:], 0), half)
+            c.close()
+
+    def test_empty_queue_command_and_reload_forget_marks(self):
+        a = Asm(); a.halt()
+        c = Chip(); c.load(a.build(), usb.CFG, tx1=5)
+        c.command(1); c.command(6); c.push(0xAA)
+        self.assertEqual((c.look(11) >> 3, c.event("tx_ready")), (1, 0))
+        c.command(2); c.command(6); c.push(0xAB, last=True)
+        self.assertEqual((c.look(11) >> 3, c.event("tx_ready"), c.look(4)), (1, 1, 5))
+        c.toggle["n"] ^= 1; c.hold(0x20 | c.toggle["n"] << 4 | 5)          # half a byte
+        c.command(6); c.push(0x3C, alt=True)
+        self.assertEqual(c.look(4), 0x3C)
+        c.command(4); c.load(a.build(), usb.CFG); c.push(1, last=True)
+        self.assertEqual((c.look(11) >> 3, c.event("tx_ready"), c.event("host")), (1, 1, 0))
+        c.close()
+
     def test_random_traffic(self):
         h, rng = usb.Host(seed=11, jitter=3), random.Random(11)
         mcu, up, down = usb.Controller(h.chip), 1, 1

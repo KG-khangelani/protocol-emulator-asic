@@ -7,6 +7,7 @@ import subprocess
 
 from experiments.frame_unit import rtl
 from experiments.routed_pareto import run_routed_pareto as flow
+from experiments.routed_pareto.quality import quality
 from tools.production_sram import verify
 
 
@@ -21,6 +22,7 @@ def stage(out, period):
     path = folder / "src/config_routed.json"
     cfg = json.loads(path.read_text())
     cfg.update(CLOCK_PERIOD=period, OPENROAD_THREADS=4,
+               SIGNOFF_SDC_FILE="dir::signoff.sdc",
                VERILOG_FILES=[f"dir::{n}" for n in names])
     path.write_text(json.dumps(cfg, indent=2) + "\n")
     runner = folder / script.name
@@ -34,27 +36,24 @@ def stage(out, period):
     runner.write_text(code)
     for name in ("relief.tcl", "relief_step.py"):
         shutil.copyfile(Path(__file__).with_name(name), folder / name)
+    shutil.copyfile(Path(__file__).with_name("signoff.sdc"), folder / "src/signoff.sdc")
     return folder, runner
 
 
-ZERO = """antenna__violating__nets antenna__violating__pins design__critical_disconnected_pin__count
-design__lvs_error__count design__max_cap_violation__count design__max_fanout_violation__count
-design__max_slew_violation__count magic__illegal_overlap__count route__antenna_violation__count
-route__drc_errors""".split()
+EXTRA = ("design__critical_disconnected_pin__count", "magic__illegal_overlap__count")
 
 
 def check(path):
-    """Fail unless every electrical, timing and connection count is clean."""
+    """Fail unless every measured timing, electrical, power-grid and connection count is present and clean."""
     m = json.loads(Path(path).read_text())
-    bad = {k: m.get(k) for k in ZERO if m.get(k) != 0}
-    for k in ("klayout__drc_error__count", "magic__drc_error__count"):     # one of them always runs
-        if m.get(k, 0) != 0: bad[k] = m[k]
-    if "klayout__drc_error__count" not in m and "magic__drc_error__count" not in m: bad["drc"] = "not run"
-    slack = {k: m[f"timing__{k}__ws"] for k in ("setup", "hold")}
-    bad.update({k: v for k, v in slack.items() if v < 0})
-    print("slack ns", slack, "| core use", round((m["design__instance__area__stdcell"]
-          + m["design__instance__area__macros"]) / m["design__core__area"], 4), "| problems", bad or "none")
-    return not bad
+    q = quality(m, drc="klayout" if "klayout__drc_error__count" in m else "magic")
+    extra = {k: m.get(k) for k in EXTRA if m.get(k) != 0}
+    for name, c in q["corners"].items():
+        print(f"{name}: setup {c['setup_ns']:+.3f} ns, hold {c['hold_ns']:+.3f} ns, slew {c['slew']}, cap {c['cap']}, fanout {c['fanout']}")
+    print("other checks", q["checks"], extra or "")
+    print("core use", round((m["design__instance__area__stdcell"] + m["design__instance__area__macros"])
+                            / m["design__core__area"], 4), q["status"])
+    return q["status"] == "PASS_MEASURED_CHECKS" and not extra
 
 
 def main():
@@ -62,7 +61,7 @@ def main():
     p.add_argument("--check", type=Path, help="only judge this metrics.json")
     p.add_argument("--out", type=Path, help="new directory below build/routed_pareto")
     p.add_argument("--period", type=float, default=15.0,
-                   help="layout target in ns; the chip runs at 16.666")
+                   help="target for placement and routing in ns; signoff.sdc sets the final one")
     a = p.parse_args()
     if a.check: raise SystemExit(not check(a.check))
     before = verify()

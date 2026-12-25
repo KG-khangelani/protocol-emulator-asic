@@ -19,13 +19,7 @@ module bench;
   reg [55:0] rows [0:`N-1];
   reg clk = 1; reg [7:0] ui = 0, uio = 0; reg rst_n = 0;
   wire [7:0] uo, out, oe; integer i, bad = 0;
-`ifdef GATES
-  supply1 VPWR; supply0 VGND;
-`endif
   tt_um_khangelani_protocol_emulator dut (
-`ifdef GATES
-    .VPWR(VPWR), .VGND(VGND),
-`endif
     .ui_in(ui), .uo_out(uo), .uio_in(uio), .uio_out(out), .uio_oe(oe), .ena(1'b1), .clk(clk), .rst_n(rst_n));
   initial begin
     $readmemh("rows.hex", rows);
@@ -84,7 +78,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("case", choices=CASES)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--netlist", type=Path, help="routed netlist; needs --cells")
+    p.add_argument("--netlist", type=Path, help="routed netlist without power pins (final/nl); needs --cells")
     p.add_argument("--cells", type=Path, nargs="*", default=[], help="PDK cell models")
     a = p.parse_args()
     a.out.mkdir(parents=True)
@@ -96,7 +90,7 @@ def main():
     files = [a.out / n for n in vendor()] + [a.out / "bench.v"]
     if a.netlist: files += [a.netlist, *a.cells]
     else: files += [a.out / "src" / n for n in rtl.write(a.out / "src")]
-    subprocess.run(["iverilog", "-g2012", "-DFUNCTIONAL", f"-DN={len(Chip.record)}", *(["-DGATES"] if a.netlist else []),
+    subprocess.run(["iverilog", "-g2012", "-DFUNCTIONAL", f"-DN={len(Chip.record)}",
                     "-o", str(a.out / "sim"), *map(str, files)], check=True)
     out = subprocess.run(["vvp", "sim"], cwd=a.out, check=True, capture_output=True, text=True).stdout
     print(a.case, out.strip().splitlines()[-6:])
