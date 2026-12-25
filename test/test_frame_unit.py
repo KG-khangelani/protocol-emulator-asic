@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from experiments.frame_unit import ethernet, usb  # noqa: E402
-from experiments.frame_unit.chip import Chip, config  # noqa: E402
+from experiments.frame_unit.chip import Asm, Chip, config  # noqa: E402
 from tools.assembler import assemble  # noqa: E402
 from tools.od128_sim import Od128Chip  # noqa: E402
 
@@ -74,6 +74,52 @@ class FrameUnit(unittest.TestCase):
         self.assertEqual(mcu.take(), b"")
         self.assertEqual(send(usb.data(usb.DATA0, body)), usb.ACK)
         self.assertEqual(mcu.take()[1:9], body)
+
+    def test_unit_does_not_hear_itself(self):
+        bus = usb.Bus(); c = Chip(bus)
+        a = Asm(); a.wait(400); a.frame(send=True, head=usb.NAK)
+        a.label("busy"); a.event("tx_busy", 0, 4095, "busy"); a.wait(400); a.halt()
+        c.load(a.build(), usb.CFG)
+        for _ in range(2000):
+            c.tick()
+            if c.t % 16 == 0: self.assertEqual((c.event("in_frame"), c.event("rx_done")), (0, 0))
+        self.assertEqual(usb.byte(usb.decode(bus.log)[1]), usb.NAK)
+        c.close()
+
+    def test_underrun_is_reported_and_has_no_crc(self):
+        line = ethernet.Line(); c = Chip(line)
+        a = Asm(); a.label("top"); a.event("tx_level", 1, 4095, "top")
+        a.frame(send=True, payload=True, crc=1); a.label("busy"); a.event("tx_busy", 0, 4095, "busy"); a.halt()
+        c.load(a.build(), ethernet.CFG)
+        body = bytes(range(1, 11))
+        for b in body: c.push(b)                       # no end mark
+        for _ in range(1500): c.tick()
+        self.assertEqual((c.event("under"), c.look(10) & 1), (1, 1))
+        sent = [x[0] for x in ethernet.decode(line.log)]
+        self.assertEqual(sent, [bytes([0x55] * 7 + [0xD5]) + body])
+        c.command(6)
+        self.assertEqual(c.look(11) >> 3, 0)
+        c.close()
+
+    def test_host_pins_may_change_in_any_order(self):
+        # An unsynchronized host: each changed pin may reach the chip one clock early or late.
+        rng = random.Random(4)
+        line = ethernet.Line(); c = Chip(line)
+        a = Asm(); a.label("top"); a.event("tx_ready", 1, 4095, "top")
+        a.frame(send=True, payload=True, crc=1); a.label("busy"); a.event("tx_busy", 0, 4095, "busy"); a.halt()
+        c.load(a.build(), ethernet.CFG)
+
+        def skewed(ui, n=None):
+            early = rng.getrandbits(8)
+            c.tick(c.ui & ~early | ui & early)
+            c.ui = ui
+            for _ in range(n or 4): c.tick()
+        c.hold = skewed
+        body = rng.randbytes(12)
+        for i, b in enumerate(body): c.push(b, last=i == len(body) - 1)
+        for _ in range(1500): c.tick()
+        self.assertEqual([x[0] for x in ethernet.decode(line.log)], [ethernet.wire(body)])
+        c.close()
 
     def test_random_traffic(self):
         h, rng = usb.Host(seed=11, jitter=3), random.Random(11)
