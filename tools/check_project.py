@@ -43,7 +43,7 @@ for action, commit in fast_ci["actions"].items():
     require(f"uses: {action}@{commit}" in test_workflow, f"fast CI action differs from lock: {action}")
 for workflow in (ROOT / ".github/workflows").glob("*.yaml"):
     workflow_text = workflow.read_text()
-    for action_ref in re.findall(r"^\s*uses:\s*([^\s#]+)", workflow_text, re.M):
+    for action_ref in re.findall(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", workflow_text, re.M):
         if not action_ref.startswith("./"):
             require(re.search(r"@[0-9a-f]{40}$", action_ref), f"mutable action ref in {workflow.name}: {action_ref}")
 physical = lock["official_cmos5l_8x4"]
@@ -134,11 +134,6 @@ testbench = (ROOT / "test/tb.v").read_text()
 evidence_collector = (ROOT / "tools/collect_evidence.py").read_text()
 require("learn-waveform:" in project_makefile and "tools/m0_waveform_walkthrough.py" in project_makefile, "Makefile must define the waveform walkthrough")
 require("learn-status:" in project_makefile and "tools/learning_status.py" in project_makefile, "Makefile must define learning status")
-require("formal/m1_engine.sby" in project_makefile, "active formal target must check the M1 engine")
-require("formal/m1_program_store.sby" in project_makefile, "active formal target must check the program store")
-require("formal/m1_data_store.sby" in project_makefile, "active formal target must check the data store")
-require("formal/m1_input_sync.sby" in project_makefile, "active formal target must check the input synchronizer")
-require("test_gate_harness_smoke" in project_makefile, "active test target must check the GL_TEST-shaped harness")
 require("test-rtl-icarus:" in project_makefile, "full Icarus regression must have a distinct evidence target")
 require("test-gl-harness:" in project_makefile, "GL-shaped smoke must have a distinct evidence target")
 require("test-waveform-provenance:" in project_makefile, "waveform labels and checksums must be verified")

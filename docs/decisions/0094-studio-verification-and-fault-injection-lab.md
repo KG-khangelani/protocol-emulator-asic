@@ -1,5 +1,9 @@
 # D94: Interactive Verification & Inject-a-Bug Proof Lab in React 19 Silicon Studio (`G14`)
 
+> Correction, 25 December 2026: expression coverage is 94.69% (214/226) with 23 uncovered points, not
+> 96.11% (173/180) with 18. The parser skipped 46 points; see the
+> [E0090 correction](../../evidence/E0090-verilator-coverage-and-bus-fuzzer/correction-2026-12-25.md).
+
 - **Date:** 2026-12-07
 - **Status:** Adopted (`G14` — Interactive DV visualization and browser RTL fault-injection playground backed by `E0089`/`E0090`/`E0073`/`E0077`; `0` RTL or physical-lock edits)
 - **Related:** D48, D77, D81, D92, D93, [`tools/export_studio_data.py`](../../tools/export_studio_data.py), [`web/src/studio/od128_engine.mjs`](../../web/src/studio/od128_engine.mjs), [`web/src/studio/peers.mjs`](../../web/src/studio/peers.mjs), [`web/src/studio/components/VerificationDVView.tsx`](../../web/src/studio/components/VerificationDVView.tsx), [`test/test_studio_engine.mjs`](../../test/test_studio_engine.mjs), [`test/test_studio_ui.mjs`](../../test/test_studio_ui.mjs)

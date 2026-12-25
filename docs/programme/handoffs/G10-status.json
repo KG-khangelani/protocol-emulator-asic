@@ -4,8 +4,8 @@
   "stage": "Stage C",
   "wave": 2,
   "status": "PASS",
-  "completed_at_utc": "2026-12-13T05:22:32Z",
-  "git_commit": "83c7203d25ba4bdb45c926465340a8e03df1d558",
+  "completed_at_utc": "2026-12-25T13:08:42Z",
+  "git_commit": "8c2662ad7ed038cf02a9834c3677739d35da5592",
   "decision_path": "docs/decisions/0090-g10-scientific-workloads-and-v2-rfc.md",
   "evidence_result_path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
   "evidence_result_sha256": "c7bf2807c5d1693f8605292694d82d4d4a430113c8bffa2fadaba76b922177ab",
@@ -37,8 +37,16 @@
       "sha256": "797e1e24c85935c48a93f98c41e1f72a26cf0047459235347ec63e3b1e1590ce"
     },
     {
+      "path": "evidence/E0087-scientific-workloads-and-v2-rfc/history/2026-12-13/G10-status.json",
+      "sha256": "234de648d6a5671feb0a5a134452089842d5c8b2340bd76076de8f4e31041dbd"
+    },
+    {
       "path": "evidence/E0087-scientific-workloads-and-v2-rfc/requalification-2026-12-13.md",
       "sha256": "b8fedab859f2e5d1a9c8f16b2183e8380094f405ccc94122a9c8ee248204091e"
+    },
+    {
+      "path": "evidence/E0087-scientific-workloads-and-v2-rfc/requalification-2026-12-25.md",
+      "sha256": "f695bd4bcbb3b68edd709f9430b6a3f13d9edc0e60a9144b7e21689f1b3c5ac8"
     },
     {
       "path": "evidence/E0087-scientific-workloads-and-v2-rfc/result.json",
@@ -86,7 +94,7 @@
     },
     {
       "path": "experiments/scientific_workloads/sim_bridge.py",
-      "sha256": "5e66a0e542e44b5e4b1060c69cdeb667eb9530727a3305370aee3a0b83a324b4"
+      "sha256": "3ff00485dc67faa59772e7a6b2c8470936b2650da017cf302b8c82a6edb10b87"
     },
     {
       "path": "experiments/scientific_workloads/sim_cross_check.mjs",
@@ -98,7 +106,7 @@
     },
     {
       "path": "experiments/scientific_workloads/workloads/casper_sync_adapter.py",
-      "sha256": "626a323b79e1a5705b4882ebd7b67960dfd3682b28511cf1c2bd165b0adffbb6"
+      "sha256": "a5fb3c654b4f2935a1a7f4313a7d7819af9d3c3c8f7f95a2e9d79e773bb40beb"
     },
     {
       "path": "experiments/scientific_workloads/workloads/continuous_ring_stamper.py",
@@ -110,9 +118,9 @@
     },
     {
       "path": "test/test_scientific_workloads.py",
-      "sha256": "a4863a44e0f9aadce3d8af5a7bb989d39ec307af96aea4c9586c588c4f33a753"
+      "sha256": "1773c5b83bb2ade5e64fd5c41bb0a982500ad098594723a10b02b57efa2396ee"
     }
   ],
-  "summary": "G10 requalified on Dec 13 after two upstream source changes: 9 focused tests, all three workloads and the v1 release verifier pass. Original result and receipt archived byte-for-byte. No RTL or physical claims changed.",
+  "summary": "G10 requalified after the repository audit fixes: epoch-ID and dataset_id checks added, simulator scenario lists must match; 20 workload tests pass; suite result byte-identical to the kept one. No RTL or physical claims changed.",
   "open_questions": []
 }

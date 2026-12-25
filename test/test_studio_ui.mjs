@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * End-to-end Playwright Chromium functional & visual verification of the React 19 Silicon Studio (site/studio/).
+ * End-to-end Playwright Chromium functional & visual verification of the React 19 Silicon Studio built from web/.
  * Uses the repository's preinstalled Playwright + Chromium under web/node_modules and build/atlas-browsers.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,9 +12,14 @@ import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SITE_DIR = resolve(ROOT, 'site');
+const SITE_DIR = resolve(ROOT, 'build/studio_ui_site');
 const SHOTS_DIR = resolve(ROOT, 'build/studio_screenshots');
 mkdirSync(SHOTS_DIR, { recursive: true });
+
+// Test the current sources, not whatever bundle was last committed, and leave site/studio untouched.
+execFileSync('npm', ['run', 'build:studio', '--', '--outDir', '../../build/studio_ui_site/studio'], {
+  cwd: resolve(ROOT, 'web'), stdio: 'inherit', shell: process.platform === 'win32',
+});
 
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = resolve(ROOT, 'build/atlas-browsers');
@@ -224,10 +230,10 @@ async function main() {
     const m06Verdict = await page.textContent('#dv-verdict-badge');
     assert.match(m06Verdict, /KILLED AT CYCLE #139/, `Expected M06 killed at cycle #139 on Manchester TX, got ${m06Verdict}`);
 
-    // Expand honest uncovered-point audit and verify all 18 points render
+    // Expand honest uncovered-point audit and verify all 23 points render
     await page.locator('.dv-audit-details > summary').click();
     const auditRows = await page.locator('.dv-audit-details tbody tr').count();
-    assert.equal(auditRows, 18, `Expected 18 audited uncovered points, got ${auditRows}`);
+    assert.equal(auditRows, 23, `Expected 23 audited uncovered points, got ${auditRows}`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(100);
     await page.screenshot({ path: resolve(SHOTS_DIR, '10-react-verification-dv-dark.png'), fullPage: true });

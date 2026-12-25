@@ -1,7 +1,15 @@
 # Formal verification
 
-The active `make formal` target checks the M1 engine. Historical M0 proof files
-and retained E0007 evidence remain available and are not rewritten.
+The M1 engine and program-store proofs in this folder run only on the frozen
+8-word baseline in
+[`experiments/spi_phase/baseline`](../experiments/spi_phase/baseline), through
+`python3 tools/run_legacy_formal.py`. They do not check the current 128-word SRAM
+chip. `make formal` checks that chip with
+[`experiments/i2c/run_sram_current_formal.py`](../experiments/i2c/run_sram_current_formal.py),
+which has its own engine and program-store proofs and reuses only the data-store,
+input-synchronizer and public-readout proofs from here, on the current sources.
+Historical M0 proof files and retained E0007 evidence remain available and are
+not rewritten.
 
 The isolated compact phase candidate has a separate runner,
 `python3 experiments/spi_phase/run_formal.py`, and a precise
@@ -11,7 +19,7 @@ retains bounded covers plus expected-failing mutations. Formal-only flag
 readouts have a mechanically checked inverse transform. These jobs do not change
 the production target below or qualify complete SPI/physical timing.
 
-## M1 active suite
+## M1 suite (frozen 8-word baseline)
 
 `m1_engine_formal.sv` proves sampled reset priority, enable and terminal-state
 stability, exact WAIT decrement/completion, SET masking, opcode validity, PC

@@ -2,6 +2,10 @@
 """Verify runtime identities from completed official GDS job logs."""
 import hashlib
 import re
+import sys
+
+if sys.flags.optimize:
+    raise SystemExit('Refusing to run: PYTHONOPTIMIZE or -O removes the assert statements that decide pass or fail')
 
 def inspect_runtime(raw: bytes, source: str, lock: dict, job_id: int) -> dict:
     text = raw.decode("utf-8")

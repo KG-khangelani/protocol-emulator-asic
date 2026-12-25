@@ -59,7 +59,8 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
     - Multi-second monotonic cycle accounting across epochs (5,000,000 cycles = 100 ms/epoch)
     - Missing integration sync boundaries (epoch sequence gaps)
     - Integration cadence clock slips exceeding declared cycle tolerance
-    - Per-epoch TX0/TX1 16-bit header consistency and sub-integration gate counts
+    - Per-epoch TX0/TX1 16-bit header consistency (TX0 must count epochs modulo 256) and
+      sub-integration gate counts
     """
     if not isinstance(record, dict):
         return {"verdict": "SCHEMA_ERROR", "errors": ["Top-level record must be a JSON object"]}
@@ -69,6 +70,10 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
         errors.append(f"Unexpected schema {record.get('schema')!r}; expected {CASPER_LOG_SCHEMA!r}")
     if record.get("provenance") != "OFFLINE_SYNTHETIC_FIXTURE":
         errors.append(f"Provenance must be 'OFFLINE_SYNTHETIC_FIXTURE', got {record.get('provenance')!r}")
+
+    dataset_id = record.get("dataset_id")
+    if not isinstance(dataset_id, str) or not dataset_id.strip():
+        errors.append(f"dataset_id must be a non-empty string, got {dataset_id!r}")
 
     required_ints = (
         "clock_hz",
@@ -160,10 +165,15 @@ def audit_casper_sensor_log(record: Any) -> dict[str, Any]:
     header_faults: list[dict[str, Any]] = []
     max_abs_slip = 0
 
+    first = epochs[0]
     for idx, ep in enumerate(epochs):
-        if ep["tx1_subband_mask"] != exp_mask or ep["sub_gate_count"] != exp_gates or ep["sync_strobe_clocks"] != 8 or not ep["epoch_done"]:
+        # TX0 carries the low 8 bits of a counter that advances with epoch_seq.
+        exp_id = (first["tx0_epoch_id"] + ep["epoch_seq"] - first["epoch_seq"]) % 256
+        if ep["tx0_epoch_id"] != exp_id or ep["tx1_subband_mask"] != exp_mask or ep["sub_gate_count"] != exp_gates or ep["sync_strobe_clocks"] != 8 or not ep["epoch_done"]:
             header_faults.append({
                 "epoch_seq": ep["epoch_seq"],
+                "tx0_epoch_id": ep["tx0_epoch_id"],
+                "expected_tx0_epoch_id": exp_id,
                 "tx1_subband_mask": ep["tx1_subband_mask"],
                 "sub_gate_count": ep["sub_gate_count"],
                 "sync_strobe_clocks": ep["sync_strobe_clocks"],

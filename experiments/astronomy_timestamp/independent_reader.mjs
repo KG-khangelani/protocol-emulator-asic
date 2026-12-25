@@ -446,6 +446,11 @@ export function verifyRecord(doc) {
 
   const matchedCount = matchedPairs.length;
   const metrics = matchedCount >= 3 ? computeMetrics(matchedPairs) : null;
+  if (metrics !== null && !Object.values(metrics).every(Number.isFinite)) {
+    return makeSchemaError(
+      ['timestamp magnitudes exceed double-precision metric arithmetic'], doc.dataset_id, doc.provenance,
+    );
+  }
 
   let verdict;
   if (

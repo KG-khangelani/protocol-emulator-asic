@@ -1,5 +1,7 @@
 # M1 nonintrusive public register readback
 
+> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+
 Status: RTL/formal and clean-CI verified candidate, D18/E0018 at `181cfa1`.
 Official top-level ports and loader
 transactions remain unchanged. This read path is protocol-independent.

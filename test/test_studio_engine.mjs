@@ -17,8 +17,9 @@ import {
   HALTED,
   FAULTED,
   runFaultComparison,
+  runProgram,
 } from '../web/src/studio/od128_engine.mjs';
-import { runPeerFaultComparison } from '../web/src/studio/peers.mjs';
+import { runPeerFaultComparison, runWithPeer } from '../web/src/studio/peers.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const VENV_PYTHON = resolve(ROOT, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python');
@@ -74,6 +75,76 @@ print(json.dumps(res))`,
     assert.equal(jsImg.payloads.TX0, pyOut[rel].payloads.TX0, `TX0 mismatch in ${rel}`);
     assert.equal(jsImg.payloads.TX1, pyOut[rel].payloads.TX1, `TX1 mismatch in ${rel}`);
     assert.equal(jsImg.idleInputs, pyOut[rel].idle, `idle mismatch in ${rel}`);
+  }
+});
+
+test('JS assembler accepts, rejects and encodes edge cases exactly as tools/assembler.py does', () => {
+  const T = '.target od128-sram-v1\n';
+  const wait = (expr) => `${T}WAIT cycles=${expr}\nHALT`;
+  const loop = (body, count = 2) => `${T}LOOP count=${count} end=done\n${body}\ndone: HALT`;
+  const rejected = [
+    loop('HALT'), loop('LOOP count=0 end=inner\nWAIT cycles=0\ninner: WAIT cycles=0'),
+    loop('WAIT_PIN pin=0 level=1 timeout=1 on_timeout=skip\nWAIT cycles=0'),
+    wait('constructor'), wait('toString'), wait('__proto__'), `${T}constructor a=1`,
+    `${T}.data toString 1\nHALT`, wait('1<<64'), wait('(1<<63)*4>>66'), wait('1<<31'), wait('010'),
+    wait('1__0'), wait('5//0'), wait(Array(33).fill('1').join('+')), wait('-1'),
+  ];
+  const accepted = [
+    loop('HALT', 0), loop('WAIT_PIN pin=0 level=1 timeout=1 on_timeout=done'),
+    wait('(1<<31)>>31'), wait('(1<<63)>>63'), wait('~(-8//3)'), wait('0xFFFFFFFF&0xFF'), wait('1_0'),
+    `${T}.const A (1<<60)+1\nWAIT cycles=A&0xF\nHALT`, `${T}.const constructor 7\nWAIT cycles=constructor\nHALT`,
+    `${T}__proto__: WAIT cycles=__proto__\nHALT`, wait(Array(21).fill('1').join('+')),
+  ];
+  const sources = [...rejected, ...accepted];
+  const py = pyOracle(
+    `import json, sys
+sys.path.insert(0, '.')
+from tools.assembler import AssemblyError, assemble
+out = []
+for source in json.loads(sys.stdin.read()):
+    try:
+        out.append([int(w, 16) for w in assemble(source)['words']])
+    except AssemblyError as error:
+        out.append({'line': error.line})
+print(json.dumps(out))`,
+    sources,
+  );
+  sources.forEach((source, i) => {
+    let js;
+    try { js = assemble(source).words; } catch (error) {
+      assert.equal(error.name, 'Error', source);
+      assert.equal(typeof error.line, 'number', `${source}: ${error}`);
+      js = { line: error.line };
+    }
+    assert.deepEqual(js, py[i], source);
+    assert.equal(Array.isArray(js), i >= rejected.length, `unexpected verdict: ${source}`);
+  });
+});
+
+test('Released pins rest at the declared idle level, as in tools/od128_sim.py --pad-feedback', () => {
+  const rel = 'programs/od128-sram-v1/i2c_write.asm';
+  const image = assemble(readFileSync(resolve(ROOT, rel), 'utf8'));
+  const py = pyOracle(
+    `import json, sys
+sys.path.insert(0, '.')
+from tools.assembler import assemble
+from tools.od128_sim import Od128Chip, HALTED, FAULTED
+image = assemble(open(json.loads(sys.stdin.read()), encoding='utf-8').read())
+chip = Od128Chip()
+chip.load_program(image)
+cycles = 0
+while cycles < 12000 and chip.state not in (HALTED, FAULTED):
+    chip.tick(rst_n=1, ena=1, ui_in=0, uio_in=(chip.gpio_value & chip.gpio_oe)
+              | (image['idle_inputs'] & ~chip.gpio_oe & 0xFF))
+    cycles += 1
+print(json.dumps({'cycles': cycles, 'pc': chip.pc, 'state': chip.state, 'rx': chip.rx_result}))`,
+    rel,
+  );
+  assert.equal(py.state, HALTED);
+  const { TX0: tx0, TX1: tx1 } = image.payloads;
+  for (const run of [runProgram(image), runWithPeer(image, { peerMode: 'generic', tx0, tx1 })]) {
+    const last = run.trace.at(-1);
+    assert.deepEqual({ cycles: run.trace.length, pc: last.nextPc, state: last.nextState, rx: last.rx }, py);
   }
 });
 

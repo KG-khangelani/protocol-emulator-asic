@@ -39,6 +39,8 @@ from experiments.scientific_workloads.run_suite import (
     audit_v2_rfc,
     run_suite,
 )
+from experiments.scientific_workloads import sim_bridge
+from experiments.scientific_workloads.workloads.casper_sync_adapter import ASM_PATH, _build_firmware_scenarios
 from experiments.scientific_workloads.workloads import (
     EduPulseDelayBenchWorkload,
     audit_casper_sensor_log,
@@ -305,6 +307,52 @@ def test_casper_host_adapter_rejects_malformed_inputs() -> None:
     overwide_res = audit_casper_sensor_log(overwide_epoch)
     assert overwide_res["verdict"] == "SCHEMA_ERROR"
     assert any("epoch_seq must be <=" in error for error in overwide_res["errors"])
+
+
+@pytest.mark.parametrize("dataset_id", [None, "", "  ", 7])
+def test_casper_log_without_a_usable_dataset_id_is_a_schema_error(dataset_id: Any) -> None:
+    log = json.loads((ROOT / "experiments/scientific_workloads/fixtures/casper_nominal.json").read_text(encoding="utf-8"))
+    if dataset_id is None:
+        del log["dataset_id"]
+    else:
+        log["dataset_id"] = dataset_id
+    result = audit_casper_sensor_log(log)
+    assert result["verdict"] == "SCHEMA_ERROR"
+    assert any("dataset_id" in error for error in result["errors"])
+
+
+def test_casper_epoch_id_must_count_epochs_modulo_256() -> None:
+    log = json.loads((ROOT / "experiments/scientific_workloads/fixtures/casper_nominal.json").read_text(encoding="utf-8"))
+    repeated = copy.deepcopy(log)
+    repeated["epochs"][2]["tx0_epoch_id"] = repeated["epochs"][1]["tx0_epoch_id"]
+    result = audit_casper_sensor_log(repeated)
+    assert result["verdict"] == "FRAME_HEADER_MISMATCH"
+    assert [fault["epoch_seq"] for fault in result["header_faults"]] == [repeated["epochs"][2]["epoch_seq"]]
+
+    for index, epoch in enumerate(log["epochs"]):
+        epoch["tx0_epoch_id"] = (255 + index) % 256
+    assert audit_casper_sensor_log(log)["verdict"] == "SYNC_OK"
+
+
+@pytest.mark.parametrize("change", [lambda r: r.pop(), lambda r: r.reverse(), lambda r: r.append(r[0])])
+@pytest.mark.parametrize("raw", [False, True])
+def test_simulator_comparison_rejects_a_different_scenario_list(monkeypatch: pytest.MonkeyPatch, change, raw) -> None:
+    real = sim_bridge.subprocess.run
+
+    def altered(*args, **kwargs):
+        proc = real(*args, **kwargs)
+        payload = json.loads(proc.stdout)
+        change(payload["results"])
+        proc.stdout = json.dumps(payload)
+        return proc
+
+    monkeypatch.setattr(sim_bridge.subprocess, "run", altered)
+    scenarios = _build_firmware_scenarios()
+    with pytest.raises(ValueError, match="Node returned"):
+        if raw:
+            sim_bridge.cross_verify_raw_words(["80000000"], scenarios)
+        else:
+            sim_bridge.cross_verify_asm_program(ASM_PATH, scenarios)
 
 
 def test_isa_feasibility_checker_discriminates_bounded_vs_unbounded() -> None:

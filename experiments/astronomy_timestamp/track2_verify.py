@@ -277,10 +277,14 @@ def run_track2_verification(
     )
     node_payload = json.loads(proc.stdout)
     js_results = node_payload["results"]
+    names = [sc["name"] for sc in scenarios]
+    node_names = [r["name"] for r in js_results]
+    if not names or names != node_names:
+        raise ValueError(f"Python ran scenarios {names}, Node returned {node_names}")
 
     scenario_reports: list[dict[str, Any]] = []
     all_ok = True
-    for sc, py_r, js_r in zip(scenarios, py_results, js_results):
+    for sc, py_r, js_r in zip(scenarios, py_results, js_results, strict=True):
         words_match = py_r["words"] == js_r["words"]
         trace_exact = py_r["trace"] == js_r["trace"] and py_r["trace_sha256"] == js_r["trace_sha256"]
         terminal_match = (

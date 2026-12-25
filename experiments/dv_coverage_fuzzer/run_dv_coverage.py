@@ -93,6 +93,8 @@ def render_evidence_readme(result: dict[str, Any]) -> str:
     nc = result['negative_control_verilator_mismatch']
     vendor = result['verilator_coverage']['vendor_sram_models']['aggregate']
 
+    pe = mods['src/project.v']['expr']
+
     lines = [
         '# E0090 — Verilator RTL Line/Branch/Toggle/Expr Coverage & Constrained-Random Adversarial Bus/Peer Fuzzer (`G13` / `D93`)',
         '',
@@ -126,7 +128,7 @@ def render_evidence_readme(result: dict[str, Any]) -> str:
     )
     lines.extend([
         '',
-        '> Note on `src/project.v` Line coverage: `project.v` consists solely of structural module instantiations and continuous `assign` statements (0 procedural `always` blocks), so Verilator instruments 0 `v_line` points and measures `project.v` via `v_branch` (16/16 = 100.00%), `v_toggle` (604/604 = 100.00%), and `v_expr` (20/20 = 100.00%).',
+        f'> Note on `src/project.v` Line coverage: `project.v` consists solely of structural module instantiations and continuous `assign` statements (0 procedural `always` blocks), so Verilator instruments 0 `v_line` points and measures `project.v` via `v_branch` (16/16 = 100.00%), `v_toggle` (604/604 = 100.00%), and `v_expr` ({pe["covered"]}/{pe["total"]} = {pe["pct"]:.2f}%).',
         f"> Note on Vendor SRAM Behavioral Models (reported separately so tied-off `A_BIST_*` ports do not distort production RTL metrics): Line {_fmt_cov_cell(vendor['line'])}, Branch {_fmt_cov_cell(vendor['branch'])}, Toggle {_fmt_cov_cell(vendor['toggle'])}, Expr {_fmt_cov_cell(vendor['expr'])}.",
         '',
         '## 2. Industry-Style Functional Covergroups',
@@ -165,6 +167,13 @@ def render_evidence_readme(result: dict[str, Any]) -> str:
         lines.append(
             f"| `{u['file']}` | {u['line']} | `{u['metric']}` | `{comment}` | `{u['category']}` | {u['explanation']} |"
         )
+    lines.extend([
+        '',
+        'The invariant-based explanations (`ARCHITECTURAL_INVARIANT`, `CAPACITY_BOUND_INVARIANT` and '
+        '`DEFENSIVE_DEAD_GUARD`) are proven by k-induction on the frozen RTL, with one failing control per '
+        'assertion: `python3 experiments/dv_coverage_fuzzer/prove_unreachable.py`. The 25 December 2026 '
+        'correction to this record is described in [correction-2026-12-25.md](correction-2026-12-25.md).',
+    ])
 
     lines.extend([
         '',

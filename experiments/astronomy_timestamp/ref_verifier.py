@@ -393,7 +393,15 @@ def verify_record(record: Any) -> dict[str, Any]:
 
     unmatched_ref_ids = sorted(ev["event_id"] for ev in refs if ev["event_id"] not in matched_ref_ids)
     matched_count = len(matched_pairs)
-    metrics = _compute_metrics(matched_pairs) if matched_count >= 3 else None
+    metrics = None
+    if matched_count >= 3:
+        try:
+            metrics = _compute_metrics(matched_pairs)
+        except (OverflowError, ZeroDivisionError):
+            pass
+        if metrics is None or not all(math.isfinite(v) for v in metrics.values()):
+            return _schema_error_report(["timestamp magnitudes exceed double-precision metric arithmetic"],
+                                        dataset_id=dataset_id, provenance=provenance)
 
     min_matches = tol["min_valid_matches"]
     if len(refs) < min_matches or len(cams) == 0 or (

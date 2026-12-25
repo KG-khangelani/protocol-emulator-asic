@@ -60,6 +60,16 @@ def test_evidence_digest_rejects_same_status_tamper(tmp_path: Path, monkeypatch)
     assert any("E0001 SHA-256 mismatch" in error for error in tampered["errors"])
 
 
+def test_windows_line_endings_are_not_reported_as_tampering(tmp_path: Path) -> None:
+    path = tmp_path / "result.json"
+    path.write_bytes(b'{"status": "PASS"}\n')
+    committed = verifier.sha256_file(path)
+    path.write_bytes(b'{"status": "PASS"}\r\n')
+    assert verifier.sha256_file(path) == committed
+    path.write_bytes(b'{"status": "FAIL"}\r\n')
+    assert verifier.sha256_file(path) != committed
+
+
 def test_missing_prerequisite_is_named_and_never_passes(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.setattr(verifier, "ROOT", tmp_path)
     monkeypatch.setattr(verifier.shutil, "which", lambda *args, **kwargs: None)
