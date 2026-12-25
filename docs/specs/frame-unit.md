@@ -1,0 +1,108 @@
+# Frame unit: line coding, clock recovery and CRC in hardware
+
+25 December 2026. Prototype, not production. The submitted chip stays the
+[0x22 profile](g2-production-profile.md). Hypothesis under test: one
+configurable serial unit beside the v1 engine gives a low-speed USB
+device and full-duplex 10 Mbit/s Ethernet frames, while every v1
+program keeps its exact timing. Sources are generated in `build/` by
+[`rtl.py`](../../experiments/frame_unit/rtl.py). Results are in the
+[experiment README](../../experiments/frame_unit/README.md).
+
+The unit moves bits. Firmware decides what a frame means: packet types,
+addresses, replies, retries and gaps are all program words. The clock is
+60 MHz, which is 40 clocks per low-speed USB bit and 6 per Ethernet bit.
+
+## Interface 0x23
+
+The program store is the [dense A1 store](dense-store.md): 255 words in
+the same single SRAM. All nine v1 instruction families keep their encoding
+and timing. Selectors 0…7 keep their meaning, and selector 7 reads 0x23.
+A host must compare the ID before writing.
+
+| Selector | Read | Write in load mode |
+|---|---|---|
+| 8 | Top configuration byte | Shift one byte in. 18 writes fill the chain |
+| 9 | Loader error in bit 7 | Ignored |
+| 10 | {RX count[4:0], RX front is last, f0, TX underrun} | Ignored |
+| 11 | {TX count[4:0], zero, f1, host flag} | Ignored |
+| 12, 13 | Events 7…0, events 15…8 | Ignored |
+| 16…31 | Front byte of the receive queue | Ignored |
+
+Selectors 8…31 are status reads in run mode. Reading the chain back means
+writing each byte that was read, 18 times.
+
+### Configuration, first byte written first
+
+| Byte | Meaning |
+|---|---|
+| 0 | Clocks per half bit. Manchester receive supports 3…20 |
+| 1 | Bit 0 Manchester, else NRZI. 1 bit stuffing after six ones. 2 receive on UIO2, else UIO0/1. 3 idle level. 4 leave the first byte out of the CRC. 5 keep a sent frame until the program commits it. 6 make received bytes visible at once |
+| 2, 3 | Preamble byte, sync byte |
+| 4 | {CRC B width − 1, preamble count[2:0]} |
+| 5 | CRC A width − 1 |
+| 6…9, 10…13 | CRC A reflected polynomial, good residue |
+| 14…15, 16…17 | CRC B reflected polynomial, good residue |
+
+Both CRCs start at all ones, run least significant bit first and are sent
+inverted. The unit drives UIO0 and UIO1 only while it sends.
+
+### Live host commands
+
+`ui_in` was ignored in run mode outside register reads. Now three codes
+act while the program runs. Each carries a toggle, and a value counts once
+it is equal on two successive samples, so an unsynchronized host is safe
+if it holds each value for four clocks.
+
+| `ui_in` | Action |
+|---|---|
+| `001t nnnn` | Next nibble, low first. Two make a byte for the transmit queue |
+| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue |
+| `0111 tsss` | Read selector 16 + `sss`; a change of `t` also removes the front receive byte |
+
+## Instructions
+
+They use the encodings of opcode 4 that fault in v1 (`29` clear, `28:27`
+not zero). Each takes one normal instruction slot.
+
+| Bits 31:27 | Name | Fields |
+|---|---|---|
+| `10001` | WAIT_EVENT | `26:23` event, `22` level, `21:20` zero, `19:12` target, `11:0` limit. Go on when the event has the level. Jump to the target at the limit, or at once when the limit is zero |
+| `10010` | MATCH | `26:25` received byte 0…2, or 3 for TX0. `24` compare with TX1, else `7:0`. `15:8` mask. `23:16` target on mismatch |
+| `10011` | FRAME | `26` send, `25` with header `7:0`, `24` with a queued payload, `23:22` CRC: 1 A, 2 B. `21` keep, `20` drop received bytes. `19` forget, `18` resend the sent frame. `17` acknowledge, `16` clear the host flag. `15:12` set and `11:8` clear f3…f0, both toggle |
+
+A send while the unit is sending is ignored.
+
+| Event | True when | Event | True when |
+|---|---|---|---|
+| 0 | A frame has ended | 7 | 8 or more bytes wait to be sent |
+| 1 | A frame is arriving | 8 | No received byte is visible |
+| 2, 3 | CRC A, CRC B residue is good | 9 | The host flag is set |
+| 4 | Framing, stuffing or overflow error | 10 | The transmit queue ran dry |
+| 5 | The unit is sending | 11 | Never |
+| 6 | A complete frame is queued | 12…15 | f0…f3 |
+
+## Receiver
+
+NRZI samples each bit half a bit after the last edge. Manchester keeps a
+phase estimate in 1/64 clocks and corrects it at every mid-bit edge: an
+eighth of the error between frames and a 32nd inside one. That smooths
+edge jitter, which 6 samples per bit could not otherwise absorb.
+
+## What must hold
+
+1. All v1 programs give the same pins on every clock as the v1 model.
+2. A damaged USB token gets no reply. Damaged data never reaches the host.
+3. A lost acknowledgement repeats the same packet and duplicates nothing.
+4. Replies start 2…6.5 bit times after a packet ends.
+5. A 1,514-byte frame goes out while another comes in, at ±100 ppm.
+
+## Outside this unit
+
+- **Electrical**: Tiny Tapeout pins are not USB or Ethernet drivers. USB
+  needs series resistors and the 1.5 kΩ pull-up on D−. Ethernet needs a
+  line driver, a receiver and a transformer.
+- **Controller**: descriptors, IP and other high-level data come from the
+  host controller. The chip holds 16 bytes each way, so an Ethernet
+  controller must move a byte every 800 ns in each direction.
+- **Not covered**: USB host mode, hubs, full-speed USB, collision detection,
+  back-off, address filtering and auto-negotiation.
