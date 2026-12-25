@@ -59,7 +59,7 @@ an endpoint that stopped answering after some retries, stale replies after a
 new set-up, and gaps in the checks. The hardware, both programs and the
 checks were changed, and each finding has its own test.
 
-- 35 tests pass in Verilator. The USB program is now 123 words, the Ethernet program 22.
+- 36 tests pass in Verilator. The USB program is now 123 words, the Ethernet program 22.
 - Four recorded cases (223,243 clocks) give the same pins in Icarus with the vendor SRAM model.
 - Five proofs pass: v1 engine equivalence, store, data registers, frame
   unit rules and new instructions. They cover control and queue accounting.

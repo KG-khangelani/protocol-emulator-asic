@@ -140,7 +140,10 @@ class FrameUnit(unittest.TestCase):
         self.assertEqual(c.event("f3"), 0)
         h.bus.reset = True; h.idle(12000); h.bus.reset = False; h.idle(200)
         self.assertEqual(c.event("f3"), 1)
-        c.command(6); c.push(0, alt=True)               # the controller's part of a reset
+        usb.Controller(c).bus_reset()
+        self.assertEqual(h.setup(0, bytes(8)), usb.ACK)      # address 0 answers, 5 does not
+        self.assertIsNone(h.setup(5, bytes(8)))
+        usb.Controller(c).take()
         usb.enumerate_device(h, address=77)
 
     def test_keep_alive_is_not_a_reset(self):
@@ -342,6 +345,27 @@ class FrameUnit(unittest.TestCase):
             h.chip.command(6); mcu.answer(b"BC"); h.idle(6000); r = usb.decode(h.bus.log[mark:])[1]
             for k in range(1, 9): self.assertNotEqual(r, usb.data(usb.DATA1, b"A" * k + b"BC"), wait)
             self.assertEqual(h.get(0), (usb.DATA1, b"BC"), wait)
+
+    def test_emptying_the_queue_after_the_last_byte_was_taken(self):
+        """The frame is then complete, so it goes out whole. Earlier, it is cut."""
+        body, whole, cut = bytes(range(1, 9)), 0, 0
+        for wait in range(0, 1200, 40):
+            line = ethernet.Line(); c = Chip(line)
+            a = Asm(); a.label("top"); a.event("tx_ready", 1, 4095, "top")
+            a.frame(send=True, payload=True, crc=1); a.label("busy"); a.event("tx_busy", 0, 4095, "busy"); a.halt()
+            c.load(a.build(), ethernet.CFG)
+            for i, b in enumerate(body): c.push(b, last=i == 7)
+            for _ in range(wait): c.tick()
+            c.command(6)
+            for _ in range(1500): c.tick()
+            sent = [x[0] for x in ethernet.decode(line.log)]
+            if c.event("under"):
+                cut += 1
+                self.assertTrue(ethernet.wire(body)[:-4].startswith(sent[0]), wait)
+            elif sent:
+                whole += 1; self.assertEqual(sent, [ethernet.wire(body)], wait)
+            c.close()
+        self.assertGreater(min(whole, cut), 2)
 
     def test_corrupt_ethernet_frame_is_marked(self):
         body = ethernet.frame(random.Random(4), 60)

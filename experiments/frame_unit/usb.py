@@ -276,6 +276,13 @@ class Controller:
             if last: break
         return bytes(out)
 
+    def bus_reset(self):
+        """Event f3 is set: return to address 0 and drop everything old. The chip keeps
+        its address until this is done. USB allows 10 ms after the reset ends."""
+        c = self.chip
+        c.command(6); c.command(5); c.command(8); c.push(0, alt=True)
+        while c.rx_count(): c.pop()
+
     def answer(self, body):
         c = self.chip
         for i, b in enumerate(body): c.push(b, last=i == len(body) - 1)

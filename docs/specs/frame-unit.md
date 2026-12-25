@@ -58,7 +58,7 @@ without the chip's clock must read a count until two reads agree.
 | `ui_in` | Action |
 |---|---|
 | `001t nnnn` | Next nibble, low first. Two make a byte for the transmit queue |
-| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue, and forget half a byte and marks 1 and 2. A frame being sent then ends without a CRC. 7 and 8 set and clear the stall flag |
+| `010t cccc` | 1 the next byte ends a frame. 2 the next byte goes to TX1. 4 and 5 set and clear the host flag. 6 empty the transmit queue, and forget half a byte and marks 1 and 2. A frame being sent then ends without a CRC, unless its last byte was already taken: then it is complete and goes out whole. 7 and 8 set and clear the stall flag |
 | `0111 tsss` | Read selector 16 + `sss`; a change of `t` also removes the front receive byte |
 
 ## Instructions
@@ -119,6 +119,13 @@ with both the end and the bad mark, so two frames never join.
   taken only if at most 5 bytes wait, so read each packet within about
   100 µs, the time of one host retry. On reading the last byte of a SETUP
   (event 14 true), empty the transmit queue and clear both flags first.
+  After a USB bus reset (event 15 true), empty the queue, clear both flags,
+  read what is left and set TX1 to 0. USB allows 10 ms for this. Until then
+  the chip still answers to its old address.
   After an Ethernet underrun, empty the queue and set the host flag once.
+- **Not checked**: USB line faults that leave every bit and the CRC right, such
+  as both lines high in a data cell, or a missing stuffed zero just before the
+  end of a packet. A hub may add such a sixth one-bit (USB 2.0, 7.1.9), so
+  only a seventh one is an error.
 - **Not covered**: USB endpoints other than 0, USB suspend, USB host mode, hubs, full-speed USB, collision detection,
   back-off, address filtering and auto-negotiation.
