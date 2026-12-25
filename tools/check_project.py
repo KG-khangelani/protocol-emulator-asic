@@ -43,7 +43,7 @@ for action, commit in fast_ci["actions"].items():
     require(f"uses: {action}@{commit}" in test_workflow, f"fast CI action differs from lock: {action}")
 for workflow in (ROOT / ".github/workflows").glob("*.yaml"):
     workflow_text = workflow.read_text()
-    for action_ref in re.findall(r"^\s*uses:\s*([^\s#]+)", workflow_text, re.M):
+    for action_ref in re.findall(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", workflow_text, re.M):
         if not action_ref.startswith("./"):
             require(re.search(r"@[0-9a-f]{40}$", action_ref), f"mutable action ref in {workflow.name}: {action_ref}")
 physical = lock["official_cmos5l_8x4"]

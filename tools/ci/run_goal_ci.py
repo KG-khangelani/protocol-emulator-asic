@@ -42,9 +42,9 @@ def build_readonly_runner_cmd(goal: dict[str, Any], python_exe: str) -> list[str
         tokens = [python_exe, "-B", *tokens[1:]]
     # Run strictly read-only in CI so tracked evidence files never drift.
     tokens = [t for t in tokens if t != "--write-evidence"]
-    # For final rollup verifier (verify_research_programme.py), skip full v1 release here
-    # because ProductionInputs already verified the 20 locked SRAM inputs upstream, and
-    # skip nested pytest because TeamCity runs each goal's pytest suite explicitly in its job.
+    # The final rollup verifier (verify_research_programme.py) does not repeat the full v1 release
+    # audit here: this job has no Z3 or web build. The judge-audit job in
+    # .github/workflows/host-tests.yaml runs it on every pull request.
     if any(t.endswith("verify_research_programme.py") for t in tokens):
         tokens.extend(["--skip-v1-release", "--require-g11-done"])
     return tokens

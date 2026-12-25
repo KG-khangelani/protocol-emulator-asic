@@ -57,7 +57,8 @@ REQUIRED_EVIDENCE: list[tuple[str, str, str, str | None]] = [
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Hash with LF line endings, so a Windows checkout gives the digest of the committed file."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def child_env() -> dict[str, str]:

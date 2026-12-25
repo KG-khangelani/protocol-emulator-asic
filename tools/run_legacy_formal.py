@@ -8,6 +8,9 @@ import subprocess
 import sys
 import time
 
+if sys.flags.optimize:
+    raise SystemExit('Refusing to run: PYTHONOPTIMIZE or -O removes the assert statements that decide pass or fail')
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'experiments/spi_phase'))
 from legacy_baseline import BASELINE, baseline_sources

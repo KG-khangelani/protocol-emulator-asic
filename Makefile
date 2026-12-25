@@ -7,6 +7,11 @@ PYTHON := $(CURDIR)/.venv/bin/python
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
 endif
 SOURCE_PROFILE := $(shell $(PYTHON) tools/current_profile.py --sources "$(SOURCE_DIR)")
+CHECK_TESTS = test_physical_audit test_physical_candidate test_physical_g2 test_physical_upstream_canary \
+	test_m1_contract_model test_uart_rx_oracle test_uart_rx_host_service test_spi_mode0_oracle \
+	test_spi_four_mode test_i2c_oracle test_spi_phase1_capacity test_waveform_provenance \
+	test_current_profile test_production_sram test_program_tools test_cold_load_inputs \
+	test_waveform_replay_oracle
 CURRENT_RUN = $(PYTHON) tools/current_run.py --sources "$(SOURCE_DIR)" --artifacts "$(CURRENT_ARTIFACTS)"
 .PHONY: help setup doctor check check-base lint test test-rtl-icarus test-gl-harness test-waveform-provenance test-verilator formal synth evidence programs program-test learn-status learn-m0 learn-m0-verify learn-waveform clean
 help:
@@ -14,26 +19,13 @@ help:
 setup:
 	python3 -m venv .venv
 	.venv/bin/python -m pip install -r requirements-dev.txt
+# Name the modules: a missing one is an import error, but "discover -p" passes with zero tests.
 check-base:
 	$(PYTHON) tools/check_project.py
 	$(PYTHON) tools/learning_status.py --verify
 	$(PYTHON) tools/m0_walkthrough.py --verify
-	$(PYTHON) -m unittest discover -s test -p 'test_physical*.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_m1_contract_model.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_uart_rx_oracle.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_uart_rx_host_service.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_spi_mode0_oracle.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_spi_four_mode.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_i2c_oracle.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_spi_phase1_capacity.py'
-	$(PYTHON) -m unittest discover -s experiments/spi_phase -p 'test_reference.py'
-	$(PYTHON) -m unittest discover -s experiments/spi_phase -p 'test_pin_timing.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_waveform_provenance.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_current_profile.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_production_sram.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_program_tools.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_cold_load_inputs.py'
-	$(PYTHON) -m unittest discover -s test -p 'test_waveform_replay_oracle.py'
+	PYTHONPATH="$(CURDIR)/test" $(PYTHON) -m unittest $(CHECK_TESTS)
+	PYTHONPATH="$(CURDIR)/experiments/spi_phase" $(PYTHON) -m unittest test_reference test_pin_timing
 ifneq ($(filter $(SOURCE_PROFILE),od128-shared od128-sram),)
 doctor:
 	$(CURRENT_RUN) doctor
