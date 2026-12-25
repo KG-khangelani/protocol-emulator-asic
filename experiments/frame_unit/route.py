@@ -11,9 +11,9 @@ from experiments.routed_pareto.quality import quality
 from tools.production_sram import verify
 
 
-# Antenna repair with metal jumpers adds no loads; diodes broke the fanout limit.
-SETTINGS = dict(SIGNOFF_SDC_FILE="dir::signoff.sdc", GRT_ANTENNA_REPAIR_JUMPER_ONLY=True,
-                DRT_ANTENNA_REPAIR_JUMPER_ONLY=True)
+# The first antenna repair uses metal jumpers, which add no loads. The few nets left
+# after routing get diodes; relief.tcl leaves room for them under the fanout limit.
+SETTINGS = dict(SIGNOFF_SDC_FILE="dir::signoff.sdc", GRT_ANTENNA_REPAIR_JUMPER_ONLY=True)
 
 
 def stage(out, period):

@@ -69,33 +69,41 @@ foreach net [$block getNets] {
     set sinks [loads $net]
     if {$drv eq "NULL" || ![llength $sinks]} {continue}
     set b [$net getTermBBox]
-    if {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0 < 300} {continue}
-    if {![string match "*_1" [[[$drv getInst] getMaster] getName]]} {continue}
+    set span [expr {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0}]
+    set cell [[[$drv getInst] getMaster] getName]
+    if {![string match "*_1" $cell]} {continue}
+    # Gates with stacked transistors are about half as strong.
+    set stacked [regexp {_(x?nor|a[0-9]+oi|o[0-9]+ai|nand[34])[0-9]*b?_1$} $cell]
+    if {$span < ($stacked ? 150 : 300)} {continue}
     relieve $sinks {*}[centre $drv] 4
 }
 
 # Antenna repair may still add diodes, so a long net keeps at most half the limit.
-foreach net [$block getNets] {
-    if {[$net getSigType] ne "SIGNAL"} {continue}
-    set sinks [loads $net]
-    set drv [$net getFirstOutput]
-    if {[llength $sinks] < 5 || $drv eq "NULL"} {continue}
-    set b [$net getTermBBox]
-    set span [expr {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0}]
-    if {$span < 300} {continue}
-    lassign [centre $drv] dx dy
-    set far {}
-    foreach i $sinks {
-        lassign [centre $i] x y
-        lappend far [list [expr {abs($x - $dx) + abs($y - $dy)}] $i $x $y]
+# The second pass splits what the first one left with five loads.
+foreach pass {1 2} {
+    foreach net [$block getNets] {
+        if {[$net getSigType] ne "SIGNAL"} {continue}
+        set sinks [loads $net]
+        set drv [$net getFirstOutput]
+        if {[llength $sinks] < 5 || $drv eq "NULL"} {continue}
+        set b [$net getTermBBox]
+        set span [expr {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0}]
+        if {$span < 300} {continue}
+        lassign [centre $drv] dx dy
+        set far {}
+        foreach i $sinks {
+            lassign [centre $i] x y
+            lappend far [list [expr {abs($x - $dx) + abs($y - $dy)}] $i $x $y]
+        }
+        set half [expr {[llength $far] / 2}]
+        set far [lrange [lsort -real -decreasing -index 0 $far] 0 [expr {$half - 1}]]
+        set x 0; set y 0; set part {}
+        foreach f $far {
+            lappend part [lindex $f 1]
+            set x [expr {$x + [lindex $f 2] / $half}]; set y [expr {$y + [lindex $f 3] / $half}]
+        }
+        relieve $part $x $y 4
     }
-    set far [lrange [lsort -real -decreasing -index 0 $far] 0 3]
-    set x 0; set y 0; set part {}
-    foreach f $far {
-        lappend part [lindex $f 1]
-        set x [expr {$x + [lindex $f 2] / 4}]; set y [expr {$y + [lindex $f 3] / 4}]
-    }
-    relieve $part $x $y 4
 }
 puts "RELIEF_TOTAL $count"
 source $::env(SCRIPTS_DIR)/openroad/common/dpl.tcl
