@@ -223,6 +223,47 @@ class PhysicalEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "archived D34"):
                 physical_sram.portable_config("memory.vh", guarded=True, aligned=True)
 
+    def test_root_sram_flow_files_match_their_experiment_copies(self):
+        from tools import physical_sram
+        self.assertEqual(len(physical_sram.PORT_PLUGIN_FILES), 11)
+        for name in physical_sram.PORT_PLUGIN_FILES:
+            with self.subTest(name=name):
+                self.assertEqual((physical.ROOT / name).read_bytes(),
+                                 (physical.ROOT / "experiments/i2c" / name).read_bytes())
+
+    def test_sram_stage_must_be_unique_and_complete(self):
+        from tools import physical_sram
+        for number in ("01", "02"):
+            stage = self.out / (number + "-power")
+            stage.mkdir()
+            (stage / "config.json").write_text(json.dumps({"meta": {"step": "Project." + number}}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "missing or duplicate stage"):
+            physical_sram.one_stage(self.out, "Project.Absent")
+        with self.assertRaisesRegex(ValueError, "incomplete stage"):
+            physical_sram.one_stage(self.out, "Project.01")
+        (self.out / "01-power/state_out.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(physical_sram.one_stage(self.out, "Project.01"), self.out / "01-power")
+        shutil.copytree(self.out / "01-power", self.out / "03-power")
+        with self.assertRaisesRegex(ValueError, "missing or duplicate stage"):
+            physical_sram.one_stage(self.out, "Project.01")
+
+    def test_sram_netlist_must_hold_one_real_memory_and_no_behavioural_rtl(self):
+        from tools import physical_sram
+        memory = physical_sram.MACRO + " \\store.program_memory ();\n"
+        cell = "sg13cmos5l_inv_1 u0 ();\n"
+        netlist = self.out / "netlist.v"
+        for text, message in ((memory, "not an actual CMOS5L netlist"), (cell, "one real SRAM instance"),
+                              (cell + memory * 2, "one real SRAM instance"),
+                              (cell + memory + "always @(posedge clk) q <= d;", "behavioral RTL"),
+                              (cell + memory + "initial begin end", "behavioral RTL"), (cell + memory, None)):
+            with self.subTest(text=text):
+                netlist.write_text(text, encoding="utf-8")
+                if message is None:
+                    physical_sram.verify_macro_netlist(netlist)
+                else:
+                    with self.assertRaisesRegex(ValueError, message):
+                        physical_sram.verify_macro_netlist(netlist)
+
 
 if __name__ == "__main__":
     unittest.main()

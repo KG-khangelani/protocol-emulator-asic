@@ -89,6 +89,40 @@ class ProductionIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'production footprint or clock changed'):
             verify(self.root)
 
+    def test_every_rehashed_fault_reaches_its_own_check(self):
+        bad = '0' * 64
+        cases = [
+            ('qualification', lambda v: v.update(status='FAILED'), 'physical candidate is not qualified'),
+            ('qualification', lambda v: v.update(run_id=0), 'physical identity changed: run_id'),
+            ('qualification', lambda v: v.update(gds_sha256=bad), 'physical identity changed: gds_sha256'),
+            ('qualification', lambda v: v['jobs'].pop('gl_test'), 'incomplete physical gates'),
+            ('qualification', lambda v: v['physical_metrics'].update(status='FAIL'), 'physical metrics failed'),
+            ('qualification', lambda v: v['precheck']['tests'].__setitem__(0, v['precheck']['tests'][1]),
+             'complete official precheck missing'),
+            ('qualification', lambda v: v['power_port_selection'].update(status='FAIL'), 'external power ports missing'),
+            ('qualification', lambda v: v['netlist_tests'].update(public_test_groups=17), 'public netlist tests missing'),
+            ('qualification', lambda v: v['staged_sha256'].pop('src/config.json'), 'file set differs'),
+            ('qualification', lambda v: v['candidate']['source_sha256'].update({'m1_engine.v': bad}), 'production RTL differs'),
+            ('qualification', lambda v: v['candidate'].update(model_sha256={}), 'SRAM models differ'),
+            ('combined_regression', lambda v: v.update(status='FAILED'), 'did not pass: combined_regression'),
+            ('combined_regression', lambda v: v['candidate'].update(model_sha256={}), 'used a different candidate'),
+            ('normal_command_verification', lambda v: v.update(status='FAILED'), 'did not pass: normal_command'),
+            ('normal_command_verification', lambda v: v['profile'].update(source_sha256={}), 'different source or memory'),
+            ('corrected_netlist_pair', lambda v: v.update(status='FAILED'), 'did not pass: corrected_netlist_pair'),
+        ]
+        profile = json.dumps(self.profile)
+        for reference, transform, message in cases:
+            with self.subTest(reference=reference, message=message):
+                path = self.root / self.profile[reference]['path']
+                original = path.read_bytes()
+                self.reseal(reference, transform)
+                with self.assertRaisesRegex(ValueError, message):
+                    verify(self.root)
+                path.write_bytes(original)
+                self.profile = json.loads(profile)
+                self.write('tools/production-profile.json', self.profile)
+        self.assertEqual(verify(self.root)['status'], self.baseline['status'])
+
     def test_missing_combined_regression_is_rejected(self):
         (self.root / self.profile['combined_regression']['path']).unlink()
         with self.assertRaisesRegex(ValueError, 'missing production input'):

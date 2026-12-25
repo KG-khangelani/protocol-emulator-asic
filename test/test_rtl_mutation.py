@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from experiments.rtl_mutation import run_mutation_audit
 from experiments.rtl_mutation.mutants import (
     MUTANTS,
     PRODUCTION_MODULES,
@@ -182,3 +183,13 @@ def test_negative_control_rejects_broken_mutant_hook_in_synthetic_src(tmp_path: 
 
     with pytest.raises(ValueError, match="target count=0"):
         validate_catalog(tmp_path)
+
+
+@pytest.mark.parametrize("work_dir", ["build", "build/../build", ".", "src", "build/../src"])
+def test_full_audit_refuses_a_work_dir_it_would_wrongly_delete(work_dir: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("deleted a folder outside build/<work-dir>")
+
+    monkeypatch.setattr(run_mutation_audit.shutil, "rmtree", forbidden)
+    with pytest.raises(ValueError, match="inside build/"):
+        run_mutation_audit.run_full_audit(work_dir=run_mutation_audit.ROOT / work_dir, evidence_dir=Path("unused"), workers=1)

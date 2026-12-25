@@ -90,7 +90,6 @@ def _write_teamcity_receipt(path: Path, root: Path, goal: dict, by_id: dict[str,
         "title": goal["title"],
         "status": goal["expected_status"],
         **binding,
-        "zero_evidence_drift": True,
         "upstream_goal_receipts": {
             dep_id: _dependency_record(root, by_id[dep_id]) for dep_id in goal["depends_on"]
         },
@@ -132,7 +131,6 @@ def test_valid_direct_dependency_receipt_binds_checked_out_artifacts(
         ("status", "FAIL_G1"),
         ("evidence_result_sha256", "a" * 64),
         ("handoff_sha256", "b" * 64),
-        ("zero_evidence_drift", False),
     ],
 )
 def test_tampered_or_misrouted_receipt_fails_closed(

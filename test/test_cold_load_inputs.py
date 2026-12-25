@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check the product's artifact boundary before it can start a simulator."""
 
+import asyncio
 import json
 from pathlib import Path
 import tempfile
@@ -9,7 +10,29 @@ from unittest.mock import patch
 
 from tools.assembler import json_bytes
 from tools.cold_load import ROOT, UART_BINARY, execute, stage_image
-from tools.host_transport.controller import read_image
+from tools.host_transport.controller import TransportError, cold_load, read_image
+
+
+class FakePins:
+    """A chip whose outputs match the plan except at one observation."""
+
+    def __init__(self, bad):
+        self.bad, self.calls, self.seen = bad, [], 0
+
+    def __getattr__(self, name):
+        async def call(*args):
+            self.calls.append(name)
+        return call
+
+    def host_data(self):
+        return 0
+
+    def observe(self, expected):
+        self.seen += 1
+        if not isinstance(expected, dict):  # The two handoff reads, which name fields only.
+            expected = {'uo_out': 0x22 if self.calls.count('hand_check') == 0 else 0x20, 'uio_oe': 0}
+            self.calls.append('hand_check')
+        return {key: value ^ 1 for key, value in expected.items()} if self.seen == self.bad else dict(expected)
 
 
 class ColdLoadInputs(unittest.TestCase):
@@ -56,6 +79,23 @@ class ColdLoadInputs(unittest.TestCase):
                 path.write_bytes(json_bytes(plan))
                 with self.assertRaisesRegex(ValueError, 'load-plan.json differs'):
                     read_image(self.image_dir)
+
+    def test_wrong_observation_parks_the_clock_and_never_starts_the_program(self):
+        steps = len(self.plan['steps'])
+        readback = next(i for i, s in enumerate(self.plan['steps']) if s['action'] == 'read_byte_after_edge') + 1
+        for bad, rows in ((readback, readback), (steps, steps), (steps + 1, steps), (steps + 2, steps)):
+            with self.subTest(bad=bad):
+                pins = FakePins(bad)
+                with self.assertRaises(TransportError) as caught:
+                    asyncio.run(cold_load(pins, self.plan))
+                self.assertEqual(len(caught.exception.rows), rows)
+                self.assertEqual(pins.calls.count('abort'), 1)
+                self.assertEqual(pins.calls[-1], 'abort')
+                self.assertNotIn('hand_over_clock', pins.calls)
+        pins = FakePins(bad=0)
+        self.assertEqual(len(asyncio.run(cold_load(pins, self.plan))), steps)
+        self.assertEqual(pins.calls[-1], 'hand_over_clock')
+        self.assertNotIn('abort', pins.calls)
 
     def test_custom_source_identity_must_be_recordable(self):
         self.image['source_sha256'] = 'unknown'
