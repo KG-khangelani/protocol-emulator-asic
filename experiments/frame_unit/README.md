@@ -32,7 +32,7 @@ with uniform random jitter on every edge:
 **Limit**: a 10BASE-T receiver must accept ±13.5 ns, according to the
 [UNH-IOL test suite](https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/CL14_MAU/10BASE-Te_MAU_Test_Suite_v1.1.pdf)
 (test 14.2.2, citing 802.3 clause 14.3.1.3.1). This receiver does not
-always meet that. Sampling on both clock edges is the next thing to try.
+always meet that. A small model of the tracker suggests that sampling on both clock edges is enough: 0 of 300 random frames failed at ±13.5 ns, against 7 of 300 now. It is not built yet.
 
 ## Not done
 
