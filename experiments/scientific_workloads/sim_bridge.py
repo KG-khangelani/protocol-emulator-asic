@@ -182,6 +182,13 @@ def _run_python_scenario(
     }
 
 
+def _require_same_scenarios(py_results: list[dict[str, Any]], js_results: list[dict[str, Any]]) -> None:
+    """A dropped, extra or reordered Node result must not pass as a shorter comparison."""
+    names = [[r["name"] for r in results] for results in (py_results, js_results)]
+    if not names[0] or names[0] != names[1]:
+        raise ValueError(f"Python ran scenarios {names[0]}, Node returned {names[1]}")
+
+
 def cross_verify_asm_program(
     asm_path: Path,
     scenarios: list[dict[str, Any]],
@@ -205,10 +212,11 @@ def cross_verify_asm_program(
         check=True,
     )
     js_results = json.loads(proc.stdout)["results"]
+    _require_same_scenarios(py_results, js_results)
 
     paired: list[dict[str, Any]] = []
     all_bit_exact = True
-    for py_r, js_r in zip(py_results, js_results):
+    for py_r, js_r in zip(py_results, js_results, strict=True):
         words_match = py_r["words"] == js_r["words"]
         trace_match = (
             py_r["trace"] == js_r["trace"]
@@ -268,10 +276,11 @@ def cross_verify_raw_words(
         check=True,
     )
     js_results = json.loads(proc.stdout)["results"]
+    _require_same_scenarios(py_results, js_results)
 
     paired: list[dict[str, Any]] = []
     all_bit_exact = True
-    for py_r, js_r in zip(py_results, js_results):
+    for py_r, js_r in zip(py_results, js_results, strict=True):
         trace_match = (
             py_r["trace"] == js_r["trace"]
             and py_r["trace_sha256"] == js_r["trace_sha256"]

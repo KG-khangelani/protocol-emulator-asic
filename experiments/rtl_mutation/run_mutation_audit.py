@@ -712,7 +712,7 @@ def run_full_audit(
     t_total = time.monotonic()
     started_utc = datetime.now(timezone.utc).isoformat()
     work_dir = work_dir.resolve()
-    if not work_dir.is_relative_to((ROOT / "build").resolve()):
+    if (ROOT / "build").resolve() not in work_dir.parents:  # build/ itself would be deleted below
         raise ValueError(f"Scratch work_dir must be inside build/: {work_dir}")
     if work_dir.exists():
         shutil.rmtree(work_dir)

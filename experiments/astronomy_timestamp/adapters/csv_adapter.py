@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 from typing import Any
 
 from . import AdapterError, ObservationAdapter, require_bounded_text
@@ -44,6 +45,8 @@ def _parse_finite_float(raw: str, field: str, source_name: str) -> float:
     text = raw.strip()
     if not text:
         raise AdapterError(f"{source_name}: empty numeric field {field!r}")
+    if "_" in text or not text.isascii():  # float() would accept both
+        raise AdapterError(f"{source_name}: non-numeric value for {field!r}: {raw!r}")
     try:
         val = float(text)
     except ValueError as exc:
@@ -55,7 +58,7 @@ def _parse_finite_float(raw: str, field: str, source_name: str) -> float:
 
 def _parse_int(raw: str, field: str, source_name: str) -> int:
     text = raw.strip()
-    if not text or not (text.isdigit() or (text.startswith("-") and text[1:].isdigit())):
+    if not re.fullmatch(r"-?[0-9]{1,20}", text):
         raise AdapterError(f"{source_name}: invalid integer for {field!r}: {raw!r}")
     return int(text, 10)
 

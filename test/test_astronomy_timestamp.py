@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from experiments.astronomy_timestamp import track2_verify
+from experiments.astronomy_timestamp.adapters.csv_adapter import ShocCsvLogAdapter
 from experiments.astronomy_timestamp.adapters import (
     AdapterError,
     MAX_RECORD_BYTES as ADAPTER_MAX_RECORD_BYTES,
@@ -197,6 +199,53 @@ def test_negative_control_malformed_csv_and_json_nan_rejected_by_adapters() -> N
         load_observation_record(NEG_DIR / "malformed_csv_missing_header.csv")
     with pytest.raises(AdapterError):
         load_observation_record(NEG_DIR / "nan_timestamp.json")
+
+
+def _extreme_record(change) -> dict:
+    rec = load_observation_record(FIXTURES_DIR / "consistent.json")
+    for index, (ref, cam) in enumerate(zip(rec["reference_events"], rec["camera_frames"], strict=True)):
+        change(index, ref, cam)
+    return rec
+
+
+@pytest.mark.parametrize("change", [
+    lambda i, ref, cam: cam.update(cam_time_ms=(i + 1) * 1e200),
+    lambda i, ref, cam: (ref.update(ref_time_ms=(i + 1) * 1e200), cam.update(cam_time_ms=(i + 1) * 1e200)),
+    lambda i, ref, cam: (ref.update(ref_time_ms=i * 1e-200), cam.update(cam_time_ms=i * 1e-200)),
+    lambda i, ref, cam: cam.update(cam_unc_ms=1e200),
+])
+def test_metrics_outside_double_precision_fail_closed_in_both_readers(change) -> None:
+    cmp = verify_dual_reader_record(_extreme_record(change))
+    assert cmp["agree"] is True
+    for report in (cmp["python_report"], cmp["node_report"]):
+        assert report["verdict"] == "SCHEMA_ERROR"
+        assert "exceed double-precision" in report["schema_errors"][0]
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("REF,1,", "REF,\u00b2,"), ("REF,1,", "REF,\u0661,"), ("REF,1,", "REF,1_0,"), ("REF,1,", "REF," + "1" * 5000 + ","),
+    ("# min_valid_matches: 4", "# min_valid_matches: \u00b2"), ("nominal_cadence_ms: 1000", "nominal_cadence_ms: 1_000"),
+])
+def test_csv_adapter_rejects_numbers_python_would_accept_or_crash_on(old: str, new: str) -> None:
+    text = (FIXTURES_DIR / "consistent_shoc_log.csv").read_text(encoding="utf-8")
+    assert old in text
+    with pytest.raises(AdapterError):
+        ShocCsvLogAdapter().parse_text(text.replace(old, new, 1))
+
+
+def test_track2_rejects_a_short_node_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = track2_verify.subprocess.run
+
+    def short(*args, **kwargs):
+        proc = real(*args, **kwargs)
+        payload = json.loads(proc.stdout)
+        payload["results"].pop()
+        proc.stdout = json.dumps(payload)
+        return proc
+
+    monkeypatch.setattr(track2_verify.subprocess, "run", short)
+    with pytest.raises(ValueError, match="Node returned"):
+        run_track2_verification()
 
 
 def test_negative_control_boolean_masquerading_as_int_or_float_rejected() -> None:

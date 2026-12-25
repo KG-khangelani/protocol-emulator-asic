@@ -79,6 +79,7 @@ Before any scientific verdict is computed, a reader MUST strictly validate the i
    - `camera_frames[i].cam_time_ms > camera_frames[i-1].cam_time_ms` (strictly increasing camera timestamps; regressions fail closed as `SCHEMA_ERROR`).
 4. Verify cross-reference integrity:
    - Every non-null `matched_event_id` in `camera_frames` MUST exist in `reference_events`, and no two `camera_frames` may claim the same `matched_event_id`. Violation -> `SCHEMA_ERROR`.
+5. If the metrics of Section 6 later overflow or divide by zero, so that any is not finite, reject the record: such timestamps are finite but outside usable double precision.
 
 If any check in Section 3 fails, the reader MUST fail closed with:
 - `valid_schema = false`

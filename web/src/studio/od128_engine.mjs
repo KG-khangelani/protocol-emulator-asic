@@ -127,8 +127,14 @@ export class AssemblyError extends Error {
   }
 }
 
-/** Safe bounded integer arithmetic expression evaluator (no eval/Function). */
-export function evaluateExpr(text, symbols, line) {
+const LITERAL_RE = /^(?:0[xX](?:_?[0-9a-fA-F])+|0[bB](?:_?[01])+|0[oO](?:_?[0-7])+|0(?:_?0)*|[1-9](?:_?[0-9])*)$/;
+const EXPR_LIMIT = 1n << 64n;
+
+/**
+ * Safe bounded integer arithmetic expression evaluator (no eval/Function).
+ * BigInt arithmetic with the same limits as tools/assembler.py: every step fits 64 bits.
+ */
+function evaluateBig(text, symbols, line) {
   if (text.length > 256) throw new AssemblyError(line, 'expression exceeds 256 characters');
   const tokens = [];
   let i = 0;
@@ -146,14 +152,9 @@ export function evaluateExpr(text, symbols, line) {
     if (/[0-9]/.test(ch)) {
       let j = i;
       while (j < text.length && /[0-9a-fA-FxXbBoO_]/.test(text[j])) j++;
-      const raw = text.slice(i, j).replace(/_/g, '');
-      let num;
-      if (/^0[xX][0-9a-fA-F]+$/.test(raw)) num = parseInt(raw.slice(2), 16);
-      else if (/^0[bB][01]+$/.test(raw)) num = parseInt(raw.slice(2), 2);
-      else if (/^0[oO][0-7]+$/.test(raw)) num = parseInt(raw.slice(2), 8);
-      else if (/^[0-9]+$/.test(raw)) num = parseInt(raw, 10);
-      else throw new AssemblyError(line, `invalid integer literal ${raw}`);
-      tokens.push({ type: 'num', val: num });
+      const raw = text.slice(i, j);
+      if (!LITERAL_RE.test(raw)) throw new AssemblyError(line, `invalid integer literal ${raw}`);
+      tokens.push({ type: 'num', val: BigInt(raw.replace(/_/g, '')) });
       i = j; continue;
     }
     if (/[A-Za-z_]/.test(ch)) {
@@ -167,20 +168,29 @@ export function evaluateExpr(text, symbols, line) {
   let pos = 0;
   const peek = () => tokens[pos];
   const consume = () => tokens[pos++];
+  let nodes = 1; // counted as Python's ast.walk does
+  const step = (value, size = 2) => {
+    nodes += size;
+    if (nodes > 64) throw new AssemblyError(line, 'expression exceeds 64 syntax nodes');
+    if (value >= EXPR_LIMIT || value <= -EXPR_LIMIT) {
+      throw new AssemblyError(line, 'integer expression exceeds 64 bits');
+    }
+    return value;
+  };
 
   function parseBitOr() {
     let left = parseBitXor();
-    while (peek()?.type === 'op' && peek().val === '|') { consume(); left = left | parseBitXor(); }
+    while (peek()?.type === 'op' && peek().val === '|') { consume(); left = step(left | parseBitXor()); }
     return left;
   }
   function parseBitXor() {
     let left = parseBitAnd();
-    while (peek()?.type === 'op' && peek().val === '^') { consume(); left = left ^ parseBitAnd(); }
+    while (peek()?.type === 'op' && peek().val === '^') { consume(); left = step(left ^ parseBitAnd()); }
     return left;
   }
   function parseBitAnd() {
     let left = parseShift();
-    while (peek()?.type === 'op' && peek().val === '&') { consume(); left = left & parseShift(); }
+    while (peek()?.type === 'op' && peek().val === '&') { consume(); left = step(left & parseShift()); }
     return left;
   }
   function parseShift() {
@@ -188,8 +198,8 @@ export function evaluateExpr(text, symbols, line) {
     while (peek()?.type === 'op' && (peek().val === '<<' || peek().val === '>>')) {
       const op = consume().val;
       const right = parseAddSub();
-      if (right < 0 || right > 31) throw new AssemblyError(line, 'shift count must be 0..31');
-      left = op === '<<' ? (left << right) : (left >> right);
+      if (right < 0n || right > 63n) throw new AssemblyError(line, 'shift count must be 0..63');
+      left = step(op === '<<' ? (left << right) : (left >> right));
     }
     return left;
   }
@@ -198,7 +208,7 @@ export function evaluateExpr(text, symbols, line) {
     while (peek()?.type === 'op' && (peek().val === '+' || peek().val === '-')) {
       const op = consume().val;
       const right = parseMulDiv();
-      left = op === '+' ? left + right : left - right;
+      left = step(op === '+' ? left + right : left - right);
     }
     return left;
   }
@@ -207,10 +217,11 @@ export function evaluateExpr(text, symbols, line) {
     while (peek()?.type === 'op' && (peek().val === '*' || peek().val === '//')) {
       const op = consume().val;
       const right = parseUnary();
-      if (op === '*') left = left * right;
+      if (op === '*') left = step(left * right);
       else {
-        if (right === 0) throw new AssemblyError(line, 'division by zero');
-        left = Math.floor(left / right);
+        if (right === 0n) throw new AssemblyError(line, 'division by zero');
+        const inexact = left % right !== 0n && (left < 0n) !== (right < 0n);
+        left = step(left / right - (inexact ? 1n : 0n)); // floor, as Python's //
       }
     }
     return left;
@@ -219,7 +230,7 @@ export function evaluateExpr(text, symbols, line) {
     if (peek()?.type === 'op' && (peek().val === '+' || peek().val === '-' || peek().val === '~')) {
       const op = consume().val;
       const v = parseUnary();
-      return op === '+' ? v : op === '-' ? -v : ~v;
+      return step(op === '+' ? v : op === '-' ? -v : ~v);
     }
     if (peek()?.type === '(') {
       consume();
@@ -230,10 +241,10 @@ export function evaluateExpr(text, symbols, line) {
     }
     const tok = consume();
     if (!tok) throw new AssemblyError(line, `invalid integer expression: ${text}`);
-    if (tok.type === 'num') return tok.val;
+    if (tok.type === 'num') return step(tok.val, 1);
     if (tok.type === 'id') {
-      if (!(tok.val in symbols)) throw new AssemblyError(line, `unknown symbol '${tok.val}'`);
-      return symbols[tok.val];
+      if (!Object.hasOwn(symbols, tok.val)) throw new AssemblyError(line, `unknown symbol '${tok.val}'`);
+      return step(BigInt(symbols[tok.val]));
     }
     throw new AssemblyError(line, `unexpected token ${tok.val}`);
   }
@@ -243,8 +254,12 @@ export function evaluateExpr(text, symbols, line) {
   return val;
 }
 
+export function evaluateExpr(text, symbols, line) {
+  return Number(evaluateBig(text, symbols, line));
+}
+
 function parseOperands(text, line) {
-  const fields = {};
+  const fields = Object.create(null);
   const re = /([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*?)(?=\s+[A-Za-z_][A-Za-z_0-9]*\s*=|$)/g;
   let pos = 0;
   let m;
@@ -266,9 +281,10 @@ function parseOperands(text, line) {
 
 export function assemble(source) {
   const clean = source.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const symbols = {};
-  const constants = {};
-  const labels = {};
+  // Null prototypes: names such as `constructor` must not resolve to Object members.
+  const symbols = Object.create(null);
+  const constants = Object.create(null); // BigInt until returned
+  const labels = Object.create(null);
   const pending = [];
   const payloads = { TX0: 0, TX1: 0 };
   let idleInputs = 0;
@@ -301,14 +317,14 @@ export function assemble(source) {
     if (text.startsWith('.const ')) {
       const m = text.match(/^\.const\s+(\S+)\s+(.+)$/);
       if (!m) throw new AssemblyError(line, 'use .const NAME expression');
-      const v = evaluateExpr(m[2], constants, line);
+      const v = evaluateBig(m[2], constants, line);
       define(m[1], v, line);
       constants[m[1]] = v;
       continue;
     }
     if (text.startsWith('.data ')) {
       const m = text.match(/^\.data\s+(\S+)\s+(.+)$/);
-      if (!m || !(m[1] in payloads)) throw new AssemblyError(line, 'use .data TX0/TX1 byte-expression');
+      if (!m || !Object.hasOwn(payloads, m[1])) throw new AssemblyError(line, 'use .data TX0/TX1 byte-expression');
       if (dataSeen.has(m[1])) throw new AssemblyError(line, `duplicate payload initialization ${m[1]}`);
       const v = evaluateExpr(m[2], constants, line);
       if (v < 0 || v > 255) throw new AssemblyError(line, 'payload must be 0..255');
@@ -333,7 +349,7 @@ export function assemble(source) {
     }
     const pm = text.match(/^(\S+)(?:\s+(.*))?$/);
     const op = pm[1];
-    if (!(op in FIELDS)) throw new AssemblyError(line, `unknown instruction or directive '${op}'`);
+    if (!Object.hasOwn(FIELDS, op)) throw new AssemblyError(line, `unknown instruction or directive '${op}'`);
     pending.push({ op, fields: parseOperands(pm[2] || '', line), line, text });
     if (pending.length > CAPACITY) {
       throw new AssemblyError(line, `program exceeds ${CAPACITY} words`);
@@ -438,13 +454,22 @@ export function assemble(source) {
     });
   }
 
+  for (const loop of instructions) {
+    if (loop.opcode !== 'LOOP' || loop.operands.count === 0) continue;
+    for (const child of instructions.slice(loop.pc + 1, loop.operands.end)) {
+      if (child.opcode === 'HALT' || child.opcode === 'LOOP' || child.operands.on_timeout === 'skip') {
+        throw new AssemblyError(child.line, 'HALT, nested LOOP or legacy timeout skip in a nonzero LOOP body');
+      }
+    }
+  }
+
   return {
     target: TARGET,
     wordCount: words.length,
     words,
     instructions,
-    labels,
-    constants,
+    labels: { ...labels },
+    constants: Object.fromEntries(Object.entries(constants).map(([k, v]) => [k, Number(v)])),
     payloads,
     idleInputs,
   };
@@ -1167,7 +1192,8 @@ export function runProgram(asmSourceOrImage, opts = {}) {
     } else if (typeof stimulusFn === 'function') {
       uioIn = stimulusFn(cyc, chip) & 0xFF;
     } else {
-      uioIn = (chip.gpioValue & chip.gpioOe) & 0xFF;
+      // Driven pins read back; released pins rest at the declared idle level.
+      uioIn = (chip.gpioValue & chip.gpioOe) | (idleInputs & ~chip.gpioOe & 0xFF);
     }
 
     const prePc = chip.pc;

@@ -1,5 +1,7 @@
 # Proposed M1 SET/WAIT/HALT execution contract
 
+> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+
 Status: **implemented simulation candidate; not a complete M1 gate result**.
 Engineering is now allowed to progress independently while M0 owner fluency
 remains pending. This document defines observable cycle behavior; the concrete

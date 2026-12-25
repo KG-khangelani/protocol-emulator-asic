@@ -2,11 +2,11 @@
 
 - **Status:** `PASS_E0090_VERILATOR_COVERAGE_AND_BUS_FUZZER`
 - **Schema:** `protocol-emulator-e0090-verilator-coverage-and-bus-fuzzer-v1`
-- **Date (UTC):** `2026-12-07T22:10:59.699721+00:00`
+- **Date (UTC):** `2026-12-25T12:53:16.739055+00:00`
 - **Verilator:** `Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)`
 - **Production Lock (`20/20` locked IHP 130 nm `SG13CMOS5L` inputs):** `PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM` (`profile_sha256=85b0c9620200ef903c290f7c1b3bff9d02a2135e1f7fbb970ef69d011ebe5a9f`)
 - **Master Seed:** `0x20261207` (`539365895`)
-- **Total Clock Edges Compared (`Verilator RTL` vs `tools/od128_sim.py`):** **282,271** edges — **0 mismatches** (0.1230 s Verilator runtime; 4.4369 s Python corpus generation)
+- **Total Clock Edges Compared (`Verilator RTL` vs `tools/od128_sim.py`):** **282,271** edges — **0 mismatches** (0.1228 s Verilator runtime; 3.8323 s Python corpus generation)
 - **Stimulus Trace SHA-256:** `1ec359b155ec7bbf200e236062d9fecf89a13989f1682aed96c87344fc1c6f3d`
 - **Functional Covergroups:** **63/63 bins (100.00%)** across 8 covergroups
 
@@ -16,15 +16,15 @@ Compiled unchanged production `src/*.v` plus hash-verified IHP SRAM behavioral m
 
 | Module | Line | Branch | Toggle | Expr (MC/DC) |
 | --- | ---: | ---: | ---: | ---: |
-| `src/project.v` | N/A (0) | 16/16 (100.00%) | 604/604 (100.00%) | 20/20 (100.00%) |
-| `src/m1_program_store.v` | 10/11 (90.91%) | 22/22 (100.00%) | 868/874 (99.31%) | 32/33 (96.97%) |
-| `src/m1_data_store.v` | 7/7 (100.00%) | 8/8 (100.00%) | 120/120 (100.00%) | 8/8 (100.00%) |
+| `src/project.v` | N/A (0) | 16/16 (100.00%) | 604/604 (100.00%) | 27/27 (100.00%) |
+| `src/m1_program_store.v` | 10/11 (90.91%) | 22/22 (100.00%) | 868/874 (99.31%) | 40/42 (95.24%) |
+| `src/m1_data_store.v` | 7/7 (100.00%) | 8/8 (100.00%) | 120/120 (100.00%) | 12/12 (100.00%) |
 | `src/m1_input_sync.v` | 1/1 (100.00%) | 2/2 (100.00%) | 52/52 (100.00%) | 2/2 (100.00%) |
-| `src/m1_engine.v` | 49/51 (96.08%) | 68/70 (97.14%) | 1106/1106 (100.00%) | 111/117 (94.87%) |
-| **Aggregate Production RTL (`src/*.v`)** | **67/70 (95.71%)** | **116/118 (98.31%)** | **2750/2756 (99.78%)** | **173/180 (96.11%)** |
+| `src/m1_engine.v` | 49/51 (96.08%) | 68/70 (97.14%) | 1106/1106 (100.00%) | 133/143 (93.01%) |
+| **Aggregate Production RTL (`src/*.v`)** | **67/70 (95.71%)** | **116/118 (98.31%)** | **2750/2756 (99.78%)** | **214/226 (94.69%)** |
 
-> Note on `src/project.v` Line coverage: `project.v` consists solely of structural module instantiations and continuous `assign` statements (0 procedural `always` blocks), so Verilator instruments 0 `v_line` points and measures `project.v` via `v_branch` (16/16 = 100.00%), `v_toggle` (604/604 = 100.00%), and `v_expr` (20/20 = 100.00%).
-> Note on Vendor SRAM Behavioral Models (reported separately so tied-off `A_BIST_*` ports do not distort production RTL metrics): Line 2/2 (100.00%), Branch 10/18 (55.56%), Toggle 647/960 (67.40%), Expr N/A (0).
+> Note on `src/project.v` Line coverage: `project.v` consists solely of structural module instantiations and continuous `assign` statements (0 procedural `always` blocks), so Verilator instruments 0 `v_line` points and measures `project.v` via `v_branch` (16/16 = 100.00%), `v_toggle` (604/604 = 100.00%), and `v_expr` (27/27 = 100.00%).
+> Note on Vendor SRAM Behavioral Models (reported separately so tied-off `A_BIST_*` ports do not distort production RTL metrics): Line 2/2 (100.00%), Branch 10/18 (55.56%), Toggle 647/960 (67.40%), Expr 12/20 (60.00%).
 
 ## 2. Industry-Style Functional Covergroups
 
@@ -109,7 +109,7 @@ Compiled unchanged production `src/*.v` plus hash-verified IHP SRAM behavioral m
 
 ## 3. Honest Audit of Every Remaining Uncovered Point in `src/*.v`
 
-Total uncovered points across all 5 production RTL modules: **18** (unexplained reachable gaps: **0**). Every remaining uncovered point is inspected and accounted for below without modifying RTL or suppressing coverage instrumentation:
+Total uncovered points across all 5 production RTL modules: **23** (unexplained reachable gaps: **0**). Every remaining uncovered point is inspected and accounted for below without modifying RTL or suppressing coverage instrumentation:
 
 | File | Line | Metric | Signal / Expression | Classification | Architectural Explanation |
 | --- | ---: | --- | --- | --- | --- |
@@ -117,13 +117,18 @@ Total uncovered points across all 5 production RTL modules: **18** (unexplained 
 | `src/m1_engine.v` | 119 | `branch` | `cond_else` | `COMPILE_TIME_PARAMETER` | Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled. |
 | `src/m1_engine.v` | 118 | `expr` | `(COMPACT_PHASE==0) => 0` | `COMPILE_TIME_PARAMETER` | Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled. |
 | `src/m1_engine.v` | 119 | `expr` | `(COMPACT_PHASE==0) => 0` | `COMPILE_TIME_PARAMETER` | Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; the COMPACT_PHASE==0 else arm is compile-time disabled. |
+| `src/m1_engine.v` | 125 | `expr` | `(COMPACT_PHASE==0 && (instruction[18:0] == 19'h0)==0) => 0` | `COMPILE_TIME_PARAMETER` | Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; a term that needs COMPACT_PHASE==0 cannot occur. |
+| `src/m1_engine.v` | 131 | `expr` | `(COMPACT_PHASE==0 && (instruction[18:0] == 19'h0)==0) => 0` | `COMPILE_TIME_PARAMETER` | Parameter COMPACT_PHASE is frozen at 1'b1 in od128-sram-v1; a term that needs COMPACT_PHASE==0 cannot occur. |
 | `src/m1_engine.v` | 279 | `expr` | `(phase_active==0) => 1` | `DEFENSIVE_DEAD_GUARD` | shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0. |
 | `src/m1_engine.v` | 279 | `expr` | `(phase_prepared==0) => 1` | `DEFENSIVE_DEAD_GUARD` | shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0. |
 | `src/m1_engine.v` | 279 | `expr` | `(shift_active==0) => 1` | `DEFENSIVE_DEAD_GUARD` | shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0. |
+| `src/m1_engine.v` | 318 | `expr` | `((pc <= 8'hfd)==0) => 0` | `CAPACITY_BOUND_INVARIANT` | A decoded or waiting instruction has pc < 128 on od128-sram-v1 (instruction_valid enforces it and pc holds while waiting), so pc >= 254 cannot reach this term. |
 | `src/m1_engine.v` | 347 | `expr` | `(loop_target_valid==0) => 1` | `CAPACITY_BOUND_INVARIANT` | instruction_valid enforces pc < 128 on od128-sram-v1 and LOOP body <= 31, so loop_target_wide = pc + 1 + body <= 159 < 256 (bit [8] is structurally 0). |
+| `src/m1_engine.v` | 460 | `expr` | `((pc <= 8'hfd)==0) => 0` | `CAPACITY_BOUND_INVARIANT` | A decoded or waiting instruction has pc < 128 on od128-sram-v1 (instruction_valid enforces it and pc holds while waiting), so pc >= 254 cannot reach this term. |
 | `src/m1_engine.v` | 279 | `line` | `elsif` | `DEFENSIVE_DEAD_GUARD` | shift_period==16'd1 is only ever entered from phase_sample_valid (requiring phase_active && phase_prepared && shift_active); none can clear until capture_phase_sample resets shift_period<=0. |
 | `src/m1_engine.v` | 474 | `line` | `case` | `EXHAUSTIVE_2STATE_DEFAULT` | case (opcode) exhaustively covers all 4 encodings of 2-bit opcode (OpSet, OpWait, OpHalt, OpWaitPin); default is defensive X/synthesis arm. |
 | `src/m1_program_store.v` | 91 | `expr` | `((read_address == pc)==0) => 0` | `ARCHITECTURAL_INVARIANT` | Prefetch pipeline latches read_address <= pc_next and pc <= pc_next in lockstep when load_mode=0; when load_mode=1, engine_rst_n resets pc=0 (bypassing line 91 via line 89). |
+| `src/m1_program_store.v` | 95 | `expr` | `((pc == 8'h0)==0 && (read_address == pc)==0) => 0` | `ARCHITECTURAL_INVARIANT` | Needs pc != 0 with read_address != pc, the same prefetch lockstep violation as line 91. |
 | `src/m1_program_store.v` | 84 | `line` | `case` | `EXHAUSTIVE_2STATE_DEFAULT` | case (read_lane) exhaustively covers all 4 values of 2-bit reg read_lane (2'd0..2'd3); default is synthesis/X-guard. |
 | `src/m1_program_store.v` | 24 | `toggle` | `byte_shift[0]:0->1` | `STRUCTURALLY_CONSTANT_TIE` | byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment). |
 | `src/m1_program_store.v` | 24 | `toggle` | `byte_shift[0]:1->0` | `STRUCTURALLY_CONSTANT_TIE` | byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment). |
@@ -131,6 +136,8 @@ Total uncovered points across all 5 production RTL modules: **18** (unexplained 
 | `src/m1_program_store.v` | 24 | `toggle` | `byte_shift[1]:1->0` | `STRUCTURALLY_CONSTANT_TIE` | byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment). |
 | `src/m1_program_store.v` | 24 | `toggle` | `byte_shift[2]:0->1` | `STRUCTURALLY_CONSTANT_TIE` | byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment). |
 | `src/m1_program_store.v` | 24 | `toggle` | `byte_shift[2]:1->0` | `STRUCTURALLY_CONSTANT_TIE` | byte_shift = {byte_address[1:0], 3'b000} hardwires bits [2:0] to constant 0 (8-bit lane alignment). |
+
+The invariant-based explanations (`ARCHITECTURAL_INVARIANT`, `CAPACITY_BOUND_INVARIANT` and `DEFENSIVE_DEAD_GUARD`) are proven by k-induction on the frozen RTL, with one failing control per assertion: `python3 experiments/dv_coverage_fuzzer/prove_unreachable.py`. The 25 December 2026 correction to this record is described in [correction-2026-12-25.md](correction-2026-12-25.md).
 
 ## 4. Stimulus Corpus & Adversarial Bus/Peer Coverage
 

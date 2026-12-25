@@ -54,6 +54,14 @@ def main(out):
         cases = ET.parse(stage / "results.xml").findall(".//testcase")
         if len(cases) != 1 or cases[0].get("name") != "event_programs_reload" or len(cases[0]):
             raise ValueError(f"missing, skipped or failed public-pin test on {label}")
+        restart = out / (label + "-restart")
+        restart.mkdir()
+        command[command.index("COCOTB_TEST_MODULES=test_event_program_public")] = "COCOTB_TEST_MODULES=test_host_restart_public"
+        command[command.index(f"COCOTB_RESULTS_FILE={stage / 'results.xml'}")] = f"COCOTB_RESULTS_FILE={restart / 'results.xml'}"
+        run_cmd(command, restart, "pins", 600, dict(os.environ, COCOTB_RANDOM_SEED="20261203"))
+        cases = ET.parse(restart / "results.xml").findall(".//testcase")
+        if len(cases) != 1 or cases[0].get("name") != "resident_restart_at_public_pins" or len(cases[0]):
+            raise ValueError(f"missing, skipped or failed restart test on {label}")
         data = trace.read_bytes()
         rows = json.loads(data)
         if len({r["case"] for r in rows}) != 10 or len(rows) != 10:

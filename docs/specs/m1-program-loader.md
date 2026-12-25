@@ -1,5 +1,7 @@
 # M1 public-pin program loader and readback contract
 
+> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+
 Status: implemented simulation candidate. This interface replaces the D9
 constant preload and is the first `P-RELOAD` experiment. It is synchronous to
 the project clock; it is not an asynchronous serial protocol and makes no

@@ -3,8 +3,9 @@
 
 Reads the goal definition dynamically from goal-graph.json (no hardcoded G7-G11 logic),
 authenticates required upstream goal receipts, verifies DAG & cryptographic handoff integrity,
-executes the goal's read-only verification runner without mutating tracked evidence,
-asserts zero byte drift against expected_result_path, and emits a shareable JSON receipt.
+executes the goal's read-only verification runner, fails if that run touched the tracked evidence,
+and emits a shareable JSON receipt. It does not compare the runner's fresh result with the tracked
+one: the runners print only a status, and their results hold runtimes that differ on every run.
 """
 from __future__ import annotations
 
@@ -42,9 +43,9 @@ def build_readonly_runner_cmd(goal: dict[str, Any], python_exe: str) -> list[str
         tokens = [python_exe, "-B", *tokens[1:]]
     # Run strictly read-only in CI so tracked evidence files never drift.
     tokens = [t for t in tokens if t != "--write-evidence"]
-    # For final rollup verifier (verify_research_programme.py), skip full v1 release here
-    # because ProductionInputs already verified the 20 locked SRAM inputs upstream, and
-    # skip nested pytest because TeamCity runs each goal's pytest suite explicitly in its job.
+    # The final rollup verifier (verify_research_programme.py) does not repeat the full v1 release
+    # audit here: this job has no Z3 or web build. The judge-audit job in
+    # .github/workflows/host-tests.yaml runs it on every pull request.
     if any(t.endswith("verify_research_programme.py") for t in tokens):
         tokens.extend(["--skip-v1-release", "--require-g11-done"])
     return tokens
@@ -120,7 +121,6 @@ def verify_upstream_receipts(
             "wave": upstream_goal["wave"],
             "title": upstream_goal["title"],
             "status": upstream_goal["expected_status"],
-            "zero_evidence_drift": True,
             **trusted,
         }
         for field, expected in expected_fields.items():
@@ -230,7 +230,6 @@ def verify_goal_for_ci(
         "evidence_result_sha256": post_sha,
         "handoff_path": handoff_rel,
         "handoff_sha256": sha256_file(root / handoff_rel),
-        "zero_evidence_drift": True,
         "upstream_goal_receipts": upstream_records,
         "runner_elapsed_s": elapsed_s,
     }
