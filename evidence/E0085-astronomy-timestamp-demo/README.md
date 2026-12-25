@@ -1,8 +1,16 @@
 # E0085 — G8 Offline Astronomy Timestamp Verifier, Dual-Reader Portability & `v1.0.0` Trigger Boundary
 
-**Requalified 2026-12-24 for the Linux piped-input repair.** The current
-`result.json` was freshly generated with the repaired Node scripts; every
-verdict, delta and trace is unchanged. The run it replaces is retained
+**Requalified 2026-12-25 for the repository audit fixes.** The current
+`result.json` was freshly generated with the stricter readers; every verdict,
+delta and trace is unchanged. The run it replaces is retained byte-for-byte:
+[result](history/2026-12-24-piped-input/result.json),
+[report](history/2026-12-24-piped-input/README.md) and
+[receipt](history/2026-12-24-piped-input/G8-status.json). See the
+[requalification record](requalification-2026-12-25.md).
+
+**Requalified 2026-12-24 for the Linux piped-input repair.** That
+run used the repaired Node scripts; every verdict, delta and trace was
+unchanged. The run it replaces is retained
 byte-for-byte: [result](history/2026-12-09-lone-surrogates/result.json),
 [report](history/2026-12-09-lone-surrogates/README.md) and
 [receipt](history/2026-12-09-lone-surrogates/G8-status.json). See the

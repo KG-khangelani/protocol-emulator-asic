@@ -1,5 +1,19 @@
 # Current state
 
+**2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
+checks. The main one: the coverage parser dropped every point whose expression holds a
+Verilog literal, so expression coverage of the production RTL is 94.69% (214 of 226),
+not the published 96.11%. The [correction](../evidence/E0090-verilator-coverage-and-bus-fuzzer/correction-2026-12-25.md)
+has proofs that the points never hit are unreachable. The 282,271-edge comparison is unchanged. The judge
+audit now runs on every pull request, and `make check`, the Python gates and the action-pin
+check fail where they used to pass silently. The Studio assembler and idle pins match the
+Python tools. G8 and G10 were requalified for stricter input checks
+([G8](../evidence/E0085-astronomy-timestamp-demo/requalification-2026-12-25.md),
+[G10](../evidence/E0087-scientific-workloads-and-v2-rfc/requalification-2026-12-25.md)); no
+verdict changed. Not changed: `tools/compare_gds_records.py` stays because the E0049 record
+imports it, and the duplicated SRAM flow files wait for the next requalification. No RTL,
+locked input or release change.
+
 **2026-12-24 submission form.** Jane Street's form is open. [The submission packet](submission.md) now has an answer for each question. The hosted `ttihp27a` precheck changed after the qualified November runs, so `precheck-hosted` tests the 23 December version on the unchanged GDS. All 10 checks pass in [run 51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078). The version to be judged is `99596a8`; its [chip build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) passes and matches the qualified layout except for timestamps. Still open: the owner sends the entry. No RTL or physical input change.
 
 **2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the

@@ -18,7 +18,7 @@
     "live_observatory_connections": 0,
     "schema_id": "astro-ts-v1",
     "schema_sha256": "5adbf6b60cf911d0675f5b40f09023e68f24fb89d76cc722fc04ac60b3c376b7",
-    "spec_sha256": "0b434915e116b76551e04ae09f000b032cc71745bae310b9a2fcdd349d490c86",
+    "spec_sha256": "3814e4cd59bd4f4870817a02288a82ea6c687f8b28ed87fc17eee647c400c8f0",
     "r2_registered_adapters": [
       {
         "format_id": "astro-ts-v1-json",
@@ -38,13 +38,13 @@
     "r3_readers": {
       "python": {
         "path": "experiments/astronomy_timestamp/ref_verifier.py",
-        "loc": 494,
-        "sha256": "e1b3d8128303f1b91d9ff768bdcdaa04b97614f742570aa81686f77b960db217"
+        "loc": 502,
+        "sha256": "36eefa52b6b5e114c289d2a003e9581651ba345b251468e46dc8399688463250"
       },
       "node": {
         "path": "experiments/astronomy_timestamp/independent_reader.mjs",
-        "loc": 557,
-        "sha256": "1b4bbef806910c0214ad000c90947b740cb32f24c8aeab3adb7a289bf46c8b60"
+        "loc": 562,
+        "sha256": "a40ad54ca3aa1240193b4907805d2f2c621ea5a770b78b111c5aa0bad101c403"
       },
       "conventional_baseline": {
         "path": "experiments/astronomy_timestamp/conventional_baseline.py",
@@ -92,8 +92,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.12,
         "baseline_comparison_note": "Baseline agrees (OK); lacks uncertainty bounds & drift fit.",
-        "runtime_ms_python_verifier": 0.1084,
-        "runtime_ms_conventional_baseline": 0.0067,
+        "runtime_ms_python_verifier": 0.0727,
+        "runtime_ms_conventional_baseline": 0.0043,
         "ok": true
       },
       {
@@ -125,8 +125,8 @@
         "baseline_verdict": "OFFSET_EXCEEDED",
         "baseline_mean_offset_ms": 100.12,
         "baseline_comparison_note": "Baseline detects offset (OFFSET_EXCEEDED); lacks drift separation & 1-sigma bounds.",
-        "runtime_ms_python_verifier": 0.0686,
-        "runtime_ms_conventional_baseline": 0.0063,
+        "runtime_ms_python_verifier": 0.0725,
+        "runtime_ms_conventional_baseline": 0.0043,
         "ok": true
       },
       {
@@ -158,8 +158,8 @@
         "baseline_verdict": "OFFSET_EXCEEDED",
         "baseline_mean_offset_ms": 9.01,
         "baseline_comparison_note": "Baseline conflates monotonic +200 ppm drift with constant offset (OFFSET_EXCEEDED).",
-        "runtime_ms_python_verifier": 0.1041,
-        "runtime_ms_conventional_baseline": 0.0059,
+        "runtime_ms_python_verifier": 0.0716,
+        "runtime_ms_conventional_baseline": 0.0044,
         "ok": true
       },
       {
@@ -191,8 +191,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": -0.0,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK on zero-mean +200 ppm drift (-9 to +9 ms).",
-        "runtime_ms_python_verifier": 0.1026,
-        "runtime_ms_conventional_baseline": 0.0061,
+        "runtime_ms_python_verifier": 0.072,
+        "runtime_ms_conventional_baseline": 0.0041,
         "ok": true
       },
       {
@@ -228,8 +228,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.11,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite dropped frame_seq=4 and unmatched flash.",
-        "runtime_ms_python_verifier": 0.1008,
-        "runtime_ms_conventional_baseline": 0.0054,
+        "runtime_ms_python_verifier": 0.0709,
+        "runtime_ms_conventional_baseline": 0.0041,
         "ok": true
       },
       {
@@ -255,8 +255,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.13125,
         "baseline_comparison_note": "Baseline FALSE NEGATIVE: reports OK despite GPS holdover, low quality, and non-monotonic ref tick.",
-        "runtime_ms_python_verifier": 0.0425,
-        "runtime_ms_conventional_baseline": 0.0043,
+        "runtime_ms_python_verifier": 0.0367,
+        "runtime_ms_conventional_baseline": 0.0038,
         "ok": true
       },
       {
@@ -277,8 +277,8 @@
         "baseline_verdict": "OK",
         "baseline_mean_offset_ms": 0.11,
         "baseline_comparison_note": "Baseline FALSE CONFIDENCE: reports OK on N=2 (< min_valid_matches=4).",
-        "runtime_ms_python_verifier": 0.0203,
-        "runtime_ms_conventional_baseline": 0.0028,
+        "runtime_ms_python_verifier": 0.0161,
+        "runtime_ms_conventional_baseline": 0.0023,
         "ok": true
       }
     ],
