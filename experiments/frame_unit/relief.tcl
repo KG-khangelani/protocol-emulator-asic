@@ -62,7 +62,7 @@ dict for {name pins} $inputs {
     }
 }
 
-# A small multi-input gate is too weak for a long wire. Buffer it next to its output.
+# A smallest-size gate is too weak for a long wire. Buffer it next to its output.
 foreach net [$block getNets] {
     if {[$net getSigType] ne "SIGNAL"} {continue}
     set drv [$net getFirstOutput]
@@ -70,11 +70,11 @@ foreach net [$block getNets] {
     if {$drv eq "NULL" || ![llength $sinks]} {continue}
     set b [$net getTermBBox]
     if {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0 < 300} {continue}
-    if {![regexp {_(x?nor|a[0-9]+oi|o[0-9]+ai)[0-9]*b?_1$} [[[$drv getInst] getMaster] getName]]} {continue}
+    if {![string match "*_1" [[[$drv getInst] getMaster] getName]]} {continue}
     relieve $sinks {*}[centre $drv] 4
 }
 
-# Antenna repair may add one diode per load, so a long net keeps at most half the limit.
+# Antenna repair may still add diodes, so a long net keeps at most half the limit.
 foreach net [$block getNets] {
     if {[$net getSigType] ne "SIGNAL"} {continue}
     set sinks [loads $net]

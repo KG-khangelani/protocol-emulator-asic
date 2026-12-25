@@ -11,6 +11,11 @@ from experiments.routed_pareto.quality import quality
 from tools.production_sram import verify
 
 
+# Antenna repair with metal jumpers adds no loads; diodes broke the fanout limit.
+SETTINGS = dict(SIGNOFF_SDC_FILE="dir::signoff.sdc", GRT_ANTENNA_REPAIR_JUMPER_ONLY=True,
+                DRT_ANTENNA_REPAIR_JUMPER_ONLY=True)
+
+
 def stage(out, period):
     root = flow.resolve_work_root(out)
     root.mkdir(parents=True, exist_ok=False)
@@ -22,7 +27,7 @@ def stage(out, period):
     path = folder / "src/config_routed.json"
     cfg = json.loads(path.read_text())
     cfg.update(CLOCK_PERIOD=period, OPENROAD_THREADS=4,
-               SIGNOFF_SDC_FILE="dir::signoff.sdc",
+               **SETTINGS,
                VERILOG_FILES=[f"dir::{n}" for n in names])
     path.write_text(json.dumps(cfg, indent=2) + "\n")
     runner = folder / script.name

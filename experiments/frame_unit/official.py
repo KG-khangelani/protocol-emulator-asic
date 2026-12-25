@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 from experiments.frame_unit import rtl
+from experiments.frame_unit.route import SETTINGS
 from tools.production_sram import verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,7 +40,7 @@ def metadata():
 
 def configuration():
     cfg = json.loads((ROOT / "src/config.json").read_text())
-    cfg.update(CLOCK_PERIOD=PERIOD, SIGNOFF_SDC_FILE="dir::signoff.sdc", meta={"flow": "ReliefFlow"})
+    cfg.update(CLOCK_PERIOD=PERIOD, **SETTINGS, meta={"flow": "ReliefFlow"})
     return json.dumps(cfg, indent=2) + "\n"
 
 
