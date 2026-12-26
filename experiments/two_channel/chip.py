@@ -107,7 +107,7 @@ class Board:
         self.lines = [line_a, line_b]
         self.t, self.ui, self.uo, self.pins = 0, 0, 0, (0, 0)
         self.toggle = {"n": 0, "c": 0, "p": 0}
-        self.chosen, self.service, self.busy = 0, None, False
+        self.chosen, self.background = 0, None
         self.ports = [Port(self, 0), Port(self, 1)]
         for _ in range(4): self.tick(0, 0, 0)
 
@@ -212,12 +212,7 @@ class Port:
 
     def tick(self, ui=None, uio=None, rst=1):
         b = self.board
-        # Work for the other channel happens between this port's own host actions.
-        if b.service and not b.busy and ui is None:
-            b.busy = True
-            try:
-                if b.service(): return b.uo
-            finally: b.busy = False
+        if b.background and ui is None: return b.background.step()
         return b.tick(ui, turn(uio) if self.n and uio is not None else uio, rst)
 
     def load(self, words, cfg, tx1=0, tx0=0, start=True):
@@ -225,24 +220,28 @@ class Port:
         self.board.start(self.n, start)
 
     def hold(self, ui, n=None):
-        self.board.choose(self.n)
+        self.ready()
         self.board.hold(ui, n)
 
-    def command(self, code):
+    def ready(self):
+        if self.board.background: self.board.background.finish()
         self.board.choose(self.n)
+
+    def command(self, code):
+        self.ready()
         self.toggle["c"] ^= 1
         self.hold(0x40 | self.toggle["c"] << 4 | code)
 
     def push(self, byte, last=False, alt=False):
         if last: self.command(1)
         if alt: self.command(2)
-        self.board.choose(self.n)
+        self.ready()
         for n in (byte & 15, byte >> 4):
             self.toggle["n"] ^= 1
             self.hold(0x20 | self.toggle["n"] << 4 | n)
 
     def look(self, reg):
-        self.board.choose(self.n)
+        self.ready()
         self.hold(0x60 | reg | (self.toggle["p"] << 3 if reg & 16 else 0), 1)
         return self.uo
 
@@ -260,6 +259,59 @@ class Port:
         i = EV[name]
         assert i < 16, "the host reads the first sixteen events"
         return self.look(12 + (i >> 3)) >> (i & 7) & 1
+
+
+class Background:
+    """Host work for one channel, clock by clock, while a test drives the other one.
+
+    `work` is a generator: it calls the steps below with `yield from` and yields True
+    when it is between two host actions. The other port waits for such a moment.
+    """
+    def __init__(self, port, work):
+        self.port, self.board, self.free = port, port.board, True
+        self.work = work(self)
+        self.board.background = self
+
+    def step(self):
+        self.free = next(self.work, None)
+        if self.free is None: self.board.background, self.free = None, True
+        return self.board.tick()
+
+    def finish(self):
+        while not self.free: self.step()
+
+    def hold(self, ui, n=Board.gap):
+        self.board.ui = ui
+        for _ in range(n): yield False
+
+    def choose(self):
+        b, n = self.board, self.port.n
+        if b.chosen != n: b.chosen = n; yield from self.command(9 + n)
+
+    def command(self, code):
+        yield from self.choose()
+        t = self.board.toggle; t["c"] ^= 1
+        yield from self.hold(0x40 | t["c"] << 4 | code)
+
+    def push(self, byte, last=False):
+        yield from self.choose()
+        if last: yield from self.command(1)
+        t = self.board.toggle
+        for n in (byte & 15, byte >> 4):
+            t["n"] ^= 1
+            yield from self.hold(0x20 | t["n"] << 4 | n)
+
+    def look(self, reg):
+        yield from self.choose()
+        yield from self.hold(0x60 | reg | (self.board.toggle["p"] << 3 if reg & 16 else 0), 1)
+        return self.board.uo
+
+    def pop(self):
+        byte = yield from self.look(16)
+        marks = yield from self.look(10)
+        t = self.board.toggle; t["p"] ^= 1
+        yield from self.hold(0x70 | t["p"] << 3)
+        return byte, marks >> 2 & 1, marks >> 1 & 1
 
 
 def one_channel(n, **kw):

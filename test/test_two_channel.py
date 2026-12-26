@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from experiments.two_channel import can  # noqa: E402
+from experiments.two_channel import both, bridge, can  # noqa: E402
 
 
 @unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")
@@ -128,6 +128,23 @@ class Can(unittest.TestCase):
         peer.queue += frames[7:]; c.run(8 * 150 * 60)
         self.assertEqual(c.got[port], frames[:5] + frames[7:])
         port.close()
+
+
+@unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")
+class Together(unittest.TestCase):
+    """Two programs at once in one chip."""
+    def test_usb_on_a_and_ethernet_on_b(self): self.usb_and_ethernet(0)
+    def test_usb_on_b_and_ethernet_on_a(self): self.usb_and_ethernet(1)
+
+    def usb_and_ethernet(self, usb_on):
+        for ppm, period in ((100, 1.015), (-100, 0.985)):
+            r = both.run(usb_on, ppm=ppm, period=both.usb.BIT * period, seed=usb_on + 3)
+            self.assertGreater(min(r["bytes_out"], r["bytes_in"]), 4000)
+            self.assertLess(r["usb_reply"][1], 6.5)
+
+    def test_can_monitor_without_a_controller(self):
+        for rate, bit in ((1_000_000, 20), (500_000, 60)):
+            for seed in range(3): self.assertEqual(bridge.run(rate, bit, seed=seed)["frames"], 80)
 
 
 if __name__ == "__main__":
