@@ -6,11 +6,11 @@
 the same time, such as USB and full-duplex Ethernet. Every program has 64-byte queues, and one channel can be
 loaded while the other runs. [Programs and results](../experiments/two_channel/README.md): CAN, SWD, JTAG, a USB
 keyboard and host port, PS/2, I²S and more. 514 tests, 15 proofs and 310 planted faults check it. The
-[staged build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files
+[official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`, the one to judge,
 passed: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
 replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)
 passes 374 of 374 tests in simulation; no public board was idle.
-Next: the build of the commit to judge, then the owner merges and sends the [form](submission.md#form-answers).
+Next: the owner merges and sends the [form](submission.md#form-answers).
 
 **2026-12-26 0x23 was ready as the entry, and stays as a fallback.** The owner first chose the USB and Ethernet chip
 ([D135](decisions/0135-switch-the-entry-to-0x23.md)). Commit `54b424a` holds it in `src/` and passed its

@@ -97,9 +97,9 @@ Three rounds of attacks, a look at start-up and a check of the programs against 
 
 ## Official build, 26 December 2026
 
-[Run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of commit `cefbf9a`, with the pinned Tiny Tapeout flow. The commits after it change no chip
-source or layout file. They change some programs and host classes. Of these only the CAN host class is part of a replay case; its new
-recording gives the same pins on this netlist too. Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
+[Run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`, the one to judge, with the pinned Tiny Tapeout flow. Its layout is the same
+as that of the earlier [run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files, apart from the time stamps in the file.
+Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
 
 | Check | Result |
 |---|---|
@@ -108,13 +108,13 @@ recording gives the same pins on this netlist too. Placement and routing aim at 
 | Slew, capacitance, fanout | 0 violations in all three corners |
 | Routing, Magic and KLayout DRC, LVS, antenna, power grid | 0 violations each |
 | Area | 61.9% of the core, with two SRAM macros |
-| Gate-level replay, zero delay | 7 cases, 1,061,134 clocks, 0 mismatches |
+| Gate-level replay, zero delay | 7 cases, 1,061,144 clocks, 0 mismatches |
 | Tiny Tapeout precheck, pinned and current versions | Passed |
 
 The slowest paths are the read-back of the loaded program, from an SRAM to the output pins. An allowance of
 3.33 ns for the outside world is part of that number. Two changes made the layout close: both memories
 moved to the lower edge, and every weak gate that drives a long wire to an output pin got a buffer
-beside it. The step in `relief.tcl` adds 2,239 buffers in all. GDS SHA-256 starts `52c93cab`.
+beside it. The step in `relief.tcl` adds 2,239 buffers in all. GDS SHA-256 starts `bb39ddeb`.
 
 ## FPGA image
 

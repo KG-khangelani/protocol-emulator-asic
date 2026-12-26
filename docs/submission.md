@@ -60,7 +60,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which commit SHA or release tag should we judge?**
 
-> (Not named yet. A commit cannot name itself, so a later version of this page does it.)
+> 17ed050885f4b8cd2c00b3af3109763d0af9b492
 
 ### Your chip
 
@@ -112,7 +112,7 @@ The linked run includes both the November precheck and the 23 December version, 
 
 **Link to the passing GitHub Actions run for the submitted version.**
 
-> (The `gds` run of that commit.)
+> https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810
 
 ### Flow, licenses and shuttle
 
