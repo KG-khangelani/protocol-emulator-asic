@@ -34,6 +34,8 @@ SOURCES = {     # name: (address, SHA-256). For a .tar.gz it is the hash of the 
                "502fac603b3da3c853ef4b67042168fc469a242e3394619e31763dd0797daf33"),
     "can": (GITHUB.format("freecores/can", "470f0e7ab174dfef01a05f5d5ad01f28f6f4dc17"),
             "5b065b381a62251bdefe616d47c916c42c5dab2b5acffa5e9d1a860ff97839a4"),
+    "usb_hid_host": (GITHUB.format("nand2mario/usb_hid_host", "746c9aa58e8b0990bd207361a25322c6dc5fc148"),
+                     "9e196cd0c4d60e84b3e43dbb62391ca75a7dd877faa729a7788c12e795365703"),
 }
 
 

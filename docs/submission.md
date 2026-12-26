@@ -82,13 +82,13 @@ member's name, status and affiliation, and the country for the demo board.
 
 **How did you verify your design? (max 100 words)**
 
-> 509 tests judge the chip at its public pins. Partners are written from the standards; CAN, SWD, JTAG and the serial protocols are also judged by outside code: OpenCores designs, Arm's CMSIS-DAP and sigrok's decoders. 15 proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The checks and gds workflows repeat everything.
+> 513 tests judge the chip at its public pins. Partners are written from the standards; outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols: OpenCores designs, usb_hid_host, CMSIS-DAP and sigrok. 15 proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The checks and gds workflows repeat everything.
 
 **If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)**
 
 This one speaks for the owner. Edit it until it is true of what you did yourself.
 
-> AI tools wrote most of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The test partners read only the pins, and for CAN, SWD, JTAG and the serial protocols outside designs and decoders judge too. A second simulator and the built netlist must give the same pins, and proofs show that the earlier instructions still behave the same. Every planted fault must be caught. The one-channel version before this ran on FPGA boards; this one has not yet. One limit: tests and properties were also AI-assisted, so a shared wrong assumption could survive.
+> AI tools wrote most of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The test partners read only the pins. Outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols. A second simulator and the built netlist must give the same pins, and proofs show that the earlier instructions still behave the same. Every planted fault must be caught. The one-channel version before this ran on FPGA boards; this one has not yet. One limit: tests and properties were also AI-assisted, so a shared wrong assumption could survive.
 
 **Where can we read about your design?**
 

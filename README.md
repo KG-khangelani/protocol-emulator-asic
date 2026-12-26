@@ -13,7 +13,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 | Serial unit | NRZI, Manchester or CAN bit rules, clock recovery, bit stuffing, two CRCs, arbitration. The program decides what a frame means |
 | Programs | [More than twenty](experiments/two_channel/README.md#programs): USB device, keyboard and host port, Ethernet, CAN, SWD, JTAG, UART, SPI and I²C as controller and target, PS/2, I²S, 1-Wire, quad SPI flash, displays, LEDs, infrared |
 | Layout at 60 MHz | +0.837 ns setup, +0.064 ns hold, no electrical or layout violations ([results](experiments/two_channel/README.md#official-build-26-december-2026)) |
-| Verified | 509 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, Arm's CMSIS-DAP and sigrok also judge CAN, SWD, JTAG and the serial programs |
+| Verified | 513 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, usb_hid_host, Arm's CMSIS-DAP and sigrok also judge CAN, the USB keyboard, SWD, JTAG and the serial programs |
 | On FPGA | The one-channel version 0x23 [ran on two public boards](evidence/E0133-frame-board/README.md), 263 of 263 tests on each. The 0x24 image is ready but [has run in simulation only](evidence/E0134-two-channel-board/README.md) |
 | Not done | Silicon, real USB, Ethernet or CAN equipment, compliance testing |
 
@@ -21,7 +21,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 python -m pip install PyYAML
 python test/test_entry.py                       # chip files are complete and match their sources
 python -m experiments.two_channel.both          # USB and Ethernet at once; needs Verilator
-python test/test_two_channel_usb.py             # one of the 15 test files; "make test" runs all
+python test/test_two_channel_usb.py             # one of the 16 test files; "make test" runs all
 ```
 
 **The rest of this page describes the earlier 0x22 chip**, its evidence and its website. Its files are in

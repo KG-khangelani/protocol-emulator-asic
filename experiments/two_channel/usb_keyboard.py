@@ -7,7 +7,7 @@ It drives the line with the independent bus and packets of frame_unit/usb.py and
 shares no code with the firmware or with `Keyboard`.
 """
 from experiments.frame_unit import usb
-from experiments.frame_unit.usb import ACK, CFG, DATA0, DATA1, IN, NAK, OUT, SETUP, STALL, TURN
+from experiments.frame_unit.usb import ACK, CFG, DATA0, DATA1, IN, NAK, OUT, SETUP, STALL
 from experiments.two_channel.chip import Asm, Board
 
 # First byte of each packet in the transmit queue. A packet that is only this byte is empty.
@@ -16,13 +16,18 @@ FLIP = DATA0 ^ DATA1
 ONE_BYTE = 480               # a handshake ends after 8 bits. With one more byte it is not a handshake (USB 2.0, 8.4.5)
 
 
-def firmware():
+REPLY = 240                  # clocks from the end of a packet to the answer, beyond the fixed path: see `firmware`
+
+
+def firmware(reply=REPLY):
     """Endpoint 0, and interrupt IN endpoint 1.
 
     f0: next IN data of endpoint 0 is DATA1. f1: next OUT data is DATA1. f2: last accepted packet
     was a SETUP. f3: bus reset seen, until the next SETUP. f4: next data of endpoint 1 is DATA1.
     host: endpoint 1 is halted. host2: endpoint 0 answers STALL. host3: endpoint 1 exists.
     TX1: the device address. While received bytes wait for the controller, IN and OUT get NAK.
+    An answer may begin 2 to 6.5 bits after a packet (USB 2.0, 7.1.18). It begins after about 5 here, because some
+    simple hosts still drive the line, or do not listen yet, when it comes as early as it may.
     """
     a = Asm()
 
@@ -32,7 +37,7 @@ def firmware():
 
     def fetch(halted, tag):
         """The first byte of the queued packet says which endpoint it is for."""
-        a.frame("drop", "ack"); a.wait(TURN)
+        a.frame("drop", "ack"); a.wait(reply)
         a.event("rx_empty", 1, 0, "nak"); a.event(halted, 0, 0, "stall")
         a.event("tx_ready", 1, 0, "nak")
         a.take(0, "nak"); a.match(3, tag, "other", 0x01)
@@ -91,11 +96,11 @@ def firmware():
     a.event("f1", 1, 0, "repeat")
     a.label("take"); a.frame("commit", "ack", flip=[1]); a.goto("reply")
     a.label("repeat"); a.frame("drop", "ack")      # already taken, acknowledge again
-    a.label("reply"); a.wait(TURN); a.frame(send=True, head=ACK); a.goto("finish")
+    a.label("reply"); a.wait(reply); a.frame(send=True, head=ACK); a.goto("finish")
     # The controller has not read the last packet. The CRC of this one is not needed.
     a.label("full"); a.frame("drop", "ack"); body("full")
-    a.frame("drop", "ack"); a.wait(TURN); a.goto("nak")
-    a.label("refuse"); a.frame("drop", "ack"); a.wait(TURN); a.goto("stall")
+    a.frame("drop", "ack"); a.wait(reply); a.goto("nak")
+    a.label("refuse"); a.frame("drop", "ack"); a.wait(reply); a.goto("stall")
 
     # Both lines low at seven moments over 6 us is a bus reset. The spacings avoid
     # multiples of a bit, so edges cannot imitate it. Any packet ends the check at once.

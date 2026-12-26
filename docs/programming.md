@@ -39,6 +39,55 @@ and a passive external fixture. An application-specific response needs its
 own peer stimulus. Physical loading requires a controller that owns the project
 clock and can isolate every active peer before readback.
 
+## Start the selected chip on the demo board
+
+This section is for the 0x22 chip. The chip in `src/`, 0x24, needs only step 1 of its [project page](info.md#how-to-test).
+
+The 0x22 chip samples reset on the rising clock edge. The board's own start-up gives it no such edge:
+
+- MicroPython's `enable()` stops the clock, pulses reset once, then starts the clock. A
+  second `enable()` of the same project gives no reset at all. If the board's `config.ini`
+  has a section for this project, `enable()` applies those settings instead.
+- The Commander app gives no reset when it selects a project.
+
+Until it is reset, the 0x22 chip can hold any state and drive the shared pins `uio[7:0]`. The
+board's default project, the factory test, drives them too. Keep external hardware off
+these pins from power-up until the chip has been reset.
+
+**With MicroPython.** Turn every input switch off. At the board's prompt, where `tt` is the
+board object, press Ctrl+E, paste this listing, then press Ctrl+D:
+
+```python
+from ttboard.mode import RPMode
+tt.apply_configs = False            # ignore settings saved in config.ini
+tt.mode = RPMode.ASIC_RP_CONTROL    # the board drives ui_in and releases uio
+tt.clock_project_stop()
+tt.ui_in.value = 0xE7               # once selected, the chip releases uio in any state
+tt.shuttle.tt_um_khangelani_protocol_emulator.enable()
+tt.reset_project(True)
+for _ in range(10):                 # one rising edge is enough
+    tt.clock_project_once()
+tt.reset_project(False)
+tt.apply_configs = True
+tt.ui_in.value = 0x67
+print(hex(int(tt.uo_out.value)))    # 0x22, the interface identity
+```
+
+`E7` selects a loader write to an unused register. The pin directions then depend only on
+`ui_in`, so the chip releases the shared pins even before reset. The clock is left stopped,
+ready for a loader that steps it. If the listing does not print `0x22`, check that every
+input switch is off. The identity is a constant, so `0x22` does not show that the chip was reset.
+
+**With the Commander app.** Turn every input switch off and select the project on the
+Config tab. Then open the Interact tab and press **Reset (R)**, which gives ten clocks
+during reset. Do this after every selection. Do not press **Reset to Bootloader**: that
+restarts the board in its USB bootloader. With input switch 7 on and 6 off, the chip drives
+the shared pins even after a reset, because that is its loader-read mode.
+
+These steps were checked against the board software's own source and the production RTL, with
+random power-up states. They have not run on fabricated hardware.
+[Method and results](../experiments/startup_order/README.md)
+
 ## Build and test the examples
 
 From a clean checkout on Windows with Docker running:

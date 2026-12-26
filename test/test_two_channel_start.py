@@ -4,6 +4,7 @@ Hosts exist that pulse rst_n while the clock stands still, or that only select t
 Then the first clocks after the pulse have to reset the chip, and no pin may be driven before.
 """
 import ctypes
+import json
 import random
 import shutil
 import sys
@@ -13,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from experiments.two_channel.board_start import RECORD, STARTS  # noqa: E402
 from experiments.two_channel.chip import Asm, Board, build, config  # noqa: E402
 
 
@@ -90,6 +92,34 @@ class Start(unittest.TestCase):
             self.assertEqual(b.pins[1], 255); self.assertEqual(b.still(b.ui, 0, 0), 0)
             self.assertEqual(b.still(b.ui, 0, 1), 0)
             b.pins = (0, 0); b.toggle = {"n": 0, "c": 0, "p": 0}; self.after(b, seed)
+
+    def test_the_demo_board_software(self):
+        """Every way in which Tiny Tapeout's software selects the chip, from 75 random states each, with its real pin order.
+
+        While another project is selected, the multiplexer holds all inputs of this one low."""
+        starts = json.loads(RECORD.read_text())["starts"]
+        self.assertEqual(set(starts), set(STARTS))
+        for name, events in starts.items():
+            for seed in range(1, 76):
+                b, pin, clocks = PowerUp(seed), {"ui_in": 0, "rst_n": 1, "clk": 0, "selected": 0, "board_oe": 0}, 0
+
+                def look(kind=None):
+                    on = pin["selected"]
+                    r = b.lib.chip_still(b.p, on and pin["ui_in"], 255 * on, on and pin["rst_n"]) if kind != "tick" else \
+                        b.lib.chip_tick(b.p, on and pin["ui_in"], 255 * on, 255 * on, on and pin["rst_n"])
+                    if on: self.assertEqual((r >> 16, pin["board_oe"]), (0, 0), (name, seed))
+                look()
+                for kind, value in ((k, int(v)) for k, v in map(str.split, events)):
+                    rise = kind == "clk" and value and not pin["clk"]
+                    if kind != "run": pin[kind] = value; look()
+                    for _ in range(min(value, 40) if kind == "run" else rise):
+                        if pin["selected"]: look("tick"); clocks += 1
+                self.assertTrue(pin["selected"] and pin["rst_n"] and clocks >= 40, name)
+                self.assertEqual(b.lib.chip_still(b.p, 0x67, 0, 1) & 255, 0x24)
+                if seed % 5: b.close(); continue
+                clean = Board()
+                self.assertEqual(use(b, random.Random(seed)), use(clean, random.Random(seed)), (name, seed))
+                clean.close(); b.close()
 
 
 if __name__ == "__main__":

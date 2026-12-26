@@ -21,7 +21,7 @@ The clock is 60 MHz. Reset is active-low and has priority over `ena`. It release
 
 ## How to test
 
-1. Select the project. Hold `ui_in=0x67`, pulse `rst_n` low and give two clocks. `uo_out` reads `0x24`.
+1. Select the project and give it at least two clocks. The demo board's MicroPython `enable()` and its Commander app both do that, and no further reset is needed. With your own controller, pulse `rst_n` low first. Then set `ui_in=0x67`: `uo_out` reads `0x24`. Leave the board's input switches off: with `ui_in[7]` high and `ui_in[6]` low the chip drives `uio`, because a host reads the memory that way.
 2. In load mode, choose a channel with selector 14. Write the program and the 19 configuration bytes, read them back, then commit the length. Do the same for the other channel.
 3. Leave load mode. Both programs start in the same clock.
 4. While they run, `ui_in` carries live commands from a host controller: choose a channel, put a byte in its transmit queue, mark the end of a frame, read a received byte, set a flag, or load a new program.
@@ -39,4 +39,4 @@ Channel A's pins are given. For channel B, add four.
 
 ## Limits
 
-Everything about 0x24 is simulated, formally checked or measured on the layout. It has not run on silicon. If both channels drive one pin, channel A wins. As a USB device, only endpoints 0 and 1 are supported. Full-speed USB is not supported. Ethernet has no collision detection, address filter or auto-negotiation. CAN rates below 118 kbit/s, 800 kbit/s and CAN FD are out of reach. Most test partners were written for this project; CAN, SWD, JTAG and the serial protocols were also checked against outside designs and decoders.
+Everything about 0x24 is simulated, formally checked or measured on the layout. It has not run on silicon. If both channels drive one pin, channel A wins. As a USB device, only endpoints 0 and 1 are supported. Full-speed USB is not supported. Ethernet has no collision detection, address filter or auto-negotiation. CAN rates below 118 kbit/s, 800 kbit/s and CAN FD are out of reach. Most test partners were written for this project; CAN, the USB keyboard, SWD, JTAG and the serial protocols were also checked against outside designs and decoders.

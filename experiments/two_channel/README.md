@@ -29,7 +29,7 @@ program that uses the free pins, and the 8-bit bus writer uses all eight. Sizes 
 | Program | Words | What it does | Judged by |
 |---|---|---|---|
 | USB device | 123 | Low speed, endpoint 0 | Own host model from 0x23 |
-| USB keyboard | 141 | Endpoints 0 and 1, full set-up by a computer | Own computer model, sigrok |
+| USB keyboard | 141 | Endpoints 0 and 1, full set-up by a computer | nand2mario's usb_hid_host with both of its engines, own computer model, sigrok |
 | USB host port | 154 | Keep-alive, tokens, toggles, retries | Own mouse model, sigrok, and the keyboard on the other channel |
 | Ethernet frames | 22 | 10 Mbit/s, both directions at once | Own peer from 0x23 |
 | CAN node | 99 | CAN 2.0 A and B from 125 kbit/s to 1 Mbit/s, arbitration, error flags, bus-off | OpenCores CAN controller, sigrok, own nodes |
@@ -53,7 +53,7 @@ program that uses the free pins, and the 8-bit bus writer uses all eight. Sizes 
 | Infrared transmitter | 47 | 38 kHz carrier, any pulse lengths | Own receiver, sigrok |
 
 *Own* models are written from the standards and share no code with the programs, but the
-same project wrote them. Arm's code, the OpenCores designs and sigrok's decoders are
+same project wrote them. Arm's code, the OpenCores designs, usb_hid_host and sigrok's decoders are
 third-party. They are downloaded by hash and not copied here. The OpenCores CAN controller runs
 unchanged in the tests without damage. For the tests with a damaged bus one line of it is repaired
 ([`can_core.py`](can_core.py)): after a broken frame it mixes up the next data bytes, also without our chip.
@@ -64,7 +64,7 @@ a queue limit or a pin that no channel drives.
 
 ## Checks
 
-- **Tests**: 509 tests in fifteen files. Some of them compare all pins on every clock with a
+- **Tests**: 513 tests in sixteen files. Some of them compare all pins on every clock with a
   model written from the specification, on random programs and random hosts. That model covers
   everything but the serial unit, which stays silent there.
 - **Proofs**: 15 proofs by induction, for inputs of any length. Among them: as long as
@@ -90,7 +90,7 @@ Three rounds of attacks, a look at start-up and a check of the programs against 
 |---|---|
 | First draft, against the OpenCores CAN controller and a first attack | CAN followed clock edges that the standard forbids and treated a wrong sent bit too late. A full transmit queue could join two frames, and a byte from the program could split an arriving one. A cut-off USB packet hid the next one. One bad loader write needed a chip reset. The CAN program did not watch every bit of the end of a frame |
 | Second attack | A *keep* during an arriving frame could split it. A short disturbance after a CAN frame could hide the next frame. A pulse inside a CAN start bit moved the sample point. A lost arbitration could count as a failed send. Frames lost to a full queue were not reported |
-| Start-up check | With a synchronous reset, a pulse without a clock left the chip in an unknown state that could drive the pins. This is true of 0x22 and 0x23 too. This chip has a reset that needs no clock |
+| Start-up check | With a synchronous reset, a pulse without a clock left the chip in an unknown state that could drive the pins. This is true of 0x22 and 0x23 too. This chip has a reset that needs no clock. In 300 random starts with the pin order of Tiny Tapeout's own [board software](../startup_order/README.md), it never drove a pin before a program ran |
 | Third attack | 21, most of them small. In the hardware: a program's byte could make an unfinished or undecided frame visible, *forget* during a send could lose the frame, a frame that the chip's own send covered could read as good, a frame that found no place in a full queue left no trace, and four older faults of 0x23 in rare settings. In the CAN program: a pulse in the last bits could make a frame come twice, a node that started between two frames destroyed the next one, and frames for others could cost a wanted one. A CAN monitor with a wrong bit rate blocked the bus. The USB host program could give two results for two answers in a row, or take an empty answer for the one before. The rest were missing rules for the host, now in the [specification](../../docs/specs/two-channel.md) |
 | Review of the pull request, then every program and its host class against its standard | None in the hardware. Our own partner models had been more patient than the standards allow. USB host: it gave devices too little time after plugging in, a reset, SET_ADDRESS and NAK, sent again while a damaged packet was still on its way, and took some cut or lengthened packets for good ones. A device that refused a request, or was unplugged, ended its host class. CAN: the host class did not count failed sends, so a bad node stayed on the bus, and it came back too early. SWD: a command of exactly 64 bytes never started. I²C target: a late host could send old bytes, and two edges were too early for slow buses. The rest are limits that nobody had written down, and sizes such as an empty frame that no class refused |
 
@@ -132,7 +132,8 @@ has the record. The 0x23 chip, which shares the serial unit's older form, [ran o
   asks for a filter against pulses up to 50 ns, which has to be outside the chip.
 - JTAG rests with TCK high. The standard promises that a device keeps its state only while TCK is low.
 - The I²S receiver needs data that changes at the falling clock edge, as nearly all sources do it.
-- The 123-word USB device from 0x23 takes an acknowledgement with a whole extra byte for a good one. The keyboard
-  program does not.
+- The 123-word USB device from 0x23 takes an acknowledgement with a whole extra byte for a good one. It also
+  answers after 3 bits, which the standard allows (2 to 6.5), but the smaller engine of usb_hid_host listens too
+  late for that. The keyboard program has neither limit: it answers after 5 bits.
 - A host sends a byte in two changes of `ui_in` and reads one with one change and one read of
   `uo_out`. Ethernet at full rate in both directions needs 3.75 million changes a second.

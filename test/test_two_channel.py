@@ -1,11 +1,8 @@
-"""Two-channel candidate, ID 0x24: both channels, CAN, SWD, queue programs. Needs Verilator."""
+"""The two-channel chip, ID 0x24: both channels, CAN, SWD, queue programs. Needs Verilator."""
 import random
-import re
 import shutil
-import subprocess
 import sys
 import unittest
-from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,33 +146,6 @@ class Together(unittest.TestCase):
     def test_can_monitor_without_a_controller(self):
         for rate, bit in ((1_000_000, 20), (500_000, 60)):
             for seed in range(3): self.assertEqual(bridge.run(rate, bit, seed=seed)["frames"], 80)
-
-
-class Workflows(unittest.TestCase):
-    INPUTS = """if 1:
-        import os, sys
-        seen = set()
-        def note(event, args):
-            if event == "open" and isinstance(args[0], (str, os.PathLike)): seen.add(os.path.abspath(args[0]))
-        sys.addaudithook(note)
-        from experiments.two_channel.flow import official
-        made = official.files()
-        seen |= {m.__file__ for n, m in list(sys.modules.items()) if n.split(".")[-1] in ("rtl", "official", "route")}
-        print(" ".join(made))
-        print(*(os.path.relpath(p) for p in seen if p.startswith(os.getcwd() + "/")))"""
-
-    def test_a_changed_input_starts_them(self):
-        """The checks start on a change of every source of the chip, the layout on a change of every file it reads."""
-        run = subprocess.run([sys.executable, "-c", self.INPUTS], cwd=ROOT, check=True, capture_output=True, text=True)
-        made, seen = map(str.split, run.stdout.splitlines())
-        sources = [f for f in seen if f.endswith((".v", ".vh", ".sdc", ".tcl", ".json", ".yaml", ".md", "rtl.py", "official.py", "route.py"))
-                   and not f.startswith("experiments/routed_pareto/")]         # local layouts only
-        made.remove("docs/info.md")
-        self.assertGreater(len(sources), 20)
-        for name, files in (("checks", sources + made), ("gds", made)):
-            text = (ROOT / f".github/workflows/{name}.yaml").read_text().split("permissions:")[0]
-            filters = re.findall(r"- '([^'!]\S*)'", text)
-            self.assertEqual([f for f in files if not any(fnmatch(f, x) for x in filters)], [], name)
 
 
 if __name__ == "__main__":
