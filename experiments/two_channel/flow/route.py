@@ -23,12 +23,13 @@ FLOW = "TwoChannelFlow"
 MASTER = "RM_IHPSG13_1P_256x32_c2_bm_bist"
 # Lower left corners in um, in the order the channels appear in project.v. A shift of 600 um or a multiple is a
 # multiple of the 50 um strap pitch and of the 0.48 um site, so every SRAM meets the regular straps in the same way.
-PLACES = (20.16, 302.4), (1220.16, 302.4)
+# They lie at the lower edge. At half height the wires between left and right had to go over a memory.
+PLACES = (20.16, 30.24), (1220.16, 30.24)
 # With one SRAM the router kept 30% of the tracks in reserve. Around two SRAMs that made it send Metal4 wires
-# over a memory, which detailed routing cannot clean. 15% leaves no overflow. The lower density leaves room for
-# the hold, SRAM and antenna cells added after placement; it must stay above the cell area before clock tree
-# synthesis divided by the free core area (0.25 for the stand-in).
-SETTINGS = dict(single.SETTINGS, GRT_ADJUSTMENT=0.15, PL_TARGET_DENSITY_PCT=45)
+# over a memory, which detailed routing cannot clean. 15% leaves no overflow. The density leaves room for the
+# hold, SRAM and antenna cells added after placement; it must stay above the cell area before clock tree
+# synthesis divided by the free core area (0.52 for the real design, 0.25 for the stand-in).
+SETTINGS = dict(single.SETTINGS, GRT_ADJUSTMENT=0.15, PL_TARGET_DENSITY_PCT=55)
 PERIOD = 15.0        # layout target in ns; signoff.sdc judges the real 60 MHz clock
 
 
