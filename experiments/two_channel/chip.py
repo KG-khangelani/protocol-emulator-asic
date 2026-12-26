@@ -1,0 +1,269 @@
+"""Compiled two-channel chip, the assembler with the new words, and the host side.
+
+`Board` is one chip. `Board.port(n)` is one channel as a host and a line see it,
+with the same calls as the single-channel `Chip` of the frame unit. Channel B's
+pins are turned by four, so every line model works on both channels.
+"""
+import ctypes
+import hashlib
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from experiments.frame_unit import chip as first
+from experiments.two_channel import rtl
+from tools.assembler import encode, operands
+
+ROOT, TOP = rtl.ROOT, first.TOP
+EV = dict(first.EV)
+EV.update({n: 16 + i for i, n in enumerate(
+    "quiet sending tx_any took_last rx_half peer_flag peer_room host3 f4 f5 f6 f7 parity".split())})
+
+
+def build(channels=2, depth_bits=6, out="build/two_channel"):
+    """Compile once per source content. Concurrent callers never share a directory."""
+    here = ROOT / "experiments/frame_unit"
+    extra = [here / "sram.v", here / "shim.cpp"]
+    sources = rtl.sources(channels, depth_bits)
+    text = "".join(sources.values()) + "".join(f.read_text() for f in extra)
+    done = ROOT / out / hashlib.sha256(text.encode()).hexdigest()[:16]
+    if not done.exists():
+        (ROOT / out).mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(dir=ROOT / out))
+        (work / "src").mkdir()
+        for n, t in sources.items(): (work / "src" / n).write_text(t)
+        files = [work / "src" / n for n in sorted(sources)] + extra
+        subprocess.run(["verilator", "--cc", "--build", "-j", "4", "-O3", "--lib-create", "chip",
+                        "-Wno-fatal", "-Wno-lint", "--top-module", TOP, "-CFLAGS", "-fPIC -O2",
+                        "--Mdir", str(work / "obj"), *map(str, files)], check=True, capture_output=True)
+        try: work.rename(done)
+        except OSError: shutil.rmtree(work)        # another caller finished first
+    return done / "obj/libchip.so"
+
+
+class Asm(first.Asm):
+    """The frame family plus queue moves, more events, the timed branch and v1 shifts."""
+    def event(self, name, level, timeout, to):
+        i = EV[name]
+        assert 0 <= timeout < 4096
+        high = 0x300000 if i & 16 else 0
+        self.words.append((0x88000000 | high | (i & 15) << 23 | level << 22 | timeout, 12, to))
+
+    def take(self, reg, empty, received=False):
+        """Next queued byte into TX0 (0) or TX1 (1). Jump to `empty` if there is none.
+        received: from the receive queue, in place of the host."""
+        self.words.append((0x88200000 | 1 << 25 + reg | received << 8, 12, empty))
+
+    def copy(self, reg):
+        """The last byte shifted in, into TX0 or TX1. MATCH index 3 can then test it."""
+        self.words.append(0x88200200 | 1 << 25 + reg)
+
+    def give(self, full, source="rx", value=0, last=False, peer=False):
+        """A byte for the host's receive queue, or for the other channel's transmit queue."""
+        s = dict(rx=0, value=1, pins=2, tx0=3)[source]
+        self.words.append((0x89200000 | s << 22 | last << 11 | peer << 10 | value, 12, full))
+
+    def mark(self, raise_=(), lower=(), parity=False):
+        """Set or clear f4 to f7. The other channel can wait for f7. parity=True clears the parity."""
+        self.words.append(0x88200000 | parity << 8 | sum(1 << f for f in raise_) | sum(1 << f - 4 for f in lower))
+
+    def branch_at(self, pin, level, clocks, hit, miss):
+        """Look at one pin after exactly `clocks` clocks, then jump either way."""
+        assert clocks % 2 == 0 and 2 <= clocks <= 512
+        self.words.append(("branch", 0xC3000000 | pin << 27 | level << 26 | clocks // 2 - 1, hit, miss))
+
+    def v1(self, text):
+        """One v1 instruction in the source form of docs/isa.md, without labels:
+        a.v1("SHIFT_BURST tx=0 rx=1 order=lsb period=16")."""
+        op, _, rest = text.partition(" ")
+        self.words.append(int(encode(op, operands(rest, 0), {}, 0, 255, 0)["word"], 16))
+
+    def build(self):
+        words = self.words
+        self.words = [w[1] | self.labels[w[3]] << 16 | self.labels[w[2]] << 8
+                      if isinstance(w, tuple) and w[0] == "branch" else w for w in words]
+        try: return super().build()
+        finally: self.words = words
+
+
+def config(half, *, can=0, rx_off=0, **kw):
+    return first.config(half, **kw) + bytes([can | rx_off << 1])
+
+
+def turn(x): return (x >> 4 | x << 4) & 255
+
+
+class Board:
+    """The only access is through the public pins."""
+    record = None      # a list here collects every clock of every chip, for replay
+
+    def __init__(self, line_a=None, line_b=None, channels=2, depth_bits=6):
+        self.lib = ctypes.CDLL(str(build(channels, depth_bits)))
+        self.lib.chip_new.restype = ctypes.c_void_p
+        self.lib.chip_tick.argtypes = [ctypes.c_void_p] + [ctypes.c_uint] * 4
+        self.lib.chip_free.argtypes = [ctypes.c_void_p]
+        self.p = self.lib.chip_new()
+        self.lines = [line_a, line_b]
+        self.t, self.ui, self.uo, self.pins = 0, 0, 0, (0, 0)
+        self.toggle = {"n": 0, "c": 0, "p": 0}
+        self.chosen, self.service, self.busy = 0, None, False
+        self.ports = [Port(self, 0), Port(self, 1)]
+        for _ in range(4): self.tick(0, 0, 0)
+
+    def port(self, n): return self.ports[n]
+
+    def close(self):
+        if self.p: self.lib.chip_free(self.p)
+        self.p = None
+
+    def drive(self, n):
+        return self.pins if n == 0 else tuple(map(turn, self.pins))
+
+    def tick(self, ui=None, uio=None, rst=1):
+        if ui is not None: self.ui = ui
+        half = uio
+        if uio is None:
+            half = uio = 0
+            for n, line in enumerate(self.lines):
+                if line is None: continue
+                early = getattr(line, "half", None)   # level at the falling edge
+                h = early(self.t) if early else None
+                v = line(self.t, self.drive(n))
+                if h is None: h = v
+                half |= turn(h) if n else h
+                uio |= turn(v) if n else v
+        r = self.lib.chip_tick(self.p, self.ui, half, uio, rst)
+        if Board.record is not None:
+            Board.record.append(self.ui << 40 | half << 32 | uio << 24 | r | rst << 48)
+        self.t += 1
+        self.uo, self.pins = r & 255, ((r >> 8) & 255, (r >> 16) & 255)
+        return self.uo
+
+    # ---- loading. Both channels stop in load mode and start together.
+    def write(self, reg, byte): self.tick(0xE0 | reg, byte)
+
+    def read(self, reg):
+        self.tick(0xA0 | reg, 0)
+        return self.pins[0]
+
+    def choose_loading(self, n):
+        self.write(14, n); self.chosen = n
+        assert self.read(14) >> 7 == n
+
+    def load(self, n, words, cfg, tx1=0, tx0=0):
+        if len(cfg) == 18: cfg = bytes(cfg) + b"\0"
+        data = b"".join(w.to_bytes(4, "little") for w in words)
+        assert self.read(7) == 0x24
+        self.choose_loading(n)
+        for i, b in enumerate(data):
+            if i % 32 == 0: self.write(5, i // 32)
+            self.tick(0xC0 | i % 32, b)
+        for i, b in enumerate(data):
+            if i % 32 == 0: self.write(5, i // 32)
+            self.tick(0x80 | i % 32, 0); self.tick(0x80 | i % 32, 0)
+            assert self.pins[0] == b, i
+        for b in cfg: self.write(8, b)
+        for b in cfg:                       # rotate once to read it back
+            assert self.read(8) == b
+            self.write(8, b)
+        self.write(1, tx0)
+        self.write(4, tx1)
+        self.write(0, len(words))
+
+    def start(self, show=0, run=True):
+        """`show` picks the channel that the host talks to first."""
+        self.choose_loading(show)
+        for _ in range(3): self.tick(0xA7, 0)   # still stopped; flush the synchronizer
+        self.toggle = {"n": 0, "c": 0, "p": 0}       # the chip forgets its toggles in load mode
+        if run: self.tick(0x60 | 12, 0)
+
+    # ---- running; each host pin change is held for `gap` clocks
+    gap = 5
+
+    def hold(self, ui, n=None):
+        self.ui = ui
+        for _ in range(n or self.gap): self.tick()
+
+    def command(self, code):
+        self.toggle["c"] ^= 1
+        self.hold(0x40 | self.toggle["c"] << 4 | code)
+
+    def choose(self, n):
+        if self.chosen != n:
+            self.chosen = n; self.command(9 + n)
+
+    def look(self, reg):
+        self.hold(0x60 | reg | (self.toggle["p"] << 3 if reg & 16 else 0), 1)
+        return self.uo
+
+
+class Port:
+    """One channel. Same calls as the single-channel Chip."""
+    def __init__(self, board, n): self.board, self.n, self.extra = board, n, 0
+
+    t = property(lambda self: self.board.t)
+    ui = property(lambda self: self.board.ui, lambda self, v: setattr(self.board, "ui", v))
+    uo = property(lambda self: self.board.uo)
+    toggle = property(lambda self: self.board.toggle)
+    drive = property(lambda self: self.board.drive(self.n))
+
+    def close(self): self.board.close()
+
+    def tick(self, ui=None, uio=None, rst=1):
+        b = self.board
+        # Work for the other channel happens between this port's own host actions.
+        if b.service and not b.busy and ui is None:
+            b.busy = True
+            try:
+                if b.service(): return b.uo
+            finally: b.busy = False
+        return b.tick(ui, turn(uio) if self.n and uio is not None else uio, rst)
+
+    def load(self, words, cfg, tx1=0, tx0=0, start=True):
+        self.board.load(self.n, words, cfg, tx1, tx0)
+        self.board.start(self.n, start)
+
+    def hold(self, ui, n=None):
+        self.board.choose(self.n)
+        self.board.hold(ui, n)
+
+    def command(self, code):
+        self.board.choose(self.n)
+        self.toggle["c"] ^= 1
+        self.hold(0x40 | self.toggle["c"] << 4 | code)
+
+    def push(self, byte, last=False, alt=False):
+        if last: self.command(1)
+        if alt: self.command(2)
+        self.board.choose(self.n)
+        for n in (byte & 15, byte >> 4):
+            self.toggle["n"] ^= 1
+            self.hold(0x20 | self.toggle["n"] << 4 | n)
+
+    def look(self, reg):
+        self.board.choose(self.n)
+        self.hold(0x60 | reg | (self.toggle["p"] << 3 if reg & 16 else 0), 1)
+        return self.uo
+
+    def pop(self):
+        byte = self.look(16)
+        last = self.look(10) >> 2 & 1
+        self.toggle["p"] ^= 1
+        self.hold(0x70 | self.toggle["p"] << 3)
+        return byte, last
+
+    def rx_count(self): return self.look(10) >> 3          # 31 means 31 or more
+    def tx_count(self): return self.look(15)               # exact
+
+    def event(self, name):
+        i = EV[name]
+        assert i < 16, "the host reads the first sixteen events"
+        return self.look(12 + (i >> 3)) >> (i & 7) & 1
+
+
+def one_channel(n, **kw):
+    """A stand-in for the single-channel Chip class, on channel n of a new board."""
+    def make(line=lambda t, drive: 0):
+        return Board(*((None, line) if n else (line, None)), **kw).port(n)
+    return make
