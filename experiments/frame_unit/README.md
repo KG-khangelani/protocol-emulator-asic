@@ -1,13 +1,15 @@
 # Frame unit prototype: USB and Ethernet help in hardware
 
-[Specification](../../docs/specs/frame-unit.md). The submitted chip is not
-changed. This is a candidate with interface ID 0x23.
+[Specification](../../docs/specs/frame-unit.md). Since 26 December
+this is the chip in `src/`, interface ID 0x23. Edit the sources here, then write the
+chip files with `python -m experiments.frame_unit.official`.
 
 ```sh
 python test/test_frame_unit.py                     # needs Verilator, about 90 s
 python -m experiments.frame_unit.usb               # one full USB set-up
 python -m experiments.frame_unit.ethernet          # frames in both directions
-python -m experiments.frame_unit.route --out build/routed_pareto/frame-new   # Docker and the pinned PDK
+# A local layout needs Docker, the pinned PDK and the copy made by tools/use_0x22.py
+python -m experiments.frame_unit.route --out build/routed_pareto/frame-new
 ```
 
 ## Measured in simulation, 25 December 2026

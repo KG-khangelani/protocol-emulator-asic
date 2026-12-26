@@ -1,16 +1,15 @@
-"""Put the candidate where the official Tiny Tapeout action looks for a project.
+"""Write the chip inputs that the official Tiny Tapeout action reads: src/, info.yaml and the flow files.
 
-Used in a throw-away CI checkout. The repository keeps the submitted chip in src/.
+They are committed. `--check` fails if any of them differs from its source.
 """
 import argparse
 import hashlib
 import json
-import shutil
 from pathlib import Path
 
 from experiments.frame_unit import rtl
 from experiments.frame_unit.route import SETTINGS
-from tools.production_sram import verify
+from tools.use_0x22 import check_base
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
@@ -19,10 +18,13 @@ CLOCK_HZ = 60_000_000
 
 
 def metadata():
-    t = (ROOT / "info.yaml").read_text()
+    t = (rtl.BASE / "info.yaml").read_text()
     a, b = t.index('    - "project.v"'), t.index("# The pinout of your project.")
     names = "".join(f'    - "{n}"\n' for n in sorted(rtl.sources(), key=lambda n: n != "project.v"))
     t = t[:a] + names + "\n" + t[b:]
+    t = rtl.edit(t, "# Modified 2026-11-13: D48 exact qualified SRAM production, 8x4 and 20 ns target",
+                 "# Interface 0x23, written by experiments/frame_unit/official.py. The 0x22 version is in reference/0x22")
+    t = rtl.edit(t, "Protocol Emulator ASIC - G2", "Protocol Emulator ASIC")
     t = rtl.edit(t, "clock_hz:     50000000 ", f"clock_hz:     {CLOCK_HZ} ")
     t = rtl.edit(t, "Programmable UART, four-mode SPI and I2C engine with qualified 8x4 SRAM design",
                  "Programmable protocol engine with hardware line coding, clock recovery and CRC for USB and Ethernet")
@@ -39,46 +41,35 @@ def metadata():
 
 
 def configuration():
-    cfg = json.loads((ROOT / "src/config.json").read_text())
+    cfg = json.loads((rtl.BASE / "src/config.json").read_text())
     cfg.update(CLOCK_PERIOD=PERIOD, **SETTINGS, meta={"flow": "ReliefFlow"})
     return json.dumps(cfg, indent=2) + "\n"
 
 
-def stage(root):
-    verify()
-    info, cfg = metadata(), configuration()
-    names = rtl.sources()
-    if root != ROOT:
-        for n in ("src", "test", "docs"):
-            shutil.copytree(ROOT / n, root / n, ignore=shutil.ignore_patterns("__pycache__"))
-        for n in json.loads((ROOT / "tools/production-profile.json").read_text())["files_sha256"]:
-            if "/" not in n: shutil.copyfile(ROOT / n, root / n)
-    for n, text in names.items(): (root / "src" / n).write_text(text)
-    (root / "src/config.json").write_text(cfg)
-    (root / "info.yaml").write_text(info)
+def files():
+    """Path to exact bytes, for every input that differs from the 0x22 chip."""
+    out = {f"src/{n}": text.encode() for n, text in rtl.sources().items()}
+    out["src/config.json"] = configuration().encode()
+    out["info.yaml"] = metadata().encode()
     # LibreLane loads every module called librelane_plugin_* from the project root.
-    shutil.copyfile(HERE / "relief_step.py", root / "librelane_plugin_zz_relief.py")
-    shutil.copyfile(HERE / "relief.tcl", root / "relief.tcl")
-    shutil.copyfile(HERE / "signoff.sdc", root / "src/signoff.sdc")
-    shutil.copyfile(HERE / "info.md", root / "docs/info.md")
-    files = [f"src/{n}" for n in names] + ["src/config.json", "src/signoff.sdc", "info.yaml", "docs/info.md", "relief.tcl", "librelane_plugin_zz_relief.py"]
-    return {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in sorted(files)}
+    for name, source in (("librelane_plugin_zz_relief.py", "relief_step.py"), ("relief.tcl", "relief.tcl"),
+                         ("src/signoff.sdc", "signoff.sdc"), ("docs/info.md", "info.md")):
+        out[name] = (HERE / source).read_bytes()
+    return out
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, help="stage here; default: this checkout, CI only")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--check", action="store_true", help="write nothing")
     a = p.parse_args()
-    if a.out:
-        a.out.mkdir(parents=True)
+    check_base()
+    want = files()
+    if a.check:
+        wrong = [n for n, raw in want.items() if not (ROOT / n).is_file() or (ROOT / n).read_bytes() != raw]
+        if wrong: raise SystemExit("differs from its source: " + ", ".join(wrong))
     else:
-        import os
-        if os.getenv("GITHUB_ACTIONS") != "true":
-            raise SystemExit("in-place staging is for CI only; use --out")
-    root = a.out.resolve() if a.out else ROOT
-    record = stage(root)
-    (root / "frame-inputs.json").write_text(json.dumps(record, indent=1) + "\n")
-    print(json.dumps(record, indent=1))
+        for n, raw in want.items(): (ROOT / n).write_bytes(raw)
+    print(json.dumps({n: hashlib.sha256(raw).hexdigest() for n, raw in sorted(want.items())}, indent=1))
 
 
 if __name__ == "__main__":

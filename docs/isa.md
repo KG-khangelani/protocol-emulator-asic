@@ -1,5 +1,7 @@
 # Instruction set: od128-sram-v1
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x23`. Every instruction here keeps its encoding and timing there, and three are new. PC range and length limit are 255 words. [What 0x23 adds](specs/frame-unit.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 This guide describes the unchanged production engine, interface **0x22**.
 It consolidates the historical instruction contracts for the current 128-word
 SRAM profile. The implementation is [m1_engine.v](../src/m1_engine.v), and the

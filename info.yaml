@@ -1,11 +1,11 @@
-# Modified 2026-11-13: D48 exact qualified SRAM production, 8x4 and 20 ns target
+# Interface 0x23, written by experiments/frame_unit/official.py. The 0x22 version is in reference/0x22
 project:
-  title:        "Protocol Emulator ASIC - G2"      # Project title
+  title:        "Protocol Emulator ASIC"      # Project title
   author:       "Khangelani Mgoqi"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Programmable UART, four-mode SPI and I2C engine with qualified 8x4 SRAM design"      # One line description of what your project does
+  description:  "Programmable protocol engine with hardware line coding, clock recovery and CRC for USB and Ethernet"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     60000000       # Clock frequency in Hz (or 0 if not applicable)
 
   # Current competition allocation rechecked 2026-11-12; historical M0 used 6x4.
   tiles: "8x4"          # D33; metadata alone does not establish physical fit
@@ -19,19 +19,20 @@ project:
   source_files:
     - "project.v"
     - "m1_engine.v"
-    - "m1_program_store.v"
     - "m1_data_store.v"
+    - "m1_program_store.v"
     - "m1_input_sync.v"
+    - "frame_unit.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "loader/runtime_address[0]"
-  ui[1]: "loader/runtime_address[1]"
-  ui[2]: "loader/runtime_address[2]"
-  ui[3]: "loader/runtime_address[3]"
-  ui[4]: "loader/runtime_address[4]"
+  ui[0]: "address[0]/host_data[0]"
+  ui[1]: "address[1]/host_data[1]"
+  ui[2]: "address[2]/host_data[2]"
+  ui[3]: "address[3]/host_data[3]"
+  ui[4]: "address[4]/host_toggle"
   ui[5]: "loader_register/runtime_select"
   ui[6]: "loader_write/runtime_select"
   ui[7]: "loader_mode"
@@ -47,9 +48,9 @@ pinout:
   uo[7]: "state[1]/runtime_data[7]"
 
   # Bidirectional pins
-  uio[0]: "gpio[0]"
-  uio[1]: "gpio[1]"
-  uio[2]: "gpio[2]"
+  uio[0]: "gpio[0]/line_out_p"
+  uio[1]: "gpio[1]/line_out_n"
+  uio[2]: "gpio[2]/line_in"
   uio[3]: "gpio[3]"
   uio[4]: "gpio[4]"
   uio[5]: "gpio[5]"

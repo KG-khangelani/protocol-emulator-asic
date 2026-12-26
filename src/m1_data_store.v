@@ -5,6 +5,7 @@ module m1_data_store (
     input wire clk, input wire rst_n, input wire ena,
     input wire register_select, input wire register_write,
     input wire [4:0] register_address, input wire [7:0] data_in,
+    input wire live_alt, input wire [7:0] live_byte,
     input wire shift_result_write, input wire [7:0] shift_result_data,
     output reg [7:0] data_out, output reg [7:0] tx_payload,
     output reg [7:0] tx_payload_alt,
@@ -26,6 +27,8 @@ module m1_data_store (
                 tx_payload <= data_in;
                 rx_valid <= 1'b0;
             end
+            if (ena && live_alt)
+                tx_payload_alt <= live_byte;
             if (ena && register_select && register_write &&
                 (register_address == 5'd4)) begin
                 tx_payload_alt <= data_in;

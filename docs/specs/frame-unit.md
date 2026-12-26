@@ -1,10 +1,10 @@
 # Frame unit: line coding, clock recovery and CRC in hardware
 
-25 December 2026. Prototype, not production. The submitted chip stays the
-[0x22 profile](g2-production-profile.md). Hypothesis under test: one
+25 December 2026, in the entry since 26 December as interface `0x23`. The earlier
+chip is the [0x22 profile](g2-production-profile.md). Hypothesis under test: one
 configurable serial unit beside the v1 engine gives a low-speed USB
 device and full-duplex 10 Mbit/s Ethernet frames, while every v1
-program keeps its exact timing. Sources are generated in `build/` by
+program keeps its exact timing. The files in `src/` are derived from the 0x22 chip by
 [`rtl.py`](../../experiments/frame_unit/rtl.py). Results are in the
 [experiment README](../../experiments/frame_unit/README.md).
 

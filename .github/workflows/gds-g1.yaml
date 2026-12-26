@@ -31,6 +31,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
+
       - name: Stage the identified experimental chip
         run: python3 tools/physical_candidate.py prepare --variant "$PHYSICAL_VARIANT" --output "build/g1/$PHYSICAL_VARIANT" --stage-ci
 
@@ -84,6 +87,9 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: recursive
+
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
 
       - name: Stage matching experimental test inputs
         run: python3 tools/physical_candidate.py prepare --variant "$PHYSICAL_VARIANT" --output "build/g1/$PHYSICAL_VARIANT" --stage-ci

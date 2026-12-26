@@ -1,6 +1,8 @@
 # Submission packet
 
-Updated 2026-12-24. **No entry has been sent.** The [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform)
+Updated 2026-12-26: the entry is now the USB and Ethernet chip, interface 0x23.
+The [form answers](#form-answers) are for 0x23. The requirement check below and everything after the
+answers were written for the earlier 0x22 chip. **No entry has been sent.** The [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform)
 opened on 24 December. Answers for each of its questions are under
 [Form answers](#form-answers), and the open items are under [Requirement check](#requirement-check).
 
@@ -28,31 +30,24 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | Passing GitHub Actions run for the judged version | Met | [Run 51664181313](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) built `99596a8` on 2026-12-24: build, precheck and netlist tests pass. Its GDS (SHA-256 `a5984dd5…7364`) differs from the qualified `2ae494dd…5a17` only in timestamps, by `tools/compare_gds_records.py`; the netlist is identical |
 | Entry sent | Missing: owner action | Paste the [form answers](#form-answers) into the form |
 
-USB low-speed and 10 Mbit Ethernet are stretch goals on the page and are not
-supported. A video or demo is not required.
+USB low-speed and 10 Mbit Ethernet are stretch goals on the page. The 0x23 chip runs
+both; the 0x22 chip supported neither. A video or demo is not required.
 
 Open points for the owner:
 
-- `info.yaml` still reads "Protocol Emulator ASIC - G2". A trial on 2026-12-23
-  showed that changing it makes the production lock fail until
-  `tools/production-profile.json` is resealed; the G7 inventory check and the G11
-  audit then still fail until their records are regenerated. The `v1.0.0` tag, RTL
-  and other physical inputs would not change. The form answers use the clean title.
 - The Tiny Tapeout `ttihp27a` action moved to `cb8b422` on 23 December. Since the
   qualified runs it has a newer LibreLane (3.1.0) and IHP PDK, and the precheck now
   also checks that pins and labels sit over their metal, that LEF shapes stay inside
   the macro, and that cell names use allowed characters. The qualified workflow keeps
   its fixed November versions.
-- `v1.0.0` predates the mutation and fuzzing records (E0089, E0090), the corrected
-  claims and the fresh-clone audit fix. The answers below cite E0089 and E0090, so they
-  name the later commit `99596a8`.
 - Selected designs must be submitted to the March 2027 shuttle by Tiny Tapeout's
   deadline. The form asks the entrant to agree to the
   [Tiny Tapeout terms](https://tinytapeout.com/terms/), last updated 14 December 2026.
 
 ## Form answers
 
-Read from the form on 2026-12-24. Five answers have a 100-word limit; these fit it.
+Read from the form on 2026-12-24. Rewritten on 2026-12-26 for the 0x23 chip
+([D135](decisions/0135-switch-the-entry-to-0x23.md)). Five answers have a 100-word limit; these fit it.
 File paths are in the repository at the judged commit.
 
 ### Team info (owner fills in)
@@ -72,42 +67,44 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which commit SHA or release tag should we judge?**
 
-> 99596a83c7de2c44457f0d5735176ea723180b6d
+> Filled in once the build of the switch commit has passed.
 
 ### Your chip
 
 **What does your chip do, and what makes it unique? (max 100 words)**
 
-> It is one small programmable timing engine. Programs set pins, count clock edges, wait for input levels with a timeout, repeat blocks and shift bits. The RTL has no UART, SPI or I2C controller. A program of up to 128 32-bit instructions sits in one SRAM macro and loads through the public pins with readback. Timing is exact and inspectable: the assembler lists each instruction's spacing in clock edges. The same frozen hardware runs twelve protocol and waveform families, several added after the design was locked. The trade-off is throughput: one program at a time and no FIFOs.
+> A small programmable timing engine with one configurable serial unit beside it. Programs set pins, count clock edges, wait for inputs, repeat blocks and shift bits. The serial unit does what software is too slow for: NRZI or Manchester coding, clock recovery, bit stuffing and CRC. It knows no protocol. A 123-word program makes it a low-speed USB device; a 22-word program sends and receives 10 Mbit/s Ethernet frames at the same time. Existing programs, such as UART, SPI and I2C, keep their exact timing. Up to 255 32-bit instructions sit in one SRAM macro and load through public pins.
 
 **Which protocols have you demonstrated? (max 100 words)**
 
-> In simulation: UART, SPI host (all four modes), SPI target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S, DMX512 and triggered waveforms. UART, SPI target, I2C and 1-Wire also ran on iCE40 boards at 12.5 MHz. The host loads programs, clocks the chip and reads results. To try a new protocol, edit programs/od128-sram-v1/uart_tx.asm, build it with `python tools/assembler.py FILE --out build/new` and read its edge timing in build/new/program.lst. In the Docker workbench, `python3 tools/cold_load.py --image build/new --out build/run` checks only that it loads and starts; protocol behaviour needs your own testbench. Guide: docs/programming.md.
+> In simulation: low-speed USB device (endpoint 0, full set-up with retries), 10 Mbit/s Ethernet frames in both directions, UART, SPI host and target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S and DMX512. On two iCE40 boards at 12 MHz: USB at its real rate, Ethernet framing at one fifth of its rate, and UART (evidence/E0133-frame-board). A host controller loads programs and supplies USB descriptors or Ethernet data. To see USB and Ethernet run, use `python test/test_frame_unit.py` (needs Verilator). Register map and instructions: docs/specs/frame-unit.md.
 
 **Which 2-3 capabilities are you most proud of? (max 100 words)**
 
-> 1. New protocols without RTL changes. WS2812B, JTAG, PS/2 (evidence/E0068-protocol-versatility-pack), I2S and DMX512 (evidence/E0082-v1-audio-lighting-protocols) give identical pin traces on RTL and the gate-level netlist. Simulation only.
-> 2. An SPI target that recovers from aborted transfers and stalled clocks. All 384 abort cases pass at 50 MHz in simulation (evidence/E0056-spi-target-watchdog). On a 12.5 MHz FPGA they passed only with four-times-slower timing (evidence/E0057-remote-spi).
-> 3. One-wire Manchester receive that tolerates +19.0%/−13.8% clock drift (evidence/E0071-manchester-cdr). Simulation only.
+> 1. One generic serial unit serves both USB and Ethernet; only the program and 18 configuration bytes differ (docs/specs/frame-unit.md).
+> 2. The Ethernet receiver works with ±15 ns of jitter on every edge; 10BASE-T asks for ±13.5 ns. It samples on both clock edges, so 60 MHz is enough (experiments/frame_unit/README.md).
+> 3. Old programs still run unchanged. The v1 instructions are proved equivalent to the earlier engine, and 20 programs match its model on every clock.
 >
-> Untested: fabricated silicon and analog pad behaviour.
+> Untested: silicon, and real USB or Ethernet equipment.
 
 **How did you verify your design? (max 100 words)**
 
-> Checkers judge only the public pins. Protocol programs run on two RTL simulators and the submitted gate-level netlist, and their pin traces must match. Formal proofs cover the RTL modules, and an equivalence proof ties the routed netlist to the RTL. The tests were tested too: 30 injected RTL bugs were all caught (evidence/E0089-rtl-mutation-kill-matrix). A random-program fuzzer compared 282,271 clock edges with a Python model and found no mismatch (evidence/E0090-verilator-coverage-and-bus-fuzzer). To rerun, follow "Run the judge audit" in README.md, or use `./tools/workbench.sh All` for simulation and formal checks in Docker. Details: docs/verification.md.
+> Simulated USB hosts and Ethernet partners judge only the public pins, with damaged packets, lost replies, clock error and jitter. Two simulators must agree on every recorded clock, and the built gate-level netlist must give the same pins. Five formal proofs cover the old instructions, the program store and the queue rules. The tests were tested too: 57 hardware faults were injected; the first run found 51, and new tests catch the other six. Two independent AI reviews found about 30 weaknesses, now fixed or documented. To rerun: `python test/test_frame_unit.py`; the gds workflow repeats the tests, proofs and netlist runs.
 
 **If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)**
 
 This one speaks for the owner. Edit it until it is true of what you did yourself.
 
-> AI tools wrote much of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The instruction set has a machine-readable spec that is checked against the assembler and two software models; the RTL is compared with one of them. Two simulators must agree, formal tools check stated properties, and the routed netlist is proved equivalent to the RTL. Programs also ran on FPGA boards. Injected bugs must be caught. One limit remains: the tests and properties were also AI-assisted, so a shared wrong assumption could survive. Failed attempts are kept in evidence/.
+> AI tools wrote much of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The tests act as the USB host or Ethernet partner and build their signals separately from the chip's programs. Two simulators and the built netlist must give the same pins, and formal tools prove that the earlier instructions still behave the same. The chip also ran on FPGA boards. Injected faults must be caught. One limit remains: the tests and properties were also AI-assisted, so a shared wrong assumption could survive. Failed attempts are kept in evidence/.
 
 **Where can we read about your design?**
 
-> Architecture: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
-> Instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
+> Architecture, registers and new instructions: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/specs/frame-unit.md
+> Results and limits: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/frame_unit/README.md
+> Earlier engine, kept inside this chip: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
+> Its instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
 > Programming guide and assembler: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
-> Verification: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/verification.md
+> FPGA runs: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0133-frame-board/README.md
 > Unusual techniques: program SRAM with next-address prefetch (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0042-screen-synchronous-sram-with-prefetch.md) and custom SRAM power connections (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0043-qualify-sram-physical-integration.md).
 
 ### Tiny Tapeout
@@ -116,22 +113,25 @@ This one speaks for the owner. Edit it until it is true of what you did yourself
 
 > Yes, built on GitHub Actions
 
-The linked run includes the November version of the precheck. The 23 December version passed on the same layout.
+The linked run includes both the November precheck and the 23 December version, on the same GDS.
 
 **Link to the passing GitHub Actions run for the submitted version.**
 
-> https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313
+> Filled in with the commit above.
 
 ### Flow, licenses and shuttle
 
 **Did you change anything in the flow that we or Tiny Tapeout should know about?**
 
 > Yes. The program memory is one IHP SRAM macro (RM_IHPSG13_1P_256x32_c2_bm_bist), and it needs changes to the standard flow:
-> - Five steps are added to LibreLane's Classic flow by librelane_plugin_sram.py. All 80 original steps stay in place. The additions connect and check the SRAM power pins, handle its input buffers, and export only the full-height power stripes.
+> - Five steps are added to LibreLane's Classic flow by librelane_plugin_sram.py. All 80 original steps stay in place. These connect and check the SRAM power pins, handle its input buffers, and export only the full-height power stripes.
+> - A sixth step, relief.tcl, loaded by librelane_plugin_zz_relief.py, puts buffers on the SRAM pins and on long wires, then routes again.
+> - The first antenna repair uses metal jumpers only.
+> - src/signoff.sdc sets the final timing check to 60 MHz (16.666 ns), while placement and routing aim at 15 ns.
 > - src/sram_pdn.tcl replaces the default power-grid script.
 > - sram_magicrc.tcl aligns two Magic contact rules with the KLayout rules that precheck uses. Magic DRC and LVS stay on. Reason: docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
 > - The build uses fixed versions: LibreLane 3.1.0.dev4 with a pinned container image, tt-gds-action 5e7361f and tt-support-tools 9d13ff3.
-> There is no custom SDC file. The full list of locked files is in tools/production-profile.json.
+> The build prints the SHA-256 of every changed input in its first step.
 
 **Which open-source licenses cover your design and documentation?**
 
@@ -147,7 +147,7 @@ Owner chooses Yes, No or Not sure.
 The question can mean chip timing or your availability. This covers the chip; add any
 dates in February or March 2027 when you are away.
 
-> The layout is built for a 20 ns clock (50 MHz). Worst slack is +5.596 ns setup at the slow corner and +0.121 ns hold at the fast corner.
+> The chip needs a 60 MHz clock for USB and Ethernet. Worst slack at 60 MHz is +2.424 ns setup at the slow corner and +0.071 ns hold at the fast corner. Placement and routing aim at 15 ns.
 
 ### Featuring your work (owner fills in)
 

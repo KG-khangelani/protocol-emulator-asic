@@ -23,6 +23,8 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: recursive
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
       - name: Stage the identified G2 chip
         run: python3 tools/physical_g2.py prepare --variant "$PHYSICAL_VARIANT" --output "build/g2-physical/$PHYSICAL_VARIANT" --stage-ci
       - name: Build GDS
@@ -75,6 +77,8 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: recursive
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
       - name: Stage matching public test inputs
         run: python3 tools/physical_g2.py prepare --variant "$PHYSICAL_VARIANT" --output "build/g2-physical/$PHYSICAL_VARIANT" --stage-ci
       - name: Run the full public matrix on the actual netlist

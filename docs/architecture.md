@@ -1,5 +1,7 @@
 # Architecture of the submission candidate
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x23`. It keeps this engine and adds a serial unit, a 255-word store and live host commands. [What 0x23 adds](specs/frame-unit.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 The production design is a small programmable timing engine. Programs combine
 GPIO updates, counted delays, bounded input waits, loops and byte shifting to
 implement UART, SPI and I2C on the same hardware. Protocol framing and cleanup

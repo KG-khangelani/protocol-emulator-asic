@@ -3,7 +3,28 @@
 
 **What is the smallest computational substrate that can efficiently express useful digital communication protocols under hard temporal constraints?**
 
-An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). One 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`) implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). The chip in `src/` is interface `0x23`: a small temporal engine with one configurable serial unit. Its programs make it a **low-speed USB device** or exchange **10 Mbit/s Ethernet frames**, and all earlier programs keep their exact timing. The earlier version, one 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`), implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+
+## The chip: interface 0x23
+
+| | |
+|---|---|
+| What it adds | [Serial unit](docs/specs/frame-unit.md): NRZI or Manchester coding, clock recovery, bit stuffing, two CRCs, 16-byte queues; 255 program words; three instructions |
+| Programs | [USB device](experiments/frame_unit/usb.py) in 123 words, [Ethernet frames both ways](experiments/frame_unit/ethernet.py) in 22 |
+| Layout at 60 MHz | +2.424 ns setup, +0.071 ns hold, no electrical or layout violations ([results](experiments/frame_unit/README.md)) |
+| Verified | 36 tests, five proofs, 57 injected faults, a second simulator and the gate-level netlist |
+| On FPGA | [Two public boards at 12 MHz](evidence/E0133-frame-board/README.md), 263 of 263 tests on each: USB at its real rate, Ethernet at one fifth |
+| Not done | Silicon, real USB or Ethernet equipment, compliance testing |
+
+```sh
+python -m pip install PyYAML
+python test/test_entry.py        # chip files are complete and match their sources
+python test/test_frame_unit.py   # USB, Ethernet and 20 earlier programs; needs Verilator
+```
+
+**The rest of this page describes the earlier 0x22 chip**, its evidence and its website. Its files are in
+[`reference/0x22`](reference/0x22/README.md). Its commands need the copy made by
+`python tools/use_0x22.py --out build/0x22`.
 
 **Start here (reviewers & judges):**
 - **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
@@ -22,6 +43,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
+python3 tools/use_0x22.py --out build/0x22 && cd build/0x22   # the chip this audit checks
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-judge.txt   # pytest, PyYAML and the Z3 solver
 npm --prefix web ci --ignore-scripts                        # locked website dependencies

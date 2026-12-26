@@ -1,0 +1,16 @@
+# The earlier 0x22 chip
+
+These files are the exact inputs of the earlier entry, interface ID 0x22, kept at the
+path each one had. The current chip in `src/` (ID 0x23) is made from them by
+[`experiments/frame_unit/rtl.py`](../../experiments/frame_unit/rtl.py).
+
+The released evidence, the judge audit and most older tests check the 0x22 chip and
+expect it in `src/`. This makes a separate copy of the last commit with these files in place:
+
+```sh
+python tools/use_0x22.py --out build/0x22
+cd build/0x22
+```
+
+There, `make check`, `make test` and `tools/verify_v1_release.py` work as before.
+`tools/production-profile.json` still locks these files.

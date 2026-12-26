@@ -46,6 +46,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
       - name: Reproduce the public-pin qualification
         run: |
           mkdir -p build/event-ci

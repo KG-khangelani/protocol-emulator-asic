@@ -37,6 +37,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
       - name: Pull and identify the immutable G4 workbench
         shell: bash
         run: |
