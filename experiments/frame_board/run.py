@@ -65,14 +65,14 @@ class Site:
 
 
 def parts(suite):
-    """Three pieces of source, compiled one after the other to save the controller's memory."""
+    """Pieces of source, compiled one after the other to save the controller's memory."""
     script = json.dumps(suite.steps, separators=(",", ":")).encode()
     packed = binascii.b2a_base64(zlib.compress(script, 9, 10), newline=False).decode()
     rows = "\n".join(f'    "{packed[i:i + 200]}"' for i in range(0, len(packed), 200))
     last = (f"import deflate, io\nPACKED = binascii.a2b_base64(\n{rows})\nassert binascii.crc32(PACKED) == "
-            f"{binascii.crc32(binascii.a2b_base64(packed))}\nSCRIPT = json.loads(deflate.DeflateIO(io.BytesIO(PACKED), deflate.ZLIB).read())\n"
+            f"{binascii.crc32(binascii.a2b_base64(packed))}\nSCRIPT = json.load(deflate.DeflateIO(io.BytesIO(PACKED), deflate.ZLIB))\n"
             "del PACKED\ngc.collect()\nmain()\n")
-    return [(HERE / n).read_text().encode() for n in ("on_board.py", "suite.py")] + [last.encode()]
+    return [(f / n).read_text().encode() for f in (HERE, suite.folder) if f for n in ("on_board.py", "suite.py")] + [last.encode()]
 
 
 class Terminal:
@@ -133,12 +133,13 @@ def hand_back(site, name):
     return dict(enabled=site.designs()["enabled"], idle_display=s["idle_display"]["state"], clients=s["clients"], at=now())
 
 
-def bench(a, out, receipt):
+def bench(a, out, receipt, plan):
     images = json.loads((a.images / "images.json").read_text())
     image = (a.images / images[a.image]["file"]).read_bytes(); sha = hashlib.sha256(image).hexdigest()
     require(sha == images[a.image]["sha256"], "image changed since it was built")
     name = "tt_um_frame_bench_" + sha[:8]
     suite = plan.make(a.suite); sources = parts(suite)
+    require(b"khangelani" not in b"".join(sources + [image]), "name left in the payload")
     receipt.update(image=dict(name=name, **{k: v for k, v in images[a.image].items() if k != "sources"}),
                    payload_sha256=[hashlib.sha256(s).hexdigest() for s in sources], payload_bytes=[len(s) for s in sources])
     site = Site(a.board); status, gallery = site.status(), site.designs()
@@ -168,10 +169,10 @@ def bench(a, out, receipt):
     return result
 
 
-def main():
+def main(plan=plan, images="build/frame_board"):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--board", required=True); p.add_argument("--suite", choices=plan.SUITES, default="full")
-    p.add_argument("--image", default="shared"); p.add_argument("--images", type=Path, default=ROOT / "build/frame_board")
+    p.add_argument("--image", default="shared"); p.add_argument("--images", type=Path, default=ROOT / images)
     p.add_argument("--limit", type=float, default=150); p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(); require(re.fullmatch(r"fpga-[1-9]", a.board), "expected fpga-1...fpga-4")
     a.out.mkdir(parents=True, exist_ok=False)
@@ -179,7 +180,7 @@ def main():
                    commit=subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
     result = None
     try:
-        result = bench(a, a.out, receipt); receipt["status"] = result["status"]
+        result = bench(a, a.out, receipt, plan); receipt["status"] = result["status"]
     except Exception as e:
         receipt.update(status="FAILED", error=repr(e)); raise
     finally:

@@ -28,6 +28,11 @@ def image(program): return pack([int(w, 16) for w in program["words"]])
 
 
 class Suite:
+    ident, chain = 0x23, 18         # interface ID and configuration bytes of the chip
+    folder = None                   # a folder with more on_board.py and suite.py for a later chip
+    judges = {}                     # more kinds of tests for check.py
+    after_cut = None                # answer to the packet after one that stopped without its end
+
     def __init__(self, name): self.name, self.steps, self.expect = name, [], []
 
     def add(self, step, **expect):
@@ -35,6 +40,7 @@ class Suite:
         if expect: self.expect.append(expect)
 
     def load(self, words, cfg, idle, damage=None):
+        cfg = bytes(cfg).ljust(self.chain, b"\0")
         self.add(["load", b64(pack(words)), b64(cfg), damage, idle], kind="load", image=pack(words), config=bytes(cfg), damage=damage)
 
 
@@ -55,7 +61,6 @@ class Usb:
         out = bytearray((int(after_device) | delay << 1 | len(cells) << 16).to_bytes(4, "little"))
         for c, a, b in zip("J" + "".join(cells), edges, edges[1:]):
             out.append(usb.PINS[c] | (b - a - 43) << 2)
-        while len(out) % 4: out.append(0)
         return bytes(out)
 
     def play(self, label, packets, replies):
@@ -63,11 +68,14 @@ class Usb:
         goes on by time after silence, and after the device's packet otherwise."""
         wave, after, expect = b"", False, []
         for cells, reply in zip(packets, replies):
+            assert len(wave) % 4 == 0, "a packet that is not the last one must fill whole words"
             gap = self.rng.uniform(2.4, 7.4) if after else self.rng.uniform(2.3, 7.0)
             wave += self.wave(cells, gap, after)
             expect.append(("host", "".join(cells)))
             if reply is not None: expect.append(("device", reply))
             after = reply is not None
+        # What is left of the last word must read as a long delay, or the host would take the line again.
+        wave += b"\xfe\xff\xff"[:-len(wave) % 4]
         name = f"{self.tag}/{self.n:03d} {label}"; self.n += 1
         self.s.add(["play", name, b64(wave)], kind="usb", name=name, packets=expect, period=self.period)
 
@@ -170,11 +178,11 @@ def damage(u, stride=1):
     u.two("SETUP with 4 bits after the CRC", SETUP, 0, usb.data(DATA0, bytes(range(8))) + [0, 1, 0, 1], None)
     u.get(3, None, label="IN for another address"); u.get(0, None, endpoint=1, label="IN for endpoint 1")
     u.setup(5, body, None, label="SETUP for another address")
-    # The host stops in the middle: no end of packet. The chip then also misses the next packet,
+    # The host stops in the middle: no end of packet. The 0x23 chip then also misses the next packet,
     # because its receiver waits for both lines low. After that it is back.
     cut = usb.cells(usb.data(DATA0, body))[:44]; cut += ["J"] * 20
     u.play("SETUP data cut off", [usb.cells(usb.token(SETUP, 0, 0)), cut], [None, None])
-    u.get(0, None, label="IN right after the cut-off packet"); u.idle_answer()
+    u.get(0, u.s.after_cut, label="IN right after the cut-off packet"); u.idle_answer()
     u.take(); u.setup(0, body, label="SETUP, good again"); u.take(with_crc(DATA0, body), setup=True)
     u.idle_answer()
 

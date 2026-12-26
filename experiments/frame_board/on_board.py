@@ -157,19 +157,25 @@ def hw_read(sel):
     return uo_twice()
 
 
-def hw_flush(idle):
+def hw_flush(idle, leave):
     """Put the program's idle input levels on the chip's pins before it starts."""
     machine.mem32[0xd000001c] = 1
     ui_out(idle)
     tick()
     machine.mem32[0xd0000024] = 1
-    ui_out(0xa7)
+    ui_out(leave)
     for _ in range(3):
         tick()
 
 
 class Bench:
     clock = host = None
+
+
+def hw_pulls(up):
+    """Release GPIO29..31. Each bit of `up` picks a pull-up, else a pull-down."""
+    for i in range(3):
+        Pin(29 + i, Pin.IN, Pin.PULL_UP if up >> i & 1 else Pin.PULL_DOWN)
 
 
 def fifo_clear(pio, sm):
@@ -397,10 +403,10 @@ def ui_codes(tx, base, mcu):
     return out
 
 
-def hw_frames(wave, tx, n_rx, mcu, cap):
-    """Play a wave on chip uio2 while duplex() serves the queues. cap samples GPIO28..31."""
-    Pin(30, Pin.IN, Pin.PULL_DOWN)
-    Pin(31, Pin.IN, Pin.PULL_UP)
+def hw_frames(wave, tx, n_rx, mcu, cap, player="wire", rest=0b100):
+    """Play a wave on chip uio2 while duplex() serves the queues. cap samples GPIO28..31.
+    player: the PIO program for the wave. rest: pulls of GPIO29..31 during the test."""
+    hw_pulls(rest)
     base = machine.mem32[0xd0000010] & 0xffffffff & ~(511 << 16)
     codes = ui_codes(tx, base, mcu)
     codes.append(0)
@@ -408,7 +414,8 @@ def hw_frames(wave, tx, n_rx, mcu, cap):
     c, r, size = uctypes.addressof(codes), uctypes.addressof(rx), 4 * (len(codes) - 1)
     p = array.array("I", [c + size, r + 2 * n_rx, 200000, 0, 0, 0, 99, 0, 0, 0, 0, 0, 0, 0, base | 0x6a << 17,
                           base | 0x6b << 17, base | (0x70 | mcu.pop) << 17, 8 << 17, c + 64])
-    sm = rp2.StateMachine(1, wire, freq=-1, out_base=Pin(29))
+    pins = {} if player == "wire" else dict(in_base=Pin(30), set_base=Pin(29))
+    sm = rp2.StateMachine(1, globals()[player], freq=-1, out_base=Pin(29), **pins)
     eye = rp2.StateMachine(2, sample_four, freq=-1, in_base=Pin(28))
     a, b = rp2.DMA(), rp2.DMA()
     try:
@@ -434,8 +441,7 @@ def hw_frames(wave, tx, n_rx, mcu, cap):
         for d in (a, b):
             d.active(0)
             d.close()
-        for q in (29, 30, 31):
-            Pin(q, Pin.IN, Pin.PULL_DOWN)
+        hw_pulls(0 if player == "wire" else rest)
 
 
 def hw_serial(code, wave, cap, poll):

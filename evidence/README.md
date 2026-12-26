@@ -101,6 +101,8 @@
 | E0130 | G57 · Two-way exchange bound | No fixed B1 image can keep both live bytes past the SPI turnaround: 65,536 histories, at most 64,768 states | [Record](E0130-payload-bound/README.md) |
 | E0131 | G58 · B2 simultaneous transfer | Old scratch to TX0 while capturing new input. Three proofs, all 65,536 field patterns and five negative controls over the public pins | [Record](E0131-staged-rows/README.md) |
 | E0132 | G58 · Two-way exchange on B2 | All 65,536 byte pairs at two UART rates in 102 rows, 1,501,484 further public edges per simulator, three broken programs | [Record](E0132-payload-exchange/README.md) |
+| E0133 | Candidate 0x23 on FPGA boards | One channel with USB at the real rate and Ethernet framing at one fifth. 263 of 263 tests on each of two public iCE40 boards | [Record](E0133-frame-board/README.md) |
+| E0134 | Candidate 0x24, one channel, FPGA image | 374 of 374 tests on the sources and on the finished image, in simulation only. No public board was idle | [Record](E0134-two-channel-board/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
 the [file checksums](resident-research.sha256) and the [offline verifier](../tools/verify_resident_research.py).

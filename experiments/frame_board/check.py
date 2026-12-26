@@ -252,11 +252,11 @@ def judge(text, suite):
             if want["kind"] == "load":
                 r, bad = take("load"), []
                 image = base64.b64decode(r["image"]); d = want["damage"]
-                if r["identity"] != 0x23: bad.append(f"identity {r['identity']:#x}")
+                if r["identity"] != suite.ident: bad.append(f"identity {r['identity']:#x}")
                 if base64.b64decode(r["config"]) != want["config"]: bad.append("configuration differs")
                 diff = [[k, a, b] for k, (a, b) in enumerate(zip(want["image"], image)) if a != b]
                 if diff != ([[d[0], want["image"][d[0]], want["image"][d[0]] ^ d[1]]] if d else []): bad.append(f"readback {diff}")
-                if r["bad"] != diff or r["error"]: bad.append("the board's own comparison disagrees")
+                if r["bad"] != diff or r["error"] != want.get("state", 0): bad.append("the board's own comparison disagrees")
                 name = "load with one damaged byte" if d else "load"; info = dict(words=r["words"], wrong=diff)
             elif want["kind"] == "reset":
                 r = take("bus_reset"); info = dict(ms=r["ms"], lines=r["lines"])
@@ -268,11 +268,12 @@ def judge(text, suite):
             elif want["kind"] == "usb":
                 r = take("samples"); bad, info = judge_usb(r, want)
                 if r["name"] != name: bad.append("out of step")
+            elif want["kind"] in suite.judges: bad, info = suite.judges[want["kind"]](take, want)
             elif want["kind"] == "frames":
                 h = take("frames"); bad, info = judge_frames(take("samples"), h, want)
             else:
                 r = take("load"); h = take("serial"); bad, info = judge_serial(take("samples"), h, want)
-                if base64.b64decode(r["image"]) != want["image"] or r["bad"] or r["identity"] != 0x23: bad.append("program readback")
+                if base64.b64decode(r["image"]) != want["image"] or r["bad"] or r["identity"] != suite.ident: bad.append("program readback")
         except LookupError as e:
             failures.append(dict(test=name, problems=[str(e)])); break
         tests.append(dict(kind=want["kind"], test=name, ok=not bad, **info))
@@ -281,7 +282,7 @@ def judge(text, suite):
     if end is None: failures.append(dict(test="run", problems=["no closing record"]))
     elif end.get("fights"): failures.append(dict(test="run", problems=[f"{end['fights']} clocks with two drivers"]))
     from experiments.frame_board.sim import programs
-    if start.get("pio") != [p.code for p in programs().values()]:
+    if start.get("pio") != [p.code for p in programs(suite.folder).values()]:
         failures.append(dict(test="run", problems=["the board's PIO programs differ from the simulated ones"]))
     return dict(status="FAIL" if failures else "PASS", suite=suite.name, start=start, end=end, failures=failures,
                 numbers=numbers(tests, suite), tests=tests)
@@ -304,6 +305,10 @@ def numbers(tests, suite):
         out["ethernet"] = dict(tests=len(e), passed=sum(t["ok"] for t in e), frames_sent=sum(len(t["sent"]) for t in e),
                                frames_received=sum(len(t["received"]) for t in e), body_bytes=sum(sum(t["sent"]) + sum(t["received"]) for t in e),
                                both_us=max(t["both_us"] for t in e), most_waiting=max(t["most_waiting"] for t in e))
+    for kind in suite.judges:
+        rows = [t for t in tests if t["kind"] == kind]; spans = [k for k in rows[0] if k.startswith("span_")] if rows else []
+        if rows: out[kind] = dict(tests=len(rows), passed=sum(t["ok"] for t in rows), **{
+            k[5:]: [f(t[k][i] for t in rows if t.get(k)) for i, f in enumerate((min, max))] for k in spans})
     return out
 
 
@@ -312,8 +317,9 @@ def summary(r):
     return f"{r['status']} {r['suite']}: {sum(t['ok'] for t in r['tests'])}/{len(r['tests'])} tests{bad}\n" + json.dumps(r["numbers"], indent=1)
 
 
-def main():
-    from experiments.frame_board import plan
+def main(plan=None):
+    from experiments.frame_board import plan as first
+    plan = plan or first
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("log", type=Path); p.add_argument("--suite", choices=plan.SUITES, default="full")
     a = p.parse_args()

@@ -29,11 +29,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def model(out=ROOT / "build/frame_board/model"):
+def model(chip=None, out=ROOT / "build/frame_board/model"):
     """Compile the image's sources, once per content."""
     out.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=out))
-    files = [Path(f).resolve() for f in build.sources(work / "src")] + [HERE / "sim_shim.cpp", HERE / "sim_cells.v"]
+    files = [Path(f).resolve() for f in build.sources(work / "src", chip)] + [HERE / "sim_shim.cpp", HERE / "sim_cells.v"]
     text = "".join(f.read_text() for f in files)
     done = out / hashlib.sha256(text.encode()).hexdigest()[:16]
     if done.exists(): shutil.rmtree(work); return done / "obj/libtop.so"
@@ -105,8 +105,8 @@ class Hw:
 
     def hw_read(self, sel): self.ui(sel); self.tick(); self.tick(); return self.w.uo
 
-    def hw_flush(self, idle):
-        self.w.stage = 1; self.ui(idle); self.tick(); self.w.stage = 0; self.ui(0xA7)
+    def hw_flush(self, idle, leave):
+        self.w.stage = 1; self.ui(idle); self.tick(); self.w.stage = 0; self.ui(leave)
         for _ in range(3): self.tick()
 
     def machine(self, name, **bases):
@@ -169,7 +169,7 @@ class Hw:
         i = rounds = most = 0; least, begin = 99, self.w.time
 
         def put(v): self.w.ui = v
-        while (i < len(tx) or len(rx) < n_rx) and rounds < 200000:
+        while (i < len(tx) or len(rx) < n_rx) and rounds < 30000:       # a board stops after 200000
             yield 10; rounds += 1
             if len(rx) < n_rx:
                 put(0x6A); yield 26
@@ -189,11 +189,16 @@ class Hw:
                     put(0x20 | mcu.nib | v >> 4 & 15); yield 54
         result[:] = i == len(tx), most, least, rounds, self.w.time - begin
 
-    def hw_frames(self, wave, tx, n_rx, mcu, cap):
-        sm = self.machine("wire", out_base=29); eye = self.machine("sample_four", in_base=28)
+    def hw_pulls(self, up):
+        self.w.pull = 0b11000000 | (up & 3) << 4; self.w.state = None; self.w.settle()
+
+    def hw_frames(self, wave, tx, n_rx, mcu, cap, player="wire", rest=0b100):
+        self.hw_pulls(rest)
+        sm = self.machine(player, in_base=30, out_base=29, set_base=29); eye = self.machine("sample_four", in_base=28)
         sm.active = eye.active = True; result, rx = [], []
         self.capture(eye, len(cap) // 4, cap, array.array("I", bytes(wave)), sm, self.duplex(tx, n_rx, mcu, rx, result))
         self.w.machines = [m for m in self.w.machines if m not in (sm, eye)]
+        self.hw_pulls(0 if player == "wire" else rest)
         return rx, result[0], True, *result[1:]
 
     def hw_serial(self, code, wave, cap, poll):
@@ -236,9 +241,9 @@ def runs(cap, samples, bits, out):
     return n
 
 
-def programs():
-    """Assemble the PIO programs from the text of on_board.py."""
-    text = (HERE / "on_board.py").read_text()
+def programs(folder=None):
+    """Assemble the PIO programs from the text of on_board.py, and of a later chip's on_board.py."""
+    text = "\n".join((f / "on_board.py").read_text() for f in (HERE, folder) if f)
     fake = types.SimpleNamespace(PIO=pio_model.PIO, asm_pio=pio_model.asm_pio)
     out = {}
     for m in re.finditer(r"^@rp2\.asm_pio\(.*?(?=^@|^PROGRAMS)", text, re.S | re.M):
@@ -247,27 +252,29 @@ def programs():
     return out
 
 
-def run(script, lib):
-    world = World(lib); prog = programs(); hw = Hw(world, prog)
-    space = dict(json=json, binascii=binascii, array=array, gc=gc, SCRIPT=script, **hw.names())
+def run(suite, lib, hw=Hw):
+    world = World(lib); prog = programs(suite.folder); hw = hw(world, prog)
+    space = dict(json=json, binascii=binascii, array=array, gc=gc, SCRIPT=suite.steps, **hw.names())
     hw.space = space
     text = io.StringIO()
     with contextlib.redirect_stdout(text):
-        exec(compile((HERE / "suite.py").read_text(), "suite.py", "exec"), space)
+        for f in (HERE, suite.folder):
+            if f: exec(compile((f / "suite.py").read_text(), "suite.py", "exec"), space)
         space["emit"](event="start", simulated=True, pio=[p.code for p in prog.values()])
         hw.hw_stop(); space["run_script"](); hw.hw_stop()
         space["emit"](event="end", simulated=True, fights=world.fights, clocks=world.time)
     return text.getvalue()
 
 
-def main():
-    from experiments.frame_board import check, plan
+def main(plan=None, chip=None, hw=Hw):
+    from experiments.frame_board import check, plan as first
+    plan = plan or first
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--suite", default="full", choices=plan.SUITES)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     suite = plan.make(a.suite)
-    text = run(suite.steps, model())
+    text = run(suite, model(chip), hw)
     with gzip.open(a.out / "terminal.log.gz", "wt") as f: f.write(text)
     result = check.judge(text, suite)
     (a.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")

@@ -126,7 +126,9 @@ class Machine:
             dst, src = arg >> 5, arg & 7
             assert arg >> 3 & 3 == 0
             v = {0: gpio >> self.in_base, 1: self.x, 2: self.y, 3: 0, 6: self.isr, 7: self.osr}[src] & 0xFFFFFFFF
-            if dst == 1: self.x = v
+            if dst == 0:
+                for i in range(self.n_out): self.out[self.out_base + i] = v >> i & 1
+            elif dst == 1: self.x = v
             elif dst == 2: self.y = v
             elif dst == 6: self.isr, self.isr_n = v, 0
             elif dst == 7: self.osr, self.osr_n = v, 0

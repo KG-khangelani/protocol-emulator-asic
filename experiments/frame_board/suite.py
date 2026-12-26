@@ -27,6 +27,7 @@ def blob(name, cap, bits, **fields):
 class Mcu:
     """The microcontroller next to the chip: loads it, feeds it and reads it."""
     nib = com = pop = 0
+    ident, chain, leave = 0x23, 18, 0xa7            # interface ID, configuration bytes, last access in load mode
 
     def __init__(self):
         self.taken = 0
@@ -35,40 +36,45 @@ class Mcu:
         """Write everything, read everything back. damage: (byte index, xor mask) for one write.
         idle: the input levels the program starts with."""
         hw_stop()
-        ident = hw_read(0xa7)
+        if not self.fill(hw_write, hw_read, words, cfg, tx1, tx0, damage):
+            return False
+        hw_flush(idle, self.leave)
+        self.nib = self.com = self.pop = 0
+        return True
+
+    def fill(self, write, read, words, cfg, tx1, tx0, damage):
+        ident = read(0xa7)
         for i in range(len(words)):
             if i % 32 == 0:
-                hw_write(0xe5, i // 32)
+                write(0xe5, i // 32)
             b = words[i]
             if damage and damage[0] == i:
                 b ^= damage[1]
-            hw_write(0xc0 | i % 32, b)
+            write(0xc0 | i % 32, b)
         back, bad = bytearray(len(words)), []
         for i in range(len(words)):
             if i % 32 == 0:
-                hw_write(0xe5, i // 32)
-            back[i] = hw_read(0x80 | i % 32)
+                write(0xe5, i // 32)
+            back[i] = read(0x80 | i % 32)
             if back[i] != words[i]:
                 bad.append([i, words[i], back[i]])
         chain = bytearray(len(cfg))
         for b in cfg:
-            hw_write(0xe8, b)
+            write(0xe8, b)
         for i in range(len(cfg)):
-            chain[i] = hw_read(0xa8)
-            hw_write(0xe8, chain[i])
+            chain[i] = read(0xa8)
+            write(0xe8, chain[i])
             if chain[i] != cfg[i]:
                 bad.append([1000 + i, cfg[i], chain[i]])
-        hw_write(0xe1, tx0)
-        hw_write(0xe4, tx1)
-        extra = [hw_read(0xa1), hw_read(0xa4)]
+        write(0xe1, tx0)
+        write(0xe4, tx1)
+        extra = [read(0xa1), read(0xa4)]
         emit(event="load", identity=ident, words=len(words) // 4, image=b64(back), config=b64(chain),
-             tx=extra, error=hw_read(0xa9), bad=bad, damage=damage)
+             tx=extra, error=read(0xa9), bad=bad, damage=damage)
         if bad or extra != [tx0, tx1]:
             return False
-        hw_write(0xe0, len(words) // 4)
-        hw_flush(idle)
-        self.nib = self.com = self.pop = 0
-        return ident == 0x23
+        write(0xe0, len(words) // 4)
+        return ident == self.ident
 
     def command(self, code):
         self.com ^= 16
@@ -177,6 +183,15 @@ def manchester(frames, half, ppm, jitter, seed, gap):
     return out
 
 
+def emit_frames(event, name, mcu, cap, result, **more):
+    rx, sent, done, most, least, rounds, clocks = result
+    emit(event=event, name=name, all_queued=sent, done=done, most=most, least=least, rounds=rounds, clocks=clocks,
+         left=mcu.look(10) >> 3, events=[mcu.look(12), mcu.look(13)],
+         rx=b64(bytes([v & 255 for v in rx])),
+         marks=[[i, rx[i] >> 9 | (rx[i] >> 7 & 2)] for i in range(len(rx)) if rx[i] >> 8], **more)
+    blob(name, cap, 4)
+
+
 def ether_step(mcu, step):
     """["frames", name, inbound frames, outbound frames, half, ppm, jitter, seed, gap, words]"""
     _, name, inbound, outbound, half, ppm, jitter, seed, gap, words = step
@@ -195,19 +210,15 @@ def ether_step(mcu, step):
         for i in range(len(f)):
             tx.append(f[i] | (256 if i == len(f) - 1 else 0))
     cap = bytearray(words * 4)
-    rx, sent, done, most, least, rounds, clocks = hw_frames(wave, tx, sum([len(f) - 8 for f in inbound]), mcu, cap)
+    result = hw_frames(wave, tx, sum([len(f) - 8 for f in inbound]), mcu, cap)
     del wave
-    emit(event="frames", name=name, all_queued=sent, done=done, most=most, least=least, rounds=rounds, clocks=clocks,
-         left=mcu.look(10) >> 3, events=[mcu.look(12), mcu.look(13)], recovered=late,
-         rx=b64(bytes([v & 255 for v in rx])),
-         marks=[[i, rx[i] >> 9 | (rx[i] >> 7 & 2)] for i in range(len(rx)) if rx[i] >> 8])
-    blob(name, cap, 4)
+    emit_frames("frames", name, mcu, cap, result, recovered=late)
 
 
 def serial_step(mcu, step):
     """["serial", name, words, tx0, tx1, idle, levels, samples]: an unchanged v1 program."""
     _, name, words, tx0, tx1, idle, levels, n = step
-    if not mcu.load(binascii.a2b_base64(words), bytes(18), idle, tx1=tx1, tx0=tx0):
+    if not mcu.load(binascii.a2b_base64(words), bytes(mcu.chain), idle, tx1=tx1, tx0=tx0):
         raise ValueError("load")
     wave = bytearray()
     for v, length in levels:                        # each byte lasts at most 130 clocks
@@ -227,6 +238,9 @@ def serial_step(mcu, step):
     hw_serial(0, wave, cap, poll)
     emit(event="serial", name=name, seen=seen[-40:])
     blob(name, cap, 4)
+
+
+STEPS = {}                                          # a later chip's own steps: f(mcu, step, cap) returns cap
 
 
 def run_script():
@@ -255,6 +269,8 @@ def run_script():
             serial_step(mcu, step)
         elif op == "note":
             emit(event="note", name=step[1])
+        elif op in STEPS:
+            cap = STEPS[op](mcu, step, cap)
         else:
             usb_step(mcu, step, cap)
         gc.collect()

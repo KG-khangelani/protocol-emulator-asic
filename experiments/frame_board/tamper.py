@@ -93,16 +93,16 @@ CASES = {
 }
 
 
-def main():
+def main(plan=plan, cases=CASES):
     blocks, suite = parse(gzip.open(sys.argv[1], "rt").read()), plan.make("full")
     if check.judge(write(blocks), suite)["status"] != "PASS": raise SystemExit("needs a passing log")
     missed = 0
-    for name, change in CASES.items():
+    for name, change in cases.items():
         b = copy.deepcopy(blocks); change(b); r = check.judge(write(b), suite)
         first = f"{r['failures'][0]['test']}: {r['failures'][0]['problems'][0][:70]}" if r["failures"] else "NOT CAUGHT"
         missed += r["status"] == "PASS"
         print(f"{name:47s} {first}")
-    print(f"{len(CASES) - missed} of {len(CASES)} changes caught"); sys.exit(missed > 0)
+    print(f"{len(cases) - missed} of {len(cases)} changes caught"); sys.exit(missed > 0)
 
 
 if __name__ == "__main__":

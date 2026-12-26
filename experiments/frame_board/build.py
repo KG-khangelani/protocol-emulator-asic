@@ -24,17 +24,17 @@ SCREEN = 13.2      # MHz asked of the router: 10% more than the clock used
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def sources(out):
-    """Candidate RTL with the neutral top name, plus the two FPGA files."""
+def sources(out, chip=None):
+    """Candidate RTL with the neutral top name, plus the two FPGA files. chip: {name: text} of another chip."""
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     names = []
-    for name, text in rtl.sources().items():
+    for name, text in (chip or rtl.sources()).items():
         (out / name).write_text(re.sub(OLD, CHIP, text)); names.append(out / name)
     return names + [ROOT / "experiments/fpga_uart/program_ram.v", HERE / "bench_top.v"]
 
 
-def image(out, name, seeds):
-    work = out / name; files = sources(work / "src")
+def image(out, name, seeds, chip=None):
+    work = out / name; files = sources(work / "src", chip)
     script = f"read_verilog -sv -DCHIP={CHIP} {' '.join(map(str, files))}\nsynth_ice40 -top tt_fpga_top -json {work}/design.json\n"
     (work / "synth.ys").write_text(script)
     with open(work / "synth.log", "w") as log:
@@ -62,13 +62,13 @@ def image(out, name, seeds):
                 sources={Path(f).name: sha(f) for f in files})
 
 
-def main():
+def main(chip=None, out="build/frame_board"):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=ROOT / "build/frame_board")
+    p.add_argument("--out", type=Path, default=ROOT / out)
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     a = p.parse_args(); a.out = a.out.resolve(); a.out.mkdir(parents=True, exist_ok=True)
     record = a.out / "images.json"
-    result = dict(shared=image(a.out, "shared", a.seeds))
+    result = dict(shared=image(a.out, "shared", a.seeds, chip))
     tools = {n: subprocess.run(c, capture_output=True, text=True) for n, c in
              (("yosys", ["yosys", "-V"]), ("nextpnr", ["nextpnr-ice40", "--version"]))}
     result["tools"] = {n: (r.stdout + r.stderr).strip() for n, r in tools.items()}
