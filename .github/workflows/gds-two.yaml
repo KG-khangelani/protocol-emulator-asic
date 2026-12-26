@@ -1,0 +1,190 @@
+name: gds-two
+run-name: Two-channel candidate (0x24), official 8x4 build
+# Stages the candidate over a throw-away checkout. The submitted chip in src/ stays as it is.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-20dnrc']
+    paths:
+      - '.github/workflows/gds-two.yaml'
+      - 'experiments/two_channel/**'
+      - '!experiments/two_channel/README.md'
+      - 'test/test_two_channel*.py'
+concurrency:
+  group: gds-two
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+env:
+  OSS_CAD_URL: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-07-29/oss-cad-suite-linux-x64-20260729.tgz
+  OSS_CAD_SHA256: 89ea1152ea84bc600f18cc685f721d534d1f018e09831662787865a3d79ce4aa
+  LIBRELANE_IMAGE_OVERRIDE: ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['', _additions, _can_core, _debug, _faults, _legacy, _moves, _noise, _start, _streams, _usb, _wide]
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Programs, partners and outside checkers
+        env:
+          MODULE: test_two_channel${{ matrix.module }}
+        run: |
+          python3 - > tests.txt <<'LIST'
+          import os, sys, unittest
+          sys.path.insert(0, "test")
+          def each(s):
+              for x in s: yield from each(x) if isinstance(x, unittest.TestSuite) else [x]
+          for t in each(unittest.defaultTestLoader.loadTestsFromName(os.environ["MODULE"])): print(t.id().split(".", 1)[1])
+          LIST
+          wc -l tests.txt; test -s tests.txt
+          one() { python3 "test/$MODULE.py" "$1" > "$1.log" 2>&1; s=$?; grep -q 'skipped=' "$1.log" && s=1; [ $s = 0 ] && echo "OK $1" || { echo "FAILED $1"; tail -n 60 "$1.log"; return 1; }; }
+          export -f one
+          xargs -P 4 -I{} bash -c 'one {}' < tests.txt
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Proofs
+        run: python3 -m experiments.two_channel.prove --out build/proofs
+      - name: Second simulator with the vendor SRAM model
+        run: |
+          for c in usb_ethernet usb_damage can v1 words live flash; do
+            python3 -m experiments.two_channel.replay $c --out build/replay-$c
+          done
+  faults:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Every planted fault must be found
+        run: python3 -m experiments.two_channel.mutate --out build/faults --jobs 3 --part ${{ matrix.part }} 6
+      - name: Keep the verdicts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: two-channel-faults-${{ matrix.part }}
+          path: build/faults/*.json
+          retention-days: 90
+  gds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Stage the candidate
+        run: python3 -m experiments.two_channel.flow.official
+      - name: Build the official chip layout
+        uses: TinyTapeout/tt-gds-action@5e7361fdc445649261c0725dc15f38242dfad330
+        with:
+          pdk: ihp-sg13cmos5l
+          tools-repo: TinyTapeout/tt-support-tools
+          tools-ref: 9d13ff3e3e6202090740110438c6a10c1d62ca0f
+          librelane-version: 3.1.0.dev4
+      - name: Require clean timing, electrical and layout checks
+        run: python3 -m experiments.two_channel.flow.route --check runs/wokwi/final/metrics.json
+      - name: Collect the final netlist and its cell models
+        run: |
+          mkdir -p gates
+          cp runs/wokwi/final/nl/*.v gates/netlist.v
+          root=$(python3 -c "import json;r=json.load(open('runs/wokwi/resolved.json'));print(r['PDK_ROOT']+'/'+r['PDK'])")
+          cp "$root"/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_{stdcell,udp}.v gates/
+      - name: Keep the final netlist
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: two-channel-gates
+          path: gates
+          if-no-files-found: error
+          retention-days: 90
+      - name: Keep the staged inputs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: two-channel-inputs
+          path: |
+            two-channel-inputs.json
+            info.yaml
+            docs/info.md
+            src
+            runs/wokwi/final/metrics.json
+          if-no-files-found: error
+          retention-days: 90
+  gates:
+    needs: gds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [usb_ethernet, usb_damage, can, v1, words, live, flash]
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Fetch the final netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.run_id }} --name two-channel-gates --dir gates
+      - name: Replay pin traffic on the built netlist
+        run: >-
+          python3 -m experiments.two_channel.replay ${{ matrix.case }} --out build/replay
+          --netlist gates/netlist.v --cells gates/sg13cmos5l_udp.v gates/sg13cmos5l_stdcell.v
+  precheck-pinned:
+    needs: gds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Precheck pinned with the build
+        uses: TinyTapeout/tt-gds-action/precheck@5e7361fdc445649261c0725dc15f38242dfad330
+        with:
+          tools-repo: TinyTapeout/tt-support-tools
+          tools-ref: 9d13ff3e3e6202090740110438c6a10c1d62ca0f
+  precheck-hosted:
+    needs: gds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Current hosted ttihp27a precheck
+        uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a, 2026-12-23
+        with:
+          tools-repo: TinyTapeout/tt-support-tools
+          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7 # main, 2026-12-23

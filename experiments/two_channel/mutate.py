@@ -477,6 +477,7 @@ def main():
         r = launch(UNCHANGED)
         if r["found"] != [] or r["unclear"]: raise SystemExit("the unchanged design does not pass")
     chosen = [m[0] for m in MUTANTS if (not a.only or any(x in m[0] for x in a.only)) and (not a.new or m[0] in NEW)]
+    if a.part: chosen = chosen[a.part[0]::a.part[1]]
     with ThreadPoolExecutor(a.jobs) as pool: rows = list(pool.map(launch, chosen))
     (out / "report.json").write_text(json.dumps(rows, indent=1) + "\n")
     alive = [r["name"] for r in rows if not r["found"]]
