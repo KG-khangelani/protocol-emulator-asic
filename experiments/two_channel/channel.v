@@ -7,8 +7,10 @@
 module channel #(parameter integer AW = 6) (
     input wire clk, input wire rst_n, input wire ena,
     // Loader. `chosen` is high for the channel that the host talks to.
-    input wire load_mode, input wire load_write, input wire load_register,
-    input wire [4:0] byte_address, input wire [7:0] load_data, input wire chosen,
+    // `live` loads this channel through the host commands while the other one runs.
+    input wire load_mode, input wire live, input wire load_write, input wire load_register,
+    input wire [4:0] load_address, input wire [7:0] load_data, input wire chosen,
+    input wire [4:0] byte_address,
     output wire [7:0] register_out, output wire [7:0] loader_out,
     output wire [7:0] status_out, output wire [2:0] summary, output wire ready,
     // Decoded live host commands for this channel
@@ -18,6 +20,7 @@ module channel #(parameter integer AW = 6) (
     output wire peer_give, output wire peer_last, output wire [7:0] peer_byte, input wire peer_ok,
     input wire from_peer, input wire from_peer_last, input wire [7:0] from_peer_byte, output wire from_peer_ok,
     input wire peer_flag, output wire flag_out,
+    input wire [23:0] clocks,
     // Pins
     input wire [7:0] pin_in, output wire [7:0] pin_out, output wire [7:0] pin_oe
 );
@@ -39,24 +42,25 @@ module channel #(parameter integer AW = 6) (
     wire [7:0] rx_result;
     wire shift_result_write;
     wire [7:0] shift_result_data;
-    wire engine_rst_n = rst_n && ready && !load_mode;
-    wire store_selected = load_mode && (!load_register || (byte_address == 5'd0) || (byte_address == 5'd5));
+    wire loading = load_mode || live;
+    wire engine_rst_n = rst_n && ready && !loading;
+    wire store_selected = loading && (!load_register || (load_address == 5'd0) || (load_address == 5'd5));
     wire write_here = load_write && chosen;
 
     m1_program_store store (
         .clk(clk), .rst_n(rst_n), .ena(ena),
         .load_mode(store_selected), .load_write(write_here),
-        .load_length(load_register), .load_bank(load_register && (byte_address == 5'd5)),
+        .load_length(load_register), .load_bank(load_register && (load_address == 5'd5)),
         .program_bank(program_bank), .initialized_count(), .load_error(load_error),
-        .byte_address(byte_address), .data_in(load_data), .pc(pc), .prefetch_pc(prefetch_pc),
+        .byte_address(load_address), .data_in(load_data), .pc(pc), .prefetch_pc(prefetch_pc),
         .data_out(program_data_out), .program_length(),
         .program_ready(ready), .instruction(instruction), .instruction_valid(instruction_valid)
     );
 
-    // Queue moves. Word: 26:25 take into TX0 or TX1, 9 take the last shifted-in
-    // byte, 8 take from the receive queue; 24 give, 23:22 source, 11 last, 10 to
-    // the other channel; with neither, 7:4 set and 3:0 clear flags f7..f4 and
-    // 8 clears the parity.
+    // Queue moves. Word: 26:25 take into TX1 or TX0, 9 take the last shifted-in
+    // byte, 8 take from the receive queue, 11 wait; 24 give, {9, 23:22} source,
+    // 11 last, 10 to the other channel, 8 wait; with neither, 7:4 set and 3:0
+    // clear flags f7..f4 and 8 clears the parity.
     wire move_op;
     wire frame_op;
     wire [26:0] word;
@@ -71,9 +75,19 @@ module channel #(parameter integer AW = 6) (
                    move_give ? (word[10] ? peer_ok : give_ok) : 1'b1;
     wire take = move_op && move_take;
     wire give = move_op && move_give;
-    wire [7:0] give_byte = (word[23:22] == 2'd0) ? rx_result :
-                           (word[23:22] == 2'd1) ? word[7:0] :
-                           (word[23:22] == 2'd2) ? sampled_inputs : tx_payload;
+    reg [7:0] give_byte;
+    // verilog_lint: waive always-comb
+    always @(*)
+        case ({word[9], word[23:22]})
+            3'd0: give_byte = rx_result;
+            3'd1: give_byte = word[7:0];
+            3'd2: give_byte = sampled_inputs;
+            3'd3: give_byte = tx_payload;
+            3'd4: give_byte = clocks[7:0];
+            3'd5: give_byte = clocks[15:8];
+            3'd6: give_byte = clocks[23:16];
+            default: give_byte = tx_payload_alt;
+        endcase
     assign peer_give = give && word[10] && ena;
     assign peer_last = word[11];
     assign peer_byte = give_byte;
@@ -96,8 +110,8 @@ module channel #(parameter integer AW = 6) (
 
     m1_data_store data_store (
         .clk(clk), .rst_n(rst_n), .ena(ena),
-        .register_select(load_mode && load_register),
-        .register_write(write_here), .register_address(byte_address),
+        .register_select(loading && load_register), .register_write(write_here),
+        .register_address(load_address), .read_address(byte_address),
         .live_alt(host_push && host_alt), .live_byte(host_byte),
         .take(take && move_ok), .take_alt(word[26]), .take_byte(take_byte),
         .data_in(load_data), .shift_result_write(shift_result_write),
@@ -139,9 +153,10 @@ module channel #(parameter integer AW = 6) (
     wire [9:0] rx_front;
     wire [AW:0] rx_count;
     wire [AW:0] tx_count;
+    wire tx_lost;
     frame_unit #(.AW(AW)) frame (
         .clk(clk), .rst_n(rst_n), .ena(ena), .run(engine_rst_n),
-        .cfg_write(load_mode && write_here && load_register && (byte_address == 5'd8)),
+        .cfg_write(loading && write_here && load_register && (load_address == 5'd8)),
         .cfg_data(load_data), .cfg_top(cfg_top),
         .line_same(sampled_inputs[1:0]), .line_split(sampled_inputs[3:2]), .line_half(half_inputs),
         .line_out(line_out), .line_drive(line_drive), .one_wire(one_wire),
@@ -154,7 +169,7 @@ module channel #(parameter integer AW = 6) (
         .host_pop(host_pop), .host_flush(host_command && (command == 4'd6)),
         .host_set(host_command && (command == 4'd4)), .host_clear(host_command && (command == 4'd5)),
         .host_set2(host_command && (command == 4'd7)), .host_clear2(host_command && (command == 4'd8)),
-        .rx_front(rx_front), .rx_count(rx_count), .tx_count(tx_count)
+        .rx_front(rx_front), .rx_count(rx_count), .tx_count(tx_count), .tx_lost(tx_lost)
     );
     wire [1:0] line_oe = one_wire ? 2'b01 : 2'b11;
     wire [7:0] unit_pins = line_drive ? {6'd0, line_oe} : 8'd0;
@@ -164,20 +179,22 @@ module channel #(parameter integer AW = 6) (
     // A count that does not fit five bits reads as 31.
     wire [4:0] rx_shown = (rx_count > 31) ? 5'd31 : rx_count[4:0];
     wire [4:0] tx_shown = (tx_count > 31) ? 5'd31 : tx_count[4:0];
+    wire [7:0] tx_exact = {{(7-AW){1'b0}}, tx_count};
     reg [7:0] value;
     // verilog_lint: waive always-comb
     always @(*) begin
         case (byte_address)
+            5'd0: value = live ? program_data_out : 8'd0;     // to check a live load
             5'd5: value = {3'd0, program_bank};
             5'd6: value = pc;
             5'd7: value = 8'h24;
             5'd8: value = cfg_top;
-            5'd9: value = {load_error, 7'd0};
+            5'd9: value = {load_error, ready, live, parity, flags};
             5'd10: value = {rx_shown, rx_front[8], rx_front[9], unit_events[10]};
             5'd11: value = {tx_shown, host_flag3, unit_events[11], unit_events[9]};
             5'd12: value = unit_events[7:0];
             5'd13: value = unit_events[15:8];
-            5'd15: value = {{(7-AW){1'b0}}, tx_count};
+            5'd15: value = {tx_lost, tx_exact[6:0]};
             default: value = byte_address[4] ? rx_front[7:0] : data_register_out;
         endcase
     end

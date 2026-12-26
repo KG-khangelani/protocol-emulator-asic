@@ -84,7 +84,8 @@ class Can(unittest.TestCase):
         def once(frames):                      # a repeat after damage in the last bits is allowed by CAN
             return [f for i, f in enumerate(frames) if not i or f != frames[i - 1]]
         self.assertEqual(once(peer.got), out); self.assertEqual(once(c.got[port]), back)
-        self.assertEqual(sorted(set(listener.got)), sorted(set(out + back)))
+        # A node that only listens cannot ask for a repeat, so it may miss a frame. It never takes a wrong one.
+        self.assertLessEqual(set(listener.got), set(out + back)); self.assertGreaterEqual(len(set(listener.got)), 38)
         self.assertEqual((port.tx_count(), peer.queue), (0, []))
         self.assertGreaterEqual(min(len(c.records[port]), len(peer.errors)), few)
         port.close()
@@ -104,7 +105,7 @@ class Can(unittest.TestCase):
         f = (0x2A5, False, False, 3, b"abc"); c.send(port, *can.as_sent(f))
         c.run(10 * 150 * 60)
         self.assertGreater(len(c.records[port]), 5)
-        self.assertEqual(set(c.records[port]), {can.SENT_BAD}); self.assertGreater(port.tx_count(), 0)
+        self.assertEqual(set(c.records[port]), {can.NO_ACK}); self.assertGreater(port.tx_count(), 0)
         peer.listen = False
         c.run(3 * 150 * 60)
         self.assertEqual((peer.got[-1], port.tx_count()), (f, 0))

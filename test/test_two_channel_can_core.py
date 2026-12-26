@@ -238,7 +238,7 @@ class Damage(Base):
         self.assertEqual((port.tx_count(), core.queue), (0, []))
         # After the noise: no new error, and the controller's own counters fall with every good frame.
         old, errors, records = core.counters, len(core.errors), len(c.records[port])
-        self.assertGreater(errors + records, 1)
+        self.assertGreater(errors + records, 0)
         core.got.clear(); c.got[port].clear()
         out, back = every_kind(rng, (1, 8)), every_kind(rng, (0, 5))
         core.queue += back

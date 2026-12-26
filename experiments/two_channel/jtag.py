@@ -195,9 +195,10 @@ class Chain:
         self.taps, self.pipe = taps, [1] * delay
         self.tck, self.log, self.rises = 1, [], []
         self.old, self.changed, self.setup, self.hold, self.faults = None, 0, 999, 999, []
-        self.turned, self.widths = None, [999, 999]
+        self.turned, self.widths, self.start = None, [999, 999], None
 
     def __call__(self, t, drive):
+        if self.start is None: self.start = t          # the clock of log[0]
         pins, oe = drive
         if oe and oe & 15 != 11: self.faults.append((t, "drives the wrong pins", oe))
         tck = pins & 1 if oe & 1 else self.tck

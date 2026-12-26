@@ -75,7 +75,7 @@ class Host:
                 self.got[port].append(port.pop()); moved = True
         todo = self.todo[port]
         if todo:
-            for _ in range(min(self.burst, 64 - port.tx_count(), len(todo))):
+            for _ in range(min(self.burst, 63 - port.tx_count(), len(todo))):
                 b, last = todo.popleft(); port.push(b, last=last); moved = True
         if port in self.service and self.service[port](): moved = True
         return moved
@@ -163,6 +163,7 @@ def ws2812():
 
 def ws2812_decode(levels, ns=1e9 / CLOCK):
     """Frames of bytes from a recorded pin, by the limits of both data sheets. Raises on a bad pulse."""
+    levels = levels[levels.index(0):]              # before the program starts, the pin floats
     edges = [i for i in range(1, len(levels)) if levels[i] != levels[i - 1]]
     assert not levels[0] and len(edges) % 2 == 0
     frames, bits, longest = [], [], 0

@@ -50,19 +50,35 @@ class Asm(first.Asm):
         high = 0x300000 if i & 16 else 0
         self.words.append((0x88000000 | high | (i & 15) << 23 | level << 22 | timeout, 12, to))
 
-    def take(self, reg, empty, received=False):
-        """Next queued byte into TX0 (0) or TX1 (1). Jump to `empty` if there is none.
+    def take(self, reg, empty=None, received=False):
+        """Next queued byte into TX0 (0) or TX1 (1). Jump to `empty` if there is none, or
+        wait for one if no label is given. A wait keeps the loop and an open shift.
         received: from the receive queue, in place of the host."""
-        self.words.append((0x88200000 | 1 << 25 + reg | received << 8, 12, empty))
+        w = 0x88200000 | 1 << 25 + reg | received << 8
+        self.words.append(w | 1 << 11 if empty is None else (w, 12, empty))
 
     def copy(self, reg):
         """The last byte shifted in, into TX0 or TX1. MATCH index 3 can then test it."""
         self.words.append(0x88200200 | 1 << 25 + reg)
 
-    def give(self, full, source="rx", value=0, last=False, peer=False):
-        """A byte for the host's receive queue, or for the other channel's transmit queue."""
-        s = dict(rx=0, value=1, pins=2, tx0=3)[source]
-        self.words.append((0x89200000 | s << 22 | last << 11 | peer << 10 | value, 12, full))
+    def give(self, full=None, source="rx", value=0, last=False, peer=False):
+        """A byte for the host's receive queue, or for the other channel's transmit queue.
+        Jump to `full` if it does not go, or wait if no label is given. clock0 to clock2 are
+        the bytes of a free 24-bit clock counter, low byte first."""
+        s = "rx value pins tx0 clock0 clock1 clock2 tx1".split().index(source)
+        assert source == "value" or not value
+        w = 0x89200000 | (s & 3) << 22 | s >> 2 << 9 | last << 11 | peer << 10 | value
+        self.words.append(w | 1 << 8 if full is None else (w, 12, full))
+
+    def set_tx0(self, mask, oe, part="all"):
+        """SET with pin values from TX0: `low` or `high` half to pins 3 to 0, or `all` eight.
+        With a half, pins 7 to 4 go low where the mask has them."""
+        self.words.append(dict(low=1, high=2, all=3)[part] << 24 | mask << 16 | oe << 8)
+
+    def burst(self, tx, rx, reg, period, order="lsb"):
+        """SHIFT_BURST that sends TX0 (0) or TX1 (1), whatever the last one sent."""
+        self.v1(f"SHIFT_BURST tx={tx} rx={rx} order={order} period={period}")
+        self.words[-1] |= 2 | reg
 
     def mark(self, raise_=(), lower=(), parity=False):
         """Set or clear f4 to f7. The other channel can wait for f7. parity=True clears the parity."""
@@ -133,6 +149,9 @@ class Board:
                 if h is None: h = v
                 half |= turn(h) if n else h
                 uio |= turn(v) if n else v
+            # A pin that the chip drives reads back its own level.
+            out, oe = self.pins
+            half, uio = half & ~oe | out & oe, uio & ~oe | out & oe
         r = self.lib.chip_tick(self.p, self.ui, half, uio, rst)
         if Board.record is not None:
             Board.record.append(self.ui << 40 | half << 32 | uio << 24 | r | rst << 48)
@@ -141,7 +160,7 @@ class Board:
         return self.uo
 
     # ---- loading. Both channels stop in load mode and start together.
-    def write(self, reg, byte): self.tick(0xE0 | reg, byte)
+    def write(self, reg, byte): self.tick(0xE0 | reg, byte)      # the chip lets go of the pins
 
     def read(self, reg):
         self.tick(0xA0 | reg, 0)
@@ -174,9 +193,11 @@ class Board:
     def start(self, show=0, run=True):
         """`show` picks the channel that the host talks to first."""
         self.choose_loading(show)
-        for _ in range(3): self.tick(0xA7, 0)   # still stopped; flush the synchronizer
+        # Still stopped. The pins are inputs now, so the first samples are the outside levels.
+        self.tick(0xE7, 0)
+        for _ in range(3): self.tick(0xE7)
         self.toggle = {"n": 0, "c": 0, "p": 0}       # the chip forgets its toggles in load mode
-        if run: self.tick(0x60 | 12, 0)
+        if run: self.tick(0x60 | 12)
 
     # ---- running; each host pin change is held for `gap` clocks
     gap = 5
@@ -245,6 +266,31 @@ class Port:
         self.hold(0x60 | reg | (self.toggle["p"] << 3 if reg & 16 else 0), 1)
         return self.uo
 
+    # ---- loading through the live commands, while the other channel runs
+    def point(self, place):
+        """Where the next loaded bytes go: 0x20 + a selector, or a byte of the chosen bank."""
+        self.command(2); self.push(place)
+
+    def reload(self, words, cfg, tx1=0, tx0=0, start=True, check=True):
+        """A new program for this channel, with slow pin changes only. True if the chip took it."""
+        if len(cfg) == 18: cfg = bytes(cfg) + b"\0"
+        data = b"".join(w.to_bytes(4, "little") for w in words)
+        self.command(13)
+        for i, b in enumerate(data):
+            if i % 32 == 0:
+                self.point(0x25); self.push(i // 32); self.point(0)
+            self.push(b)
+        for i, b in enumerate(data if check else b""):
+            if i % 32 == 0: self.point(0x25); self.push(i // 32)
+            self.point(i % 32)
+            if self.look(0) != b: return False
+        for place, some in ((0x28, cfg), (0x21, [tx0]), (0x24, [tx1]), (0x20, [len(words)])):
+            self.point(place)
+            for b in some: self.push(b)
+        good = self.look(9) >> 5 == 0b011
+        if start: self.command(14)
+        return good
+
     def pop(self):
         byte = self.look(16)
         last = self.look(10) >> 2 & 1
@@ -253,7 +299,8 @@ class Port:
         return byte, last
 
     def rx_count(self): return self.look(10) >> 3          # 31 means 31 or more
-    def tx_count(self): return self.look(15)               # exact
+    def tx_count(self): return self.look(15) & 127         # exact
+    def tx_lost(self): return self.look(15) >> 7           # a pushed byte found no place
 
     def event(self, name):
         i = EV[name]

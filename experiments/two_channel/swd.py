@@ -177,7 +177,7 @@ class Link:
         if self.open and p.rx_count():
             b, last = p.pop(); self.part.append(b); moved = True
             if last: self.records.append(bytes(self.part)); self.part = []; self.open -= 1
-        if self.todo and p.tx_count() < 64:
+        if self.todo and p.tx_count() < 63:
             p.push(*self.todo.popleft()); moved = True
         return moved
 

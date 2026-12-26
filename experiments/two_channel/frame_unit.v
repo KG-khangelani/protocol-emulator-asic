@@ -28,7 +28,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     input wire host_push, input wire host_last, input wire [7:0] host_byte,
     input wire host_pop, input wire host_flush, input wire host_set, input wire host_clear,
     input wire host_set2, input wire host_clear2,
-    output wire [9:0] rx_front, output wire [AW:0] rx_count, output wire [AW:0] tx_count
+    output wire [9:0] rx_front, output wire [AW:0] rx_count, output wire [AW:0] tx_count,
+    output reg tx_lost
 );
     localparam [AW:0] Depth = {1'b1, {AW{1'b0}}};
     localparam [AW:0] One = {{AW{1'b0}}, 1'b1};
@@ -79,7 +80,6 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire op_rx_commit = op && op_word[21] && !op_word[20];
     wire op_rx_drop   = op && op_word[20];
     wire op_tx_commit = op && op_word[19];
-    wire op_tx_rewind = op && op_word[18] && !op_word[19] && tx_hold;
     wire op_rx_ack    = op && op_word[17];
     wire op_host_clear = op && op_word[16];
 
@@ -103,6 +103,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                      TPay = 3'd4, TCrc = 3'd5, TEnd = 3'd6, TArm = 3'd7;
     reg [2:0] tstate;
     wire tx_busy = tstate != TIdle;
+    // The queue position of a frame that is being sent cannot move back.
+    wire op_tx_rewind = op && op_word[18] && !op_word[19] && tx_hold && !tx_busy;
 
     // ----------------------------------------------------------- tx queue
     reg [8:0] tx_mem [0:(1<<AW)-1];
@@ -112,7 +114,11 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     reg took_last;
     // Receive queue: written, visible to the reader, read
     reg [AW:0] rx_wr, rx_ok, rx_rd;
-    wire tx_full = (tx_wr - tx_base) == Depth;
+    // The last place is kept for a byte that ends a frame, so a full queue never
+    // joins two frames. A byte that finds no place sets tx_lost for the host.
+    assign tx_count = tx_wr - tx_base;
+    wire tx_room = tx_count < Depth - One;
+    wire host_room = tx_room || (host_last && (tx_count != Depth));
     wire tx_none = tx_wr == tx_rd;
     wire [8:0] tx_front = tx_mem[tx_rd[AW-1:0]];
     wire unit_take;
@@ -123,14 +129,13 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     assign take_byte = take_rx ? rx_front[7:0] : tx_front[7:0];
     wire tx_take = unit_take || (take_tx && take_tx_ok);
     // The host goes first when both add a byte in the same clock.
-    assign peer_ok = run && !tx_full && !host_push;
-    wire tx_push = (host_push || peer_give) && !tx_full;
+    assign peer_ok = run && tx_room && !host_push;
+    wire tx_push = host_push ? host_room : (peer_give && tx_room);
     wire push_last = host_push ? host_last : peer_last;
     wire [7:0] push_byte = host_push ? host_byte : peer_byte;
     wire tx_took_last = tx_take && tx_front[8];
     wire [AW:0] tx_retired = !tx_hold ? (tx_took_last ? One : {(AW+1){1'b0}}) :
                              op_tx_commit ? tx_sent : {(AW+1){1'b0}};
-    assign tx_count = tx_wr - tx_base;
     always @(posedge clk) begin
         if (tx_push && ena) tx_mem[tx_wr[AW-1:0]] <= {push_last, push_byte};
         if (!rst_n || !run) took_last <= 1'b0;
@@ -138,8 +143,9 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
         else if (ena && take_rx && take_rx_ok) took_last <= rx_front[8];
         if (!rst_n || !run || (ena && host_flush)) begin
             tx_wr <= {(AW+1){1'b0}}; tx_rd <= {(AW+1){1'b0}}; tx_base <= {(AW+1){1'b0}};
-            tx_frames <= {(AW+1){1'b0}}; tx_sent <= {(AW+1){1'b0}};
+            tx_frames <= {(AW+1){1'b0}}; tx_sent <= {(AW+1){1'b0}}; tx_lost <= 1'b0;
         end else if (ena) begin
+            if (host_push && !host_room) tx_lost <= 1'b1;
             if (tx_push) tx_wr <= tx_wr + One;
             if (op_tx_rewind) tx_rd <= tx_base;
             else if (tx_take) tx_rd <= tx_rd + One;
@@ -341,9 +347,12 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire [11:0] m_next = m_sum[13] ? 12'd0 : m_sum[11:0];
     wire n_sample = !manchester && !can && !edge_seen && (rcnt == {4'b0000, half} - 12'd1);
     // CAN: a bit is sampled at three quarters. A falling edge pulls the bit clock
-    // into step, by at most a quarter bit when it comes late. A sender does not
-    // follow its own late edges. Quiet counts one-level bits in a row, up to eleven.
+    // into step, by at most a quarter bit when it comes late. It counts only if the
+    // last sample was high, and once between two samples, so ringing does no harm.
+    // A sender does not follow its own late edges. Quiet counts bits in a row that
+    // are high (CAN, up to eleven) or bring no change (NRZI, up to fifteen).
     reg [3:0] quiet;
+    reg synced;
     wire [11:0] quarter = {5'd0, half[7:1]};
     wire [11:0] spot = {4'd0, half} + quarter;
     wire fall = can && prev && !line_in[0];
@@ -351,8 +360,9 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire bus_free = quiet >= 4'd10;
     wire hard_sync = fall && !in_frame && bus_free && !own_edge;
     wire c_sample = can && (rcnt == spot) && !hard_sync;
-    wire early = fall && (rcnt > spot);
-    wire late_edge = fall && (rcnt < spot) && !own_edge;
+    wire may_sync = fall && last_level && !synced;
+    wire early = may_sync && (rcnt > spot);
+    wire late_edge = may_sync && (rcnt < spot) && !own_edge;
     wire wrap = rcnt == full - 12'd1;
     assign bus_tick = can && (hard_sync || early || wrap);
     assign bus_start = hard_sync || (quiet == 4'd11);
@@ -364,6 +374,9 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     reg [3:0] c_left;
     reg c_long;
     reg [1:0] c_end;
+    // A low bit that reads high, or a wrong bit after the header, is an error and
+    // not lost arbitration. It ends the frame, so the program hears of it at once.
+    wire bit_bad = bus_lost && (!cur_bit || (in_frame && (c_part != CHead)));
     wire both_low = line_in == 2'b00;
     wire n_bit = n_sample && !both_low;
     wire raw = (manchester || can) ? line_in[0] : (line_in[0] == last_level);
@@ -376,8 +389,11 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire c_bit = can && in_frame && bit_strobe;
     wire c_ide = c_bit && (c_part == CHead) && !c_long && (c_left == 4'd1) && (rbit == 3'd2) && raw;
     wire c_last = c_bit && (c_part == CCrc) && (c_left == 4'd1);
+    // Bit stuffing allows six bits without a change. After sixteen the frame was cut
+    // off without an end, and rx_err is already set. The next one must not be lost.
+    wire gone = stuff && raw && (quiet == 4'd15);
     wire ended = in_frame && !muted &&
-                 (can ? c_end[1] : manchester ? (m_quiet && !m_bit) : (n_sample && both_low));
+                 (can ? c_end[1] : manchester ? (m_quiet && !m_bit) : (n_sample && (both_low || gone)));
     wire byte_in = bit_strobe && in_frame && (rbit == 3'd7) && !(can && c_part[1]);
     wire rx_covered = !(crc_skip && rx_first);
 
@@ -396,9 +412,11 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire rx_full = ended ? (rx_used == Depth) : (rx_lost || (rx_used >= Depth - One));
     wire rx_put = rx_offer && !rx_full;
     wire rx_bad = rx_err || rx_lost || odd_bits || (rx_stream && !good_a_held);
-    // A byte from the program is visible at once, with everything before it. It
-    // never takes the place kept for the end of a frame that is still arriving.
-    assign give_ok = !rx_offer && (in_frame ? (rx_used < Depth - One) : (rx_used != Depth));
+    // A byte from the program is visible at once, with everything before it. So it
+    // has to wait while the first part of a frame is stored, and it never takes the
+    // place kept for the end of a frame that is still arriving.
+    assign give_ok = !rx_offer && (in_frame ? (rx_used < Depth - One) && (rx_stream || (rx_wr == rx_ok))
+                                            : (rx_used != Depth));
     wire put_give = give && give_ok;
     // Zero when empty, so storage that was never written cannot reach a pin.
     assign rx_front = !rx_any ? 10'd0 : rx_mem[rx_rd[AW-1:0]];
@@ -414,13 +432,15 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
             rx_first <= 1'b0; rcrc_a <= 32'd0; rcrc_b <= 16'd0; head <= 24'd0;
             rx_wr <= {(AW+1){1'b0}}; rx_ok <= {(AW+1){1'b0}}; rx_rd <= {(AW+1){1'b0}}; rx_lost <= 1'b0;
             byte_was <= 1'b0; good_a_held <= 1'b0; good_b_held <= 1'b0;
-            quiet <= 4'd0; c_part <= CHead; c_left <= 4'd0; c_long <= 1'b0; c_end <= 2'd0;
+            synced <= 1'b0; quiet <= 4'd0; c_part <= CHead; c_left <= 4'd0; c_long <= 1'b0; c_end <= 2'd0;
         end else if (ena) begin
             prev <= line_in[0];
             if (can) begin
                 if (hard_sync || early) rcnt <= 12'd1;
                 else if (late_edge) rcnt <= (rcnt > quarter) ? rcnt + 12'd1 - quarter : 12'd1;
                 else rcnt <= wrap ? 12'd0 : rcnt + 12'd1;
+                if (c_sample) synced <= 1'b0;
+                else if (hard_sync || early || late_edge) synced <= 1'b1;
                 if (c_sample) begin
                     last_level <= line_in[0];
                     quiet <= !line_in[0] ? 4'd0 : (quiet == 4'd11) ? 4'd11 : quiet + 4'd1;
@@ -429,7 +449,10 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                 rcnt <= m_bit ? (m_quiet ? Bias + 12'd64 + older : m_next) : m_quiet ? rcnt : rcnt + 12'd64;
             else
                 rcnt <= edge_seen ? 12'd1 : (rcnt == full - 12'd1) ? 12'd0 : rcnt + 12'd1;
-            if (n_sample) last_level <= line_in[0];
+            if (n_sample) begin
+                last_level <= line_in[0];
+                quiet <= !raw ? 4'd0 : (quiet == 4'd15) ? 4'd15 : quiet + 4'd1;
+            end
             if (raw_strobe) begin
                 if (can) rones <= run_next;
                 else if (!raw) rones <= 3'd0;
@@ -449,7 +472,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
             end
             // CAN: the end is known from the length field. A broken stuffing rule ends it too.
             c_end <= {c_end[0], (c_last && (run_next != 3'd5)) || (raw_strobe && in_frame && (c_part == CTail)) ||
-                                (can && stuff_bad)};
+                                (can && stuff_bad) || (bit_bad && in_frame)};
+            if (bit_bad) begin rx_err <= 1'b1; if (!in_frame) rx_done <= 1'b1; end
             if (sync_hit) begin
                 in_frame <= 1'b1; rx_done <= 1'b0; rx_err <= 1'b0; rbit <= 3'd0;
                 hold_valid <= 1'b0; head_n <= 2'd0; rx_first <= 1'b1;
@@ -495,7 +519,9 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                 in_frame <= 1'b0; rx_done <= 1'b1; hold_valid <= 1'b0; rshift <= 8'hff;
                 if (odd_bits) rx_err <= 1'b1;
             end
-            if (rx_offer && rx_full) rx_lost <= 1'b1;
+            // What is left of a frame after a drop is not a frame.
+            if ((rx_offer && rx_full) || (op_rx_drop && !rx_stream && in_frame && !ended && hold_valid))
+                rx_lost <= 1'b1;
             if (op_rx_drop && !rx_stream) rx_wr <= rx_ok;
             else if (rx_put || put_give) begin
                 rx_wr <= rx_wr + One;
@@ -509,7 +535,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     assign events = {flags, host_flag2, tx_under, host_flag, !rx_any,
                      (tx_count >= 8), (tx_frames != tx_sent), tx_busy, rx_err,
                      good_b_held, good_a_held && !rx_lost, in_frame, rx_done};
-    // 16 seven one-level bits in a row (CAN), 17 the line is being driven, 18 bytes wait to
+    // 16 seven quiet bits in a row (CAN, NRZI), 17 the line is being driven, 18 bytes wait to
     // be sent, 19 the last byte taken by the program ended a frame, 20 receive queue half full
     assign more_events = {rx_used >= (Depth >> 1), took_last, !tx_none, line_drive, quiet >= 4'd7};
 endmodule

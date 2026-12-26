@@ -1,7 +1,7 @@
 """Every 0x23 frame-unit test again, on both channels of the 0x24 chip. Needs Verilator.
 
 `Short` classes build the chip with the old 16-byte queues and run test_frame_unit.py as it
-is. `Deep` classes use the real 64-byte queues. Four tests name a queue depth or a pin that
+is. `Deep` classes use the real 64-byte queues. Four tests name a queue limit or a pin that
 no channel drives; EDITS lists each changed expectation, and everything else stays the same.
 """
 import inspect
@@ -18,11 +18,15 @@ import test_frame_unit as old  # noqa: E402
 from experiments.frame_unit import ethernet, usb  # noqa: E402
 from experiments.two_channel.chip import one_channel  # noqa: E402
 
+SHORT = {
+    # The last place is kept for a byte that ends a frame.
+    "test_empty_queue_command_and_reload_forget_marks": [("self.assertEqual(c.look(11) >> 3, 16)", "self.assertEqual(c.look(11) >> 3, 15)")],
+}
 DEEP = {
-    # The queue is full after 64 bytes, not 16. Selector 15 has the exact count.
+    # The same with 64 places. Selector 15 has the exact count.
     "test_empty_queue_command_and_reload_forget_marks": [
         ("for i in range(20): c.push(i)", "for i in range(80): c.push(i)"),
-        ("self.assertEqual(c.look(11) >> 3, 16)", "self.assertEqual((c.look(11) >> 3, c.tx_count()), (31, 64))")],
+        ("self.assertEqual(c.look(11) >> 3, 16)", "self.assertEqual((c.look(11) >> 3, c.tx_count()), (31, 63))")],
     # Five unread SETUP packets of 11 bytes fit, not one.
     "test_full_queue_never_acknowledges_a_lost_packet": [
         ("self.assertEqual(h.setup(0, bytes(8)), usb.ACK)\n",
@@ -69,7 +73,7 @@ def on(channel, depth_bits, changes):
     return unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")(Legacy)
 
 
-ShortA, ShortB = on(0, 4, {}), on(1, 4, TURNED)
+ShortA, ShortB = on(0, 4, SHORT), on(1, 4, SHORT | TURNED)
 DeepA, DeepB = on(0, 6, DEEP), on(1, 6, DEEP | TURNED)
 for _name in ("ShortA", "ShortB", "DeepA", "DeepB"):
     globals()[_name].__name__ = globals()[_name].__qualname__ = _name

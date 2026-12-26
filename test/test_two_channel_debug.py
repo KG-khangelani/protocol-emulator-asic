@@ -503,8 +503,7 @@ class Jtag(unittest.TestCase):
         self.assertEqual(tap.state, "Run-Test/Idle")
 
     def edges(self, line, first):
-        t0 = line.rises[0] - next(i for i in range(1, len(line.log)) if line.log[i] & 1 and not line.log[i - 1] & 1)
-        return [t - t0 for t in line.rises[first:]]
+        return [t - line.start for t in line.rises[first:]]
 
     def test_opencores_tap(self):
         """The same commands with a TAP that somebody else wrote. It wants its IDCODE instruction by reset."""

@@ -73,9 +73,8 @@ def start(usb_on, seed=1, sizes=(60, 61, 300, 1514), ppm=100, jitter=12, usb_jit
     return UsbHost(board.port(usb_on), bus, rng, usb_jitter, period), traffic
 
 
-def run(usb_on=0, transactions=40, **kw):
-    """Enumerate, then random IN and OUT transfers, all during full-duplex Ethernet."""
-    h, traffic = start(usb_on, **kw)
+def talk(h, transactions):
+    """Enumerate, then random IN and OUT transfers, whatever the other channel does."""
     usb.enumerate_device(h, address=61)
     mcu, rng, up, down = usb.Controller(h.chip), random.Random(5), 1, 1
     assert h.setup(61, bytes(8)) == usb.ACK; mcu.take()
@@ -86,6 +85,12 @@ def run(usb_on=0, transactions=40, **kw):
         else:
             assert h.out(61, (usb.DATA0, usb.DATA1)[down], body) == usb.ACK
             assert mcu.take()[1:-2] == body; down ^= 1
+
+
+def run(usb_on=0, transactions=40, **kw):
+    """USB transfers during full-duplex Ethernet."""
+    h, traffic = start(usb_on, **kw)
+    talk(h, transactions)
     traffic.stop = True
     h.idle(100_000)
     sent, got, gap = traffic.check()

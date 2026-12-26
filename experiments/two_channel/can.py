@@ -9,7 +9,9 @@ from experiments.two_channel.chip import Asm, Board, config
 
 CLOCK = 60_000_000
 POLY = 0x4CD1                 # x^15+x^14+x^10+x^8+x^7+x^4+x^3+1, low bit first
-SENT_BAD, HEARD_BAD = 0xE1, 0xE2     # one-byte records for the host
+# One-byte records for the host
+SENT_BAD, HEARD_BAD, BUS_OFF, NO_ACK = 0xE1, 0xE2, 0xE3, 0xE4
+LATE = 9                      # clocks from a sample point to an error flag that starts at once
 
 
 def cfg(rate):
@@ -18,11 +20,20 @@ def cfg(rate):
     return config(half, can=1, split=1, hold=1, idle=1, a=(15, POLY, 0), b=(15, POLY, 0))
 
 
+def ones(a, name, count, bit, first=None):
+    """Sample `count` bits one by one at three quarters. A low one is an error at once."""
+    for i in range(count):
+        a.branch_at(2, 1, first or bit * 3 // 4 // 2 * 2, f"{name}{i}", "late"); a.label(f"{name}{i}"); first = bit
+
+
 def firmware(rate, accept=None):
     """accept: None for every frame, or (index, value, mask) checks on the first three bytes.
 
-    host2 makes the node passive: it no longer drives error flags. f0: a send is open.
-    Each failed frame gives the host a one-byte record, so the host keeps the error counters.
+    host2 makes the node passive: it no longer drives error flags. Each failed frame gives
+    the host a one-byte record, so the host keeps the error counters. After 16 failed sends
+    in a row, not counting missing acknowledgements, the node sends BUS_OFF and stays silent
+    until the host sets the host flag. f0: a send is open. f1: nobody acknowledged it.
+    f4 to f6 and f2 count the failed sends.
     """
     bit = CLOCK // rate
     a = Asm()
@@ -31,35 +42,46 @@ def firmware(rate, accept=None):
     a.label("loop")
     a.event("rx_done", 1, 40, "poll")                  # almost all time is spent here
     # 3/4 of the last CRC bit has passed, plus a few clocks
-    a.event("rx_err", 0, 0, "bad")
+    a.event("rx_err", 0, 0, "late")
     a.event("crc_b", 1, 0, "bad_crc")
     a.event("sending", 0, 0, "mine")
     a.event("f0", 0, 0, "sent")                        # noise can end our own last bit early
-    a.label("other"); a.branch_at(2, 1, bit - 8, "delimiter", "bad")
+    a.label("other"); a.branch_at(2, 1, bit - 8, "delimiter", "late")
     a.label("delimiter"); a.wait(bit // 4 - 6); a.set(1, 0, 1)      # acknowledge for one bit
     a.wait(bit - 2); a.set(1, 1, 1)
-    a.event("quiet", 1, bit * 17 // 2, "bad")          # delimiter and six bits of the end
+    ones(a, "r", 7, bit)                               # delimiter and six bits of the end
     a.event("crc_a", 1, 0, "next")                     # bytes were lost: the queue was full
     for index, value, mask in accept or ():
         a.match(index, value, "next", mask)
     a.frame("commit", "ack"); a.goto("loop")
 
     a.label("mine")
-    a.branch_at(2, 1, bit - 8, "delimiter2", "bad")
-    a.label("delimiter2"); a.wait(bit // 4 - 1); a.branch_at(2, 0, bit * 3 // 4 // 2 * 2, "heard", "bad")
-    a.label("heard"); a.wait(bit); a.event("quiet", 1, 7 * bit, "bad")
-    a.frame("drop", "ack", "tx_commit", lower=[0]); a.goto("loop")
+    a.branch_at(2, 1, bit - 8, "delimiter2", "late")
+    a.label("delimiter2"); a.wait(bit // 4 - 1); a.branch_at(2, 0, bit * 3 // 4 // 2 * 2, "heard", "alone")
+    a.label("heard"); ones(a, "s", 8, bit, bit)        # delimiter and all seven bits of the end
+    a.frame("drop", "ack", "tx_commit", lower=[0, 2]); a.mark(lower=[4, 5, 6]); a.goto("loop")
 
     a.label("sent"); a.event("tx_busy", 0, 0, "other"); a.event("under", 0, 0, "other"); a.goto("mine")
 
-    a.label("bad_crc"); a.wait(3 * bit)                # its flag starts after the acknowledge delimiter
-    a.label("bad"); a.event("host2", 0, 0, "passive")
+    a.label("bad_crc"); a.branch_at(2, 1, bit - 6, "wait_ack", "late")
+    a.label("wait_ack"); a.wait(2 * bit - 2); a.goto("late")        # its flag starts after the delimiter
+    a.label("alone"); a.frame(raise_=[1])
+    a.label("late"); a.wait(bit // 4 - LATE)           # an error flag starts with the next bit
+    a.event("host2", 0, 0, "passive")
     a.set(1, 0, 1); a.wait(6 * bit - 1); a.set(1, 1, 1)
     a.label("passive"); a.frame("drop", "ack")
     a.event("f0", 1, 0, "heard_bad")
     a.event("tx_busy", 0, 0, "heard_bad")              # ours still waits for the bus: leave it
+    a.event("f1", 0, 0, "no_ack")
     a.give("again", "value", SENT_BAD, last=True)
-    a.label("again"); a.frame("tx_rewind", lower=[0]); a.goto("loop")
+    a.label("again"); a.frame("tx_rewind", lower=[0])
+    for i, f in enumerate((4, 5, 6)):                  # one more failure
+        a.event(f"f{f}", 0, 0, f"carry{i}"); a.mark(raise_=[f]); a.goto("loop")
+        a.label(f"carry{i}"); a.mark(lower=[f])
+    a.event("f2", 0, 0, "off"); a.frame(raise_=[2]); a.goto("loop")
+    a.label("off"); a.frame("host_clear", lower=[2]); a.give("off2", "value", BUS_OFF, last=True)
+    a.label("off2"); a.event("host", 1, 4095, "off2"); a.frame("drop", "ack", "host_clear"); a.goto("loop")
+    a.label("no_ack"); a.frame("tx_rewind", lower=[0, 1]); a.give("loop", "value", NO_ACK, last=True); a.goto("loop")
     a.label("heard_bad"); a.give("loop", "value", HEARD_BAD, last=True); a.goto("loop")
 
     a.label("poll"); a.event("f0", 0, 0, "open")
@@ -132,6 +154,7 @@ class Node:
     def __init__(self, period, sample=0.75, sjw=0.2, listen=False, delay=0):
         self.period, self.point, self.sjw, self.listen = period, sample, sjw, listen
         self.phase, self.prev, self.sampled = 0.0, 1, False
+        self.seen, self.synced = 1, False  # the last sampled level, and one correction between samples
         self.out = self.nxt = 1
         self.state, self.count = "join", 0
         self.queue, self.sent, self.got, self.errors = [], [], [], []
@@ -142,14 +165,15 @@ class Node:
         self.phase += 1 / self.period
         if self.prev and not level:
             if self.state in ("idle", "join") or self.state == "gap" and self.count == 2:
-                self.phase, self.sampled = 0.0, False
+                self.phase, self.sampled, self.synced = 0.0, False, True
                 if self.state != "join" and self.queue and not self.listen: self.begin()
-            elif self.out:                 # a sender ignores its own edges
+            elif self.out and self.seen and not self.synced:      # a sender ignores its own edges
+                self.synced = True
                 late = self.phase if not self.sampled else self.phase - 1
                 self.phase -= max(-self.sjw, min(self.sjw, late))
         self.prev = level
         if self.phase >= self.point and not self.sampled:
-            self.sampled = True; self.take(level)
+            self.sampled, self.seen, self.synced = True, level, False; self.take(level)
         if self.phase >= 1:
             self.phase -= 1; self.sampled = False
             if self.state == "idle" and self.queue and not self.listen: self.begin()
