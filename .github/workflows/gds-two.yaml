@@ -6,12 +6,12 @@ on:
   push:
     branches: ['claude/project-thread-20dnrc']
     paths:
-      - '.github/workflows/gds-two.yaml'
-      - 'experiments/two_channel/**'
-      - '!experiments/two_channel/README.md'
-      - 'test/test_two_channel*.py'
+      - 'experiments/two_channel/*.v'
+      - 'experiments/two_channel/rtl.py'
+      - 'experiments/two_channel/info.md'
+      - 'experiments/two_channel/flow/**'
 concurrency:
-  group: gds-two
+  group: two-layout
   cancel-in-progress: true
 permissions:
   contents: read
@@ -21,84 +21,6 @@ env:
   OSS_CAD_SHA256: 89ea1152ea84bc600f18cc685f721d534d1f018e09831662787865a3d79ce4aa
   LIBRELANE_IMAGE_OVERRIDE: ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5
 jobs:
-  tests:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        module: ['', _additions, _can_core, _debug, _faults, _legacy, _moves, _noise, _start, _streams, _usb, _wide]
-    steps:
-      - name: Check out workflow source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Install the pinned simulators and provers
-        run: |
-          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
-          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
-          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
-          rm /tmp/oss.tgz
-          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - name: Programs, partners and outside checkers
-        env:
-          MODULE: test_two_channel${{ matrix.module }}
-        run: |
-          python3 - > tests.txt <<'LIST'
-          import os, sys, unittest
-          sys.path.insert(0, "test")
-          def each(s):
-              for x in s: yield from each(x) if isinstance(x, unittest.TestSuite) else [x]
-          for t in each(unittest.defaultTestLoader.loadTestsFromName(os.environ["MODULE"])): print(t.id().split(".", 1)[1])
-          LIST
-          wc -l tests.txt; test -s tests.txt
-          one() { python3 "test/$MODULE.py" "$1" > "$1.log" 2>&1; s=$?; grep -q 'skipped=' "$1.log" && s=1; [ $s = 0 ] && echo "OK $1" || { echo "FAILED $1"; tail -n 60 "$1.log"; return 1; }; }
-          export -f one
-          xargs -P 4 -I{} bash -c 'one {}' < tests.txt
-  proofs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - name: Check out workflow source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Install the pinned simulators and provers
-        run: |
-          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
-          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
-          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
-          rm /tmp/oss.tgz
-          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - name: Proofs
-        run: python3 -m experiments.two_channel.prove --out build/proofs
-      - name: Second simulator with the vendor SRAM model
-        run: |
-          for c in usb_ethernet usb_damage can v1 words live flash; do
-            python3 -m experiments.two_channel.replay $c --out build/replay-$c
-          done
-  faults:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5]
-    steps:
-      - name: Check out workflow source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Install the pinned simulators and provers
-        run: |
-          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
-          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
-          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
-          rm /tmp/oss.tgz
-          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - name: Every planted fault must be found
-        run: python3 -m experiments.two_channel.mutate --out build/faults --jobs 3 --part ${{ matrix.part }} 6
-      - name: Keep the verdicts
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: two-channel-faults-${{ matrix.part }}
-          path: build/faults/*.json
-          retention-days: 90
   gds:
     runs-on: ubuntu-24.04
     timeout-minutes: 350

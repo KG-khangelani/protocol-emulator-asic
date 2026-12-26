@@ -305,7 +305,7 @@ class Model:
     def __init__(self, depth, saw=None):
         self.depth, self.saw = depth, set() if saw is None else saw
         self.sides = [Side(depth, self.saw), Side(depth, self.saw)]
-        self.chosen = self.now = 0                           # now is the clock counter
+        self.chosen = self.now = self.asleep = 0             # now is the clock counter
         self.levels, self.counted = [0, 0], []
         self.forget()
 
@@ -322,7 +322,8 @@ class Model:
         return ("p", ui >> 3 & 1) if ui >> 4 == 7 else (None, 0)
 
     def clock(self, ui, uio, rst=1):
-        if not rst: self.__init__(self.depth, self.saw); return
+        if not rst: self.__init__(self.depth, self.saw); self.asleep = 2; return
+        if self.asleep: self.asleep -= 1; return              # the chip leaves reset at the second clock
         load, me = ui >> 7, self.sides[self.chosen]
         # A value counts once two samples in a row are equal. Two more clocks make it safe.
         kind, toggle = self.meaning(self.samples[2])
@@ -403,6 +404,7 @@ class Model:
         """uo_out, the pins that the chip drives, and their levels."""
         c = self.sides[self.chosen]
         uo = self.read(ui & 31) if ui >> 5 == 3 else c.state << 6 | c.ready << 5 | c.pc & 31
+        if self.asleep: return uo, 0, 0
         if ui >> 7: return (uo, 0, 0) if ui & 64 else (uo, 255, self.read(ui & 31, True) if ui & 32 else c.stored(ui & 31))
         a, b = self.sides
         return uo, a.oe | turn(b.oe), a.value & a.oe | turn(b.value) & turn(b.oe) & ~a.oe
