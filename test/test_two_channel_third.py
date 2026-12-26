@@ -156,6 +156,81 @@ class Receive(unittest.TestCase):
             self.assertEqual([bytes(x[0] for x in f) for f in got if len(f) == 64], [whole[k] for k in take]); self.assertEqual(first, 0)
             self.assertEqual([[i for i, x in enumerate(f) if x[2]] for f in got if len(f) == 64], [[], [0], []], n); b.close()
 
+    def after_a_miss(self, n, bodies, **kw):
+        """The first frame finds the queue full of given bytes. Then the program empties it. All (byte, last, bad bit) that follow."""
+        def write(a):
+            a.loop(64, "full"); a.give(None, "value", 1, last=True); a.label("full")
+            a.label("one"); a.event("rx_done", 1, 4095, "one"); a.frame("drop", "ack")
+            a.loop(64, "empty"); a.take(0, received=True); a.label("empty")
+            a.label("next"); a.event("rx_done", 1, 4095, "next"); a.frame("commit", "ack"); a.goto("next")
+        port, _ = play(n, write, sum((packet(x) + ["J"] * 20 for x in [self.BODY, *bodies]), []), **kw); got = []
+        while port.rx_count(): bad = port.look(10) >> 1 & 1; got.append((*port.pop(), bad))
+        port.close(); return got
+
+    def test_keep_mode_has_no_marks(self):
+        """The program of the chip saw the frame that found no room, and dropped it."""
+        for n in (0, 1):
+            got = self.after_a_miss(n, [self.BODY])
+            self.assertEqual((bytes(x for x, _, _ in got), [bad for _, last, bad in got if not last]), (self.BODY, [0] * 11), n)
+
+    def test_the_mark_waits_for_a_byte_that_can_carry_it(self):
+        """The bad bit on the last byte of a frame speaks of that frame. So a frame of one byte does not use up the mark."""
+        for n in (0, 1):
+            for ones in range(3):
+                got = self.after_a_miss(n, [b"\x55"] * ones + [self.BODY] * 2, stream=1)
+                self.assertEqual(bytes(x for x, _, _ in got), b"\x55" * ones + self.BODY * 2)
+                self.assertEqual([k for k, (_, last, bad) in enumerate(got) if bad and not last], [ones], (n, ones))
+
+    def test_a_give_before_the_first_byte_of_every_frame(self):
+        """In both modes a given byte finds its place between the frames, also when the next frame has begun."""
+        for n in (0, 1):
+            for stream in (0, 1):
+                def write(a):
+                    for k in range(3):
+                        a.label(k); a.event("in_frame", 1, 4095, k); a.give(f"n{k}", "value", 0xE0 + k, last=True); a.label(f"n{k}")
+                        a.label(f"e{k}"); a.event("rx_done", 1, 4095, f"e{k}"); a.frame("commit", "ack")
+                    a.halt()
+                bodies = [self.BODY[k:] for k in range(3)]
+                port, _ = play(n, write, sum((packet(x) + ["J"] * 20 for x in bodies), []), stream=stream)
+                self.assertEqual([x for x, _ in read(port)], [y for k, x in enumerate(bodies) for y in (bytes([0xE0 + k]), x)], (n, stream)); port.close()
+
+    def test_a_give_after_a_drop_inside_a_frame(self):
+        """In keep mode the dropped frame leaves the queue at once, so a given byte need not wait for its end."""
+        for n in (0, 1):
+            for at in range(20, 90, 7):
+                def write(a):
+                    a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(2 * HALF * at + 7); a.frame("drop")
+                    a.give("no", "value", 0xEE, last=True); a.label("no")
+                    a.label("e"); a.event("rx_done", 1, 4095, "e"); a.frame("drop", "ack"); a.halt()
+                port, _ = play(n, write, packet(self.BODY) + ["J"] * 30)
+                self.assertEqual([x for x, _ in read(port)], [b"\xee"], (n, at)); port.close()
+
+    def test_a_drop_in_stream_mode_does_nothing(self):
+        """The host has the first bytes already. A give after such a drop still waits for the end of the frame."""
+        for n in (0, 1):
+            for at in range(4, 90, 7):
+                def write(a):
+                    a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(2 * HALF * at); a.frame("drop")
+                    a.give(None, "value", 0xEE, last=True); a.halt()
+                port, _ = play(n, write, packet(self.BODY) + ["J"] * 30, stream=1)
+                got = [x for x, _ in read(port)]; port.close()
+                self.assertEqual(got, [b"\xee", self.BODY] if got[0] == b"\xee" else [self.BODY, b"\xee"], (n, at))
+                self.assertEqual(got[0] == b"\xee", at < 12, (n, at))
+
+    def test_a_frame_that_lost_bytes_leaves_no_mark(self):
+        """Its end found room and is bad, so the host knows already. The next frame is a clean one."""
+        for n in (0, 1):
+            rng = random.Random(n); line = ethernet.Line(); b = Board(*one(n, line)); b.load(n, ethernet.firmware(), ethernet.CFG); b.start(n); p = b.port(n)
+            long, short = ethernet.frame(rng, 90), ethernet.frame(rng, 60); t = b.t * ethernet.NS + 500; got = []
+            for x in (long, short):
+                t = line.send(t, ethernet.wire(x)) + 9600; part = []
+                while b.t * ethernet.NS < t - 9600 + 2000: b.tick()
+                while p.rx_count(): bad = p.look(10) >> 1 & 1; part.append((*p.pop(), bad))
+                got.append(part)
+            self.assertEqual([len(f) for f in got], [64, 64])
+            self.assertEqual([[i for i, x in enumerate(f) if x[2]] for f in got], [[63], []], n)
+            self.assertEqual(bytes(x[0] for x in got[1]), ethernet.wire(short)[8:]); b.close()
+
 
 # ------------------------------------------------------------------------ CAN
 class Late(can.Bus):

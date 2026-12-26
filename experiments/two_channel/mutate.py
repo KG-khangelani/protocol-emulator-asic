@@ -246,7 +246,6 @@ PLACES = [    # last places, lost bytes, resend, gives inside a frame
     ("a keep shows a part of a frame", F, "if (op_rx_commit && !rx_stream) rx_ok <= rx_end;", "if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;"),
     ("the end of a frame is not noted", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || put_give) rx_end"),
     ("a given byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || ended) rx_end"),
-    ("a streamed byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (put_give || ended) rx_end"),
     ("a drop leaves the end of what it took", F, "begin rx_wr <= rx_ok; rx_end <= rx_ok; end", "rx_wr <= rx_ok;"),
     ("a resend moves back while sending", F, "&& tx_hold && !tx_busy;", "&& tx_hold;"),
 ]

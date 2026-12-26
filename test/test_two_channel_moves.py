@@ -1257,6 +1257,21 @@ class CanUnit(unittest.TestCase):
                 self.assertEqual(port.event("in_frame"), int(k >= 10), k); port.close()
         self.both(check)
 
+    def test_an_acknowledge_inside_a_frame(self):
+        """A program may be late with ACK. Low bits inside the frame that has begun are not a disturbed gap."""
+        def check(n):
+            bits = can.stuffed(can.frame_bits(0x155, False, False, 3, b"\x00\xa5\x3c")) + [1] * 12
+            for wait in range(0, 60 * 20, 97):
+                at = []; script = lambda t: bits[min((t - at[0]) // 60, len(bits) - 1)] if at and t >= at[0] else 1
+                a = Asm(); a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(wait + 2); a.frame("ack")
+                a.label("e"); a.event("rx_done", 1, 4095, "e"); a.frame("commit"); a.halt()
+                port = self.chip(n, CanLine(lambda t: script(t)), a)
+                for _ in range(24 * self.HALF): port.tick()
+                at.append(port.t + 3)
+                for _ in range(60 * len(bits)): port.tick()
+                self.assertEqual((port.event("rx_done"), port.event("rx_err"), port.event("crc_a")), (1, 0, 1), wait); port.close()
+        self.both(check)
+
     def test_seven_quiet_bits(self):
         """Event 16 comes at the seventh one-level sample after the last zero."""
         def check(n):
