@@ -11,6 +11,8 @@ module tt_um_khangelani_protocol_emulator #(
     input wire [7:0] uio_in, output wire [7:0] uio_out,
     output wire [7:0] uio_oe, input wire ena, input wire clk, input wire rst_n
 );
+    wire clean_n;            // every register below has a synchronous reset
+    clean_reset start (.clk(clk), .rst_n(rst_n), .clean_n(clean_n));
     wire load_mode = ui_in[7];
     wire load_write = ui_in[6];
     wire load_register = ui_in[5];
@@ -26,7 +28,7 @@ module tt_um_khangelani_protocol_emulator #(
     reg [7:0] host_a, host_b, host_c;
     reg nibble_seen, command_seen, pop_seen, nibble_high, next_last, next_alt;
     reg [3:0] low_nibble;
-    wire host_run = rst_n && !load_mode;
+    wire host_run = clean_n && !load_mode;
     wire host_stable = host_b == host_c;
     wire nibble_new = host_stable && (host_c[7:5] == 3'b001) && (host_c[4] != nibble_seen);
     wire command_new = host_stable && (host_c[7:5] == 3'b010) && (host_c[4] != command_seen);
@@ -61,7 +63,7 @@ module tt_um_khangelani_protocol_emulator #(
     end
     // The host talks to one channel at a time.
     always @(posedge clk)
-        if (!rst_n) chosen_b <= 1'b0;
+        if (!clean_n) chosen_b <= 1'b0;
         else if (ena) begin
             if (load_mode && load_write && load_register && (byte_address == 5'd14)) chosen_b <= uio_in[0];
             else if (host_run && command_new && (command == 4'd9)) chosen_b <= 1'b0;
@@ -96,13 +98,13 @@ module tt_um_khangelani_protocol_emulator #(
     wire [7:0] any_data = load_mode ? uio_in : {host_c[3:0], low_nibble};
     reg [23:0] clocks;                // free, for time stamps
     always @(posedge clk)
-        if (!rst_n) clocks <= 24'd0;
+        if (!clean_n) clocks <= 24'd0;
         else if (ena) clocks <= clocks + 24'd1;
 
     wire a_give, a_last, a_ok, a_flag, b_give, b_last, b_ok, b_flag;
     wire [7:0] a_byte, b_byte, a_out, a_oe, b_out, b_oe;
     channel #(.AW(AW)) a (
-        .clk(clk), .rst_n(rst_n), .ena(ena), .load_mode(load_mode), .live(live_a), .load_write(any_write),
+        .clk(clk), .rst_n(clean_n), .ena(ena), .load_mode(load_mode), .live(live_a), .load_write(any_write),
         .load_register(any_register), .load_address(any_address), .load_data(any_data), .chosen(!chosen_b),
         .byte_address(byte_address), .clocks(clocks),
         .register_out(register_a), .loader_out(loader_a), .status_out(status_a), .summary(summary_a), .ready(ready_a),
@@ -115,7 +117,7 @@ module tt_um_khangelani_protocol_emulator #(
     );
     generate if (CHANNELS == 2) begin : two
         channel #(.AW(AW)) b (
-            .clk(clk), .rst_n(rst_n), .ena(ena), .load_mode(load_mode), .live(live_b), .load_write(any_write),
+            .clk(clk), .rst_n(clean_n), .ena(ena), .load_mode(load_mode), .live(live_b), .load_write(any_write),
             .load_register(any_register), .load_address(any_address), .load_data(any_data), .chosen(chosen_b),
             .byte_address(byte_address), .clocks(clocks),
             .register_out(register_b), .loader_out(loader_b), .status_out(status_b), .summary(summary_b), .ready(ready_b),
@@ -140,7 +142,7 @@ module tt_um_khangelani_protocol_emulator #(
     wire [7:0] register_out = both_here ? both : chosen_b ? register_b : register_a;
     wire [7:0] loader_out = (both_here && load_register) ? both : chosen_b ? loader_b : loader_a;
     assign uio_out = load_mode ? loader_out : (a_out & ~from_b) | (b_out_here & from_b);
-    assign uio_oe = load_mode ? (load_write ? 8'h00 : 8'hff) : a_oe | b_oe_here;
+    assign uio_oe = !clean_n ? 8'h00 : load_mode ? (load_write ? 8'h00 : 8'hff) : a_oe | b_oe_here;
     assign uo_out = runtime_read ? register_out : chosen_b ? status_b : status_a;
 endmodule
 

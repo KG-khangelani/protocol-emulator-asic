@@ -1,8 +1,8 @@
 """Build the two-channel candidate (ID 0x24) from the 0x23 sources.
 
 The engine, the store and the data store are the 0x23 ones with the edits below,
-each matched exactly once. The channel, the top and the frame
-unit are written out in this folder. Nothing under src/ is written.
+each matched exactly once. The channel, the top, the frame
+unit and the reset are written out in this folder. Nothing under src/ is written.
 """
 import argparse
 from pathlib import Path
@@ -91,7 +91,7 @@ def sources(channels=2, depth_bits=6):
     top = edit((HERE / "project.v").read_text(), "parameter integer CHANNELS = 2", f"parameter integer CHANNELS = {channels}")
     top = edit(top, "parameter integer AW = 6", f"parameter integer AW = {depth_bits}")
     return {
-        "project.v": top, "channel.v": (HERE / "channel.v").read_text(),
+        "project.v": top, "channel.v": (HERE / "channel.v").read_text(), "reset.v": (HERE / "reset.v").read_text(),
         "m1_engine.v": engine(), "m1_data_store.v": data_store(),
         "m1_program_store.v": store(), "m1_input_sync.v": frame.input_sync(),
         "frame_unit.v": (HERE / "frame_unit.v").read_text(),

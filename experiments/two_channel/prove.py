@@ -16,6 +16,8 @@ queues  bounds, last places, end marks, contents, lost bytes and pin ownership o
 cutoff  a stuffed NRZI frame on a line that stopped ends within seventeen bits, and what it stored is marked bad
 can     bit clock, letting go, errors and silence of the CAN rules, against a reference that sees only the line
 channel what a move, a flag, a read and an open channel do in a whole channel
+reset   a low rst_n, however short and also without a clock, resets the chip for the next two clocks. The other
+        tasks start with one clock in reset and any state before it
 merge   host commands, the choice, opening for live loading, and the package pins
 live    the memory, TX0, TX1 and the configuration hold what the host wrote, in load mode and live, and the
         running program is that program
@@ -296,7 +298,7 @@ NEW_CHAIN = """    always @(posedge clk)
 UNIT_STATE = """flags host_flag host_flag2 tstate tx_wr tx_rd tx_base tx_frames tx_sent tcnt second_half tshift thead tbit
 tpre tones tend tlast has_head has_pay crc_sel tcrc_a tcrc_b level cur_bit tx_under tx_cut prev last_level rcnt rshift
 rbit rones in_frame rx_done rx_err hold_valid hold head_n rx_first rcrc_a rcrc_b byte_was good_a_held good_b_held
-rx_lost rx_wr rx_ok rx_rd""".split()
+rx_lost rx_wr rx_end rx_ok rx_rd""".split()
 
 
 def frame_unit(aw): return plain(source("frame_unit.v"), aw)
@@ -308,16 +310,24 @@ def fixed(text, chain, *new):
 
 
 def serial():
-    """The 0x23 unit gets four rules of the contract, written in its own terms. Two change what it is told:
+    """The 0x23 unit gets five rules of the contract, written in its own terms. Two change what it is told:
     a resend counts only while it is idle, and the last transmit place takes only a byte that ends a frame.
-    Two change what it does: the sixteenth sample in a row without a change ends a stuffed NRZI frame, and a
-    drop after the first whole byte of an arriving frame spoils the rest. Then both units are equal for ever."""
+    Three change what it does: the sixteenth sample in a row without a change ends a stuffed NRZI frame, a
+    drop after the first whole byte of an arriving frame spoils the rest, and a keep takes only whole frames.
+    Then both units are equal for ever."""
     old = (ROOT / "experiments/frame_unit/frame_unit.v").read_text()
     old = fixed(old, OLD_CHAIN, "    reg [143:0] cfg;\n", "    wire [143:0] cfg = setting;\n")
     old = edit(old, "(n_sample && both_low));", "(n_sample && (both_low || (stuff && raw && (&same)))));")
     old = edit(old, "            if (rx_offer && rx_full) rx_lost <= 1'b1;\n", "            if (rx_offer && rx_full) rx_lost <= 1'b1;\n"
                "            if (op_rx_drop && !rx_stream && in_frame && (head_n != 2'd0) && !ended) rx_lost <= 1'b1;\n")
+    old = edit(old, "if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;", "if (op_rx_commit && !rx_stream) rx_ok <= rx_end;")
+    old = edit(old, "    reg [4:0] rx_wr, rx_ok, rx_rd;\n", "    reg [4:0] rx_wr, rx_ok, rx_rd, rx_end;\n")
     old = add(old, """
+    // Where the last frame ended that has ended
+    always @(posedge clk)
+        if (!rst_n || !run) rx_end <= 5'd0;
+        else if (ena && op_rx_drop && !rx_stream) rx_end <= rx_ok;
+        else if (ena && rx_put && (ended || rx_stream)) rx_end <= rx_wr + 5'd1;
     // For each of the last fifteen samples: it brought no change
     reg [14:0] same = 15'd0;
     integer i;
@@ -365,9 +375,8 @@ STATIC = START + """
 
 
 def queues(aw=3):
-    """RULES for whole frames. Transmit: one writer, the host or the other channel, since the queue was emptied.
-    Receive, when bytes are not visible at once: no *keep* while the arriving frame has a byte in the queue. After
-    such a keep a given byte can land inside the frame, and a drop can take the end mark of what was kept."""
+    """RULE for whole frames in the transmit queue: one writer, the host or the other channel, since the queue
+    was emptied. Received frames stay whole whatever the program does, if bytes are not visible at once."""
     return {"frame_unit.v": add(alone(aw), (STATIC + """
     localparam [AW:0] Zero = 0;
     wire [AW:0] tx_used = tx_wr - tx_base;
@@ -397,10 +406,11 @@ def queues(aw=3):
     reg [9:0] kept_rx = 10'd0;
     reg have_tx = 1'b0, have_rx = 1'b0;
     wire [AW-1:0] tx_away = spot_tx - tx_base[AW-1:0], rx_away = spot_rx - rx_rd[AW-1:0];
-    reg wrote = 1'b0;                 // a byte of the arriving frame is stored
+    reg wrote = 1'b0;                 // a byte of the arriving frame is stored and not visible
+    wire [AW:0] rx_whole = rx_end - rx_rd;
     reg mark = 1'b0;                  // reference for event 19
     reg lost = 1'b0;                  // reference for selector 15: a host byte found no place
-    reg ruled = 1'b0;                 // the receive rule was kept so far
+    wire ruled = !rx_stream;
     always @(posedge clk) begin
         if (!rst_n || !run || host_flush && ena) begin have_tx <= 1'b0; lost <= 1'b0; end
         else begin
@@ -415,7 +425,7 @@ def queues(aw=3):
             kept_rx <= (give && give_ok) ? {1'b0, give_last, give_byte} : {ended && rx_bad, ended, hold};
         end
         if (!rst_n || !run) wrote <= 1'b0;
-        else if (ena) wrote <= (sync_hit || ended || dropping) ? 1'b0 : wrote || rx_put;
+        else if (ena) wrote <= (sync_hit || ended || dropping || rx_stream) ? 1'b0 : wrote || rx_put;
         if (!rst_n || !run) mark <= 1'b0;
         else if (ena && ((take_tx && take_tx_ok) || (take_rx && take_rx_ok)))
             mark <= take_tx ? tx_front[8] : rx_front[8];
@@ -426,7 +436,8 @@ def queues(aw=3):
         assert (rx_used <= N); assert (rx_count <= rx_used);
         assert (tx_frames == marks); assert (tx_sent == marks_sent);
         if (!tx_hold) assert (tx_read == Zero);
-        if (rx_stream) assert ((rx_ok == rx_wr) && !ruled);
+        if (rx_stream) assert ((rx_ok == rx_wr) && (rx_end == rx_wr) && !wrote);
+        assert ((rx_count <= rx_whole) && (rx_whole <= rx_used) && (wrote == (rx_whole != rx_used)));
         if (rx_count == Zero) assert (rx_front == 10'd0);
         if ({1'b0, tx_away} < tx_used) assert (have_tx && (tx_mem[spot_tx] == kept_tx));
         if ({1'b0, rx_away} < rx_used) assert (have_rx && (rx_mem[spot_rx] == kept_rx));
@@ -438,8 +449,8 @@ def queues(aw=3):
         if (take_tx_ok) assert ((tx_read < tx_used) && !events[5]);
         if (take_rx_ok) assert ((rx_count != Zero) && !host_pop);
         assert (peer_ok == (run && (tx_count < N - 1) && !host_push));
-        // A give waits for the unit, and inside a frame for its place and for bytes that are not visible yet.
-        assert (give_ok == (!rx_offer && (in_frame ? (rx_used < N - 1) && (rx_count == rx_used) : (rx_used < N))));
+        // A give waits for the unit, and inside a frame for its place and while a part of the frame is stored.
+        assert (give_ok == (!rx_offer && (in_frame ? (rx_used < N - 1) && !wrote : (rx_used < N))));
         assert (more_events[2] == (tx_read != tx_used));
         assert (more_events[3] == mark);
         assert (more_events[4] == (rx_used >= N / 2));
@@ -457,14 +468,14 @@ def queues(aw=3):
     // Each pointer moves by what entered and left, and by nothing else.
     reg kept = 1'b0, was_live = 1'b0, was_run = 1'b0, was_ena = 1'b0, was_busy = 1'b0, went_in = 1'b0, went_out = 1'b0,
         got_in = 1'b0, got_out = 1'b0, flushed = 1'b0, again = 1'b0, dropped = 1'b0, shown = 1'b0, all_out = 1'b0;
-    reg [AW:0] wr_was = Zero, rd_was = Zero, base_was = Zero, rxw_was = Zero, rxr_was = Zero, rxk_was = Zero;
+    reg [AW:0] wr_was = Zero, rd_was = Zero, base_was = Zero, rxw_was = Zero, rxr_was = Zero, rxk_was = Zero, rxe_was = Zero;
     always @(posedge clk) begin
         was_live <= live; was_run <= rst_n && run; was_ena <= ena; was_busy <= tx_busy;
         went_in <= tx_in; went_out <= tx_out; got_in <= rx_in; got_out <= rx_out;
         // A resend counts only while nothing is sent, and forget wins over it.
         flushed <= ena && host_flush; again <= op && op_word[18] && !op_word[19] && tx_hold && !events[5];
         dropped <= dropping; shown <= rx_stream || (give && give_ok); kept <= op_rx_commit; all_out <= op_tx_commit;
-        wr_was <= tx_wr; rd_was <= tx_rd; base_was <= tx_base; rxw_was <= rx_wr; rxr_was <= rx_rd; rxk_was <= rx_ok;
+        wr_was <= tx_wr; rd_was <= tx_rd; base_was <= tx_base; rxw_was <= rx_wr; rxr_was <= rx_rd; rxk_was <= rx_ok; rxe_was <= rx_end;
     end
     always @* if (started) begin
         if (!was_run) assert (!line_drive && !tx_busy && (rx_count == Zero) && (tx_count == Zero) && !tx_lost);
@@ -478,8 +489,8 @@ def queues(aw=3):
         if (was_live) begin
             assert (rx_rd == rxr_was + got_out);
             assert (rx_wr == (dropped ? rxk_was : rxw_was + got_in));
-            // Received bytes become visible only by a keep, a give, or in stream mode.
-            assert (rx_ok == (dropped ? rxk_was : shown ? rx_wr : kept ? rxw_was : rxk_was));
+            // Received bytes become visible only by a keep, a give, or in stream mode. A keep takes whole frames.
+            assert (rx_ok == (dropped ? rxk_was : shown ? rx_wr : kept ? rxe_was : rxk_was));
         end
     end
     // Frames stay whole. Every place remembers whose byte it holds and if that byte is the first of its frame.
@@ -488,9 +499,8 @@ def queues(aw=3):
     reg by_host = 1'b0, by_peer = 1'b0;   // who wrote since the transmit queue was emptied
     reg open_tx = 1'b0;               // a byte of the frame that is being written is stored, and its end is not
     always @(posedge clk) begin
-        if (!rst_n || !run) begin ruled <= !rx_stream; half_read <= 1'b0; end
+        if (!rst_n || !run) half_read <= 1'b0;
         else if (ena) begin
-            if (op_rx_commit && wrote) ruled <= 1'b0;
             if (rx_out) half_read <= of_frame[rx_rd[AW-1:0]] && !rx_front[8];
         end
         if (rx_in) begin
@@ -507,7 +517,8 @@ def queues(aw=3):
     end
     reg [N-1:0] mid_rx, mid_tx;       // a byte that some later byte of the same frame must follow
     integer j;
-    wire [AW-1:0] rx_new = rx_wr[AW-1:0] - 1'b1, tx_new = tx_wr[AW-1:0] - 1'b1, rx_shown = rx_ok[AW-1:0] - 1'b1;
+    wire [AW-1:0] rx_new = rx_wr[AW-1:0] - 1'b1, tx_new = tx_wr[AW-1:0] - 1'b1, rx_shown = rx_ok[AW-1:0] - 1'b1,
+        rx_kept = rx_end[AW-1:0] - 1'b1;
     always @* begin
         for (j = 0; j < N; j = j + 1) begin mid_rx[j] = of_frame[j] && !rx_mem[j][8]; mid_tx[j] = !tx_mem[j][8]; end
         if (started && ruled) begin
@@ -516,6 +527,10 @@ def queues(aw=3):
                 assert (mid_rx[j] == (of_frame[(j + 1) % N] && !first_rx[(j + 1) % N]));
             if (rx_used != Zero) assert (mid_rx[rx_new] == wrote); else assert (!wrote);
             if (wrote) assert (in_frame);
+            // All behind the last end is the arriving frame, so a keep never shows a part of it.
+            for (j = 0; j < N; j = j + 1) if ({1'b0, j[AW-1:0] - rx_rd[AW-1:0]} < rx_used)
+                if ({1'b0, j[AW-1:0] - rx_rd[AW-1:0]} >= rx_whole) assert (mid_rx[j]);
+            if (rx_whole != Zero) assert (!mid_rx[rx_kept]); else assert (!half_read || !wrote);
             // What a reader can see ends with the end of a frame or with a given byte.
             if (rx_count != Zero) assert (!mid_rx[rx_shown]); else assert (!half_read);
             if (rx_used != Zero) assert (half_read == (of_frame[rx_rd[AW-1:0]] && !first_rx[rx_rd[AW-1:0]]));
@@ -594,13 +609,13 @@ def can():
     reg [3:0] ones = 4'd0;            // one-level samples in a row
     reg was = 1'b0, out_was = 1'b0, drove = 1'b0, tick = 1'b0;
     // The bit clock. A falling edge restarts it on an idle bus. Else it corrects the clock, if the last sample was
-    // high and nothing else moved the clock since: an early edge ends the bit, a late one counts a quarter at most.
+    // high: an early edge ends the bit, a late one counts a quarter at most. Only one edge counts between two samples.
     reg [11:0] clock = 12'd0;
     reg before = 1'b0, high = 1'b0, moved = 1'b0;
     wire [11:0] quarter_bit = half >> 1, sample_at = half + quarter_bit, whole = half * 2;
     wire falls = before && !heard;
     wire own = line_drive && !line_out[0];
-    wire restart = falls && !in_frame && (ones >= 4'd10) && !own;
+    wire restart = falls && !moved && !in_frame && (ones >= 4'd10) && !own;
     wire correct = falls && !restart && high && !moved && ((clock > sample_at) || ((clock < sample_at) && !own));
     wire look = (clock == sample_at) && !restart;
     wire begins = restart || (correct && (clock > sample_at)) || (clock == whole - 1);
@@ -613,6 +628,10 @@ def can():
     wire wrong = look && line_drive && (heard != line_out[0]);
     wire fault = wrong && (!line_out[0] || (in_frame && !header));    // not a lost arbitration
     wire starts = look && !in_frame && !rx_off && (ones >= 4'd10) && !heard;
+    // From a program's "ack" on, no low bit passes in silence: it starts a frame, or it disturbs the gap.
+    reg told = 1'b0, low_seen = 1'b0;
+    wire low_bit = told && look && !in_frame && !rx_off && !heard && (ones != 4'd0);
+    wire gap = low_bit && (ones < 4'd10);
     reg [2:0] since = 3'd0;           // clocks since such a fault
     reg inside = 1'b0, lost = 1'b0;
     always @(posedge clk) begin
@@ -620,6 +639,7 @@ def can():
         if (!rst_n || !run) begin
             ones <= 4'd0; looked <= 1'b0; clock <= 12'd0; before <= 1'b0; high <= 1'b0; moved <= 1'b0;
             place <= 7'd0; long <= 1'b0; run_in <= 3'd0; broken <= 1'b0; since <= 3'd0; inside <= 1'b0;
+            told <= 1'b0; low_seen <= 1'b0;
         end else if (ena) begin
             before <= heard;
             clock <= (restart || (correct && (clock > sample_at))) ? 12'd1 :
@@ -637,7 +657,8 @@ def can():
                 if (!sixth && (place == 7'd13)) long <= heard;
             end
             // Errors: a wrong bit that is not a lost arbitration, or six equal bits in a row. A new frame forgets them.
-            broken <= starts ? 1'b0 : broken || fault || (sixth && (heard == high));
+            broken <= starts ? 1'b0 : broken || fault || gap || (sixth && (heard == high));
+            told <= !in_frame && !gap && (told || (op && op_word[17])); low_seen <= low_bit;
             since <= {since[1:0], fault}; if (fault) inside <= in_frame;
         end
     end
@@ -684,6 +705,9 @@ def can():
         assert (events[4] == broken);
         // Three clocks after a fault at the latest, the frame has ended with an error.
         if (since[0]) assert (events[4] && (inside || events[0]));
+        // After an "ack" the first low bit starts a frame, or the program hears of an error at once.
+        if (was && low_seen) assert (in_frame || (events[0] && events[4]));
+        assert (guard == told);
         // The end follows a sample at once, long before the next one.
         if (c_end[0]) assert (rcnt == spot + 12'd1);
         if (c_end[1]) assert ((rcnt == spot + 12'd2) || (rcnt <= 12'd1));
@@ -722,19 +746,23 @@ def parts(aw=4):
     # The sample at the falling edge is a free input of its own.
     s["m1_input_sync.v"] = edit(edit(s["m1_input_sync.v"], "    reg [1:0] half_fall;", "    (* anyseq *) reg [1:0] half_fall;"),
                                 "    always @(negedge clk) half_fall <= {async_in[2], async_in[0]};\n", "")
+    s["reset.v"] = edit(s["reset.v"], "assign clean_n = clocked[1];", "assign clean_n = rst_n;")      # see `reset`
     return {n: plain(t, aw) for n, t in s.items()} | {"sram.v": MACRO}
 
 
 def channel():
     files = parts()
+    files["frame_unit.v"] = add(files["frame_unit.v"], "    wire [4:0] rx_whole = rx_end - rx_rd;")
     files["channel.v"] = add(files["channel.v"], START + """
     // Values from inside the frame unit
     (* hierconn *) wire \\frame.tx_hold ;
     (* hierconn *) wire [4:0] \\frame.rx_used ;
+    (* hierconn *) wire [4:0] \\frame.rx_whole ;
     (* hierconn *) wire [4:0] \\frame.tx_rd ;
     (* hierconn *) wire [4:0] \\frame.tx_base ;
     wire held = \\frame.tx_hold ;
     wire [4:0] rx_used_here = \\frame.rx_used ;
+    wire [4:0] rx_whole_here = \\frame.rx_whole ;
     // Decoded again from the instruction word, with the meanings of the contract
     wire go = engine_rst_n && ena && instruction_valid && (state == 2'b00);
     wire open = load_mode || live;                      // the loader has this channel
@@ -804,7 +832,7 @@ def channel():
         assert (peer_give == (giving && w[10]));
         if (peer_give) assert ((peer_byte == put) && (peer_last == w[11]));
         assert (held || (\\frame.tx_rd == \\frame.tx_base ));
-        assert ((rx_used_here <= 16) && (rx_count <= rx_used_here));
+        assert ((rx_used_here <= 16) && (rx_count <= rx_whole_here) && (rx_whole_here <= rx_used_here));
         if (rx_more) assert (rx_count != 0);
         if (front_known) assert ((rx_count == 1) && (rx_front == front_is));
         if (rx_less) assert (rx_count == rx_was - 5'd1);
@@ -837,7 +865,7 @@ def channel():
         if (byte_address == 5'd15) assert (register_out == {tx_lost, 2'd0, tx_count});
         if (byte_address[4]) assert (register_out == rx_front[7:0]);
         assert (loader_out == ((load_register && (byte_address != 5'd0)) ? register_out : program_data_out));
-        assert (summary == {state[1], tx_count <= 8, rx_count != 0}); assert (status_out == {state, ready, pc[4:0]});
+        assert (summary == {state[1] || live, tx_count <= 8, rx_count != 0}); assert (status_out == {state, ready, pc[4:0]});
     end
     // Events 16 to 31 by number
     always @* begin
@@ -946,7 +974,7 @@ def merge():
         if (!ready_b || open_b) assert (!b_ok); if (!ready_a || open_a) assert (!a_ok);
         // Reads: the chosen channel, or both in one byte
         if (!load_mode && (ui_in[6:0] == 7'h6E))
-            assert (uo_out == {pick, ready_b, status_b[7], summary_b[1:0], status_a[7], summary_a[1:0]});
+            assert (uo_out == {pick, ready_b, status_b[7] || open_b, summary_b[1:0], status_a[7] || open_a, summary_a[1:0]});
         if (!load_mode && (ui_in[6:5] != 2'b11)) assert (uo_out == (pick ? status_b : status_a));
         if (!load_mode && (ui_in[6:4] == 3'b110) && (ui_in[3:0] != 4'd14)) assert (uo_out == (pick ? register_b : register_a));
         if (load_mode && (ui_in[5:0] == 6'h2E)) assert (uio_out == {pick, ready_b, summary_b, summary_a});
@@ -956,7 +984,8 @@ def merge():
     always @* begin i = 0; j = 0; if (started) for (i = 0; i < 8; i = i + 1) begin
         j = (i + 4) % 8;
         assert (\\a.pin_in [i] == uio_in[i]); assert (\\two.b.pin_in [j] == uio_in[i]);
-        if (load_mode) assert (uio_oe[i] == !ui_in[6]);
+        if (!rst_n) assert (!uio_oe[i]);
+        else if (load_mode) assert (uio_oe[i] == !ui_in[6]);
         else begin
             assert (uio_oe[i] == (a_oe[i] || b_oe[j]));
             if (a_oe[i]) assert (uio_out[i] == a_out[i]);
@@ -1169,7 +1198,8 @@ def pair(me, x, y):
 {each("assert", port)}
         end else if (\\one.{me}engine_rst_n ) assert (\\one.{me}engine.pc == 8'd0);
         assert ((\\one.{me}engine.wait_pin != 6'd53) && (\\one.{me}engine.wait_pin != 6'd54));
-        if (!ui_one[7]) begin
+        if (!rst_n) assert ((oe_one == 8'd0) && (oe_two == 8'd0));
+        else if (!ui_one[7]) begin
             assert (((oe_one & mine) == mine) && ((oe_two & mine) == mine));
             assert (((out_one & mine) == (level & mine)) && ((out_two & mine) == (level & mine)));
         end
@@ -1185,7 +1215,30 @@ def alone_a(): return pair("a.", "a", "b")
 def alone_b(): return pair("two.b.", "b", "a")
 
 
-TASKS = dict(merge=(merge, CHIP), alone_a=(alone_a, "top"), alone_b=(alone_b, "top"), live=(live, CHIP),
+def reset():
+    """The clock and rst_n change when they like, but never both in one step."""
+    return {"reset.v": source("reset.v"), "top.sv": """module top (input wire clk, input wire rst_n);
+    (* gclk *) reg step;
+    wire clean_n;
+    clean_reset dut (.clk(clk), .rst_n(rst_n), .clean_n(clean_n));
+    (* hierconn *) wire [1:0] \\dut.clocked ;
+    reg known = 1'b0, clk_was, rst_was;
+    reg [1:0] rises = 2'd0;                             // of the clock, since rst_n was low
+    wire rise = clk && !clk_was;
+    wire [1:0] now = !rst_n ? 2'd0 : rises + {1'b0, rise && (rises != 2'd2)};
+    wire seen = known || !rst_n;                        // rst_n was low once
+    always @(posedge step) begin clk_was <= clk; rst_was <= rst_n; rises <= now; known <= seen; end
+    always @* begin
+        if (clk != clk_was) assume (rst_n == rst_was);
+        assert (rises != 2'd3);
+        if (seen) assert (\\dut.clocked == {now == 2'd2, now != 2'd0});
+        if (seen) assert (clean_n == (rst_n && (now == 2'd2)));
+    end
+endmodule
+"""}
+
+
+TASKS = dict(reset=(reset, "top"), merge=(merge, CHIP), alone_a=(alone_a, "top"), alone_b=(alone_b, "top"), live=(live, CHIP),
              v1=(v1, "top"), engine=(engine, "top"), new=(new, "m1_engine"), store=(store, "top"), data=(data, "top"),
              serial=(serial, "top"), queues=(queues, "frame_unit"), can=(can, "frame_unit"), cutoff=(cutoff, "frame_unit"),
              channel=(channel, "channel"))
@@ -1221,6 +1274,7 @@ mode {mode}
 depth {depth}
 timeout 1500
 vcd {'on' if trace else 'off'}
+multiclock {'on' if name == 'reset' else 'off'}
 [engines]
 smtbmc bitwuzla
 [script]

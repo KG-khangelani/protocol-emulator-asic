@@ -397,7 +397,7 @@ class Model:
         if reg == 9: return c.error << 7 | c.ready << 6 | c.open << 5 | c.parity << 4 | c.flags >> 4
         return {1: c.tx0, 2: c.got, 3: c.valid, 4: c.tx1, 5: c.bank, 6: c.pc, 7: 0x24, 8: c.cfg[0], 15: c.lost << 7 | c.waiting()}[reg]
 
-    def summary(self, c): return (c.state >= HALTED) << 2 | (c.waiting() <= self.depth // 2) << 1 | bool(c.rx)
+    def summary(self, c): return (c.state >= HALTED or c.open) << 2 | (c.waiting() <= self.depth // 2) << 1 | bool(c.rx)
 
     def shown(self, ui):
         """uo_out, the pins that the chip drives, and their levels."""

@@ -29,6 +29,7 @@ def monitor(rate):
     """The CAN node without a transmitter. Committed bytes go on to the other channel."""
     bit = can.CLOCK // rate
     a = Asm(); a.set(1, 1, 1)
+    a.label("join"); a.event("quiet", 1, 4095, "join")
     a.label("next"); a.frame("drop", "ack")
     a.label("loop"); a.event("rx_done", 1, 40, "idle")
     a.event("rx_err", 0, 0, "late"); a.event("crc_b", 1, 0, "bad_crc")

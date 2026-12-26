@@ -23,7 +23,7 @@ from pathlib import Path
 from experiments.two_channel import chip, prove, rtl
 
 ROOT = rtl.ROOT
-F, C, T, E, D, S, M = ("frame_unit.v channel.v project.v m1_engine.v m1_data_store.v m1_input_sync.v m1_program_store.v").split()
+F, C, T, E, D, S, M, R = ("frame_unit.v channel.v project.v m1_engine.v m1_data_store.v m1_input_sync.v m1_program_store.v reset.v").split()
 # name, file, text, replacement. The engine and the data store are written by rtl.py.
 CAN = [
     ("stuffing after six equal bits", F, "wire stuff_now = can ? (tones == 3'd5)", "wire stuff_now = can ? (tones == 3'd6)"),
@@ -155,11 +155,11 @@ TOP = [
     ("channel B enables pins unturned", T, "{b_oe[3:0], b_oe[7:4]}", "b_oe"),
     ("channel B wins", T, "wire [7:0] from_b = b_oe_here & ~a_oe;", "wire [7:0] from_b = b_oe_here;"),
     ("channel B cannot drive", T, "a_oe | b_oe_here;", "a_oe;"),
-    ("a reset keeps the choice", T, "if (!rst_n) chosen_b <= 1'b0;\n        else if (ena) begin", "if (ena) begin"),
+    ("a reset keeps the choice", T, "if (!clean_n) chosen_b <= 1'b0;\n        else if (ena) begin", "if (ena) begin"),
     ("the loader cannot choose", T, "chosen_b <= uio_in[0];", "chosen_b <= chosen_b;"),
     ("live choice does nothing", T, "(command == 4'd10)) chosen_b <= 1'b1;", "(command == 4'd10)) chosen_b <= 1'b0;"),
     ("a new choice keeps the marks", T, "(command == 4'd6) || (command == 4'd9) || (command == 4'd10)", "(command == 4'd6)"),
-    ("the host needs two programs", T, "wire host_run = rst_n && !load_mode;", "wire host_run = rst_n && !load_mode && ready_a && ready_b;"),
+    ("the host needs two programs", T, "wire host_run = clean_n && !load_mode;", "wire host_run = clean_n && !load_mode && ready_a && ready_b;"),
     ("host bytes reach both queues", T, ".host_push(byte_new && !chosen_b && !live_a)", ".host_push(byte_new && !live_a)"),
     ("a read removes a byte from both", T, ".host_pop(pop_new && chosen_b)", ".host_pop(pop_new)"),
     ("commands reach both channels", T, ".host_command(command_new && !chosen_b)", ".host_command(command_new)"),
@@ -192,14 +192,23 @@ ENGINE = [
     ("a take beats a live write", D, "if (ena && live_alt)", "if (ena && live_alt && !(take && take_alt))"),
     ("a take while the chip is disabled", D, "if (ena && take && !take_alt)", "if (take && !take_alt)"),
 ]
-# Taking `hard_sync` out of the condition that sets `synced` is no fault: until the next sample the bus still
-# counts as idle, so any falling edge restarts the clock anyway. Every other register stays equal for ever.
 BITS = [      # CAN: edges and wrong bits
     ("a second edge between two samples counts", F, "wire may_sync = fall && last_level && !synced;", "wire may_sync = fall && last_level;"),
     ("an edge after a low sample counts", F, "wire may_sync = fall && last_level && !synced;", "wire may_sync = fall && !synced;"),
     ("an early edge is not the one correction", F, "else if (hard_sync || early || late_edge) synced", "else if (hard_sync || late_edge) synced"),
     ("a late edge is not the one correction", F, "else if (hard_sync || early || late_edge) synced", "else if (hard_sync || early) synced"),
     ("only one correction in a frame", F, "if (c_sample) synced <= 1'b0;", "if (c_sample && !in_frame) synced <= 1'b0;"),
+    ("a second edge before the start bit's sample restarts the clock", F, "wire hard_sync = fall && !synced && !in_frame", "wire hard_sync = fall && !in_frame"),
+    ("the edge of a start bit is not the one correction", F, "else if (hard_sync || early || late_edge) synced", "else if (early || late_edge) synced"),
+    ("a disturbed gap passes in silence", F, "if (bit_bad || gap_bad) begin", "if (bit_bad) begin"),
+    ("a gap is watched before the program is ready", F, "&& (guard || op_rx_ack);", ";"),
+    ("a gap is never watched", F, "&& (guard || op_rx_ack);", "&& guard;"),
+    ("a gap is watched for one clock", F, "&& (guard || op_rx_ack);", "&& op_rx_ack;"),
+    ("a disturbed gap is reported again and again", F, "guard <= !in_frame && !gap_bad &&", "guard <= !in_frame &&"),
+    ("the gap is still watched after the next frame", F, "guard <= !in_frame && !gap_bad &&", "guard <= !gap_bad &&"),
+    ("a bus that stays low is a disturbed gap", F, "&& (quiet != 4'd0) && !bus_free;", "&& !bus_free;"),
+    ("a start bit is a disturbed gap", F, "&& (quiet != 4'd0) && !bus_free;", "&& (quiet != 4'd0);"),
+    ("a frame is a disturbed gap", F, "guard && !in_frame && !line_in[0]", "guard && !line_in[0]"),
     ("a low bit that reads high is no error", F, "wire bit_bad = bus_lost && (!cur_bit || (", "wire bit_bad = bus_lost && (1'b0 || ("),
     ("a wrong high bit after the header is no error", F, "(!cur_bit || (in_frame && (c_part != CHead)))", "!cur_bit"),
     ("a lost arbitration is an error", F, "(!cur_bit || (in_frame && (c_part != CHead)))", "1'b1"),
@@ -230,8 +239,14 @@ PLACES = [    # last places, lost bytes, resend, gives inside a frame
     ("a give that finds no place is reported to the host", F, "if (host_push && !host_room) tx_lost", "if ((host_push && !host_room) || (peer_give && !tx_room)) tx_lost"),
     ("emptying the queue keeps the report", F, "tx_lost <= 1'b0;\n        end else if (ena) begin", "tx_lost <= rst_n && run && tx_lost;\n        end else if (ena) begin"),
     ("a stopped channel keeps the report", F, "tx_lost <= 1'b0;\n        end else if (ena) begin", "tx_lost <= rst_n && !run && tx_lost;\n        end else if (ena) begin"),
-    ("a given byte splits a frame", F, " && (rx_stream || (rx_wr == rx_ok))", ""),
-    ("a give waits for the end of every frame", F, "(rx_used < Depth - One) && (rx_stream || (rx_wr == rx_ok))", "1'b0"),
+    ("a given byte splits a frame", F, " && (rx_wr == rx_end)", ""),
+    ("a give waits for the end of every frame", F, "(rx_used < Depth - One) && (rx_wr == rx_end)", "1'b0"),
+    ("a give inside a frame waits for the keep of the last one", F, " && (rx_wr == rx_end)", " && (rx_wr == rx_ok)"),
+    ("a keep shows a part of a frame", F, "if (op_rx_commit && !rx_stream) rx_ok <= rx_end;", "if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;"),
+    ("the end of a frame is not noted", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || put_give) rx_end"),
+    ("a given byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || ended) rx_end"),
+    ("a streamed byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (put_give || ended) rx_end"),
+    ("a drop leaves the end of what it took", F, "begin rx_wr <= rx_ok; rx_end <= rx_ok; end", "rx_wr <= rx_ok;"),
     ("a resend moves back while sending", F, "&& tx_hold && !tx_busy;", "&& tx_hold;"),
 ]
 LIVE = [      # loading through the commands, in the top
@@ -256,11 +271,11 @@ LIVE = [      # loading through the commands, in the top
     ("command 15 starts only A", T, "begin live_a <= 1'b0; live_b <= 1'b0; end\n            end", "begin live_a <= 1'b0; end\n            end"),
     ("command 15 starts only the chosen channel", T, "begin live_a <= 1'b0; live_b <= 1'b0; end\n            end", "begin if (chosen_b) live_b <= 1'b0; else live_a <= 1'b0; end\n            end"),
     ("command 12 also starts every open channel", T, "if (command == 4'd15) begin live_a", "if (command >= 4'd12 && command != 4'd13) begin live_a"),
-    ("load mode leaves a channel open", T, "if (!host_run) begin\n            live_a", "if (!rst_n) begin\n            live_a"),
+    ("load mode leaves a channel open", T, "if (!host_run) begin\n            live_a", "if (!clean_n) begin\n            live_a"),
     ("opening keeps half a byte and the marks", T, " || (command == 4'd13)) begin", ") begin"),
     ("B opens and starts with A", T, ".live(live_b)", ".live(live_a)"),
-    ("the host needs a program", T, "wire host_run = rst_n && !load_mode;", "wire host_run = rst_n && !load_mode && (ready_a || ready_b);"),
-    ("the clock counter stops in load mode", T, "if (!rst_n) clocks <= 24'd0;", "if (!host_run) clocks <= 24'd0;"),
+    ("the host needs a program", T, "wire host_run = clean_n && !load_mode;", "wire host_run = clean_n && !load_mode && (ready_a || ready_b);"),
+    ("the clock counter stops in load mode", T, "if (!clean_n) clocks <= 24'd0;", "if (!host_run) clocks <= 24'd0;"),
     ("the clock counter has sixteen bits", T, "clocks <= clocks + 24'd1;", "clocks <= {8'd0, clocks[15:0] + 16'd1};"),
     ("the clock counter counts by two", T, "clocks <= clocks + 24'd1;", "clocks <= clocks + 24'd2;"),
 ]
@@ -277,6 +292,7 @@ INSIDE = [    # the same in the channel, and the new sources of a give
     ("the loader changes the register that is read", C, ".register_address(load_address)", ".register_address(byte_address)"),
     ("a loaded byte cannot be checked", C, "live ? program_data_out : 8'd0;", "8'd0;"),
     ("selector 0 shows the store of a running program", C, "live ? program_data_out : 8'd0;", "program_data_out;"),
+    ("an open channel reads as running", C, "{state[1] || live, ", "{state[1], "),
     ("selector 9 hides an open channel", C, "{load_error, ready, live, parity, flags}", "{load_error, ready, 1'b0, parity, flags}"),
     ("selector 9 hides the program", C, "{load_error, ready, live, parity, flags}", "{load_error, 1'b1, live, parity, flags}"),
     ("selector 9 hides the flags", C, "{load_error, ready, live, parity, flags}", "{load_error, ready, live, parity, 4'd0}"),
@@ -325,14 +341,22 @@ WORDS = [     # waits, reserved bits, SET from TX0, named bursts
     ("a burst may have bit 0 alone", E, " && (instruction[1] || !instruction[0]);", ";"),
     ("a burst may have bits 4 to 2", E, "(instruction[4:2] == 3'd0) && (instruction[1]", "(instruction[1]"),
 ]
+RESET = [
+    ("a low reset needs a clock", R, "@(posedge clk or negedge rst_n)", "@(posedge clk)"),
+    ("the reset ends with rst_n", R, "clean_n = clocked[1];", "clean_n = rst_n;"),
+    ("the reset lasts one clock", R, "clean_n = clocked[1];", "clean_n = clocked[0];"),
+    ("the reset never ends", R, "clean_n = clocked[1];", "clean_n = 1'b0;"),
+    ("the pins are driven in reset", T, "!clean_n ? 8'h00 : load_mode ?", "load_mode ?"),
+    ("load mode reads drive the pins in reset", T, "!clean_n ? 8'h00 : load_mode ? (load_write ? 8'h00 : 8'hff) :", "load_mode ? (load_write ? 8'h00 : 8'hff) : !clean_n ? 8'h00 :"),
+]
 # Every group with the proofs that may find its faults, the most likely one first, and the tests that may.
 GROUPS = [(CAN, None, "can"), (QUEUES, None, ""), (LEGACY, None, ""), (CHANNEL, None, ""), (TOP, None, ""), (ENGINE, None, ""),
           (BITS, ["can"], "can"), (CUT, ["serial", "queues"], ""), (PLACES, ["queues"], ""), (LIVE, ["merge", "live"], ""),
-          (INSIDE, ["channel", "live"], ""), (STORE, None, ""), (WORDS, ["new", "engine"], "")]
+          (INSIDE, ["channel", "live"], ""), (STORE, None, ""), (WORDS, ["new", "engine"], ""), (RESET, None, "")]
 NEW = [m[0] for g, _, _ in GROUPS[6:] for m in g]        # faults of the second version's logic
 MUTANTS = [m for g, _, _ in GROUPS for m in g]
-PROOFS = {F: ["queues", "serial"], C: ["channel", "live"], T: ["merge"], E: ["new", "engine"], D: ["data"], M: ["store", "live"], S: []}
-DEPTH = dict(queues=11, serial=8, new=7, channel=9, merge=12, live=10, store=6, can=14, engine=7, data=6)      # deep enough for most counterexamples from reset
+PROOFS = {F: ["queues", "serial"], C: ["channel", "live"], T: ["merge"], E: ["new", "engine"], D: ["data"], M: ["store", "live"], S: [], R: ["reset"]}
+DEPTH = dict(queues=11, serial=8, new=7, channel=9, merge=12, live=10, store=6, can=14, engine=7, data=6, reset=12)      # deep enough for most counterexamples from reset
 UNCHANGED = "unchanged design"
 LIMIT = 300                                             # processor seconds for one test; the slowest needs about 60
 
@@ -368,10 +392,12 @@ def tests(kind):
     import test_two_channel_faults as extra
     import test_two_channel_legacy as legacy
     import test_two_channel_moves as moves
+    import test_two_channel_noise as noise
+    import test_two_channel_start as start
     load = unittest.defaultTestLoader
-    groups = dict(extra=extra, unit=moves.CanUnit, moves=moves, live=additions.Live, words=additions.Words, queue=additions.Queue,
+    groups = dict(extra=extra, noise=noise, start=start, unit=moves.CanUnit, moves=moves, live=additions.Live, words=additions.Words, queue=additions.Queue,
                   can=test_two_channel, damage=core.Damage, cut=additions.CutOff, deep=legacy.DeepB, short=legacy.ShortA)
-    order = "unit extra can damage moves" if kind == "can" else "extra words queue live moves deep short cut can"
+    order = "unit extra noise can damage moves" if kind == "can" else "extra noise start words queue live moves deep short cut can"
     return [(load.loadTestsFromTestCase if isinstance(groups[n], type) else load.loadTestsFromModule)(groups[n]) for n in order.split()]
 
 
@@ -401,8 +427,8 @@ def one(name, out, only_proofs, only_tests):
         build = chip.build
 
         @functools.cache
-        def compiled(channels=2, depth_bits=6):
-            try: return build(channels, depth_bits, out=str(folder / "chips"))
+        def compiled(channels=2, depth_bits=6, **kw):
+            try: return build(channels, depth_bits, out=str(folder / "chips"), **kw)
             except subprocess.CalledProcessError as e:                     # a fault that does not compile is no fault
                 print(e.stderr.decode()[-2000:], flush=True); os._exit(3)
         chip.build = compiled

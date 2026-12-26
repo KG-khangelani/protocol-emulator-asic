@@ -191,7 +191,7 @@ def hear(line, half):
     out, bits = [], None
     for t, level in enumerate(line):
         falls = before and not level; before = level
-        if falls and bits is None and quiet >= 10: phase, moved = 0, True
+        if falls and bits is None and quiet >= 10 and not moved: phase, moved = 0, True
         elif phase == point:
             idle, quiet, moved = quiet >= 10, quiet + 1 if level else 0, False
             if bits is None:
@@ -219,7 +219,7 @@ def hear(line, half):
 
 def restless(rng, half):
     """The levels of some CAN frames. Falling edges come early or late and ring, and there are short pulses.
-    The start bit rings too: on an idle bus every falling edge restarts the clock, up to the first sample."""
+    The start bit rings too. Only its first falling edge counts."""
     line = [1] * (half * 26)
     for _ in range(4):
         ext = rng.randrange(2); size = rng.randrange(3)

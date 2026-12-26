@@ -35,8 +35,17 @@ both start together when it ends.
 | 14 | {B chosen, B has a program, B stopped, B has room, B has data, A stopped, A has room, A has data} | Bit 0 picks the channel: 0 is A |
 | 15 | {a pushed byte was lost, exact TX count} | Ignored |
 
-*Room* means at most 32 bytes wait to be sent. All other selectors act on the
-chosen channel. The choice survives load mode, and a reset picks A.
+*Room* means at most 32 bytes wait to be sent. *Stopped* means halted, faulted
+or open for live loading. All other selectors act on the chosen channel. The
+choice survives load mode, and a reset picks A.
+
+**Reset** works without a clock. A low `rst_n` releases all pins at once, and the
+chip stays in reset until the second rising clock edge after `rst_n` went high.
+So a host may pulse `rst_n` while the clock stands still, and a design that Tiny
+Tapeout has just selected starts in reset, because the multiplexer holds the
+inputs of every other design low. Give two clocks before the first access.
+(0x22 and 0x23 need a clock edge while `rst_n` is low. Without one they start in
+an unknown state and may drive the pins.)
 
 New live commands, `010t cccc`. They also work while no channel has a program.
 
@@ -45,14 +54,16 @@ New live commands, `010t cccc`. They also work while no channel has a program.
 | 9, 10 | Pick channel A, B. Forget half a byte and both marks |
 | 11, 12 | Set, clear host flag 3 of the chosen channel |
 | 13 | Stop the chosen channel and open it for live loading. Forget half a byte and both marks |
-| 14 | Start the chosen channel from its first word |
+| 14 | Start the chosen channel from its first word, if it is open. Otherwise nothing |
 | 15 | Start every open channel, in the same clock |
 
 **Load mode** needs a host that owns the clock: every clock is one access. Leave
 it through three clocks of `0xE7`, a write to a read-only selector, so that the
 chip lets go of the pins and the first samples are the outside levels. Both
 channels then start together. TX0 and TX1 keep what a program left in them, so
-write both at every load. A rejected write sets the loader error, which blocks
+write both at every load. Load mode drives all eight pins with loader bytes, so
+load live, or reset a device on the pins afterwards, if the device could take
+those bytes for commands. A rejected write sets the loader error, which blocks
 the store of that channel until the next valid bank write. (In 0x23 only a
 reset cleared it.)
 
@@ -64,10 +75,13 @@ empty, its pins are released, and pushed bytes go to the loader:
   `ui_in[5:0]` would be in load mode: 0x25 the bank, 0x00…0x1F a byte of that
   bank, 0x28 the configuration, 0x21 and 0x24 TX0 and TX1, 0x20 the length.
 - After each program byte the place moves on by one, inside the 32-byte bank.
+- The chip has one place, not one for each channel. Give it again after picking
+  the other channel.
 - Selector 0 reads the stored byte at the place, for a check.
 - Selector 9 reads `0110 0000` after a length that the chip accepts.
 
-Commands 13 and 14 alone restart the program that is already there.
+Command 13 and then 14 restart the program that is already there. A channel
+without a program drops pushed bytes and does not report them.
 
 **Rules for the host.** All pins of one value must change within one clock
 (16.7 ns), and every value must stay for four clocks. Wait five clocks after a
@@ -105,23 +119,28 @@ were `00` and `01` (jump), now also select:
 | 7:4, 3:0, 8 | If 26:24 are zero: set f7…f4, clear f7…f4, clear the parity |
 
 Two takes, a take and a give, or an unused bit that is set, fault. In a word
-that waits, bits 19:12 are ignored. A wait has no time limit, and a jump clears
-the loop and an open shift, but a wait does not.
+that waits, bits 19:12 are ignored. A wait has no time limit and shows state 0
+(running). A jump clears the loop and an open shift, but a wait does not. A flag
+word that sets and clears the same flag sets it.
 
 A move can fail for more reasons than an empty or full queue, so a program that
-must not lose a byte tries again. A take from the transmit queue fails while
-the unit is sending. A take fails if the host pops in the same clock, and a give
-if the host pushes in the same clock, for the host goes first. A give to the
-own receive queue fails in the clock in which the unit stores a byte, and while
-the first part of an arriving frame is stored. A give to the other channel fails
-while that channel is stopped. The last place of a transmit queue takes only a
-byte of the host that ends a frame.
+must not lose a byte tries again. The host goes first: a take from the receive
+queue fails if the host pops in the same clock, and a give to the other channel
+if the host pushes there in the same clock. A take from the transmit queue fails
+while the unit is sending. A give to the own receive queue fails in the clock in
+which the unit stores a byte, and while the first part of an arriving frame is
+stored. A give to the other channel fails while that channel has no program or
+is open for loading. The last place of a transmit queue takes only a byte of the
+host that ends a frame.
 
 A given byte becomes visible at once, together with received bytes before it.
+If the configuration keeps sent frames, a taken byte also stays in the transmit
+queue until the program forgets it, and a resend brings it back.
 
 The **clock counter** has 24 bits, counts every clock since reset, and both
 channels read the same one. Bytes given by words in a row are read one clock
-apart, so a reader can take the carry between them back exactly.
+apart if none of them had to wait, so a reader can take the carry between them
+back exactly. A program that writes time stamps should test event 20 first.
 
 Two v1 words have new forms, in bits that fault on 0x23:
 
@@ -130,7 +149,8 @@ Two v1 words have new forms, in bits that fault on 0x23:
   7:4 of the word still give the values of pins 7…4. Mask and enables stay in
   the word.
 - **SHIFT_BURST** bit 1 sends the register that bit 0 names. Without it a burst
-  still sends TX0 and TX1 in turn, and a jump does not reset that turn.
+  still sends TX0 and TX1 in turn. A named burst also moves that turn on, and a
+  jump does not reset it.
 
 BRANCH_AT is the [timed choice](timed-choice.md): WAIT_PIN with bits 25:24 both
 set. After exactly 2(d+1) clocks it tests one pin and jumps to one of two words.
@@ -150,6 +170,8 @@ Events 29 to 31 fault.
 - An NRZI frame with bit stuffing also ends, as a bad frame, after sixteen bits
   without a change. In 0x23 a packet that lost its end also swallowed the next.
 - *Resend* does nothing while a send is armed or running.
+- *Keep* takes only frames that have ended. In 0x23 a keep inside an arriving
+  frame showed its first part, and the next frame could join that part.
 - *Drop* inside an arriving frame makes the rest of that frame bad.
 - CAN and Manchester cannot be combined.
 
@@ -161,8 +183,8 @@ UIO0 high with a SET, and drives the acknowledge bit and error flags itself.
 
 A bit has 2 × *half* clocks and is sampled at three quarters. A falling edge on
 an idle bus restarts the bit clock. Inside a frame it corrects the clock by up
-to a quarter bit, if the last sample was high, and once between two samples. A
-sender ignores its own late edges. *Half* is a whole number of clocks up to 255,
+to a quarter bit, if the last sample was high. Only one edge counts between two
+samples. A sender ignores its own late edges. *Half* is a whole number of clocks up to 255,
 so rates below 118 kbit/s are out of reach at 60 MHz. Bits go out high bit
 first, with an inverse bit after five equal ones. CRC A must be 15 wide with
 reflected polynomial `0x4CD1`; both CRCs start at zero.
@@ -186,13 +208,24 @@ Host and receiver see the same bytes, in both queues:
 The receiver finds the end of a frame from its length field. A frame has ended
 (event 0) just after the last CRC bit, or at a stuffing error (event 4).
 
+A start bit counts only after ten high bits. So a disturbance in the gap between
+two frames would hide the next frame. After an *acknowledge* outside a frame the
+unit therefore watches the gap: a low bit after the first high one and before the
+tenth raises events 0 and 4, once. The program answers with an error flag, and
+the standard's overload condition is handled the same way. A program gives its
+first *acknowledge* after seven quiet bits (event 16), which come only at the end
+of a frame.
+
 ## What must hold
 
 1. All v1 programs give the same pins on every clock as the v1 model, on both
    channels, whatever the other channel does.
 2. Every 0x23 USB and Ethernet test passes on both channels.
 3. USB and Ethernet run at the same time in one chip.
-4. A damaged CAN frame is never accepted. Every CAN frame arrives in the end.
-5. No program and no host action can overflow a queue or join two frames, if one
-   writer feeds each queue.
+4. A damaged CAN frame is never accepted. Every CAN frame arrives in the end,
+   also if one node alone hears a disturbance.
+5. No program and no host action can overflow a queue, split a received frame or
+   join two of them. The same holds for sent frames if one writer feeds the queue.
 6. Loading one channel changes nothing on the other one, on any clock.
+7. A reset pulse without a clock is enough, whatever state the chip powered up in,
+   and no pin is driven before the chip has been reset.

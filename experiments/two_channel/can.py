@@ -10,7 +10,7 @@ from experiments.two_channel.chip import Asm, Board, config
 CLOCK = 60_000_000
 POLY = 0x4CD1                 # x^15+x^14+x^10+x^8+x^7+x^4+x^3+1, low bit first
 # One-byte records for the host
-SENT_BAD, HEARD_BAD, BUS_OFF, NO_ACK = 0xE1, 0xE2, 0xE3, 0xE4
+SENT_BAD, HEARD_BAD, BUS_OFF, NO_ACK, LOST = 0xE1, 0xE2, 0xE3, 0xE4, 0xE5
 LATE = 9                      # clocks from a sample point to an error flag that starts at once
 
 
@@ -30,14 +30,19 @@ def firmware(rate, accept=None):
     """accept: None for every frame, or (index, value, mask) checks on the first three bytes.
 
     host2 makes the node passive: it no longer drives error flags. Each failed frame gives
-    the host a one-byte record, so the host keeps the error counters. After 16 failed sends
-    in a row, not counting missing acknowledgements, the node sends BUS_OFF and stays silent
-    until the host sets the host flag. f0: a send is open. f1: nobody acknowledged it.
-    f4 to f6 and f2 count the failed sends.
+    the host a one-byte record, so the host keeps the error counters. HEARD_BAD also stands
+    for a disturbed gap, which the node answers like the standard's overload condition. LOST:
+    frames went by because the host left the receive queue full. After 16 failed sends in a
+    row, not counting missing acknowledgements, the node sends BUS_OFF and stays silent until
+    the host sets the host flag. f0: a send is open. f1: nobody acknowledged it. f3: LOST is
+    due. f4 to f6 and f2 count the failed sends.
     """
     bit = CLOCK // rate
     a = Asm()
     a.set(1, 1, 1)
+    # Seven quiet bits come only at the end of a frame. From an "ack" on, the unit reports a
+    # low bit before the tenth quiet one as a bad frame.
+    a.label("join"); a.event("quiet", 1, 4095, "join")
     a.label("next"); a.frame("drop", "ack")
     a.label("loop")
     a.event("rx_done", 1, 40, "poll")                  # almost all time is spent here
@@ -50,7 +55,7 @@ def firmware(rate, accept=None):
     a.label("delimiter"); a.wait(bit // 4 - 6); a.set(1, 0, 1)      # acknowledge for one bit
     a.wait(bit - 2); a.set(1, 1, 1)
     ones(a, "r", 7, bit)                               # delimiter and six bits of the end
-    a.event("crc_a", 1, 0, "next")                     # bytes were lost: the queue was full
+    a.event("crc_a", 1, 0, "full")                     # bytes were lost: the queue was full
     for index, value, mask in accept or ():
         a.match(index, value, "next", mask)
     a.frame("commit", "ack"); a.goto("loop")
@@ -69,7 +74,7 @@ def firmware(rate, accept=None):
     a.label("late"); a.wait(bit // 4 - LATE)           # an error flag starts with the next bit
     a.event("host2", 0, 0, "passive")
     a.set(1, 0, 1); a.wait(6 * bit - 1); a.set(1, 1, 1)
-    a.label("passive"); a.frame("drop", "ack")
+    a.label("over"); a.frame("drop", "ack")
     a.event("f0", 1, 0, "heard_bad")
     a.event("tx_busy", 0, 0, "heard_bad")              # ours still waits for the bus: leave it
     a.event("f1", 0, 0, "no_ack")
@@ -79,17 +84,22 @@ def firmware(rate, accept=None):
         a.event(f"f{f}", 0, 0, f"carry{i}"); a.mark(raise_=[f]); a.goto("loop")
         a.label(f"carry{i}"); a.mark(lower=[f])
     a.event("f2", 0, 0, "off"); a.frame(raise_=[2]); a.goto("loop")
-    a.label("off"); a.frame("host_clear", lower=[2]); a.give("off2", "value", BUS_OFF, last=True)
-    a.label("off2"); a.event("host", 1, 4095, "off2"); a.frame("drop", "ack", "host_clear"); a.goto("loop")
+    a.label("off"); a.frame("drop", "host_clear", lower=[2]); a.give("off", "value", BUS_OFF, last=True)
+    a.label("off2"); a.event("host", 1, 4095, "off2"); a.goto("join")
     a.label("no_ack"); a.frame("tx_rewind", lower=[0, 1]); a.give("loop", "value", NO_ACK, last=True); a.goto("loop")
     a.label("heard_bad"); a.give("loop", "value", HEARD_BAD, last=True); a.goto("loop")
+    a.label("passive"); a.event("quiet", 1, 4095, "passive"); a.goto("over")     # let the others finish
+    a.label("full"); a.frame("drop", "ack", raise_=[3]); a.goto("loop")
 
-    a.label("poll"); a.event("f0", 0, 0, "open")
+    a.label("poll"); a.event("f3", 0, 0, "tell")
+    a.label("told"); a.event("f0", 0, 0, "open")
     a.event("tx_ready", 1, 0, "loop")
     a.frame(send=True, payload=True, crc=1, raise_=[0]); a.goto("loop")
-    # The send ends early when another node wins. Then the frame is offered again.
-    a.label("open"); a.event("tx_busy", 0, 0, "loop"); a.event("in_frame", 0, 0, "loop")
-    a.event("rx_done", 0, 0, "loop")
+    a.label("tell"); a.give("told", "value", LOST, last=True); a.frame(lower=[3]); a.goto("told")
+    # The send ends early when another node wins. This node is then a receiver, and offers
+    # its frame again.
+    a.label("open"); a.event("tx_busy", 0, 0, "loop"); a.event("under", 1, 0, "loop")
+    a.event("rx_done", 0, 0, "loop")                   # a wrong bit of our own ends the frame by now
     a.frame("tx_rewind", lower=[0]); a.goto("loop")
     return a.build()
 
@@ -164,7 +174,8 @@ class Node:
     def tick(self, level):
         self.phase += 1 / self.period
         if self.prev and not level:
-            if self.state in ("idle", "join") or self.state == "gap" and self.count == 2:
+            if self.synced and not self.sampled: pass         # one correction between two samples
+            elif self.state in ("idle", "join") or self.state == "gap" and self.count == 2:
                 self.phase, self.sampled, self.synced = 0.0, False, True
                 if self.state != "join" and self.queue and not self.listen: self.begin()
             elif self.out and self.seen and not self.synced:      # a sender ignores its own edges
@@ -203,7 +214,7 @@ class Node:
             return
         if s == "delimiter":
             if b: self.count += 1
-            elif self.count: self.count = 0
+            elif self.count: self.bits = []; return self.fail("delimiter")
             if self.count == 8: self.state, self.count = "gap", 0
             return
         if s in ("idle", "gap"):
@@ -250,8 +261,7 @@ class Node:
                 if not b: return self.fail("form")
                 if not self.good: return self.fail("crc")
             elif not b:
-                if t == 10 and not self.sending: pass
-                else: return self.fail("end")
+                return self.fail("end")                # at the last bit a receiver keeps the frame
             if t == 9 and not self.sending: self.keep(self.got)
             if t == 10:
                 if self.sending: self.keep(self.sent); self.queue.pop(0); self.sending = None

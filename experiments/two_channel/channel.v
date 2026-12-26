@@ -201,7 +201,7 @@ module channel #(parameter integer AW = 6) (
     assign register_out = value;
     assign loader_out = (load_register && (byte_address != 5'd0)) ? value : program_data_out;
     assign status_out = {state, ready, pc[4:0]};
-    assign summary = {state[1], tx_count <= ({1'b1, {AW{1'b0}}} >> 1), rx_count != 0};
+    assign summary = {state[1] || live, tx_count <= ({1'b1, {AW{1'b0}}} >> 1), rx_count != 0};
 endmodule
 
 `default_nettype wire

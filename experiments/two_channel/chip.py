@@ -21,12 +21,11 @@ EV.update({n: 16 + i for i, n in enumerate(
     "quiet sending tx_any took_last rx_half peer_flag peer_room host3 f4 f5 f6 f7 parity".split())})
 
 
-def build(channels=2, depth_bits=6, out="build/two_channel"):
+def build(channels=2, depth_bits=6, out="build/two_channel", shim="experiments/frame_unit/shim.cpp", flags=()):
     """Compile once per source content. Concurrent callers never share a directory."""
-    here = ROOT / "experiments/frame_unit"
-    extra = [here / "sram.v", here / "shim.cpp"]
+    extra = [ROOT / "experiments/frame_unit/sram.v", ROOT / shim]
     sources = rtl.sources(channels, depth_bits)
-    text = "".join(sources.values()) + "".join(f.read_text() for f in extra)
+    text = "".join(sources.values()) + "".join(f.read_text() for f in extra) + "".join(flags)
     done = ROOT / out / hashlib.sha256(text.encode()).hexdigest()[:16]
     if not done.exists():
         (ROOT / out).mkdir(parents=True, exist_ok=True)
@@ -35,7 +34,7 @@ def build(channels=2, depth_bits=6, out="build/two_channel"):
         for n, t in sources.items(): (work / "src" / n).write_text(t)
         files = [work / "src" / n for n in sorted(sources)] + extra
         subprocess.run(["verilator", "--cc", "--build", "-j", "4", "-O3", "--lib-create", "chip",
-                        "-Wno-fatal", "-Wno-lint", "--top-module", TOP, "-CFLAGS", "-fPIC -O2",
+                        "-Wno-fatal", "-Wno-lint", "--top-module", TOP, *flags, "-CFLAGS", "-fPIC -O2",
                         "--Mdir", str(work / "obj"), *map(str, files)], check=True, capture_output=True)
         try: work.rename(done)
         except OSError: shutil.rmtree(work)        # another caller finished first
@@ -125,7 +124,7 @@ class Board:
         self.toggle = {"n": 0, "c": 0, "p": 0}
         self.chosen, self.background = 0, None
         self.ports = [Port(self, 0), Port(self, 1)]
-        for _ in range(4): self.tick(0, 0, 0)
+        for released in (0, 0, 1, 1): self.tick(0, 0, released)      # the chip stays in reset for two more clocks
 
     def port(self, n): return self.ports[n]
 
