@@ -8,6 +8,7 @@ new     what the new instructions do to the program counter
 """
 import argparse
 import re
+import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -54,7 +55,7 @@ def miter(old, new, name, free=(), extra="", only_new=()):
 
 
 def engine():
-    prod = (ROOT / "src/m1_engine.v").read_text()
+    prod = (rtl.BASE / "src/m1_engine.v").read_text()
     cand = rtl.engine()
     bus = "{" + ", ".join(STATE) + "}"
     width = 8 * 9 + 16 * 2 + 3 * 4 + 2 + 11      # checked by the tool when the ports are bound
@@ -86,7 +87,7 @@ def store():
 
 
 def data():
-    old = rtl.edit((ROOT / "src/m1_data_store.v").read_text(), "module m1_data_store", "module old_part")
+    old = rtl.edit((rtl.BASE / "src/m1_data_store.v").read_text(), "module m1_data_store", "module old_part")
     new = rtl.edit(rtl.data_store(), "module m1_data_store", "module new_part")
     return {"old.v": old, "new.v": new,
             "top.sv": miter(ports(old, "old_part"), ports(new, "new_part"), "top",
@@ -204,6 +205,7 @@ def run(name, out, change=None):
     if change:
         files = change(files)
     folder = out / name
+    shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     for n, t in files.items(): (folder / n).write_text(t)
     (folder / "task.sby").write_text(f"""[options]

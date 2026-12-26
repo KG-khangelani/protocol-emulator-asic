@@ -4,16 +4,29 @@ The Verilator benches record inputs and outputs on every clock. A second
 simulator must then give the same outputs. Gate cells come from the pinned PDK.
 """
 import argparse
+import gzip
+import hashlib
+import json
 import random
 import subprocess
 from pathlib import Path
 
-from experiments.dense_formal.stage import vendor
 from experiments.frame_unit import ethernet, rtl, usb
 from experiments.frame_unit.chip import Chip, config
 from tools.assembler import assemble
 
 ROOT = Path(__file__).resolve().parents[2]
+MODELS = ROOT / "evidence/E0042-sram-prefetch-screen/feasibility/verilog"
+
+
+def vendor():
+    """The IHP SRAM models, checked against the hashes locked for the 0x22 chip."""
+    lock = json.loads((ROOT / "tools/production-profile.json").read_text())["model_sha256"]
+    files = {n: gzip.decompress((MODELS / (n + ".gz")).read_bytes()) for n in lock}
+    for n, raw in files.items():
+        if hashlib.sha256(raw).hexdigest() != lock[n]: raise SystemExit("changed SRAM model: " + n)
+    return files
+
 BENCH = """`timescale 1ns/1ps
 module bench;
   reg [55:0] rows [0:`N-1];

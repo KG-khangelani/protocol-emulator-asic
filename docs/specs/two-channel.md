@@ -1,11 +1,11 @@
 # Two channels: two programs at once, with queues, CAN and moves
 
-26 December 2026. Prototype, not production. The submitted chip stays the
-[0x22 profile](g2-production-profile.md), and the finished
-[0x23 frame unit](frame-unit.md) stays as it is. Hypothesis under test: the
-free area holds a second complete channel, 64-byte queues that every program
+26 December 2026. This is the chip in `src/`, interface `0x24`. It is made from the
+[0x23 frame unit](frame-unit.md) and the earlier [0x22 profile](g2-production-profile.md).
+Hypothesis under test: the
+area that 0x23 leaves free holds a second complete channel, 64-byte queues that every program
 can use, and CAN bit rules, at the same clock and with every older program
-unchanged. Sources are generated in `build/` by
+unchanged. The Verilog is written by
 [`rtl.py`](../../experiments/two_channel/rtl.py). Results are in the
 [experiment README](../../experiments/two_channel/README.md).
 

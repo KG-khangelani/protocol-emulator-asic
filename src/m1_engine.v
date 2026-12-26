@@ -6,6 +6,9 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     input wire [31:0] instruction, input wire instruction_valid,
     input wire [7:0] sampled_inputs, input wire [7:0] tx_payload,
     input wire [7:0] tx_payload_alt,
+    input wire [31:0] events, input wire [23:0] frame_head,
+    input wire move_ok, output wire move_op,
+    output wire frame_op, output wire [26:0] frame_word,
     output reg [7:0] pc, output reg [1:0] state,
     output reg [15:0] wait_left,
     output reg [7:0] gpio_value, output reg [7:0] gpio_oe,
@@ -26,7 +29,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     localparam reg [1:0] Run=2'b00, Waiting=2'b01, Halted=2'b10, Faulted=2'b11;
     localparam reg [1:0] OpSet=2'b00, OpWait=2'b01, OpHalt=2'b10, OpWaitPin=2'b11;
     reg wait_is_input;
-    reg [2:0] wait_pin;
+    reg [5:0] wait_pin;
     reg wait_level;
     reg wait_timeout_skip;
     reg wait_timeout_jump;
@@ -45,7 +48,9 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     reg [15:0] shift_period;
     reg shift_tx_slot;
     wire [1:0] opcode = instruction[31:30];
-    wire set_valid = (instruction[29:24] == 6'b0);
+    wire set_valid = (instruction[29:26] == 4'b0);
+    wire [7:0] set_value = {(&instruction[25:24]) ? tx_payload[7:4] : instruction[7:4],
+                            instruction[24] ? tx_payload[3:0] : instruction[25] ? tx_payload[7:4] : instruction[3:0]};
     wire wait_valid = (instruction[29:16] == 14'b0);
     wire loop_valid = instruction[29] && (instruction[28:24] != 5'd0) &&
                       (instruction[23:8] == 16'd0);
@@ -59,7 +64,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                               (instruction[20:2] == 19'd0);
     wire shift_burst_valid = instruction_shift_burst &&
                              (instruction_shift_period >= 16'd2) &&
-                             (instruction[4:0] == 5'd0);
+                             (instruction[4:2] == 3'd0) && (instruction[1] || !instruction[0]);
     wire shift_valid = instruction[29] &&
                        (instruction[27:25] != instruction[24:22]) &&
                        (shift_manual_valid || shift_burst_valid);
@@ -71,7 +76,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     wire [2:0] selected_shift_tx_pin = shift_active ? shift_tx_pin : instruction[27:25];
     wire [2:0] selected_shift_rx_pin = shift_active ? shift_rx_pin : instruction[24:22];
     wire serial_open_drain = !instruction_shift_burst && instruction[0];
-    wire [7:0] selected_payload = (instruction_shift_burst ? shift_tx_slot : instruction[1]) ?
+    wire [7:0] selected_payload = (instruction_shift_burst ? (instruction[1] ? instruction[0] : shift_tx_slot) : instruction[1]) ?
                                   tx_payload_alt : tx_payload;
     wire selected_shift_tx_bit = shift_active ?
                                  (shift_msb_first ? shift_tx_data[7] : shift_tx_data[0]) :
@@ -87,9 +92,9 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     wire wait_pin_valid = instruction[24] ? !instruction[25] :
                           (instruction[23:16] == 8'd0);
     wire selected_input = sampled_inputs[instruction[29:27]];
-    wire latched_input = sampled_inputs[wait_pin];
+    wire latched_input = wait_pin[5] ? events[wait_pin[4:0]] : sampled_inputs[wait_pin[2:0]];
     assign wait_is_input_status = wait_is_input;
-    assign wait_pin_status = wait_pin;
+    assign wait_pin_status = wait_pin[2:0];
     assign wait_level_status = wait_level;
     assign wait_timeout_skip_status = wait_timeout_skip;
     // Zero period denotes ordinary execution; these are derived status bits.
@@ -108,6 +113,34 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     assign shift_burst_status = (shift_period >= 16'd2);
     assign shift_period_status = shift_period;
     assign shift_tx_slot_status = shift_tx_slot;
+
+    // Frame family 100: 01 WAIT_EVENT, 10 MATCH, 11 FRAME
+    wire event_word = !instruction[29] && (instruction[28:27] == 2'b01);
+    wire match_word = !instruction[29] && (instruction[28:27] == 2'b10);
+    wire frame_send_word = !instruction[29] && (instruction[28:27] == 2'b11);
+    wire [4:0] event_index = {instruction[21], instruction[26:23]};
+    wire event_level = events[event_index];
+    wire move_word = event_word && instruction[21] && !instruction[20];
+    // One word moves one byte, and every unused bit must be zero.
+    wire move_take = instruction[26] || instruction[25];
+    wire move_give = instruction[24];
+    wire move_literal = {instruction[9], instruction[23:22]} == 3'b001;
+    wire move_bad = move_take ? ((instruction[26] && instruction[25]) || move_give || (instruction[23:22] != 2'd0) ||
+                                 instruction[10] || (instruction[9:8] == 2'b11) || (instruction[7:0] != 8'd0)) :
+                    move_give ? (!move_literal && (instruction[7:0] != 8'd0)) :
+                                ((instruction[23:22] != 2'd0) || (instruction[19:12] != 8'd0) || (instruction[11:9] != 3'd0));
+    // Stay on this word until the move works. Loop and shift state stay as they are.
+    wire move_waits = move_take ? instruction[11] : instruction[8];
+    wire event_bad = event_index >= 5'd29;
+    wire [7:0] match_byte = (instruction[26:25] == 2'd0) ? frame_head[7:0] :
+                            (instruction[26:25] == 2'd1) ? frame_head[15:8] :
+                            (instruction[26:25] == 2'd2) ? frame_head[23:16] : tx_payload;
+    wire [7:0] match_want = instruction[24] ? tx_payload_alt : instruction[7:0];
+    wire match_hit = ((match_byte ^ match_want) & instruction[15:8]) == 8'd0;
+    wire frame_run = rst_n && ena && (state == Run) && instruction_valid && (opcode == OpHalt);
+    assign frame_op = frame_run && frame_send_word;
+    assign move_op = frame_run && move_word && !move_bad;
+    assign frame_word = instruction[26:0];
 
     reg phase_active;
     reg phase_prepared;
@@ -169,7 +202,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
     reg wait_is_input_next;
     reg [15:0] wait_left_next;
     reg wait_level_next;
-    reg [2:0] wait_pin_next;
+    reg [5:0] wait_pin_next;
     reg wait_timeout_jump_next;
     reg wait_timeout_skip_next;
     assign prefetch_pc = pc_next;
@@ -259,7 +292,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
         if (!rst_n) begin
             pc_next = 8'd0; state_next = Run; wait_left_next = 16'd0;
             gpio_value_next = 8'd0; gpio_oe_next = 8'd0;
-            wait_is_input_next = 1'b0; wait_pin_next = 3'd0; wait_level_next = 1'b0;
+            wait_is_input_next = 1'b0; wait_pin_next = 6'd0; wait_level_next = 1'b0;
             wait_timeout_skip_next = 1'b0;
             wait_timeout_jump_next = 1'b0; wait_failure_pc_next = 8'd0;
             loop_active_next = 1'b0; loop_start_next = 8'd0; loop_end_next = 8'd0;
@@ -308,6 +341,11 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                             advance_pc();
                             state_next = Run;
                         end
+                    end else if (wait_is_input && wait_timeout_skip && wait_timeout_jump) begin
+                        if (wait_left == 16'd1)
+                            abort_to((latched_input == wait_level) ? loop_start : wait_failure_pc);
+                        else
+                            wait_left_next = wait_left - 16'd1;
                     end else if (wait_is_input && (latched_input == wait_level)) begin
                         wait_left_next = 16'd0; advance_pc(); state_next = Run;
                         wait_is_input_next = 1'b0;
@@ -335,7 +373,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                                     state_next = Faulted; wait_left_next = 16'd0;
                                 end else begin
                                     gpio_value_next = (gpio_value & ~instruction[23:16]) |
-                                                  (instruction[7:0] & instruction[23:16]);
+                                                  (set_value & instruction[23:16]);
                                     gpio_oe_next = (gpio_oe & ~instruction[23:16]) |
                                                (instruction[15:8] & instruction[23:16]);
                                     advance_pc(); wait_left_next = 16'd0;
@@ -368,7 +406,35 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                             OpHalt: begin
                                 wait_is_input_next = 1'b0;
                                 wait_left_next = 16'd0;
-                                if (!instruction[29]) begin
+                                if (event_word) begin
+                                    if (move_word) begin
+                                        if (move_bad) state_next = Faulted;
+                                        else if (move_ok) advance_pc();
+                                        else if (!move_waits) abort_to(instruction[19:12]);
+                                    end else if (instruction[20] && !instruction[21])   // JUMP
+                                        abort_to(instruction[19:12]);
+                                    else if (event_bad)
+                                        state_next = Faulted;
+                                    else if (event_level == instruction[22])
+                                        advance_pc();
+                                    else if (instruction[11:0] == 12'd0)
+                                        abort_to(instruction[19:12]);
+                                    else begin
+                                        state_next = Waiting;
+                                        wait_left_next = {4'd0, instruction[11:0]};
+                                        wait_is_input_next = 1'b1;
+                                        wait_pin_next = {1'b1, event_index};
+                                        wait_level_next = instruction[22];
+                                        wait_timeout_skip_next = 1'b0;
+                                        wait_timeout_jump_next = 1'b1;
+                                        wait_failure_pc_next = instruction[19:12];
+                                    end
+                                end else if (match_word) begin
+                                    if (match_hit) advance_pc();
+                                    else abort_to(instruction[23:16]);
+                                end else if (frame_send_word) begin
+                                    advance_pc();
+                                end else if (!instruction[29]) begin
                                     state_next = (halt_valid && !loop_active && !shift_active) ?
                                              Halted : Faulted;
                                 end else if (phase_drive_word) begin
@@ -449,7 +515,19 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                                 end
                             end
                             OpWaitPin: begin
-                                if (!wait_pin_valid) begin
+                                if (instruction[25:24] == 2'b11) begin
+                                    // BRANCH_AT clears pending work, then borrows the idle loop-start byte.
+                                    abort_to(pc);
+                                    state_next = Waiting;
+                                    wait_left_next = {7'd0, instruction[7:0], 1'b1};
+                                    wait_is_input_next = 1'b1;
+                                    wait_pin_next = {3'b000, instruction[29:27]};
+                                    wait_level_next = instruction[26];
+                                    wait_timeout_skip_next = 1'b1;
+                                    wait_timeout_jump_next = 1'b1;
+                                    wait_failure_pc_next = instruction[23:16];
+                                    loop_start_next = instruction[15:8];
+                                end else if (!wait_pin_valid) begin
                                     state_next = Faulted; wait_left_next = 16'd0;
                                 end else if (selected_input == instruction[26]) begin
                                     advance_pc(); wait_left_next = 16'd0;
@@ -464,7 +542,7 @@ module m1_engine #(parameter reg [0:0] COMPACT_PHASE = 1'b1) (
                                 end else begin
                                     state_next = Waiting; wait_left_next = instruction[15:0];
                                     wait_is_input_next = 1'b1;
-                                    wait_pin_next = instruction[29:27];
+                                    wait_pin_next = {3'b000, instruction[29:27]};
                                     wait_level_next = instruction[26];
                                     wait_timeout_skip_next = instruction[25];
                                     wait_timeout_jump_next = instruction[24];

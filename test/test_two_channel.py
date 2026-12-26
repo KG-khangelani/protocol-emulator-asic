@@ -153,31 +153,28 @@ class Together(unittest.TestCase):
 
 class Workflows(unittest.TestCase):
     INPUTS = """if 1:
-        import os, sys, tempfile
-        from pathlib import Path
+        import os, sys
         seen = set()
         def note(event, args):
             if event == "open" and isinstance(args[0], (str, os.PathLike)): seen.add(os.path.abspath(args[0]))
         sys.addaudithook(note)
-        if sys.argv[1] == "check":
-            from experiments.two_channel import rtl
-            rtl.sources()
-        else:
-            from experiments.two_channel.flow import official
-            with tempfile.TemporaryDirectory() as d: official.stage(Path(d))
+        from experiments.two_channel.flow import official
+        made = official.files()
         seen |= {m.__file__ for n, m in list(sys.modules.items()) if n.split(".")[-1] in ("rtl", "official", "route")}
-        for p in seen:
-            if p.startswith(os.getcwd() + "/") and "__pycache__" not in p: print(os.path.relpath(p))"""
+        print(" ".join(made))
+        print(*(os.path.relpath(p) for p in seen if p.startswith(os.getcwd() + "/")))"""
 
     def test_a_changed_input_starts_them(self):
-        """Every file that the chip is made from is in the path filter of both workflows."""
-        for name in ("check", "gds"):
-            text = (ROOT / f".github/workflows/{name}-two.yaml").read_text().split("concurrency:")[0]
+        """The checks start on a change of every source of the chip, the layout on a change of every file it reads."""
+        run = subprocess.run([sys.executable, "-c", self.INPUTS], cwd=ROOT, check=True, capture_output=True, text=True)
+        made, seen = map(str.split, run.stdout.splitlines())
+        sources = [f for f in seen if f.endswith((".v", ".vh", ".sdc", ".tcl", ".json", ".yaml", ".md", "rtl.py", "official.py", "route.py"))
+                   and not f.startswith("experiments/routed_pareto/")]         # local layouts only
+        made.remove("docs/info.md")
+        self.assertGreater(len(sources), 20)
+        for name, files in (("checks", sources + made), ("gds", made)):
+            text = (ROOT / f".github/workflows/{name}.yaml").read_text().split("permissions:")[0]
             filters = re.findall(r"- '([^'!]\S*)'", text)
-            files = subprocess.run([sys.executable, "-c", self.INPUTS, name], cwd=ROOT, check=True, capture_output=True, text=True)
-            files = [f for f in files.stdout.split() if re.match(r"(experiments|src|info.yaml|tools/production-profile)", f)
-                     and f.endswith((".v", ".vh", ".sdc", ".tcl", ".json", ".yaml", "rtl.py", "official.py", "route.py"))]
-            self.assertGreater(len(files), 10)
             self.assertEqual([f for f in files if not any(fnmatch(f, x) for x in filters)], [], name)
 
 

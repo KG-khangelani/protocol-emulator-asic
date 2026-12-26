@@ -1,10 +1,11 @@
 # Frame unit: line coding, clock recovery and CRC in hardware
 
-25 December 2026. Prototype, not production. The submitted chip stays the
-[0x22 profile](g2-production-profile.md). Hypothesis under test: one
+25 December 2026, interface `0x23`. The entry, interface `0x24`, holds two channels with this
+unit, and [its own page](two-channel.md) lists what differs there. The earlier
+chip is the [0x22 profile](g2-production-profile.md). Hypothesis under test: one
 configurable serial unit beside the v1 engine gives a low-speed USB
 device and full-duplex 10 Mbit/s Ethernet frames, while every v1
-program keeps its exact timing. Sources are generated in `build/` by
+program keeps its exact timing. The Verilog is derived from the 0x22 chip by
 [`rtl.py`](../../experiments/frame_unit/rtl.py). Results are in the
 [experiment README](../../experiments/frame_unit/README.md).
 
@@ -36,7 +37,7 @@ writing each byte that was read, 18 times.
 | Byte | Meaning |
 |---|---|
 | 0 | Clocks per half bit. Manchester receive supports 3…20 |
-| 1 | Bit 0 Manchester, else NRZI. 1 bit stuffing after six ones. 2 receive on UIO2, else UIO0/1. 3 idle level. 4 leave the first byte out of the CRC. 5 keep a sent frame until the program commits it. 6 make received bytes visible at once |
+| 1 | Bit 0 Manchester, else NRZI. 1 bit stuffing after six ones. 2 receive on UIO2, else UIO0/1. 3 idle level. 4 leave the first byte out of the CRC; when sending, only a header byte is left out, so with this bit send the first byte as the header. 5 keep a sent frame until the program commits it. 6 make received bytes visible at once |
 | 2, 3 | Preamble byte, sync byte |
 | 4 | {CRC B width − 1, preamble count[2:0]} |
 | 5 | CRC A width − 1 |

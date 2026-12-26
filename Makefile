@@ -6,7 +6,12 @@ ifneq ($(wildcard .venv/bin/python),)
 PYTHON := $(CURDIR)/.venv/bin/python
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
 endif
+# The current chip (0x24) has its own checks. A copy made by tools/use_0x22.py keeps the older ones.
+ifneq ($(wildcard $(SOURCE_DIR)/frame_unit.v),)
+SOURCE_PROFILE := frame
+else
 SOURCE_PROFILE := $(shell $(PYTHON) tools/current_profile.py --sources "$(SOURCE_DIR)")
+endif
 CHECK_TESTS = test_physical_audit test_physical_candidate test_physical_g2 test_physical_upstream_canary \
 	test_m1_contract_model test_uart_rx_oracle test_uart_rx_host_service test_spi_mode0_oracle \
 	test_spi_four_mode test_i2c_oracle test_spi_phase1_capacity test_waveform_provenance \
@@ -51,15 +56,31 @@ synth:
 	$(CURRENT_RUN) synth
 evidence:
 	$(CURRENT_RUN) evidence
+else ifeq ($(SOURCE_PROFILE),frame)
+doctor:
+	$(PYTHON) tools/doctor.py
+check:
+	$(PYTHON) test/test_entry.py
+test:
+	cd test && for t in test_two_channel*.py; do $(PYTHON) $$t || exit 1; done
+formal:
+	$(PYTHON) -m experiments.two_channel.prove --out build/proofs
+synth:
+	yosys -p "read_verilog -sv src/*.v experiments/frame_unit/sram.v; synth -top tt_um_khangelani_protocol_emulator; stat"
+lint test-rtl-icarus test-gl-harness test-waveform-provenance test-verilator evidence programs program-test:
+	@echo "This target checks the earlier 0x22 chip. Run it in a copy: python tools/use_0x22.py --out build/0x22"
+	@exit 1
 else
 doctor check lint test test-rtl-icarus test-gl-harness test-waveform-provenance test-verilator formal synth evidence:
 	@echo "Unsupported source profile; declare and qualify this revision before verification."
 	@exit 1
 endif
+ifneq ($(SOURCE_PROFILE),frame)
 programs:
 	$(PYTHON) tools/run_program_examples.py --build-only
 program-test:
 	$(PYTHON) tools/run_program_examples.py
+endif
 learn-status:
 	$(PYTHON) tools/learning_status.py
 learn-m0:

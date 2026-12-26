@@ -33,6 +33,11 @@ AI-generated explanations are not proofs. Failed or unavailable tools are not pa
 
 ## Implementation constraints
 
+- `src/`, `info.yaml`, `docs/info.md` and `librelane_plugin_two_channel/` are the **0x24** chip (D136).
+  Edit it in `experiments/two_channel/`, then run `python -m experiments.two_channel.flow.official`.
+  `make check`, `make test` and `make formal` check it. The earlier 0x22 chip is locked in
+  `reference/0x22`; its checks run in the copy made by `tools/use_0x22.py`. The
+  qualification rules below apply to 0x22.
 - Preserve the official Tiny Tapeout interface and `src/config.json` unless a
   documented, evidence-backed change is needed. `info.yaml` targets **8x4**
   under D33. D48 adopts the exact E0045-qualified SRAM production files after

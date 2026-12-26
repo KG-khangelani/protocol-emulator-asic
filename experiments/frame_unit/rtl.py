@@ -1,12 +1,13 @@
-"""Build the frame-unit candidate sources from production RTL and the A1 store.
+"""Derive the 0x23 chip in src/ from the earlier 0x22 chip and the A1 store.
 
 Every edit must match exactly once, so a change upstream fails loudly.
-Nothing under src/ is written.
+test/test_entry.py requires src/ to equal the result.
 """
 import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+BASE = ROOT / "reference/0x22"
 
 
 def edit(text, old, new):
@@ -16,7 +17,7 @@ def edit(text, old, new):
 
 
 def engine():
-    t = (ROOT / "src/m1_engine.v").read_text()
+    t = (BASE / "src/m1_engine.v").read_text()
     t = edit(t, "    input wire [7:0] tx_payload_alt,\n", """    input wire [7:0] tx_payload_alt,
     input wire [15:0] events, input wire [23:0] frame_head,
     output wire frame_op, output wire [26:0] frame_word,
@@ -75,7 +76,7 @@ def engine():
 
 
 def top():
-    t = (ROOT / "src/project.v").read_text()
+    t = (BASE / "src/project.v").read_text()
     t = edit(t, "    wire [3:0] program_bank;\n", """    wire [4:0] program_bank;
     wire [7:0] initialized_count;
     wire load_error;
@@ -179,7 +180,7 @@ def top():
 
 
 def data_store():
-    t = (ROOT / "src/m1_data_store.v").read_text()
+    t = (BASE / "src/m1_data_store.v").read_text()
     t = edit(t, "    input wire shift_result_write,", "    input wire live_alt, input wire [7:0] live_byte,\n    input wire shift_result_write,")
     t = edit(t, "            if (ena && register_select && register_write &&\n                (register_address == 5'd4)) begin",
              "            if (ena && live_alt)\n                tx_payload_alt <= live_byte;\n            if (ena && register_select && register_write &&\n                (register_address == 5'd4)) begin")
@@ -207,7 +208,7 @@ def store():
 
 def input_sync():
     """Also sample the two receive pins on the falling edge, for Manchester edge timing."""
-    t = (ROOT / "src/m1_input_sync.v").read_text()
+    t = (BASE / "src/m1_input_sync.v").read_text()
     t = edit(t, "    output reg [7:0] sampled_in\n", "    output reg [7:0] sampled_in, output reg [1:0] half_in\n")
     t = edit(t, "    always @(posedge clk) begin\n", """    reg [1:0] half_fall;
     reg [1:0] half_rise;

@@ -1,5 +1,7 @@
 # Assemble, load and inspect a program
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Programs from this guide run on it with the same timing in clock cycles; they were written for 50 MHz. Its identity reads `0x24`, so expect `0x24` where this guide or a generated load plan says `0x22`. The commands on this page need the 0x22 copy. The assembler here does not know the new instructions: newer programs use `Asm` in [chip.py](../experiments/two_channel/chip.py). [The serial unit](specs/frame-unit.md) · [the two channels](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 The chip runs a program loaded through its public pins. G3's small assembler
 turns readable instructions into the exact 32-bit words used by the qualified
 G2 core. It also produces a timing listing and a step-by-step loading plan.

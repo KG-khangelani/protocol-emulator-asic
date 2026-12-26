@@ -3,7 +3,30 @@
 
 **What is the smallest computational substrate that can efficiently express useful digital communication protocols under hard temporal constraints?**
 
-An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). One 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`) implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). The chip in `src/` is interface `0x24`: **two equal programmable channels that run two protocols at the same time**. Each has a timing engine, a program memory, a configurable serial unit and 64-byte queues. Programs make them a **USB device beside full-duplex 10 Mbit/s Ethernet**, a **CAN** node, a debug probe for **SWD** and **JTAG**, and more, and all earlier programs keep their exact timing in clock cycles. The earlier version, one 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`), implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+
+## The chip: interface 0x24
+
+| | |
+|---|---|
+| Two channels | Each has 255 program words, one instruction per clock, a [serial unit](docs/specs/frame-unit.md) and a 64-byte queue in each direction. A host can load one while the other runs ([what is new](docs/specs/two-channel.md)) |
+| Serial unit | NRZI, Manchester or CAN bit rules, clock recovery, bit stuffing, two CRCs, arbitration. The program decides what a frame means |
+| Programs | [More than twenty](experiments/two_channel/README.md#programs): USB device, keyboard and host port, Ethernet, CAN, SWD, JTAG, UART, SPI and I²C as controller and target, PS/2, I²S, 1-Wire, quad SPI flash, displays, LEDs, infrared |
+| Layout at 60 MHz | +0.837 ns setup, +0.064 ns hold, no electrical or layout violations ([results](experiments/two_channel/README.md#official-build-26-december-2026)) |
+| Verified | 509 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, Arm's CMSIS-DAP and sigrok also judge CAN, SWD, JTAG and the serial programs |
+| On FPGA | The one-channel version 0x23 [ran on two public boards](evidence/E0133-frame-board/README.md), 263 of 263 tests on each. The 0x24 image is ready but [has run in simulation only](evidence/E0134-two-channel-board/README.md) |
+| Not done | Silicon, real USB, Ethernet or CAN equipment, compliance testing |
+
+```sh
+python -m pip install PyYAML
+python test/test_entry.py                       # chip files are complete and match their sources
+python -m experiments.two_channel.both          # USB and Ethernet at once; needs Verilator
+python test/test_two_channel_usb.py             # one of the 15 test files; "make test" runs all
+```
+
+**The rest of this page describes the earlier 0x22 chip**, its evidence and its website. Its files are in
+[`reference/0x22`](reference/0x22/README.md). Its commands need the copy made by
+`python tools/use_0x22.py --out build/0x22`.
 
 **Start here (reviewers & judges):**
 - **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
@@ -22,6 +45,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
+python3 tools/use_0x22.py --out build/0x22 && cd build/0x22   # the chip this audit checks
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-judge.txt   # pytest, PyYAML and the Z3 solver
 npm --prefix web ci --ignore-scripts                        # locked website dependencies
@@ -39,8 +63,8 @@ Build your own input-dependent firmware with the [event program compiler and exa
 
 | Property | Measured value | Source |
 |---|---|---|
-| Production RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`src/`](src/) |
-| Program storage | 128 logical 32-bit words in one `RM_IHPSG13_1P_256x32_c2_bm_bist` IHP SRAM macro + 353 register bits | [`m1_program_store.v`](src/m1_program_store.v), [E0045](evidence/E0045-g2-sram-qualification/README.md) |
+| Production RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`reference/0x22/src/`](reference/0x22/src/) |
+| Program storage | 128 logical 32-bit words in one `RM_IHPSG13_1P_256x32_c2_bm_bist` IHP SRAM macro + 353 register bits | [`m1_program_store.v`](reference/0x22/src/m1_program_store.v), [E0045](evidence/E0045-g2-sram-qualification/README.md) |
 | Physical footprint (IHP CMOS5L 8×4) | 61,294.1 µm² routed stdcells (4,679 cells) + 49,488.5 µm² SRAM = **110,782.6 µm²** (~9.17% of core) | [E0047](evidence/E0047-g4-submission-candidate/README.md) |
 | Static timing & 3-corner OpenSTA (`6.28 MB` SPEF) | **+5.596 ns** slow setup / **+0.121 ns** fast hold @ 50 MHz; modeled `Fmax` **69.42 MHz** slow / **89.98 MHz** typ / **98.94 MHz** fast; typ 50 MHz power **1.652 mW** | [E0047](evidence/E0047-g4-submission-candidate/README.md), [E0074](evidence/E0074-postroute-silicon-characterization/README.md) |
 | Formal equivalence & physical signoff (`E0077`–`E0081`) | **3/3 routed chips formally proven** (`Yosys` `532/532` + mutant caught); **265,850 MOSFETs** (`560.39 mm` gate width); **0 KLayout DRC** across 327 rules on 3/3 chips; **1.499 mV** (`0.139%`) 100%-surge IR sag (`+24.7%` if 75% of 144 SRAM bridges severed); OCV cliffs **±13.08% Hold** / **±42.24% Setup**; adversarial `_7498_/D` SDF `12.20 ns` slow | [E0077](evidence/E0077-formal-rtl-to-routed-eqy/README.md)–[E0081](evidence/E0081-cmp-density-critpath-sdf-drc/README.md) |
@@ -143,7 +167,7 @@ npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 
 | Path | Contents |
 |---|---|
-| [`src/`](src/) | Qualified production Verilog (5 files, 817 lines), `config.json`, SRAM PDN/macro declarations |
+| [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,730 lines), `config.json`, timing and SRAM power files, written by [`official.py`](experiments/two_channel/flow/official.py). The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
 | [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | Versioned assembly sources and catalog for UART, 4-mode SPI, and I²C |
 | [`tools/`](tools/) | Assembler (`assembler.py`), consistency/production lock audits, workbench wrappers |
 | [`test/`](test/) & [`formal/`](formal/) | cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
@@ -151,7 +175,7 @@ npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 | [`experiments/`](experiments/) | Historical architecture comparisons, SRAM physical staging, FabricFox & local FPGA harnesses |
 | [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0083`, `UI0001`–`UI0002`) and retained CI archives |
 | [`site/`](site/) & [`web/`](web/) | Static GitHub Pages project overview (`site/`), source-backed interactive Protocol Atlas (`web/`, `/atlas/`), and 5-tab React 19 + TS 7 Silicon Studio (`web/src/studio/` → `site/studio/`, `/studio/`) |
-| [`.github/workflows/`](.github/workflows/) | Locked fast CI (`test.yaml`), CMOS5L hardening/precheck/GL (`gds.yaml`), docs, atlas, GitHub Pages (`pages.yaml`), releases |
+| [`.github/workflows/`](.github/workflows/) | Tests, proofs and planted faults of the chip (`checks.yaml`), its layout, prechecks and netlist runs (`gds.yaml`), checks of the 0x22 chip (`test.yaml` and others), docs, atlas, GitHub Pages (`pages.yaml`), releases |
 
 ## Provenance and license
 

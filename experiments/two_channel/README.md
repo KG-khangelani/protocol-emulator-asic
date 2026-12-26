@@ -1,9 +1,10 @@
 # Two channels: two protocols at once in one chip
 
-[Specification](../../docs/specs/two-channel.md) · [datasheet page](info.md). The submitted
-chip and the 0x23 candidate are not changed. This is a further candidate with interface ID 0x24.
+[Specification](../../docs/specs/two-channel.md) · [datasheet page](info.md). This is the
+chip in `src/`, interface ID 0x24. Edit the sources here, then write the chip files with
+`python -m experiments.two_channel.flow.official`.
 
-The [0x23 candidate](../frame_unit/README.md) uses 18.4% of the core and runs one program
+The [one-channel version, 0x23](../frame_unit/README.md), uses 18.4% of the core and runs one program
 at a time. This one fills more of the same 8×4 tiles with a second complete channel. Each
 channel has its own 255-word program memory, engine, serial unit and two 64-byte queues. A
 host can load one channel while the other one runs.
@@ -63,7 +64,7 @@ a queue limit or a pin that no channel drives.
 
 ## Checks
 
-- **Tests**: 505 tests in fifteen files. Some of them compare all pins on every clock with a
+- **Tests**: 509 tests in fifteen files. Some of them compare all pins on every clock with a
   model written from the specification, on random programs and random hosts. That model covers
   everything but the serial unit, which stays silent there.
 - **Proofs**: 15 proofs by induction, for inputs of any length. Among them: as long as

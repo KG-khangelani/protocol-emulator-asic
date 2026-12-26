@@ -1,4 +1,5 @@
-"""Stage and run one layout of the two-channel chip with the pinned flow. Needs Docker and the PDK volume.
+"""Stage and run one layout of the two-channel chip with the pinned flow. Needs Docker, the PDK volume
+and the copy of the repository made by tools/use_0x22.py, whose src/ holds the locked base files.
 
     python3 -m experiments.two_channel.flow.route --out build/routed_pareto/NAME
 
@@ -18,6 +19,7 @@ from experiments.routed_pareto import run_routed_pareto as flow
 from tools.production_sram import verify
 
 HERE = Path(__file__).parent
+SIGNOFF = HERE.parents[1] / "frame_unit/signoff.sdc"
 PLUGIN = "librelane_plugin_two_channel"
 FLOW = "TwoChannelFlow"
 MASTER = "RM_IHPSG13_1P_256x32_c2_bm_bist"
@@ -63,7 +65,7 @@ def configure(cfg, names):
 
 def copy_plugin(root):
     shutil.copytree(HERE / PLUGIN, root / PLUGIN, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copyfile(HERE.parents[1] / "frame_unit/signoff.sdc", root / "src/signoff.sdc")
+    shutil.copyfile(SIGNOFF, root / "src/signoff.sdc")
 
 
 RUNNER = '''import argparse, json, sys

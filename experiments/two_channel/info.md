@@ -1,4 +1,4 @@
-<!-- Datasheet of the candidate with interface ID 0x24. The submitted 0x22 chip has its own in docs/info.md. -->
+<!-- Edit experiments/two_channel/info.md, then run python -m experiments.two_channel.flow.official, which writes docs/info.md. -->
 ## How it works
 
 The chip runs **two protocols at the same time**. It has two equal channels, A and B. Each channel is a small programmable machine with its own program memory (255 instructions in one IHP SRAM macro, `RM_IHPSG13_1P_256x32_c2_bm_bist`), one instruction per clock, a serial unit in hardware, and a queue of 64 bytes in each direction. Channel A sees `uio[0]` to `uio[7]` as its pins 0 to 7. Channel B sees them turned by four, so its pin 0 is `uio[4]`. One program image runs on either channel.
@@ -32,8 +32,8 @@ The register map, instruction encodings and event list are in `docs/specs/two-ch
 
 Channel A's pins are given. For channel B, add four.
 
-- **USB**: `uio[0]` is D+ and `uio[1]` is D−. Add series resistors. A device needs a 1.5 kΩ pull-up on D− to 3.3 V, a host two 15 kΩ pull-downs. These pins are ordinary digital pins, not certified USB drivers.
-- **Ethernet**: `uio[0]` and `uio[1]` send, `uio[2]` receives. Add a line driver, a line receiver and an isolation transformer.
+- **USB**: `uio[0]` is D+ and `uio[1]` is D−. Put about 82 Ω in series with each line. A simulation of the pads gives that value; it has not been measured. A device needs a 1.5 kΩ pull-up on D− to 3.3 V, a host two 15 kΩ pull-downs. These pins are ordinary digital pins, not certified USB drivers.
+- **Ethernet**: `uio[0]` and `uio[1]` send, `uio[2]` receives. Add a line driver, a line receiver and an isolation transformer. The pins alone are too weak for a cable: in simulation one pin per wire reaches about 1.8 V, and 10BASE-T asks for at least 2.2 V.
 - **CAN**: `uio[0]` is TXD and `uio[2]` is RXD of a 3.3 V transceiver.
 - **Host controller**: it holds the USB descriptors or the network software. It needs eight pins to `ui_in` and eight from `uo_out`, and its clock need not match the chip's.
 

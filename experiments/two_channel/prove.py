@@ -103,7 +103,7 @@ def against(old, pin, left_out, only_new, more=""):
 
 
 def v1():
-    return against((ROOT / "src/m1_engine.v").read_text(), "{3'b000, wait_pin}",
+    return against((old_rtl.BASE / "src/m1_engine.v").read_text(), "{3'b000, wait_pin}",
                    "((w[31:29] == 3'b100) && ((w[28] == 1'b1) || ((w[28:27] == 2'b01) && !w[21])))",
                    ("frame_op", "frame_word", "move_op"))
 
@@ -259,7 +259,7 @@ def store():
 
 
 def data():
-    old = edit((ROOT / "src/m1_data_store.v").read_text(), "module m1_data_store", "module old_part")
+    old = edit((old_rtl.BASE / "src/m1_data_store.v").read_text(), "module m1_data_store", "module old_part")
     text = edit(source("m1_data_store.v"), "module m1_data_store", "module new_part")
     extra = """
     reg [7:0] tx0 = 8'd0, tx1 = 8'd0;

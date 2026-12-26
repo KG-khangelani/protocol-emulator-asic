@@ -1,23 +1,30 @@
 # Current state
 
-**2026-12-26 Two-channel candidate, ID 0x24.** A [further candidate](../experiments/two_channel/README.md)
-holds two complete channels, so two protocols run at the same time, such as USB and full-duplex
-Ethernet. Every program has 64-byte queues, and one channel can be loaded while the other runs. New
-programs: CAN, SWD, JTAG, a USB keyboard and host port, PS/2, I²S and more. 505 tests, 15 proofs and
-310 planted faults check it. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834)
-passes: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
+**2026-12-26 The entry is the two-channel chip, 0x24.** The owner chose it over 0x23
+([D136](decisions/0136-switch-the-entry-to-0x24.md)). It is in `src/` and `info.yaml`, and the
+[`gds`](../.github/workflows/gds.yaml) workflow builds it. The chip has two complete channels, so two protocols run at
+the same time, such as USB and full-duplex Ethernet. Every program has 64-byte queues, and one channel can be
+loaded while the other runs. [Programs and results](../experiments/two_channel/README.md): CAN, SWD, JTAG, a USB
+keyboard and host port, PS/2, I²S and more. 509 tests, 15 proofs and 310 planted faults check it. The
+[staged build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files
+passed: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
 replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)
-passes 374 of 374 tests in simulation; no public board was idle. It becomes the
-entry only if the owner chooses it; [draft form answers](submission-0x24.md) are ready. No RTL, locked input or release change.
+passes 374 of 374 tests in simulation; no public board was idle.
+Next: the build of the commit to judge, then the owner merges and sends the [form](submission.md#form-answers).
+
+**2026-12-26 0x23 was ready as the entry, and stays as a fallback.** The owner first chose the USB and Ethernet chip
+([D135](decisions/0135-switch-the-entry-to-0x23.md)). Commit `54b424a` holds it in `src/` and passed its
+[official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795). Commit `6b8b77f` has its
+form answers. It was not merged on its own. The 0x22 files moved to
+[`reference/0x22`](../reference/0x22/README.md), where their checks still run.
 
 **2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
 adds a configurable serial unit and three instructions, so programs can act as a
 low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
 passes: 60 MHz with +2.424 ns setup slack, no electrical or layout violations, both
 prechecks, and four gate-level replays. It [ran on two FPGA boards](../evidence/E0133-frame-board/README.md)
-on 26 December, 263 of 263 tests on each, with Ethernet at one fifth of its rate. The entry stays
-0x22 until the owner decides; [draft form answers](submission-0x23.md) are ready. No RTL,
-locked input or release change.
+on 26 December, 263 of 263 tests on each, with Ethernet at one fifth of its rate. At that time the entry
+stayed 0x22.
 
 **2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
 checks. The main one: the coverage parser dropped every point whose expression holds a
