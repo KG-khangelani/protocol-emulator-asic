@@ -1,11 +1,11 @@
-# Modified 2026-11-13: D48 exact qualified SRAM production, 8x4 and 20 ns target
+# Interface 0x24, written by experiments/two_channel/flow/official.py. The 0x22 version is in reference/0x22
 project:
-  title:        "Protocol Emulator ASIC - G2"      # Project title
+  title:        "Protocol Emulator ASIC"      # Project title
   author:       "Khangelani Mgoqi"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Programmable UART, four-mode SPI and I2C engine with qualified 8x4 SRAM design"      # One line description of what your project does
+  description:  "Two programmable protocol channels at once, with hardware line coding, CAN rules, CRC and 64-byte queues"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     60000000       # Clock frequency in Hz (or 0 if not applicable)
 
   # Current competition allocation rechecked 2026-11-12; historical M0 used 6x4.
   tiles: "8x4"          # D33; metadata alone does not establish physical fit
@@ -15,23 +15,26 @@ project:
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  # The tests are test/test_two_channel*.py; test/Makefile is for the 0x22 chip.
   source_files:
     - "project.v"
-    - "m1_engine.v"
-    - "m1_program_store.v"
+    - "channel.v"
+    - "frame_unit.v"
     - "m1_data_store.v"
+    - "m1_engine.v"
     - "m1_input_sync.v"
+    - "m1_program_store.v"
+    - "reset.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "loader/runtime_address[0]"
-  ui[1]: "loader/runtime_address[1]"
-  ui[2]: "loader/runtime_address[2]"
-  ui[3]: "loader/runtime_address[3]"
-  ui[4]: "loader/runtime_address[4]"
+  ui[0]: "address[0]/host_data[0]"
+  ui[1]: "address[1]/host_data[1]"
+  ui[2]: "address[2]/host_data[2]"
+  ui[3]: "address[3]/host_data[3]"
+  ui[4]: "address[4]/host_toggle"
   ui[5]: "loader_register/runtime_select"
   ui[6]: "loader_write/runtime_select"
   ui[7]: "loader_mode"
@@ -47,14 +50,14 @@ pinout:
   uo[7]: "state[1]/runtime_data[7]"
 
   # Bidirectional pins
-  uio[0]: "gpio[0]"
-  uio[1]: "gpio[1]"
-  uio[2]: "gpio[2]"
-  uio[3]: "gpio[3]"
-  uio[4]: "gpio[4]"
-  uio[5]: "gpio[5]"
-  uio[6]: "gpio[6]"
-  uio[7]: "gpio[7]"
+  uio[0]: "a0_line_out_p/b4"
+  uio[1]: "a1_line_out_n/b5"
+  uio[2]: "a2_line_in/b6"
+  uio[3]: "a3/b7"
+  uio[4]: "a4/b0_line_out_p"
+  uio[5]: "a5/b1_line_out_n"
+  uio[6]: "a6/b2_line_in"
+  uio[7]: "a7/b3"
 
 # Do not change!
 yaml_version: 6

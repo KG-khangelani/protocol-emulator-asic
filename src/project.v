@@ -1,163 +1,149 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
 
-module tt_um_khangelani_protocol_emulator (
+// Two equal channels. Channel A sees the bidirectional pins as they are.
+// Channel B sees them turned by four, so its pin 0 is UIO4. Any program runs
+// on either channel without a change. See docs/specs/two-channel.md.
+module tt_um_khangelani_protocol_emulator #(
+    parameter integer CHANNELS = 2, parameter integer AW = 6
+) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out,
     output wire [7:0] uio_oe, input wire ena, input wire clk, input wire rst_n
 );
+    wire clean_n;            // every register below has a synchronous reset
+    clean_reset start (.clk(clk), .rst_n(rst_n), .clean_n(clean_n));
     wire load_mode = ui_in[7];
     wire load_write = ui_in[6];
     wire load_register = ui_in[5];
     wire [4:0] byte_address = ui_in[4:0];
-    wire [7:0] pc;
-    wire [7:0] prefetch_pc;
-    wire [1:0] state;
-    wire [15:0] wait_left;
-    wire [7:0] gpio_value;
-    wire [7:0] gpio_oe;
-    wire [7:0] program_loader_data_out;
-    wire [7:0] register_data_out;
-    wire [7:0] register_data_out_raw;
-    wire [3:0] program_bank;
-    assign register_data_out = (byte_address == 5'd5) ? {4'd0, program_bank} :
-                               (byte_address == 5'd6) ? pc :
-                               (byte_address == 5'd7) ? 8'h22 : register_data_out_raw;
-    wire [7:0] loader_data_out;
-    wire [7:0] program_length;
-    wire program_ready;
-    wire [31:0] instruction;
-    wire instruction_valid;
-    wire [7:0] sampled_inputs;
-    wire wait_is_input_status;
-    wire [2:0] wait_pin_status;
-    wire wait_level_status;
-    wire wait_timeout_skip_status;
-    wire wait_is_shift_status;
-    wire loop_active_status;
-    wire [7:0] loop_remaining_status;
-    wire [7:0] loop_start_status;
-    wire [7:0] loop_end_status;
-    wire [7:0] tx_payload;
-    wire [7:0] tx_payload_alt;
-    wire [7:0] rx_result;
-    wire rx_valid;
-    wire shift_active_status;
-    wire [2:0] shift_bits_done_status;
-    wire shift_msb_first_status;
-    wire [2:0] shift_tx_pin_status;
-    wire [2:0] shift_rx_pin_status;
-    wire [7:0] shift_tx_data_status;
-    wire [7:0] shift_rx_data_status;
-    wire shift_burst_status;
-    wire [15:0] shift_period_status;
-    wire shift_tx_slot_status;
-    wire shift_result_write;
-    wire [7:0] shift_result_data;
-    wire engine_rst_n = rst_n && program_ready && !load_mode;
-    wire program_store_selected = load_mode &&
-                                  (!load_register || (byte_address == 5'd0) ||
-                                   (byte_address == 5'd5));
-    wire data_store_selected = load_mode && load_register;
     wire runtime_read = !load_mode && load_write && load_register;
+    reg chosen_b;
+    wire [7:0] register_a, register_b, loader_a, loader_b, status_a, status_b;
+    wire [2:0] summary_a, summary_b;
+    wire ready_a, ready_b;
 
-    m1_program_store store (
-        .clk(clk), .rst_n(rst_n), .ena(ena),
-        .load_mode(program_store_selected), .load_write(load_write),
-        .load_length(load_register), .load_bank(load_register && (byte_address == 5'd5)),
-        .program_bank(program_bank),
-        .byte_address(byte_address), .data_in(uio_in), .pc(pc), .prefetch_pc(prefetch_pc),
-        .data_out(program_loader_data_out), .program_length(program_length),
-        .program_ready(program_ready), .instruction(instruction),
-        .instruction_valid(instruction_valid)
-    );
-
-    m1_data_store data_store (
-        .clk(clk), .rst_n(rst_n), .ena(ena),
-        .register_select(data_store_selected),
-        .register_write(load_write), .register_address(byte_address),
-        .data_in(uio_in), .shift_result_write(shift_result_write),
-        .shift_result_data(shift_result_data), .data_out(register_data_out_raw),
-        .tx_payload(tx_payload), .tx_payload_alt(tx_payload_alt),
-        .rx_result(rx_result), .rx_valid(rx_valid)
-    );
-
-    m1_input_sync input_sync (
-        .clk(clk), .rst_n(rst_n), .async_in(uio_in), .sampled_in(sampled_inputs)
-    );
-
-    m1_engine engine (
-        .clk(clk), .rst_n(engine_rst_n), .ena(ena),
-        .instruction(instruction), .instruction_valid(instruction_valid),
-        .sampled_inputs(sampled_inputs), .tx_payload(tx_payload),
-        .tx_payload_alt(tx_payload_alt),
-        .pc(pc), .prefetch_pc(prefetch_pc), .state(state), .wait_left(wait_left),
-        .gpio_value(gpio_value), .gpio_oe(gpio_oe),
-        .wait_is_input_status(wait_is_input_status),
-        .wait_pin_status(wait_pin_status), .wait_level_status(wait_level_status),
-        .wait_timeout_skip_status(wait_timeout_skip_status),
-        .wait_is_shift_status(wait_is_shift_status),
-        .loop_active_status(loop_active_status),
-        .loop_remaining_status(loop_remaining_status),
-        .loop_start_status(loop_start_status), .loop_end_status(loop_end_status),
-        .shift_active_status(shift_active_status),
-        .shift_bits_done_status(shift_bits_done_status),
-        .shift_msb_first_status(shift_msb_first_status),
-        .shift_tx_pin_status(shift_tx_pin_status),
-        .shift_rx_pin_status(shift_rx_pin_status),
-        .shift_tx_data_status(shift_tx_data_status),
-        .shift_rx_data_status(shift_rx_data_status),
-        .shift_burst_status(shift_burst_status),
-        .shift_period_status(shift_period_status),
-        .shift_tx_slot_status(shift_tx_slot_status),
-        .shift_result_write(shift_result_write),
-        .shift_result_data(shift_result_data)
-    );
-
-    assign loader_data_out = (load_register && (byte_address != 5'd0)) ?
-                             register_data_out : program_loader_data_out;
-    assign uio_out = load_mode ? loader_data_out : gpio_value;
-    assign uio_oe = load_mode ? (load_write ? 8'h00 : 8'hff) : gpio_oe;
-    assign uo_out = runtime_read ? register_data_out : {state, program_ready, pc[4:0]};
-`ifdef FORMAL
-    // Check public decode/ownership against pins, not the runtime_read alias.
-    always_comb begin
-        if (ui_in[7:5] == 3'b011) begin
-            case (ui_in[4:0])
-                5'd1: assert (uo_out == tx_payload);
-                5'd2: assert (uo_out == rx_result);
-                5'd3: assert (uo_out == {7'b0, rx_valid});
-                5'd4: assert (uo_out == tx_payload_alt);
-                5'd5: assert (uo_out == {4'd0, program_bank});
-                5'd6: assert (uo_out == pc);
-                5'd7: assert (uo_out == 8'h22);
-                default: assert (uo_out == 8'b0);
-            endcase
-        end else begin
-            assert (uo_out == {state, program_ready, pc[4:0]});
-        end
-        if (!ui_in[7]) begin
-            assert (uio_out == gpio_value);
-            assert (uio_oe == gpio_oe);
-            assert (!program_store_selected && !data_store_selected);
-            assert (engine_rst_n == (rst_n && program_ready));
-        end else begin
-            assert (uio_out == loader_data_out);
-            assert (uio_oe == (ui_in[6] ? 8'h00 : 8'hff));
-            assert (!engine_rst_n);
+    // Live host commands. Codes 001 (nibble) and 010 (command) carry a toggle in
+    // bit 4. A value is accepted once seen equal on two samples.
+    reg [7:0] host_a, host_b, host_c;
+    reg nibble_seen, command_seen, pop_seen, nibble_high, next_last, next_alt;
+    reg [3:0] low_nibble;
+    wire host_run = clean_n && !load_mode;
+    wire host_stable = host_b == host_c;
+    wire nibble_new = host_stable && (host_c[7:5] == 3'b001) && (host_c[4] != nibble_seen);
+    wire command_new = host_stable && (host_c[7:5] == 3'b010) && (host_c[4] != command_seen);
+    wire pop_new = host_stable && (host_c[7:4] == 4'b0111) && (host_c[3] != pop_seen);
+    wire byte_new = nibble_new && nibble_high;
+    wire [3:0] command = host_c[3:0];
+    always @(posedge clk) begin
+        if (!host_run) begin
+            host_a <= 8'd0; host_b <= 8'd0; host_c <= 8'd0;
+            nibble_seen <= 1'b0; command_seen <= 1'b0; pop_seen <= 1'b0;
+            nibble_high <= 1'b0; next_last <= 1'b0; next_alt <= 1'b0; low_nibble <= 4'd0;
+        end else if (ena) begin
+            host_a <= ui_in; host_b <= host_a; host_c <= host_b;
+            if (nibble_new) begin
+                nibble_seen <= host_c[4];
+                nibble_high <= !nibble_high;
+                if (!nibble_high) low_nibble <= host_c[3:0];
+                else begin next_last <= 1'b0; next_alt <= 1'b0; end
+            end
+            if (command_new) begin
+                command_seen <= host_c[4];
+                if (command == 4'd1) next_last <= 1'b1;
+                if (command == 4'd2) next_alt <= 1'b1;
+                // Emptying a queue, changing channel and opening one for loading also
+                // forget half a byte and both marks.
+                if ((command == 4'd6) || (command == 4'd9) || (command == 4'd10) || (command == 4'd13)) begin
+                    next_last <= 1'b0; next_alt <= 1'b0; nibble_high <= 1'b0;
+                end
+            end
+            if (pop_new) pop_seen <= host_c[3];
         end
     end
-`endif
-    wire _unused = &{wait_left, program_length, wait_is_input_status,
-                     wait_pin_status, wait_level_status,
-                     wait_timeout_skip_status, loop_active_status,
-                     loop_remaining_status, loop_start_status, loop_end_status,
-                     rx_result, rx_valid, shift_active_status,
-                     shift_bits_done_status, shift_msb_first_status,
-                     shift_tx_pin_status, shift_rx_pin_status,
-                     shift_tx_data_status, shift_rx_data_status,
-                     wait_is_shift_status, shift_burst_status,
-                     shift_period_status, shift_tx_slot_status, 1'b0};
+    // The host talks to one channel at a time.
+    always @(posedge clk)
+        if (!clean_n) chosen_b <= 1'b0;
+        else if (ena) begin
+            if (load_mode && load_write && load_register && (byte_address == 5'd14)) chosen_b <= uio_in[0];
+            else if (host_run && command_new && (command == 4'd9)) chosen_b <= 1'b0;
+            else if (host_run && command_new && (command == 4'd10)) chosen_b <= 1'b1;
+        end
+
+    // Loading one channel through the same commands while the other one runs.
+    // Command 13 stops the chosen channel and opens it. A byte with mark 2 then
+    // picks where the next ones go, coded as ui_in[5:0] is in load mode. Command 14
+    // starts the chosen channel, 15 starts both in the same clock.
+    reg live_a, live_b;
+    reg [5:0] live_address;
+    wire live_here = chosen_b ? live_b : live_a;
+    wire live_write = byte_new && !next_alt && live_here;
+    always @(posedge clk)
+        if (!host_run) begin
+            live_a <= 1'b0; live_b <= 1'b0; live_address <= 6'd0;
+        end else if (ena) begin
+            if (command_new) begin
+                if (((command == 4'd13) || (command == 4'd14)) && !chosen_b) live_a <= command == 4'd13;
+                if (((command == 4'd13) || (command == 4'd14)) && chosen_b) live_b <= command == 4'd13;
+                if (command == 4'd15) begin live_a <= 1'b0; live_b <= 1'b0; end
+            end
+            if (byte_new && live_here) begin
+                if (next_alt) live_address <= {host_c[1:0], low_nibble};
+                else if (!live_address[5]) live_address[4:0] <= live_address[4:0] + 5'd1;
+            end
+        end
+    wire any_write = load_mode ? load_write : live_write;
+    wire any_register = load_mode ? load_register : live_address[5];
+    wire [4:0] any_address = load_mode ? byte_address : live_address[4:0];
+    wire [7:0] any_data = load_mode ? uio_in : {host_c[3:0], low_nibble};
+    reg [23:0] clocks;                // free, for time stamps
+    always @(posedge clk)
+        if (!clean_n) clocks <= 24'd0;
+        else if (ena) clocks <= clocks + 24'd1;
+
+    wire a_give, a_last, a_ok, a_flag, b_give, b_last, b_ok, b_flag;
+    wire [7:0] a_byte, b_byte, a_out, a_oe, b_out, b_oe;
+    channel #(.AW(AW)) a (
+        .clk(clk), .rst_n(clean_n), .ena(ena), .load_mode(load_mode), .live(live_a), .load_write(any_write),
+        .load_register(any_register), .load_address(any_address), .load_data(any_data), .chosen(!chosen_b),
+        .byte_address(byte_address), .clocks(clocks),
+        .register_out(register_a), .loader_out(loader_a), .status_out(status_a), .summary(summary_a), .ready(ready_a),
+        .host_push(byte_new && !chosen_b && !live_a), .host_alt(next_alt), .host_last(next_last), .host_byte({host_c[3:0], low_nibble}),
+        .host_pop(pop_new && !chosen_b), .host_command(command_new && !chosen_b), .command(command),
+        .peer_give(a_give), .peer_last(a_last), .peer_byte(a_byte), .peer_ok(b_ok),
+        .from_peer(b_give), .from_peer_last(b_last), .from_peer_byte(b_byte), .from_peer_ok(a_ok),
+        .peer_flag(b_flag), .flag_out(a_flag),
+        .pin_in(uio_in), .pin_out(a_out), .pin_oe(a_oe)
+    );
+    generate if (CHANNELS == 2) begin : two
+        channel #(.AW(AW)) b (
+            .clk(clk), .rst_n(clean_n), .ena(ena), .load_mode(load_mode), .live(live_b), .load_write(any_write),
+            .load_register(any_register), .load_address(any_address), .load_data(any_data), .chosen(chosen_b),
+            .byte_address(byte_address), .clocks(clocks),
+            .register_out(register_b), .loader_out(loader_b), .status_out(status_b), .summary(summary_b), .ready(ready_b),
+            .host_push(byte_new && chosen_b && !live_b), .host_alt(next_alt), .host_last(next_last), .host_byte({host_c[3:0], low_nibble}),
+            .host_pop(pop_new && chosen_b), .host_command(command_new && chosen_b), .command(command),
+            .peer_give(b_give), .peer_last(b_last), .peer_byte(b_byte), .peer_ok(a_ok),
+            .from_peer(a_give), .from_peer_last(a_last), .from_peer_byte(a_byte), .from_peer_ok(b_ok),
+            .peer_flag(a_flag), .flag_out(b_flag),
+            .pin_in({uio_in[3:0], uio_in[7:4]}), .pin_out(b_out), .pin_oe(b_oe)
+        );
+    end else begin : one
+        assign {register_b, loader_b, status_b, b_out, b_oe, b_byte} = 48'd0;
+        assign {summary_b, ready_b, b_give, b_last, b_ok, b_flag} = 8'd0;
+    end endgenerate
+
+    // Channel A wins a pin that both drive.
+    wire [7:0] b_out_here = {b_out[3:0], b_out[7:4]};
+    wire [7:0] b_oe_here = {b_oe[3:0], b_oe[7:4]};
+    wire [7:0] from_b = b_oe_here & ~a_oe;
+    wire [7:0] both = {chosen_b, ready_b, summary_b, summary_a};
+    wire both_here = byte_address == 5'd14;
+    wire [7:0] register_out = both_here ? both : chosen_b ? register_b : register_a;
+    wire [7:0] loader_out = (both_here && load_register) ? both : chosen_b ? loader_b : loader_a;
+    assign uio_out = load_mode ? loader_out : (a_out & ~from_b) | (b_out_here & from_b);
+    assign uio_oe = !clean_n ? 8'h00 : load_mode ? (load_write ? 8'h00 : 8'hff) : a_oe | b_oe_here;
+    assign uo_out = runtime_read ? register_out : chosen_b ? status_b : status_a;
 endmodule
 
 `default_nettype wire

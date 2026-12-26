@@ -1,0 +1,22 @@
+Using SPARSE 1.3 as Direct Linear Solver
+
+Note: No compatibility mode selected!
+
+
+Circuit: * usb-levels-slow
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+v(low0) = 1.0940402e-01
+v(high0) = 2.9889407e+00
+v(low68) = 2.5624776e-01
+v(high68) = 2.9755018e+00
+v(low82) = 2.8496173e-01
+v(high82) = 2.9727499e+00
+v(low100) = 3.2116366e-01
+v(high100) = 2.9692192e+00
+v(low150) = 4.1770171e-01
+v(high150) = 2.9594557e+00
+ngspice-42 done

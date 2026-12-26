@@ -1,5 +1,39 @@
 # Current state
 
+**2026-12-26 The entry is the two-channel chip, 0x24.** The owner chose it over 0x23
+([D136](decisions/0136-switch-the-entry-to-0x24.md)). It is in `src/` and `info.yaml`, and the
+[`gds`](../.github/workflows/gds.yaml) workflow builds it. The chip has two complete channels, so two protocols run at
+the same time, such as USB and full-duplex Ethernet. Every program has 64-byte queues, and one channel can be
+loaded while the other runs. [Programs and results](../experiments/two_channel/README.md): CAN, SWD, JTAG, a USB
+keyboard and host port, PS/2, I²S and more. 514 tests, 15 proofs and 310 planted faults check it. The
+[staged build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files
+passed: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
+replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)
+passes 374 of 374 tests in simulation; no public board was idle.
+Next: the build of the commit to judge, then the owner merges and sends the [form](submission.md#form-answers).
+
+**2026-12-26 0x23 was ready as the entry, and stays as a fallback.** The owner first chose the USB and Ethernet chip
+([D135](decisions/0135-switch-the-entry-to-0x23.md)). Commit `54b424a` holds it in `src/` and passed its
+[official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795). Commit `6b8b77f` has its
+form answers. It was not merged on its own. The 0x22 files moved to
+[`reference/0x22`](../reference/0x22/README.md), where their checks still run.
+
+**2026-12-26 Demo board start-up.** Tiny Tapeout's board software gives a chip no clock
+edge during its automatic reset, and the Commander app gives no reset on selection. In
+simulation the 0x22 chip can then drive the shared pins until it gets a clocked reset. The
+[programming guide](programming.md#start-the-selected-chip-on-the-demo-board) says how to start it, and the listing was
+[checked against the board's own software](../experiments/startup_order/README.md). The 0x24 chip has a reset that needs no
+clock. With the same recorded pin order it stayed off the shared pins in 300 of 300 random power-up states
+and then ran like a clean one ([test](../test/test_two_channel_start.py)). Not run on a fabricated chip.
+
+**2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
+adds a configurable serial unit and three instructions, so programs can act as a
+low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
+passes: 60 MHz with +2.424 ns setup slack, no electrical or layout violations, both
+prechecks, and four gate-level replays. It [ran on two FPGA boards](../evidence/E0133-frame-board/README.md)
+on 26 December, 263 of 263 tests on each, with Ethernet at one fifth of its rate. At that time the entry
+stayed 0x22.
+
 **2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
 checks. The main one: the coverage parser dropped every point whose expression holds a
 Verilog literal, so expression coverage of the production RTL is 94.69% (214 of 226),

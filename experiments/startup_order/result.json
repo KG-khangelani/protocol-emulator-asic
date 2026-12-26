@@ -1,0 +1,197 @@
+{
+  "schema": "startup-order-v1",
+  "passed": true,
+  "checks": {
+    "listing: clocked reset, shared pins released from E7 on, identity 0x22": true,
+    "listing: every wrong edit is rejected": true,
+    "Reset button: ten clock edges, then quiet": true,
+    "board defaults: no clock edge in reset": true,
+    "board defaults: shared pins can be driven": true,
+    "every start: the documented load reads back and sends 55 AA": true
+  },
+  "results": {
+    "select": {
+      "seeds": 300,
+      "clock_edges_in_reset": 0,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 299,
+      "of_which_after_first_clock": 156,
+      "drove_after_e7": null,
+      "drove_after_clocked_reset": null,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": -1,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 1,
+        "ui_in": 1
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "select_again": {
+      "seeds": 300,
+      "clock_edges_in_reset": 0,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 156,
+      "of_which_after_first_clock": 156,
+      "drove_after_e7": null,
+      "drove_after_clocked_reset": null,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": -1,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 1,
+        "ui_in": 1
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "app_select": {
+      "seeds": 300,
+      "clock_edges_in_reset": 0,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 299,
+      "of_which_after_first_clock": 156,
+      "drove_after_e7": null,
+      "drove_after_clocked_reset": null,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": 223,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 1,
+        "ui_in": 0
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "app_reset": {
+      "seeds": 300,
+      "clock_edges_in_reset": 10,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 299,
+      "of_which_after_first_clock": 156,
+      "drove_after_e7": null,
+      "drove_after_clocked_reset": 0,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": 223,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 1,
+        "ui_in": 0
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "documented": {
+      "seeds": 300,
+      "clock_edges_in_reset": 10,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 0,
+      "of_which_after_first_clock": 0,
+      "drove_after_e7": 0,
+      "drove_after_clocked_reset": 0,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": 34,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 0,
+        "ui_in": 103
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "documented_after_app": {
+      "seeds": 300,
+      "clock_edges_in_reset": 10,
+      "driving_at_start": 156,
+      "drove_before_clocked_reset": 156,
+      "of_which_after_first_clock": 0,
+      "drove_after_e7": 0,
+      "drove_after_clocked_reset": 0,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": 34,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 0,
+        "ui_in": 103
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    },
+    "documented_saved_settings": {
+      "seeds": 300,
+      "clock_edges_in_reset": 10,
+      "driving_at_start": 0,
+      "drove_before_clocked_reset": 0,
+      "of_which_after_first_clock": 0,
+      "drove_after_e7": 0,
+      "drove_after_clocked_reset": 0,
+      "board_drove_shared_pins": false,
+      "last_uo_out_read": 34,
+      "end": {
+        "rst_n": 1,
+        "free_clock": 0,
+        "ui_in": 103
+      },
+      "readback_correct": 300,
+      "runs_equal_to_first": 300,
+      "uart_bytes": [
+        85,
+        170
+      ]
+    }
+  },
+  "wrong_edits_rejected": {
+    "saved settings stay on": true,
+    "no mode": true,
+    "no E7": true,
+    "E7 after selection": true,
+    "no reset": true,
+    "no clock in reset": true,
+    "reset never released": true,
+    "clock left running": true,
+    "board drives uio": true
+  },
+  "board_software": {
+    "tt-micropython-firmware": "f2e54ebe45083b6f8ddb3192c042a450c2b8809e",
+    "tt-commander-app": "2b2a4278944abb2887a766db1d7ba304c4f99bf2"
+  },
+  "tools": {
+    "verilator": "Verilator 5.051 devel rev v5.050-108-gcac2c3df1 (mod)"
+  },
+  "sha256": {
+    "experiments/startup_order/memory.v": "c5595bc8bbaf594e87140ac566befb994232473d8f3c089224a9e2a49dcb4caf",
+    "experiments/startup_order/replay.cpp": "857168e22897b8838de8fbad2e55f69259f66aa71de9a9594ace553a57a6507d",
+    "experiments/startup_order/run.py": "c1137a1f6680107988d9897a205090f82267180e58d234cbeaf055aa7c2cc0e9",
+    "experiments/startup_order/sdk_trace.py": "9caf5e8f82ae8c26aa787e490aa1a3281180f699562aadac455182878e1da974",
+    "src/m1_data_store.v": "8b952cadb70c2c7bba260a0fc52db71293228129be6774579916111ddc55e45d",
+    "src/m1_engine.v": "2d8734f1351173878c90768f3006208a8704fd12e142f923a2bd4eb2f260f365",
+    "src/m1_input_sync.v": "c147a304956cba973c110cd2c428e02d6095f315baadc6a55ba209d8fe64251e",
+    "src/m1_program_store.v": "1c018ef691997573e1b9b24157d2cb682d499687685a162d3e3d2996271da447",
+    "src/project.v": "ae85d0b1ea439a6c35838b6738fcc39f6b4a691667b85c44569741dbdd7b3a18"
+  }
+}

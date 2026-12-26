@@ -1,10 +1,15 @@
 # Formal verification
 
+> The 15 proofs of the chip in `src/`, 0x24, are in
+> [`experiments/two_channel/prove.py`](../experiments/two_channel/prove.py), and `make formal` runs them.
+> This page describes the proofs of the earlier chips. Run their commands in the copy made by
+> `python tools/use_0x22.py --out build/0x22`.
+
 The M1 engine and program-store proofs in this folder run only on the frozen
 8-word baseline in
 [`experiments/spi_phase/baseline`](../experiments/spi_phase/baseline), through
-`python3 tools/run_legacy_formal.py`. They do not check the current 128-word SRAM
-chip. `make formal` checks that chip with
+`python3 tools/run_legacy_formal.py`. They do not check the 128-word SRAM
+chip 0x22. In that copy `make formal` checks it with
 [`experiments/i2c/run_sram_current_formal.py`](../experiments/i2c/run_sram_current_formal.py),
 which has its own engine and program-store proofs and reuses only the data-store,
 input-synchronizer and public-readout proofs from here, on the current sources.

@@ -1,6 +1,6 @@
 # M1 public-pin program loader and readback contract
 
-> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+> Superseded: this describes the frozen 8-word baseline. The entry, 0x24, is specified in [two-channel.md](two-channel.md), the earlier 0x22 chip in [docs/isa.md](../isa.md).
 
 Status: implemented simulation candidate. This interface replaces the D9
 constant preload and is the first `P-RELOAD` experiment. It is synchronous to

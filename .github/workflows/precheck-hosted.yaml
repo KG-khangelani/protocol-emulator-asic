@@ -1,7 +1,8 @@
 name: precheck-hosted
-run-name: Current hosted ttihp27a precheck on the qualified layout
+run-name: Earlier 0x22 chip, hosted ttihp27a precheck on its qualified layout
 # Runs Tiny Tapeout's hosted precheck, as it stood on 2026-12-24, on the unchanged
 # GDS from qualification run 43543626249 (E0047). It does not rebuild the layout.
+# That is the 0x22 chip. The precheck of the entry, 0x24, is a job of gds.yaml.
 on:
   pull_request:
     paths:
@@ -23,6 +24,8 @@ jobs:
     steps:
       - name: Check out the retained submission archive
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Put the 0x22 chip back for its checks
+        run: python tools/use_0x22.py --in-place
       - name: Verify the archive and layout before staging
         run: |
           echo "$ARCHIVE_SHA256  $ARCHIVE" | sha256sum --check --strict

@@ -1,6 +1,8 @@
 # `od128-sram-v1` owner walkthrough and judge-defense guide
 
-This guide prepares the owner to walk through the **actual submitted SRAM chip (`od128-sram-v1`, interface `0x22`)** end to end — from Verilog lines to protocol timing, physical closure, and tough technical Q&A — in roughly two focused hours.
+> **This guide describes the earlier 0x22 chip.** The entry is now interface `0x24`: [the two channels](../specs/two-channel.md) and [the serial unit](../specs/frame-unit.md). Its engine is an extension of the one explained here.
+
+This guide prepares the owner to walk through the **earlier SRAM chip (`od128-sram-v1`, interface `0x22`)** end to end — from Verilog lines to protocol timing, physical closure, and tough technical Q&A — in roughly two focused hours.
 
 > **Fluency-gate boundary:** Reading this guide does **not** promote any G6 fluency checkpoint in [`progress.json`](progress.json). Every milestone fluency gate stays conservative until the owner explains and defends the concepts in their own words ([`checkpoints.md`](checkpoints.md)).
 
@@ -8,21 +10,21 @@ This guide prepares the owner to walk through the **actual submitted SRAM chip (
 
 ## 1. The five RTL files in 15 minutes (`817` lines total)
 
-Every runtime signal is traceable across five files under [`src/`](../../src/):
+Every runtime signal is traceable across five files under [`reference/0x22/src/`](../../reference/0x22/src/):
 
 | File | Lines | Job | Key detail to explain cold |
 |---|---:|---|---|
-| [`project.v`](../../src/project.v) | 163 | Top-level Tiny Tapeout wrapper & bus decoder | `engine_rst_n = rst_n && program_ready && !load_mode` (line 57): entering loader mode resets the engine on a rising edge without erasing the program store or payloads. `uio_out`/`uio_oe` switch cleanly between loader and runtime GPIO (lines 119–120). `uo_out` normally exposes `{state, program_ready, pc[4:0]}` and switches to combinational runtime register readback when `ui_in[7:5] == 3'b011` (`0x60..0x7F`). |
-| [`m1_program_store.v`](../../src/m1_program_store.v) | 98 | 128×32 program store over one 256×32 IHP SRAM macro | Solves three hardware constraints at once (see Section 2 below): synchronous 1-cycle SRAM fetch, zero-bubble `pc == 0` startup, and non-resettable SRAM contents. |
-| [`m1_data_store.v`](../../src/m1_data_store.v) | 49 | `TX0`, `TX1`, `rx_result`, `rx_valid` registers | `shift_result_write` latches `rx_result` and sets `rx_valid <= 1` on the 8th captured bit. Writing `TX0` (reg 1) or `TX1` (reg 4) clears `rx_valid` (lines 24–33) without erasing `rx_result`. `rx_valid` is **raw capture**, not frame acceptance. |
-| [`m1_input_sync.v`](../../src/m1_input_sync.v) | 18 | Two-stage input synchronizer on `uio_in[7:0]` | Execution on rising edge `n` sees pin levels sampled at edge `n-2`. An external change just after edge `B` first affects execution at `B+3`. Digital transport model only — not analog metastability MTBF. |
-| [`m1_engine.v`](../../src/m1_engine.v) | 515 | Single-stream temporal sequencer | Four-state FSM (`Run`, `Waiting`, `Halted`, `Faulted`), 16-bit wait counter, single non-nested `LOOP`, `WAIT_PIN` timeout skip/branch (`abort_to()`), and 8-bit serial shifter (`SHIFT_STEP`, `SHIFT_BURST`, `DRIVE`, `SAMPLE`). |
+| [`project.v`](../../reference/0x22/src/project.v) | 163 | Top-level Tiny Tapeout wrapper & bus decoder | `engine_rst_n = rst_n && program_ready && !load_mode` (line 57): entering loader mode resets the engine on a rising edge without erasing the program store or payloads. `uio_out`/`uio_oe` switch cleanly between loader and runtime GPIO (lines 119–120). `uo_out` normally exposes `{state, program_ready, pc[4:0]}` and switches to combinational runtime register readback when `ui_in[7:5] == 3'b011` (`0x60..0x7F`). |
+| [`m1_program_store.v`](../../reference/0x22/src/m1_program_store.v) | 98 | 128×32 program store over one 256×32 IHP SRAM macro | Solves three hardware constraints at once (see Section 2 below): synchronous 1-cycle SRAM fetch, zero-bubble `pc == 0` startup, and non-resettable SRAM contents. |
+| [`m1_data_store.v`](../../reference/0x22/src/m1_data_store.v) | 49 | `TX0`, `TX1`, `rx_result`, `rx_valid` registers | `shift_result_write` latches `rx_result` and sets `rx_valid <= 1` on the 8th captured bit. Writing `TX0` (reg 1) or `TX1` (reg 4) clears `rx_valid` (lines 24–33) without erasing `rx_result`. `rx_valid` is **raw capture**, not frame acceptance. |
+| [`m1_input_sync.v`](../../reference/0x22/src/m1_input_sync.v) | 18 | Two-stage input synchronizer on `uio_in[7:0]` | Execution on rising edge `n` sees pin levels sampled at edge `n-2`. An external change just after edge `B` first affects execution at `B+3`. Digital transport model only — not analog metastability MTBF. |
+| [`m1_engine.v`](../../reference/0x22/src/m1_engine.v) | 515 | Single-stream temporal sequencer | Four-state FSM (`Run`, `Waiting`, `Halted`, `Faulted`), 16-bit wait counter, single non-nested `LOOP`, `WAIT_PIN` timeout skip/branch (`abort_to()`), and 8-bit serial shifter (`SHIFT_STEP`, `SHIFT_BURST`, `DRIVE`, `SAMPLE`). |
 
 ---
 
 ## 2. How synchronous SRAM runs with zero fetch bubbles
 
-In [`m1_program_store.v`](../../src/m1_program_store.v):
+In [`m1_program_store.v`](../../reference/0x22/src/m1_program_store.v):
 
 1. **Combinational next-PC prefetch (lines 22–23, 54):** The SRAM macro (`RM_IHPSG13_1P_256x32_c2_bm_bist`) is clocked synchronously on `posedge clk`. Instead of feeding the current `pc` (which would add a stall cycle on every step), `m1_engine.v` exports `prefetch_pc = pc_next` (combinational next-cycle PC). During execution, `memory_address = prefetch_pc`, so by the next rising edge when `pc <= pc_next`, the SRAM's `memory_data` already holds `program[pc]`.
 2. **Fetch-tag safety check (lines 54, 91–95):** `read_address` records which address was clocked into the SRAM on the previous edge. `instruction_valid` requires `(pc == 8'd0) || (read_address == pc)` — any fetch mismatch fails closed into `Faulted`.
@@ -108,7 +110,7 @@ Know the progression of measured failures that shaped the final chip:
 
 ## 7. Owner self-check prompts (practice out loud before resuming G6)
 
-1. Point to the line in `src/m1_program_store.v` that handles unwritten SRAM cells after reset, and explain what happens on the *first* byte write vs. the *second* byte write to the same 32-bit word.
+1. Point to the line in `reference/0x22/src/m1_program_store.v` that handles unwritten SRAM cells after reset, and explain what happens on the *first* byte write vs. the *second* byte write to the same 32-bit word.
 2. Explain why `m1_engine.v` exports `prefetch_pc` instead of using registered `pc` for the SRAM address, and why `word_zero` is still needed.
 3. Trace `uart_rx.asm` and explain why `rx_valid == 1` alone is not enough to accept a received byte.
 4. Walk through `E7 -> 67 -> 00` and explain what breaks if you clear bit 6 before bit 7 while an idle-high UART TX is attached.

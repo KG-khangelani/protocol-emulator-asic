@@ -1,29 +1,88 @@
-<!-- Updated 2026-12-07: 12 zero-RTL protocol families, E0071-E0083 signoff & v1.0.0 readiness audit. -->
+<!-- Edit experiments/two_channel/info.md, then run python -m experiments.two_channel.flow.official, which writes docs/info.md. -->
 ## How it works
 
-A reloadable temporal engine implements 12 distinct protocol and waveform families — UART, SPI host, externally clocked SPI target, I2C, 1-Wire, triggered digital waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I2S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — through programs on the same circuit. The production interface is **0x22** (`od128-sram-v1`): 128 logical 32-bit program words backed by one 256-by-32 IHP SRAM macro (`RM_IHPSG13_1P_256x32_c2_bm_bist`), with 353 register bits for execution, valid-word tracking, fetch, and payload state. There are no dedicated protocol controllers in RTL.
+The chip runs **two protocols at the same time**. It has two equal channels, A and B. Each channel is a small programmable machine with its own program memory (255 instructions in one IHP SRAM macro, `RM_IHPSG13_1P_256x32_c2_bm_bist`), one instruction per clock, a serial unit in hardware, and a queue of 64 bytes in each direction. Channel A sees `uio[0]` to `uio[7]` as its pins 0 to 7. Channel B sees them turned by four, so its pin 0 is `uio[4]`. One program image runs on either channel.
 
-Generic operations set masked GPIO values and directions (`SET`), count clock edges (`WAIT`), wait for synchronized input levels with bounded timeout skip or absolute branch (`WAIT_PIN`), repeat counted blocks (`LOOP`), shift/sample serial bits (`SHIFT_STEP`, `SHIFT_BURST`, `DRIVE`, `SAMPLE`), and `HALT`. Open-drain drive releases a line for logic one and pulls it low for logic zero. Synchronous SRAM fetches run one cycle ahead via combinational next-PC prefetch, paired with a 32-bit word-zero shadow for zero-bubble startup.
+The serial unit does line coding (NRZI, Manchester or CAN), clock recovery, bit stuffing, two CRCs and CAN arbitration. The program decides what a frame means. Programs can also use the queues without the serial unit, move bytes between the channels, put a whole byte on the pins in one clock, choose a branch at an exact clock, and read a shared 24-bit clock counter for time stamps.
 
-Reset is synchronous and active-low: hold `rst_n=0` through a rising edge. It takes priority over `ena`, releases runtime GPIO outputs, and invalidates the loaded image. Because the SRAM macro has no hardware reset, a 128-bit validity mask forces unwritten words to read as zero. Committing a program length does not check that every byte was written; the host must verify all bytes before committing. `HALT` and `FAULT` retain GPIO values and directions, so firmware arranges terminal idle states and bounded error cleanup explicitly. With reset released, `ena=0` freezes engine execution while input synchronizers and SRAM reads keep clocking. Each external input passes through two clocked registers (two-cycle digital transport latency).
+A host controller can load a new program into one channel while the other one keeps running. All programs of the earlier 0x22 chip run unchanged.
+
+These protocols have programs and tests in `experiments/two_channel`:
+
+- **USB 1.1 low speed**: device, keyboard, and host port.
+- **10 Mbit/s Ethernet frames**, both directions at once.
+- **CAN 2.0 A and B** from 125 kbit/s to 1 Mbit/s, with arbitration, acknowledgement and error flags.
+- **SWD and JTAG** debug probes, up to 15 MHz.
+- **UART** to 15 Mbaud, **SPI** controller and target, **I2C** controller and target to 1 MHz, all as streams.
+- **PS/2** from the computer's and the keyboard's side, **I2S** audio out and in, and a **1-Wire** master.
+- **Quad SPI flash**, HD44780 and 8-bit display buses, WS2812 LEDs, infrared remote control, and an edge recorder.
+
+The clock is 60 MHz. Reset is active-low and has priority over `ena`. It releases the bidirectional pins at once, also while the clock stands still, and makes both programs invalid. The chip leaves reset at the second rising clock edge after `rst_n` went high.
 
 ## How to test
 
-Use `tools/workbench.ps1 Programs` (or `./tools/workbench.sh Programs` on Linux/WSL) to assemble the thirteen versioned examples under `programs/od128-sram-v1/`, and `ProgramTest` to load, read back, and verify them in both Icarus and Verilator against independent protocol oracles. `docs/programming.md` documents the full pin-level plan and the powered cold-load command for a continuously selected chip.
+1. Select the project, pulse `rst_n` low and give the chip two clocks. A pulse without a clock is enough. Then set `ui_in=0x67`: `uo_out` reads `0x24`. Leave the board's input switches off: with `ui_in[7]` high and `ui_in[6]` low the chip drives `uio`, because a host reads the memory that way.
+2. Stop the clock and step it yourself, once for each access. `enable()` leaves it running at 60 MHz, and in load mode a configuration write shifts on every clock. In load mode the bytes travel over `uio`. The chip drives these pins while you read, so let go of them before each read. Choose a channel with selector 14, write the program and the 19 configuration bytes and read them back, write TX0 and TX1, then commit the length. Do the same for the other channel.
+3. Let go of `uio`, hold `ui_in=0xE7` for three clocks, set `ui_in=0x67` and start the clock. Both programs start in the same clock.
+4. While they run, `ui_in` carries live commands from a host controller: choose a channel, put a byte in its transmit queue, mark the end of a frame, read a received byte, set a flag, or load a new program. That needs no control of the clock and no `uio` pins.
 
-During loading, the external protocol partner must release the shared bidirectional bus (`uio[7:0]`):
+This listing does steps 1 to 3 on the demo board, with a small program for each channel. At the board's MicroPython prompt press Ctrl+E, paste it, then press Ctrl+D. Afterwards `uio[0]` carries 500 Hz from channel A and `uio[4]` carries 1 kHz from channel B.
 
-1. Confirm `ui_in=0x67` returns `uo_out=0x22` (interface identity).
-2. Select eight-word banks 0..15 at register 5 (`ui_in=0xE5`), then write four little-endian bytes per word at `ui_in=0xC0 | offset` (`offset` 0..31 within the bank). Writes require `rst_n=1` and `ena=1`, with the host driving `uio_in`.
-3. Read back each program byte with `ui_in=0x80 | offset` while releasing all host drivers on `uio`. Hold the address through a rising clock edge and sample `uio_out` after settling.
-4. Commit the program length (1..128) at register 0 (`ui_in=0xE0`), which restores bank zero and sets `program_ready`. Initialize payload registers `TX0` (`0xE1`) and `TX1` (`0xE4`) as required by the program.
-5. Exit loader mode: if `ena` can be toggled, present `ui_in=0x00` with idle bus levels for two `ena=0` flush edges, then assert `ena=1`. On a continuously selected carrier where `ena` stays high, park `clk` low, release host data pins, step through reserved selector `0xE7` (two flush edges) -> `0x67` -> `0x00`, then start the runtime clock.
+```python
+from ttboard.mode import RPMode
+tt.shuttle.tt_um_khangelani_protocol_emulator.enable()
+tt.mode = RPMode.ASIC_RP_CONTROL          # the board drives ui_in. After enable(), which can load saved settings
+tt.clock_project_stop()                   # from here on, one clock for each access
+tt.reset_project(True); tt.reset_project(False)
+for _ in range(2): tt.clock_project_once()  # the chip leaves reset
 
-Ordinary `uo_out` reports `{state[1:0], program_ready, pc[4:0]}`. Dedicated runtime reads (`ui_in = 0x60 | reg`) preserve GPIO ownership and expose `TX0` (`0x61`), last completed `RX` (`0x62`), `raw_valid` (`0x63`), `TX1` (`0x64`), active bank (`0x65`), full 8-bit `PC` (`0x66`), and interface identity `0x22` (`0x67`).
+def access(ui, byte=None):                # with a byte: write. Without: read
+    tt.uio_oe_pico.value = 0
+    tt.ui_in.value = ui
+    if byte is not None:
+        tt.uio_in.value = byte
+        tt.uio_oe_pico.value = 255
+    tt.clock_project_once()
+    return int(tt.uio_out.value)
 
-## Protocol and external-hardware limits
+def load(channel, words, config, tx0=0, tx1=0):
+    data = b"".join(w.to_bytes(4, "little") for w in words)
+    access(0xEE, channel)
+    for i, byte in enumerate(data):       # write the program in banks of 32 bytes
+        if i % 32 == 0: access(0xE5, i // 32)
+        access(0xC0 | i % 32, byte)
+    for i, byte in enumerate(data):       # and read it back, two clocks for each byte
+        if i % 32 == 0: access(0xE5, i // 32)
+        access(0x80 | i % 32)
+        assert access(0x80 | i % 32) == byte
+    for byte in config: access(0xE8, byte)
+    for byte in config:                   # reading it back needs a second turn
+        assert access(0xA8) == byte
+        access(0xE8, byte)
+    access(0xE1, tx0); access(0xE4, tx1); access(0xE0, len(words))
 
-- **Qualified digital contracts:** UART TX and bounded two-frame RX (115.2 kbaud at 50 MHz), all four SPI host modes in both bit orders (1 MHz), Standard-mode 100 kHz I2C write/read/repeated-START with clock stretching and timeout cleanup, a 126-word mode-0 SPI target with abort/watchdog recovery, an 85-word 1-Wire power-query master, G5's 20-word triggered fault-injection waveforms, E0068's firmware versatility pack (18-word 800 kHz WS2812B TX, 60-word 1 MHz IEEE 1149.1 JTAG TAP scan, 24-word 12.5 kHz open-drain PS/2 RX), E0071's self-clocking Manchester TX (92w, 1 Mbit/s) & per-bit CDR RX (65w, +19%/−14% drift), and E0082's Philips I2S stereo audio (30w, 1 MHz BCLK) & ANSI E1.11 DMX512-A (18w, 250 kbaud 8N2) — all verified with identical public-pin traces on Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level netlist.
-- **Architectural limits:** Single-stream sequencer with no FIFOs (two TX bytes, one RX byte), no subroutines, and 128 of 256 physical SRAM words exposed. UART RX requires bounded host polling (`H + L <= 10P`) and is not continuous streaming reception; SPI host requires its declared MISO hold envelope; I2C requires external pull-ups and bounded stretching.
-- **Physical closure, signoff & FPGA surrogates:** Frozen candidate `v0.1.0` (E0047, `45c55f7`) passes two clean 8x4 CMOS5L GDS builds with identical layout geometry (+5.596 ns setup / +0.121 ns hold slack at 20 ns, 110,782.6 um^2 total stdcell + SRAM area), 10/10 prechecks (0 KLayout DRC across 327 rules), formal RTL-to-routed-netlist equivalence (532/532 proven, E0077), 3-corner OpenSTA Fmax (69.42 / 89.98 / 98.94 MHz, E0074), OpenROAD PDNSim surge & 75%-severed-bridge ablation (E0079), OCV derate cliffs (±13.08% Hold / ±42.24% Setup, E0080), local CMP density & adversarial critical-path SDF (`12.20 ns` slow, E0081), and live physical Welland FabricFox iCE40UP5K + RP2350 board trials at 12.5 MHz (E0052–E0066).
-- **Open boundaries:** 50 MHz is the closed STA target and 69.42 MHz is the slow-corner OpenSTA Fmax model, not measured fabricated silicon. FPGA board trials characterize an iCE40UP5K surrogate rather than fabricated IHP 130 nm silicon or board-specific analog margins.
+plain = bytes.fromhex("14005500f00f00000000000000000000000002")
+load(0, [0x00010101, 0x4000EA5E, 0x00010100, 0x4000EA5D, 0x88100000], plain)
+load(1, [0x00010101, 0x4000752E, 0x00010100, 0x4000752D, 0x88100000], plain)
+for _ in range(3): access(0xE7)
+tt.ui_in.value = 0x67
+print(hex(int(tt.uo_out.value)))          # 0x24
+tt.clock_project_PWM(60_000_000)
+```
+
+The words and the configuration of a real program come from its module. For example, on a computer with this repository, `words, config, tx = experiments.two_channel.streams_uart.transmit(521)` gives them for a UART at 115,200 baud. Copy the printed values into the listing and load them with `load(0, words, config, **tx)`.
+
+The register map, instruction encodings and event list are in `docs/specs/two-channel.md`. It lists what is new. The live commands 1 to 8, configuration bytes 0 to 17 and events 0 to 15 are in `docs/specs/frame-unit.md`, and the older instructions in `docs/isa.md`. A test with USB on one channel and Ethernet on the other is `python -m experiments.two_channel.both` (needs Verilator).
+
+## External hardware
+
+Channel A's pins are given. For channel B, add four.
+
+- **USB**: `uio[0]` is D+ and `uio[1]` is D−. Put about 82 Ω in series with each line. In a circuit simulation of the pads this meets the low-speed edge times from 350 to 600 pF. A light cable gives less, down to 250 pF for a device and 200 pF for a host, and then the edges can be too fast. Nothing of this has been measured (`evidence/E0135-pad-drive`). A device needs a 1.5 kΩ pull-up on D− to 3.3 V, a host two 15 kΩ pull-downs. These pins are ordinary digital pins, not certified USB drivers.
+- **Ethernet**: `uio[0]` and `uio[1]` send, `uio[2]` receives. Add a line driver, a line receiver and an isolation transformer. The chip lets go of both transmit pins between frames and link pulses, so give each one a pull-down of about 1 kΩ. The pins alone are too weak for a cable: in the same simulation one pin per wire reaches about 1.8 V (1.3 to 2.4 V over process, voltage and temperature), and 10BASE-T asks for at least 2.2 V.
+- **CAN**: `uio[0]` is TXD and `uio[2]` is RXD of a 3.3 V transceiver.
+- **Host controller**: it holds the USB descriptors or the network software. It needs eight pins to `ui_in` and eight from `uo_out`, and its clock need not match the chip's.
+
+## Limits
+
+Everything about 0x24 is simulated, formally checked or measured on the layout. It has not run on silicon. If both channels drive one pin, channel A wins. As a USB device, only endpoints 0 and 1 are supported. Full-speed USB is not supported. Ethernet has no collision detection, address filter or auto-negotiation. CAN rates below 118 kbit/s, 800 kbit/s and CAN FD are out of reach. Most test partners were written for this project; CAN, the USB keyboard, SWD, JTAG and the serial protocols were also checked against outside designs and decoders.

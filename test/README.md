@@ -1,5 +1,15 @@
 <!-- Modified from the template test instructions, 2026-09-22. -->
-# GPIO regression
+# Tests
+
+Tests of the chip in `src/`, 0x24, are the sixteen files `test_two_channel*.py`, 514 tests. They need
+Verilator. Run one from the repository root, for example `python test/test_two_channel_usb.py`, or all with
+`make test`. [What they cover](../experiments/two_channel/README.md#checks). `test_entry.py` checks that the
+chip files are complete and match their sources, and `test_frame_unit.py` belongs to the version before, 0x23.
+
+The rest of this page is about the earlier chips. Run its commands in the copy made by
+`python tools/use_0x22.py --out build/0x22`.
+
+## GPIO regression
 
 Run `./tools/workbench.ps1 Test` from the repository root for Icarus, or
 `./tools/workbench.ps1 TestVerilator` for the independent Verilator path. The

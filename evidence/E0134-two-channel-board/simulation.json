@@ -1,0 +1,167 @@
+{
+ "status": "PASS",
+ "suite": "full",
+ "tests": 374,
+ "passed": 374,
+ "log_sha256": "589126fc486ca193233114bf9598aeca6a49950d359cf532f412c38b4ca9e197",
+ "image": {
+  "status": "PASS",
+  "image_sha256": "034d96cbe1925f17030ab78d6f823131072d0ef1402f571870ac93b7fcd2b252",
+  "tests": 374,
+  "passed": 374,
+  "log_sha256": "589126fc486ca193233114bf9598aeca6a49950d359cf532f412c38b4ca9e197"
+ },
+ "suites": {
+  "old": 263,
+  "start": 10,
+  "live": 28,
+  "queue": 16,
+  "can": 57
+ },
+ "log_changes_caught": "28 of 28 changes caught",
+ "chip_faults": {
+  "a reset that needs a clock, as in 0x23": "start  2 failures. uio0 and uio2 high, uio1 low: reset high: pins read 011 and 011",
+  "out of reset one edge early": "start  2 failures. uio0 and uio2 high, uio1 low: not in reset after 2 edges: [0, 36, 0, 0, 2, 0, 165, 0]",
+  "command 13 does not stop the program": "live   1 failures. one damaged byte: pins not released by command 13: [3, 3]",
+  "live loading stays on one byte": "live   1 failures. run: the bench stopped: live load",
+  "end marks get lost": "queue  3 failures. 300 bytes through both queues: 300 bytes came back, not the ones sent",
+  "CAN samples in the middle of a bit": "can    51 failures. CAN 250 kbit/s: receive five frames, peer +4000 ppm: 0 frames on the bus, expected 5",
+  "a CAN sender does not look at the bus": "can    47 failures. CAN 250 kbit/s: lose an arbitration: host read 008002e7fce2e2e1, expected 008002e7fc0152829aa2",
+  "CAN stuffing errors go unseen": "can    31 failures. CAN 250 kbit/s: bit 11 of a received frame wrong: host read e2e2, expected e202d28171"
+ },
+ "numbers": {
+  "usb nominal": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.925,
+    3.675
+   ],
+   "host_ack_gap_bits": [
+    2.425,
+    6.625
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb fast": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.95,
+    3.675
+   ],
+   "host_ack_gap_bits": [
+    3.45,
+    5.575
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb slow": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.875,
+    3.65
+   ],
+   "host_ack_gap_bits": [
+    2.875,
+    6.675
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb damage": {
+   "transactions": 131,
+   "passed": 131,
+   "replies": 11,
+   "silent": 120,
+   "reply_gap_bits": [
+    3.175,
+    3.6
+   ],
+   "host_ack_gap_bits": null,
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb live-loaded": {
+   "transactions": 17,
+   "passed": 17,
+   "replies": 16,
+   "silent": 1,
+   "reply_gap_bits": [
+    3.2,
+    3.875
+   ],
+   "host_ack_gap_bits": [
+    3.05,
+    7.325
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "ethernet": {
+   "tests": 6,
+   "passed": 6,
+   "frames_sent": 6,
+   "frames_received": 7,
+   "body_bytes": 4234,
+   "both_us": 6033.6,
+   "most_waiting": 2
+  },
+  "pulse": {
+   "tests": 2,
+   "passed": 2
+  },
+  "live": {
+   "tests": 9,
+   "passed": 9
+  },
+  "send": {
+   "tests": 4,
+   "passed": 4
+  },
+  "receive": {
+   "tests": 3,
+   "passed": 3,
+   "most_waiting": [
+    1,
+    2
+   ]
+  },
+  "echo": {
+   "tests": 1,
+   "passed": 1
+  },
+  "can": {
+   "tests": 54,
+   "passed": 54,
+   "txd_late_bits": [
+    -0.179,
+    0.021
+   ]
+  }
+ }
+}

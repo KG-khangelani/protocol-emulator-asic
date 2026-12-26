@@ -1,11 +1,15 @@
 # Toolchain and reproduction
 
+> **This page describes the workbench of the earlier 0x22 chip.** Run its commands in the copy made by
+> `python tools/use_0x22.py --out build/0x22`. For the entry, 0x24, see its
+> [checks](../experiments/two_channel/README.md#checks) and [workflow](../.github/workflows/checks.yaml).
+
 The supported development path is the Linux amd64 Docker workbench, invoked
 from Windows PowerShell or Linux. The physical chip uses a separate pinned
 Tiny Tapeout/LibreLane CMOS5L flow. Passing the developer workbench does not
 produce or qualify a layout.
 
-The current production profile is **od128-sram**, interface **0x22**. Normal
+The 0x22 production profile is **od128-sram**, interface **0x22**. Normal
 commands compile the actual `src/` files with the recorded vendor SRAM models.
 [D48](decisions/0048-adopt-qualified-sram-production.md) and
 [production-profile.json](../tools/production-profile.json) bind all twenty
