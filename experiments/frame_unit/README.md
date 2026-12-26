@@ -90,5 +90,7 @@ commit gave the same numbers; its GDS (`d59c3eb7`) differs only in timestamps.
 
 ## Not done
 
-The candidate has not run on an FPGA board or on silicon. The USB and Ethernet
+The candidate has not run on silicon. On 26 December it [ran on two FPGA
+boards](../../evidence/E0133-frame-board/README.md) at 12 MHz: USB at its real rate,
+Ethernet framing at one fifth of its rate. The USB and Ethernet
 peers were written for this experiment and are not a certified test suite.

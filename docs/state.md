@@ -4,7 +4,8 @@
 adds a configurable serial unit and three instructions, so programs can act as a
 low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
 passes: 60 MHz with +2.424 ns setup slack, no electrical or layout violations, both
-prechecks, and four gate-level replays. Not run on an FPGA or silicon. The entry stays
+prechecks, and four gate-level replays. It [ran on two FPGA boards](../evidence/E0133-frame-board/README.md)
+on 26 December, 263 of 263 tests on each, with Ethernet at one fifth of its rate. The entry stays
 0x22 until the owner decides; [draft form answers](submission-0x23.md) are ready. No RTL,
 locked input or release change.
 
