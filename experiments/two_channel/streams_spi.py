@@ -15,7 +15,7 @@ send `early(data)`, one byte more than the data. Received bytes are plain.
 `target`. A reply is one queued frame, also in the form `early(data)`. Queue it
 whole. It starts at the first byte if it was queued before CS fell. Otherwise
 0xFF is sent, and the reply starts at least one byte after it was queued. 0xFF
-also follows the reply. What the other side did not fetch is thrown away when CS
+also follows the reply, and is all that `early(b"")` sends. What the other side did not fetch is thrown away when CS
 rises. The host gets every received byte, then one marked byte: 0 good, 1 CS rose
 or the clock stopped inside a byte, 2 a byte was lost because the queue was
 full, 3 the reply was not queued in time. After code 2 it ignores further
@@ -118,7 +118,9 @@ def target(mode=0, pause=32, stall=2000):
     pause + 8 clocks, and MISO is let go within that time. stall: the same inside a byte. Then the byte is given up.
 
     SCK may have 6 clocks for a bit (10 MHz) with 45 to 55 % duty, back to back or with short gaps. After a gap
-    longer than `pause`, modes 0 and 2 need 52 ns from the sampling edge to the next launching edge (8.7 MHz at 45 %)."""
+    longer than `pause`, modes 0 and 2 need 52 ns from the sampling edge to the next launching edge (8.7 MHz at 45 %).
+    From CS low to the first edge of SCK: 8 clocks (133 ns) in modes 0 and 2, 4 clocks (67 ns) in modes 1 and 3.
+    That holds for a reply which is queued at any moment. 2 clocks less are enough if it was queued long before."""
     a = Stream(); cs, out = 1 << CS, 1 << MISO
     rest, first, second = _levels(mode)
 
@@ -137,11 +139,12 @@ def target(mode=0, pause=32, stall=2000):
         a.give("over")
 
     a.set(out, out, 0); a.until(CS, 1)          # the loader leaves the pins low
-    a.label("idle"); a.take(0, "empty"); a.mark([5])                 # f5: a reply is open
+    a.label("idle"); a.take(0, "empty"); a.event("took_last", 0, 0, "hollow"); a.mark([5])       # f5: a reply is open
     a.until(CS, 0); a.step(MISO, MOSI, "lsb"); a.take(0, "short")    # the jump forgets the other seven bits
     a.goto("live_in")
     a.label("empty"); a.wait_pin(CS, 0, 8, "idle"); a.set(out, out, out); a.goto("fill_in")
     a.label("short"); a.set(out, out, out); a.goto("hole_in")
+    a.label("hollow"); a.until(CS, 0); a.set(out, out, out); a.goto("done_in")           # a reply without a byte
 
     a.label("next"); a.take(0, "hole_in")
     body("live", 0, 5); a.event("took_last", 1, 0, "next")

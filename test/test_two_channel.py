@@ -1,8 +1,11 @@
 """Two-channel candidate, ID 0x24: both channels, CAN, SWD, queue programs. Needs Verilator."""
 import random
+import re
 import shutil
+import subprocess
 import sys
 import unittest
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -146,6 +149,36 @@ class Together(unittest.TestCase):
     def test_can_monitor_without_a_controller(self):
         for rate, bit in ((1_000_000, 20), (500_000, 60)):
             for seed in range(3): self.assertEqual(bridge.run(rate, bit, seed=seed)["frames"], 80)
+
+
+class Workflows(unittest.TestCase):
+    INPUTS = """if 1:
+        import os, sys, tempfile
+        from pathlib import Path
+        seen = set()
+        def note(event, args):
+            if event == "open" and isinstance(args[0], (str, os.PathLike)): seen.add(os.path.abspath(args[0]))
+        sys.addaudithook(note)
+        if sys.argv[1] == "check":
+            from experiments.two_channel import rtl
+            rtl.sources()
+        else:
+            from experiments.two_channel.flow import official
+            with tempfile.TemporaryDirectory() as d: official.stage(Path(d))
+        seen |= {m.__file__ for n, m in list(sys.modules.items()) if n.split(".")[-1] in ("rtl", "official", "route")}
+        for p in seen:
+            if p.startswith(os.getcwd() + "/") and "__pycache__" not in p: print(os.path.relpath(p))"""
+
+    def test_a_changed_input_starts_them(self):
+        """Every file that the chip is made from is in the path filter of both workflows."""
+        for name in ("check", "gds"):
+            text = (ROOT / f".github/workflows/{name}-two.yaml").read_text().split("concurrency:")[0]
+            filters = re.findall(r"- '([^'!]\S*)'", text)
+            files = subprocess.run([sys.executable, "-c", self.INPUTS, name], cwd=ROOT, check=True, capture_output=True, text=True)
+            files = [f for f in files.stdout.split() if re.match(r"(experiments|src|info.yaml|tools/production-profile)", f)
+                     and f.endswith((".v", ".vh", ".sdc", ".tcl", ".json", ".yaml", "rtl.py", "official.py", "route.py"))]
+            self.assertGreater(len(files), 10)
+            self.assertEqual([f for f in files if not any(fnmatch(f, x) for x in filters)], [], name)
 
 
 if __name__ == "__main__":

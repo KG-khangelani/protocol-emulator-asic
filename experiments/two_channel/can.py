@@ -41,16 +41,17 @@ def end_of_frame(a, bit):
 def firmware(rate, accept=None):
     """accept: None for every frame, or (index, value, mask) checks on the first three bytes.
 
-    host2 makes the node passive: it no longer drives error flags. Each failed frame gives
-    the host a one-byte record, so the host keeps the error counters. It has to set host2 when
-    nothing but HEARD_BAD comes, for a node with a wrong bit rate would block the bus (see
-    `Controller`). HEARD_BAD also stands for a disturbed gap and for another node's overload
-    frame, which are no errors of this node. LOST: accepted frames went by because the host
-    left the receive queue full. A frame can arrive twice, as on every CAN bus, if another
-    node objects in the last bit of its end. After 16 failed sends in a
-    row, not counting missing acknowledgements, the node sends BUS_OFF and stays silent until
-    the host sets the host flag. f0: a send is open. f1: nobody acknowledged it. f3: LOST is
-    due. f4 to f6 and f2 count the failed sends.
+    host2 makes the node passive: it no longer drives error flags. Each failed frame gives the
+    host a one-byte record, so the host keeps the error counters. It has to set host2 when many
+    sends fail or nothing but HEARD_BAD comes, for such a node would block the bus, and to stop a
+    node that goes on failing (see `Controller`). HEARD_BAD also stands for a disturbed gap and
+    for another node's overload frame, which are no errors of this node. LOST: accepted frames
+    went by because the host left the receive queue full. A frame can arrive twice, as on every
+    CAN bus, if another node objects in the last bit of its end. After 16 failed sends in a row,
+    not counting missing acknowledgements, the node sends BUS_OFF and stays silent until the host
+    sets the host flag. A passive node does not wait eight bits longer than others after its own
+    frame, as the standard asks. f0: a send is open. f1: nobody acknowledged it. f3: LOST is due.
+    f4 to f6 and f2 count the failed sends.
     """
     bit = CLOCK // rate
     a = Asm()
@@ -122,6 +123,9 @@ def firmware(rate, accept=None):
 # -------------------------------------------------- bytes between host and chip
 def pack(ident, data=b"", ext=False, rtr=False, dlc=None):
     n = len(data) if dlc is None else dlc
+    # The chip counts the bytes of a frame by its length field. Any other number would go wrong on the bus.
+    if not 0 <= ident < 1 << (29 if ext else 11): raise ValueError("the identifier has too many bits")
+    if not 0 <= n <= 15 or len(data) != (0 if rtr else min(n, 8)): raise ValueError("the data does not fit the length field")
     if not ext:
         return bytes([ident >> 9, ident >> 1 & 255, (ident & 1) << 7 | rtr << 6 | n]) + bytes(data)
     base, low = ident >> 18, ident & 0x3FFFF
@@ -326,41 +330,71 @@ class Bus:
 
 # ------------------------------------------------------------------- scenarios
 class Controller:
-    """The host next to the chip, serving any number of channels in turn. It keeps the node from blocking the
-    bus: after 16 HEARD_BAD without a good frame between them it sets the stall flag, so that the node drives
-    no more error flags, and clears it after the next good frame."""
-    LIMIT = 16
+    """The host next to the chip, serving any number of channels in turn. It keeps a broken node from
+    blocking the bus, as the fault confinement of ISO 11898-1 asks.
 
-    def __init__(self, ports):
-        self.ports = ports
+    tec, the transmit error counter: 8 more for a bad send, 1 less for a good one. A missing acknowledgement
+    counts only below 128. bad: HEARD_BAD since the last good frame. From tec 128 or bad 16 on, the stall
+    flag makes the node passive: it drives no more error flags. Above 255, or when the chip itself reports
+    BUS_OFF, the node stays off the bus for QUIET bit times and then sends what is still waiting.
+    """
+    LIMIT, PASSIVE, OFF = 16, 128, 255
+    # A node may come back after 128 gaps of 11 high bits. In bus-off it hands over no frames to count,
+    # so take the time that 128 of the longest frames need, with an error in each.
+    QUIET = 23_000
+
+    def __init__(self, ports, bit):
+        self.ports, self.bit = ports, bit
         self.todo = {p: [] for p in ports}
         self.got = {p: [] for p in ports}
         self.records = {p: [] for p in ports}
         self.part = {p: [] for p in ports}
         self.bad = {p: 0 for p in ports}
+        self.tec = {p: 0 for p in ports}
+        self.inside = {p: [] for p in ports}         # frames that the chip holds until they are sent
+        self.passive = {p: False for p in ports}
+        self.back = {p: None for p in ports}         # when to come back, and with which command
 
     def send(self, port, *frame): self.todo[port].append((pack(*frame), 0))
+
+    def note(self, port, record):
+        self.records[port].append(record); self.bad[port] += record == HEARD_BAD
+        if record == SENT_BAD or record == NO_ACK and self.tec[port] < self.PASSIVE: self.tec[port] += 8
+        if record == BUS_OFF: self.leave(port, 4)
+        elif self.tec[port] > self.OFF: port.command(13); self.leave(port, 14)
+
+    def leave(self, port, command):
+        self.back[port] = port.t + self.QUIET * self.bit, command
+        self.bad[port] = self.tec[port] = 0
+        if command == 14:                            # the queues are empty now, and the flags are clear
+            if self.todo[port]: self.todo[port][0] = self.todo[port][0][0], 0
+            self.todo[port][:0] = [(raw, 0) for raw in self.inside[port]]
+            self.inside[port], self.part[port], self.passive[port] = [], [], False
 
     def step(self, port):
         """At most one byte each way. True if anything moved."""
         moved = False
+        if self.back[port] and port.t >= self.back[port][0]:
+            port.command(self.back[port][1]); self.back[port] = None
+        if self.back[port] and self.back[port][1] == 14: return False
         if port.rx_count():
             b, last = port.pop(); part = self.part[port]; part.append(b); moved = True
             if last:
                 self.part[port] = []
-                if len(part) == 1:
-                    self.records[port].append(b); self.bad[port] += b == HEARD_BAD
-                    if b == HEARD_BAD and self.bad[port] == self.LIMIT: port.command(7)
-                else:
-                    self.got[port].append(unpack(bytes(part)))
-                    if self.bad[port] >= self.LIMIT: port.command(8)
-                    self.bad[port] = 0
-        if self.todo[port]:
-            raw, at = self.todo[port][0]
-            if at or port.tx_count() + len(raw) <= 64:
-                port.push(raw[at], last=at + 1 == len(raw)); moved = True
-                if at + 1 == len(raw): self.todo[port].pop(0)
-                else: self.todo[port][0] = (raw, at + 1)
+                if len(part) == 1: self.note(port, b)
+                else: self.got[port].append(unpack(bytes(part))); self.bad[port] = 0
+                if self.back[port]: return True
+        inside, todo = self.inside[port], self.todo[port]
+        if inside or todo:
+            held = port.tx_count(); begun = todo[0][1] if todo else 0
+            while inside and held - begun <= sum(map(len, inside[1:])):
+                inside.pop(0); self.tec[port] = max(0, self.tec[port] - 1)
+            if todo and (begun or held + len(todo[0][0]) <= 64):
+                raw = todo[0][0]; port.push(raw[begun], last=begun + 1 == len(raw)); moved = True
+                if begun + 1 == len(raw): inside.append(raw); todo.pop(0)
+                else: todo[0] = raw, begun + 1
+        passive = self.tec[port] >= self.PASSIVE or self.bad[port] >= self.LIMIT
+        if passive != self.passive[port]: port.command(7 if passive else 8); self.passive[port] = passive
         return moved
 
     def run(self, clocks):
@@ -376,7 +410,7 @@ def join(bus, rate, channels=(0,), **kw):
     board = Board(*lines)
     for n in channels: board.load(n, firmware(rate, **kw), cfg(rate))
     board.start(channels[0])
-    return Controller([board.port(n) for n in channels])
+    return Controller([board.port(n) for n in channels], CLOCK // rate)
 
 
 def random_frame(rng, ident=None):

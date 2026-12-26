@@ -30,7 +30,8 @@ that was answered with OK has its 4 data bytes before the status.
 
 After any status but OK the chip is stopped: it answers 0 to every command until RESUME.
 So a batch that depends on a failed transfer does no harm. With no command waiting, the
-chip adds 8 idle cycles and rests with the clock high. CTRL/STAT.ORUNDETECT must stay 0.
+chip adds 8 idle cycles and rests with the clock high. While the receive queue is half full
+it starts no command and gives idle cycles. CTRL/STAT.ORUNDETECT must stay 0.
 TX1 must be 0; it is the source of the low clock level while the chip reads.
 
 From SWCLK rising at the chip's pin, the answer has a whole period to get back to it, for
@@ -103,7 +104,7 @@ def firmware(low=3, high=3, tries=16, pause=0):
     def receive(): shift(8, 0, 1, "TX1")       # the clock itself is shifted: always low
 
     a.label("next"); a.event("tx_ready", 1, 0, "idle")
-    a.label("go"); a.event("rx_half", 0, 4095, "go")       # room for every answer
+    a.label("go"); a.event("rx_half", 0, 0, "idle")        # room for every answer
     a.mark(parity=True); a.take(0, "next"); a.frame(lower=[0, 1, 2, 3])
     a.match(3, RESUME, "work"); a.mark(lower=[4]); a.goto("ok")
     a.label("work"); a.event("f4", 0, 0, "skip")
@@ -163,11 +164,15 @@ def firmware(low=3, high=3, tries=16, pause=0):
 # ------------------------------------------------------------- controller side
 class Link:
     """Commands and records of one channel. Links in one group are served in turn."""
+    longest = 64                 # the program waits for a whole command, so it must fit in the queue
+
     def __init__(self, port):
         self.port, self.todo, self.part = port, deque(), []
         self.records, self.open, self.group = [], 0, [self]
+        self.late = 0            # open commands of a call that gave up: nobody wants their records
 
     def send(self, command):
+        if not 1 <= len(command) <= self.longest: raise ValueError(f"a command has 1 to {self.longest} bytes")
         self.todo += [(b, i + 1 == len(command)) for i, b in enumerate(command)]
         self.open += 1
 
@@ -176,17 +181,26 @@ class Link:
         p, moved = self.port, False
         if self.open and p.rx_count():
             b, last = p.pop(); self.part.append(b); moved = True
-            if last: self.records.append(bytes(self.part)); self.part = []; self.open -= 1
-        if self.todo and p.tx_count() < 63:
+            if last:
+                if self.late: self.late -= 1
+                else: self.records.append(bytes(self.part))
+                self.part = []; self.open -= 1
+        if self.todo and p.tx_count() < 63 + self.todo[0][1]:      # the queue keeps its last place for an end
             p.push(*self.todo.popleft()); moved = True
         return moved
 
+    def give_up(self): self.late, self.records = self.open, []
+
     def finish(self, limit=3_000_000):
-        """Serve the whole group until every command has its record. Returns this link's new records."""
+        """Serve the whole group until every command has its record. Returns this link's new records.
+        Gives up when nothing has moved for `limit` clocks."""
         end = self.port.t + limit
         while any(k.open for k in self.group):
-            if self.port.t > end: raise TimeoutError(f"{self.open} commands without a record")
-            if not any([k.step() for k in self.group]):
+            if self.port.t > end:
+                for k in self.group: k.give_up()
+                raise TimeoutError(f"{self.open} commands without a record")
+            if any([k.step() for k in self.group]): end = self.port.t + limit
+            else:
                 for _ in range(4): self.port.tick()
         out, self.records = self.records, []
         return out
@@ -226,12 +240,14 @@ class Probe(Link):
         self.send([RESUME]); self.read(DP, CTRL); self.write(DP, ABORT, 0x1E)
         return self.results()[0]
 
-    def power_up(self):
+    def power_up(self, limit=6_000_000):
+        """The standard sets no time for the target's answer. Give up after `limit` clocks, 100 ms."""
         self.write(DP, SELECT, 0); self.write(DP, CTRL, 0x50000000)
-        for _ in range(100):
+        end = self.port.t + limit
+        while self.port.t < end:
             self.read(DP, CTRL)
             if self.results()[0] >> 28 == 0xF: return
-        raise SwdError(WAIT)
+        raise TimeoutError("the target does not confirm its power-up")
 
     def setup(self, address):
         self.write(AP, CSW, 0x23000012); self.write(AP, TAR, address)      # words, address goes up

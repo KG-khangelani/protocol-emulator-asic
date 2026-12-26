@@ -191,6 +191,47 @@ class Records(unittest.TestCase):
         self.assertEqual((peers[0].queue, peers[0].errors[-1][0] != "end", port.tx_count()), ([], True, 0))
         self.assertIn((0x100, False, False, 3, b"abc"), peers[1].got); port.close()
 
+    def test_a_node_that_often_fails_leaves_the_bus(self):
+        """Not only after 16 bad sends in a row: 8 for a bad one, 1 back for a good one, off above 255.
+        Later it comes back with every frame that is still waiting."""
+        sent = [(0x100 + k, False, False, 3, bytes([k] * 3)) for k in range(50)]
+        for bad, of in ((15, 16), (2, 3), (1, 2), (0, 1)):
+            for n in (0, 1):
+                peers, bus, c, port = joined(n=n); c.QUIET = 1000; off = []
+                bus.damage = Spoil(lambda k: k % of >= of - bad)
+                for f in sent: c.send(port, *can.as_sent(f))
+                end = port.t + 50 * of * 120 * BIT
+                while port.t < end and len(peers[0].got) < 50 and not off:
+                    c.run(10 * BIT)
+                    if c.back[port]: off.append((len(peers[0].got), c.records[port].count(can.SENT_BAD), port.t))
+                self.assertEqual(bool(off), bad > 0, (bad, of))
+                if off:
+                    good, failed, start = off[0]
+                    self.assertTrue(good < 50 and failed >= 16 and 8 * failed - good <= 264, off[0])
+                    self.assertGreaterEqual(8 * failed, 256 if of < 16 else 128)
+                    c.run(100 * BIT); bus.damage = None; frames = len(peers[0].got) + len(peers[0].errors)
+                    c.run(700 * BIT); self.assertEqual(len(peers[0].got) + len(peers[0].errors), frames)      # silent
+                    c.run(400 * BIT + 50 * 120 * BIT)
+                self.assertEqual((peers[0].got, c.tec[port], c.passive[port], c.back[port]), (sent, 0, False, None), (bad, of))
+                port.close()
+
+    def test_alone_it_becomes_passive(self):
+        """Nobody acknowledges. After 16 tries it sends no more error flags, and it never goes off for this."""
+        peers, bus, c, port = joined(); nodes, bus.nodes = bus.nodes, []
+        frame = (0x123, False, False, 2, b"ab"); c.send(port, *can.as_sent(frame)); c.run(2500 * BIT)
+        self.assertGreater(c.records[port].count(can.NO_ACK), 18)
+        self.assertEqual((c.tec[port], c.passive[port], c.back[port]), (128, True, None))
+        bus.nodes = nodes; c.run(400 * BIT)
+        self.assertEqual((peers[0].got, c.tec[port], c.passive[port]), ([frame], 127, False)); port.close()
+
+    def test_only_possible_frames(self):
+        """The chip believes the length field, so a frame with other data would block the node."""
+        for wrong in ((0x800,), (-1,), (1 << 29, b"", True), (1, bytes(9)), (1, b"a", False, True), (1, b"ab", False, False, 1),
+                      (1, b"ab", False, False, 9), (1, bytes(8), False, False, 16)):
+            with self.assertRaises(ValueError, msg=wrong): can.pack(*wrong)
+        self.assertEqual(can.unpack(can.pack(0x7FF, bytes(8), dlc=15)), (0x7FF, False, False, 15, bytes(8)))
+        self.assertEqual(can.unpack(can.pack((1 << 29) - 1, rtr=True, ext=True, dlc=8)), ((1 << 29) - 1, True, True, 8, b""))
+
     def test_a_full_queue_is_reported(self):
         """A frame without room is acknowledged and lost, and the host finds a record in its place."""
         peers, _, c, port = joined(n=1); sent = [(0x100 + k, False, False, 8, bytes([k] * 8)) for k in range(9)]; peers[0].queue += sent

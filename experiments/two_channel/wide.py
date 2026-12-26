@@ -18,7 +18,7 @@ quad flash (6 pins)
 
 character display (7 pins)
     HD44780 on its 4-bit bus. Pins: 0 to 3 are D4 to D7, 4 RS, 5 R/W, 6 E. A frame is one
-    control byte and then any number of bytes. Control: 1 the bytes are text, not
+    control byte and then any number of bytes. `START` is the start after power-on. Control: 1 the bytes are text, not
     instructions. 2 send only the high half and do not ask for the busy flag, as the
     first steps after power-on need. After each byte the program reads the busy flag
     until the display is ready. After the frame the host gets one marked 0.
@@ -100,22 +100,27 @@ def quad(slow=0):
 # ------------------------------------------------- transactions, as lists of frames
 def counts(n): return bytes([16] * (n // 16) + [1] * (n % 16))
 def halves(data): return bytes((a & 15) << 4 | b & 15 for a, b in zip(data[::2], data[1::2]))
-def frame(kind, data=b""): return bytes([kind]) + bytes(data)
+
+
+def frame(kind, data=b""):
+    if not len(data) and kind not in (BUSY, END): raise ValueError("this kind of frame needs data")
+    return bytes([kind]) + bytes(data)
 
 
 def simple(op, data=b"", read=0):
     """A command with everything on one pin."""
-    return [frame(ONE_OUT, bytes([op]) + bytes(data))] + [frame(ONE_IN, [1] * read)] * bool(read) + [frame(END)]
+    return [frame(ONE_OUT, bytes([op]) + bytes(data))] + ([frame(ONE_IN, [1] * read)] if read else []) + [frame(END)]
 
 
 def read_quad(address, n, mode=0xFF, first=True):
     """0xEB. After mode 0xA5 the next read starts with its address: first=False."""
-    return [frame(ONE_OUT, [0xEB])] * first + [frame(FOUR_OUT, address.to_bytes(3, "big") + bytes([mode])),
-                                               frame(DUMMY, [1, 1]), frame(FOUR_IN, counts(n)), frame(END)]
+    return [*[frame(ONE_OUT, [0xEB])] * first, frame(FOUR_OUT, address.to_bytes(3, "big") + bytes([mode])),
+            frame(DUMMY, [1, 1]), *([frame(FOUR_IN, counts(n))] if n else []), frame(END)]
 
 
 def program_quad(address, data, op=0x32):
     """Write enable, one page, and wait until it is done. 0x32 has the address on one pin, 0x38 on four."""
+    if not 1 <= len(data) <= 256 - address % 256: raise ValueError("the flash programs 1 to 256 bytes inside one page")
     at = address.to_bytes(3, "big")
     head = [frame(ONE_OUT, bytes([op]) + at)] if op == 0x32 else [frame(ONE_OUT, [op]), frame(FOUR_OUT, at)]
     return simple(6) + head + [frame(FOUR_OUT, data), frame(END)] + until_ready()
@@ -249,6 +254,10 @@ class Flash:
 # ------------------------------------------------------------- character display
 RS, RW, E = 4, 5, 6
 TEXT, HALF = 1, 2
+# The start after power-on (HD44780U, figure 24) with a little margin: wait so many ms, then queue the frame.
+# It ends with two lines, the picture on, and the cursor at the first place.
+START = ((41, bytes([HALF, 0x30])), (4.2, bytes([HALF, 0x30])), (.11, bytes([HALF, 0x30])), (.04, bytes([HALF, 0x20])),
+         (.04, bytes([0, 0x28, 0x08, 0x01, 0x06, 0x0C])))
 
 
 def display():
@@ -257,7 +266,7 @@ def display():
 
     def pulse(): a.set(e, e, e); a.w(29); a.set(e, 0, e); a.w(31)
     a.set(rs | rw | e, 0, rs | rw | e)
-    a.label("idle"); a.take(0); a.mark(lower=[4, 5, 6])
+    a.label("idle"); a.take(0); a.mark(lower=[4, 5, 6]); a.event("took_last", 0, 0, "done")
     a.match(3, TEXT, "order", bits=TEXT); a.mark([5]); a.label("order")
     a.match(3, HALF, "byte", bits=HALF); a.mark([6])
     a.label("byte"); a.take(0); a.set(rs | rw, 0, rs | rw)
@@ -275,13 +284,14 @@ def display():
 
 
 class Display:
-    """HD44780U with two lines. It starts on the 8-bit bus, as after power-on, and is slow like the real one."""
+    """HD44780U with two lines. It starts on the 8-bit bus and hears nothing for 40 ms, as after power-on
+    at 2.7 V, and is slow like the real one."""
     AS, HIGH, CYCLE, SETUP, HOLD, HOLD_RS, ANSWER, OFF = 60, 450, 1000, 195, 10, 20, 360, 5
     SLOW, SLOWER = 37e3, 1.52e6        # ns for most instructions, and for clear and home
 
     def __init__(self):
         self.cells, self.at, self.step = bytearray(b" " * 128), 0, 1
-        self.four, self.first, self.waits, self.ready = False, None, [4.1e6, 1e5], 0
+        self.four, self.first, self.waits, self.ready = False, None, [4.1e6, 1e5], 40e6
         self.e, self.ctl, self.d, self.rng = 0, 0, (0, 0), random.Random(5)
         self.up = self.down = self.ctl_moved = self.d_moved = -1e9
         self.faults, self.reads, self.now, self.on = [], 0, 0, False

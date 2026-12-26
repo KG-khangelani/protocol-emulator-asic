@@ -126,7 +126,8 @@ def transmitter(bits=16, slot=None, wanted=48000):
 
 
 def receiver(bits=16, stopped=3900):
-    """Samples of 16 or 24 bits in slots of any length from there up. No SCK edge for `stopped` clocks is an error."""
+    """Samples of 16 or 24 bits in slots of any length from there up. No SCK edge for `stopped` clocks is an error.
+    SD and WS must hold for 50 ns after the rising edge of SCK, so the source has to change them at the falling edge."""
     a = Stream()
 
     def rise(to): a.until(SCK, 0, to, stopped); a.until(SCK, 1, to, stopped)

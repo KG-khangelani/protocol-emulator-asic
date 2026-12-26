@@ -146,13 +146,15 @@ class Bus:
         return found
 
     def search(self, command=0xF0):
-        """The ROMs of all devices as 8 bytes each. Raises ValueError if one fails its CRC."""
+        """The ROMs of all devices as 8 bytes each. Raises ValueError if one fails its CRC.
+        command 0xEC finds only the devices in alarm. It is normal that none answers."""
         found, rom, turn = [], 0, 64             # turn: the last place where a 0 was taken and a 1 was left
         while turn is not None:
             if not self.reset(): return found
             self.write(command)
             wanted = [rom >> i & 1 if i < turn else i == turn for i in range(64)]
             steps, status = self.ask(SEARCH, wanted)
+            if status == NOBODY and command == 0xEC and not found and not steps: return found
             if status == NOBODY: raise OSError("a device left during the search")
             rom = sum((v & 1) << i for i, v in enumerate(steps))
             data = rom.to_bytes(8, "little")
@@ -176,7 +178,7 @@ class Device:
         self.rom = code + bytes([self.check(code)])
         self.lazy, self.can, self.scratch = lazy, fast, bytearray(scratch)
         self.fast, self.speed, self.pull, self.deaf, self.due = False, False, (0, 0), 0, None
-        self.program, self.next = None, "off"
+        self.program, self.next, self.alarm = None, "off", False
 
     @staticmethod
     def check(data):
@@ -204,7 +206,7 @@ class Device:
         if command in (0x3C, 0x69):
             if not self.can: return
             self.fast = True
-        if command == 0xF0:
+        if command == 0xF0 or command == 0xEC and self.alarm:
             for bit in bits:
                 yield bit
                 yield 1 - bit

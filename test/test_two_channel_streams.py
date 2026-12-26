@@ -158,6 +158,7 @@ class I2cOut(Job):
                          [b"\0", bytes(x[1] for x in sent[:6]) + b"\0", bytes([i2c.NO_ANSWER]), bytes([sent[6][1], 0])])
         t = self.line.timing
         test.assertEqual((t.broken(self.rate), t.odd, self.line.pushed), ({}, 0, 0))
+        test.assertGreaterEqual(self.line.hold, 300 if self.rate <= 400_000 else 0)
 
 
 class I2cIn(Job):
@@ -191,6 +192,9 @@ class I2cIn(Job):
         test.assertEqual(self.memory.cells, self.cells)
         test.assertEqual(self.line.pushed, 0)
         if self.checked: test.assertEqual(self.line.timing.broken(self.rate), {})
+        # UM10204, notes to table 10: what every device must keep for the edges of others.
+        hold, setup = {100_000: (300, 1250), 400_000: (300, 400), 1_000_000: (0, 170)}[self.rate]
+        test.assertGreaterEqual(self.line.hold, hold); test.assertGreaterEqual(self.line.setup, setup)
 
 
 class Leds(Job):
@@ -226,6 +230,13 @@ class Uart(unittest.TestCase):
             for parity in (None, 0):
                 rng = random.Random(baud)
                 play(self, UartOut(rng, bit, parity, n, error), UartIn(rng, bit, parity, n, error))
+
+    def test_a_rate_that_is_too_far_off(self):
+        for baud in (8e6, 9e6, 11e6, 25e6, 50e6, 200e6):
+            with self.assertRaises(ValueError): uart.bit_clocks(baud)
+        for baud, n in ((9600, 6250), (3.6864e6, 16), (12e6, 5), (14.7456e6, 4), (15e6, 4)): self.assertEqual(uart.bit_clocks(baud), n)
+        uart.both(1e6)
+        with self.assertRaises(ValueError): uart.both(2e6)               # 7.5 clocks for each level
 
     def test_transmit_at_20_million(self):
         play(self, UartOut(random.Random(2), 3, breaks=False, n=400))
@@ -364,6 +375,29 @@ class Spi(unittest.TestCase):
             for duty in (.45, .55):
                 play(self, SpiIn(random.Random(mode), mode, 6.9, lambda k: 20 + .21 * k, sizes=(300,), duty=duty))
 
+    def test_target_with_the_shortest_lead(self):
+        """133 ns from CS low to the first edge in modes 0 and 2, 67 ns in modes 1 and 3, less one clock that the
+        inputs can cost, while the reply is queued at any clock around that. It comes whole, at once or a byte later."""
+        data, reply = b"\xa5\x3c\x77", b"\x96\x0f"; late = [b"\xff" * k + reply + b"\xff" * 3 for k in range(4)]
+        for mode, period in ((0, 12), (2, 7), (1, 12), (3, 7)):
+            seen = set()
+            for at in range(40):
+                line = spi.Controller(mode, period, lead=3 if mode & 1 else 7 - period / 2)
+                b = board([spi.target(mode), None], [line, None]); p = b.port(0); h = Host(p); h.run(200)
+                line.add(data, idle=100); fall = line.plan[0][0]
+                while p.t < fall - at: p.tick()
+                for i, x in enumerate(spi.early(reply)): p.push(x, last=i == len(reply))
+                h.run(until=lambda: h.marks(p), limit=4000); got = line.bytes()[0]
+                self.assertIn(got, [x[:3] for x in late], (mode, at)); seen.add(got)
+                self.assertIn(h.frames(p), ([data + bytes([spi.GOOD])], [data + bytes([spi.LATE])])); b.close()
+            self.assertGreater(len(seen), 1)
+
+    def test_target_with_an_empty_reply(self):
+        """It counts for one transfer. The next reply keeps its place."""
+        for mode in range(4):
+            job = SpiIn(random.Random(mode), mode, 6.2, sizes=(3, 1, 4, 2, 5))
+            job.replies = [b"", b"\x5a", b"", b"\x96\x0f", b"\0" * 5]; play(self, job)
+
     def test_target_joins_late_and_reports(self):
         """A reply queued during the transfer, a byte that is cut off, and a full receive queue."""
         for mode in (0, 3):
@@ -478,6 +512,40 @@ class I2c(unittest.TestCase):
         def check(test):
             test.assertEqual((test_low, job.peer.done), ([0], [[True]])); test.assertEqual(job.memory.cells[:100], data)
         job.check = check; play(self, job)
+
+    def test_target_never_sends_old_bytes(self):
+        """The host is away from the end of one read until the next read has long begun. SCL waits for it."""
+        for rate, (low, high, setup) in I2cIn.SPEED.items():
+            for away in (0, 1200, 6000, 40_000):
+                job = I2cIn(random.Random(7), rate, 2, 5.0, n=0); begin = job.start
+
+                def start():
+                    begin(); job.n = 3
+                    job.peer.script += [[(0x50, bytes([x])), (0x50, n)] for x, n in ((0x20, 1), (0x80, 2), (0x40, 9))]
+                    job.host.run(until=lambda: len(job.line.timing.rises) >= 36)     # inside the byte that is read
+                    for _ in range(away): job.port.tick()
+                job.start = start
+
+                def check(test):
+                    test.assertEqual([x[-1] for x in job.peer.done], [b"\x20", b"\x80\x81", bytes(range(0x40, 0x49))], (rate, away))
+                    test.assertEqual(job.line.timing.broken(rate), {})
+                job.check = check; play(self, job)
+
+    def test_done_means_that_a_stop_was_on_the_bus(self):
+        """Another device holds SDA low at the STOP. The controller says so."""
+        job = I2cOut(random.Random(3), 400_000); hold = type("", (), {"on": 0, "step": lambda self, t, *_: (0, self.on)})()
+        job.line.peers += (hold,); send = lambda: [job.host.send(job.port, f) for f in i2c.transaction((0x50, b"a"))]  # noqa: E731
+
+        def start():
+            send(); job.host.run(until=lambda: len(job.line.timing.rises) == 18); hold.on = 1
+            job.host.run(until=lambda: job.host.marks(job.port)); hold.on = 0; send()
+        job.start, job.done = start, lambda: len(job.host.marks(job.port)) == 2
+        job.check = lambda test: test.assertEqual(job.host.marks(job.port), [i2c.STUCK, i2c.DONE])
+        play(self, job)
+
+    def test_a_read_needs_a_byte(self):
+        for parts in ([(0x50, 0)], [(0x50, b"\1"), (0x50, 0)]):
+            with self.assertRaises(ValueError): i2c.transaction(*parts)
 
     def test_controller_and_target_in_one_chip(self):
         """Both channels and a third device share one bus."""

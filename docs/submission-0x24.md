@@ -27,7 +27,7 @@ name `docs/specs/two-channel.md` and `docs/specs/frame-unit.md`. Answers with a 
 
 ## How did you verify your design?
 
-> 481 tests judge only the public pins. Partners are written from the standards; CAN, SWD, JTAG and the serial protocols are also judged by outside code: OpenCores designs, Arm's CMSIS-DAP and sigrok's decoders. 15 induction proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The check-two and gds-two workflows repeat everything.
+> 505 tests judge only the public pins. Partners are written from the standards; CAN, SWD, JTAG and the serial protocols are also judged by outside code: OpenCores designs, Arm's CMSIS-DAP and sigrok's decoders. 15 induction proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The check-two and gds-two workflows repeat everything.
 
 ## Any timing constraints we should know about?
 

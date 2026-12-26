@@ -29,16 +29,16 @@ program that uses the free pins, and the 8-bit bus writer uses all eight. Sizes 
 |---|---|---|---|
 | USB device | 123 | Low speed, endpoint 0 | Own host model from 0x23 |
 | USB keyboard | 141 | Endpoints 0 and 1, full set-up by a computer | Own computer model, sigrok |
-| USB host port | 143 | Keep-alive, tokens, toggles, retries | Own mouse model, sigrok, and the keyboard on the other channel |
+| USB host port | 154 | Keep-alive, tokens, toggles, retries | Own mouse model, sigrok, and the keyboard on the other channel |
 | Ethernet frames | 22 | 10 Mbit/s, both directions at once | Own peer from 0x23 |
 | CAN node | 99 | CAN 2.0 A and B from 125 kbit/s to 1 Mbit/s, arbitration, error flags, bus-off | OpenCores CAN controller, sigrok, own nodes |
 | CAN monitor | 66 + 24 | CAN on one channel, every frame as raw bytes on a serial line on the other, with a break after each frame. No host. Turns silent if its bit rate is wrong | Own nodes and serial receiver |
 | SWD host | 223 to 250 | To 15 MHz, retries, parity, nRESET | Arm's CMSIS-DAP code, sigrok, own target |
 | JTAG host | 175 | To 15 MHz, scans of any length | OpenCores TAP to 10 MHz, sigrok, own TAPs. Arm's CMSIS-DAP code checks the own debug port model |
-| UART | 15 out, 27 in, 19 both; with parity up to 26 and 40 | Out to 15 Mbaud, or to 20 Mbaud without break and parity. In to 15 Mbaud. Both in one program to 1 Mbaud | Own peer, sigrok for the transmitter |
+| UART | 15 out, 27 in, 19 both; with parity up to 26 and 40 | Out to 15 Mbaud, or to 20 Mbaud without break and parity. In to 15 Mbaud. Both in one program to 1 Mbaud. Only rates that 60 MHz makes within 2%, so not 7, 8, 9, 11 or 13 Mbaud | Own peer, sigrok for the transmitter |
 | SPI controller | 86, fast one 48 | Four modes, 15 MHz, fast one 20 MHz | Own target, sigrok for the fast one |
-| SPI target | 88 | To 10 MHz | Own controller |
-| I²C controller, target | 101; 114, 144 and 204 | 100 kHz, 400 kHz, 1 MHz, clock stretching | Own bus with timing checks, sigrok |
+| SPI target | 92 | To 10 MHz. CS has to fall 133 ns before the first clock edge | Own controller |
+| I²C controller, target | 102; 121, 151 and 211 | 100 kHz, 400 kHz, 1 MHz, clock stretching | Own bus with timing checks, sigrok |
 | PS/2 computer side | 157 | Keyboard or mouse port at 10 to 16.7 kHz, commands, repeats, seven kinds of error | Own keyboard from the published timing, sigrok |
 | PS/2 keyboard side | 97 | The device: bytes, commands, a byte that the computer cut off goes out again | Own computer from the published timing, sigrok |
 | I²S transmitter | 78 to 228 | 16 or 24 bits, 8 to 96 kHz, tested at 32, 44.1, 48 and 96. 11.025, 22.05 and 44.1 kHz are 32 ppm high, 88.2 kHz is 335 ppm low, the other usual rates are exact | Own checker with the timing limits of the standard, sigrok |
@@ -46,7 +46,7 @@ program that uses the free pins, and the 8-bit bus writer uses all eight. Sizes 
 | 1-Wire master | 177 | Standard and overdrive speed, ROM search | Own devices from the data sheets, sigrok |
 | WS2812 LEDs | 29 | Any number of LEDs | Own decoder |
 | Quad SPI flash | 66 | Writes 10 MB/s from the queue and about 6 MB/s for a whole page, long reads about 4 MB/s | Own flash model, sigrok |
-| HD44780 display | 42 | 4-bit bus with busy check | Own display model |
+| HD44780 display | 43 | 4-bit bus with busy check | Own display model |
 | 8-bit bus writer | 21 | Command and data writes | Own panel model |
 | Edge recorder | 24 | 8.5 million edges per second, shortest pulse 67 ns | Own edge source |
 | Infrared transmitter | 47 | 38 kHz carrier, any pulse lengths | Own receiver, sigrok |
@@ -63,7 +63,7 @@ a queue limit or a pin that no channel drives.
 
 ## Checks
 
-- **Tests**: 481 tests in fifteen files. Some of them compare all pins on every clock with a
+- **Tests**: 505 tests in fifteen files. Some of them compare all pins on every clock with a
   model written from the specification, on random programs and random hosts. That model covers
   everything but the serial unit, which stays silent there.
 - **Proofs**: 15 proofs by induction, for inputs of any length. Among them: as long as
@@ -83,7 +83,7 @@ line timing and what the programs do are covered by simulation only.
 
 ## Faults found on the way
 
-Three rounds of attacks and a look at start-up tried to break the design. Each fault of the hardware or of a program has its own test now.
+Three rounds of attacks, a look at start-up and a check of the programs against their standards tried to break the design. Each fault of the hardware or of a program has its own test now.
 
 | Round | Found |
 |---|---|
@@ -91,11 +91,12 @@ Three rounds of attacks and a look at start-up tried to break the design. Each f
 | Second attack | A *keep* during an arriving frame could split it. A short disturbance after a CAN frame could hide the next frame. A pulse inside a CAN start bit moved the sample point. A lost arbitration could count as a failed send. Frames lost to a full queue were not reported |
 | Start-up check | With a synchronous reset, a pulse without a clock left the chip in an unknown state that could drive the pins. This is true of 0x22 and 0x23 too. This chip has a reset that needs no clock |
 | Third attack | 21, most of them small. In the hardware: a program's byte could make an unfinished or undecided frame visible, *forget* during a send could lose the frame, a frame that the chip's own send covered could read as good, a frame that found no place in a full queue left no trace, and four older faults of 0x23 in rare settings. In the CAN program: a pulse in the last bits could make a frame come twice, a node that started between two frames destroyed the next one, and frames for others could cost a wanted one. A CAN monitor with a wrong bit rate blocked the bus. The USB host program could give two results for two answers in a row, or take an empty answer for the one before. The rest were missing rules for the host, now in the [specification](../../docs/specs/two-channel.md) |
+| Review of the pull request, then every program and its host class against its standard | None in the hardware. Our own partner models had been more patient than the standards allow. USB host: it gave devices too little time after plugging in, a reset, SET_ADDRESS and NAK, sent again while a damaged packet was still on its way, and took some cut or lengthened packets for good ones. A device that refused a request, or was unplugged, ended its host class. CAN: the host class did not count failed sends, so a bad node stayed on the bus, and it came back too early. SWD: a command of exactly 64 bytes never started. I²C target: a late host could send old bytes, and two edges were too early for slow buses. The rest are limits that nobody had written down, and sizes such as an empty frame that no class refused |
 
 ## Official build, 26 December 2026
 
 [Run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of commit `cefbf9a`, with the pinned Tiny Tapeout flow. The commits after it change no chip
-source, firmware or layout file. Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
+source or layout file. They change some programs and host classes, none of which is part of a replay case. Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
 
 | Check | Result |
 |---|---|
@@ -125,5 +126,12 @@ has the record. The 0x23 chip, which shares the serial unit's older form, [ran o
 - Program size and one instruction per clock still bound what fits. CAN needs 118 kbit/s or
   more and a rate that divides 30 MHz, so 800 kbit/s does not work. CAN FD does not fit, USB is low speed only, and Ethernet has no collision detection.
 - If both programs drive one pin, channel A wins.
+- The I²C target sees a START inside a byte only in the first bit. After any other it can disturb transfers
+  to other devices until the clock has rested for 1.1 ms. This matters on a bus with several controllers. Fast mode also
+  asks for a filter against pulses up to 50 ns, which has to be outside the chip.
+- JTAG rests with TCK high. The standard promises that a device keeps its state only while TCK is low.
+- The I²S receiver needs data that changes at the falling clock edge, as nearly all sources do it.
+- The 123-word USB device from 0x23 takes an acknowledgement with a whole extra byte for a good one. The keyboard
+  program does not.
 - A host sends a byte in two changes of `ui_in` and reads one with one change and one read of
   `uo_out`. Ethernet at full rate in both directions needs 3.75 million changes a second.

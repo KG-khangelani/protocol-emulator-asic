@@ -119,6 +119,16 @@ class Quad(unittest.TestCase):
                                  bytes(want.get(place + k & 0xFFFFFF, 255) for k in range(size)))
             self.assertEqual(f.faults, []); h.close()
 
+    def test_sizes_at_the_limits(self):
+        """Nothing to read, and what a page cannot hold. A frame without data would take the next frame for it."""
+        f = wide.Flash(1.0); h = FlashHost(0, f); h.quad_on(); f.cells = {0: 0x5A}
+        self.assertEqual(h.do(wide.read_quad(0, 0) + wide.read_quad(0, 1)), [b"", b"\x05\x0a"]); self.assertEqual(h.do(wide.simple(0x9F)), [b""])
+        for place, size in ((0, 0), (0, 257), (255, 2)):
+            with self.assertRaises(ValueError): wide.program_quad(place, bytes(size))
+        for kind in (wide.ONE_OUT, wide.ONE_IN, wide.FOUR_OUT, wide.FOUR_IN, wide.DUMMY):
+            with self.assertRaises(ValueError): wide.frame(kind)
+        h.do(wide.program_quad(255, b"\x12")); self.assertEqual((f.cells, f.faults), ({0: 0x5A, 255: 0x12}, [])); h.close()
+
     def test_a_host_that_does_not_read(self):
         """SCK stops while the receive queue is full, in all three kinds of read."""
         for n in (0, 1):
@@ -205,9 +215,9 @@ class Bus(unittest.TestCase):
 
             def do(control, data):
                 before = len(h.marks(p)); h.send(p, bytes([control]) + data); h.run(until=lambda: len(h.marks(p)) > before)
-            for wait in (247_000, 6_100, 2_300): do(wide.HALF, b"\x30"); h.run(wait)      # 4.1 ms, 100 us, 37 us
-            do(wide.HALF, b"\x20"); h.run(2_300)
-            do(0, bytes([0x28, 0x08, 0x01, 0x06, 0x0C])); begin = p.t
+            for wait, (control, *data) in wide.START: h.run(round(wait * 1000 * cap.US)); do(control, bytes(data))
+            begin = p.t
+            do(wide.TEXT, b"")                                      # a frame may be empty
             do(wide.TEXT, b"Protocol chip"); self.assertLess((p.t - begin) / 13, 43 * cap.US)        # 37 us of it is the display
             do(0, b"\xc0"); do(wide.TEXT, b"4 data pins"); do(0, b"\x85"); do(wide.TEXT, b"C")
             self.assertEqual(d.lines(), ("ProtoCol chip   ", "4 data pins     "))
@@ -215,11 +225,13 @@ class Bus(unittest.TestCase):
 
     def test_the_display_model_finds_mistakes(self):
         """A strobe that is too short, and a program that does not wait while the display is busy."""
-        def faults(change, data=b"AB"):
-            words, cfg, kw = wide.display(); d = wide.Display(); d.four, d.waits = True, []
+        def faults(change, data=b"AB", on=True):
+            words, cfg, kw = wide.display(); d = wide.Display(); d.four, d.waits, d.ready = True, [], 0
+            if not on: d.ready = 40e6
             h = start(0, (change(words), cfg, kw), d); h.send(h.ports[0], bytes([wide.TEXT]) + data); h.run(8000)
             h.ports[0].close(); return {what for what, _ in d.faults}
         self.assertEqual(faults(lambda w: w), set())
+        self.assertIn("busy", faults(lambda w: w, on=False))        # too early after power-on
         self.assertIn("E too short", faults(lambda w: [0x40000000 | 5 if x == 0x40000000 | 28 else x for x in w]))
         self.assertIn("busy", faults(lambda w: [0x40000000 if x == 0x88200010 else x for x in w]))      # f4 is never set: one look only
 

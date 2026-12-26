@@ -210,7 +210,8 @@ class KeyboardDevice(unittest.TestCase):
         k, pc = self.ready()
         for key in (4, 5, 6):
             k.press(key); pc.idle(3000)
-            for more in ((), (0, 1, 0, 1)):                                # nothing, or an ACK with extra bits
+            # Nothing, or an ACK with extra bits or whole extra bytes
+            for more in ((), (0, 1, 0, 1), [0] * 8, [1, 0] * 4, [1] * 8, usb.lsb(ACK, 8) * 2):
                 for _ in range(2):
                     r = pc.reply(pc.packet(usb.token(usb.IN, 9, 1))); pc.idle(120)
                     self.assertEqual(r, usb.data(pc.toggle, bytes([0, 0, key, 0, 0, 0, 0, 0])))
@@ -254,6 +255,12 @@ class KeyboardDevice(unittest.TestCase):
         pc.ask(0x21, 10, 0x100); self.assertEqual(pc.ask(0xA1, 2, 0, 0, 1), b"\1")       # every 4 ms
         start = pc.chip.t; got = self.typed(pc, 2)
         self.assertEqual([r[2] for r in got], [4, 4]); self.assertAlmostEqual((pc.chip.t - start) / MS, 8, delta=1.5)
+        # A host that asks less often than that finds one report, not a queue of them. A new key comes next.
+        for _ in range(4): pc.idle(10 * MS); self.assertEqual(pc.poll()[2], 4)
+        k.press(5); pc.idle(10 * MS); self.assertEqual([pc.poll()[2], pc.poll()[2]], [4, 5])
+        # A bus reset ends the repeats and the boot protocol of HID 1.11, 7.2.6.
+        pc.ask(0x21, 11, 0); self.assertEqual((pc.ask(0xA1, 3, 0, 0, 1), k.idle_rate), (b"\0", 1))
+        pc.reset(); pc.plug_in(7); self.assertEqual((pc.ask(0xA1, 3, 0, 0, 1), pc.ask(0xA1, 2, 0, 0, 1)), (b"\1", b"\0"))
 
     def storm(self, seed, ppm=0, pace=25):
         """Reports, polls, transfers, half transfers, damage and lost packets in random order."""
@@ -330,6 +337,11 @@ class Feeder:
             yield "rest", 20
 
 
+def quick(*a, **kw):
+    """A host controller without the long waits of the standard. They have their own tests."""
+    return host.Master(*a, **{"waits": (0, 0, 0), **kw})
+
+
 @unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")
 class HostPort(unittest.TestCase):
     def connect(self, controller, device, channel=0, reset=6000):
@@ -348,9 +360,10 @@ class HostPort(unittest.TestCase):
 
     def test_reset_and_keep_alive(self):
         f, d = Feeder([[bytes([host.LINE | host.RESET])], [bytes([host.LINE])]]), host.Mouse()
-        desk = self.connect(f, d, reset=600_000)
-        for _ in range(15 * MS): desk.tick()
-        self.assertEqual(len(d.resets), 1); self.assertTrue(600_000 <= d.resets[0] < 600_100, d.resets)       # 10 ms
+        desk = self.connect(f, d, reset=None)
+        for _ in range(55 * MS): desk.tick()
+        # USB 2.0 7.1.7.5: at least 50 ms at a root port, also when the crystal is a little fast.
+        self.assertEqual(len(d.resets), 1); self.assertTrue(50.4 * MS < d.resets[0] < 50.6 * MS, d.resets)
         self.assertLess(next(t for t in d.keepalives if t > d.reset_end) - d.reset_end, 1000)     # a new frame at once
         for a, b in zip(d.keepalives, d.keepalives[1:]): self.assertAlmostEqual(b - a, MS, delta=10)
         self.assertEqual(([r[0] & 3 for r in f.results], d.problems), ([2, 2], []))
@@ -367,7 +380,7 @@ class HostPort(unittest.TestCase):
         self.assertLessEqual(max(found), MS); self.assertGreaterEqual(min(found), 0.84 * MS)
 
     def enumerate(self, channel, ratio, **kw):
-        m, d = host.Master(every=5000), host.Mouse(ratio, **kw)
+        m, d = quick(every=5000), host.Mouse(ratio, **kw)
         desk = self.connect(m, d, channel)
         host.run(desk, lambda: m.found, 40 * MS)
         self.assertEqual((m.found["names"], m.found["report"], m.found["endpoint"]), (["Mouse"], d.REPORT, 2))
@@ -386,7 +399,7 @@ class HostPort(unittest.TestCase):
     def test_enumerate_slow_device(self): self.enumerate(0, 0.985, jitter=5.7)
 
     def test_plugged_in_late(self):
-        m, d = host.Master(every=5000), host.Mouse(); d.present = False
+        m, d = quick(every=5000), host.Mouse(); d.present = False
         desk = self.connect(m, d)
         for _ in range(3 * MS): desk.tick()
         self.assertEqual({r[0] & 3 for r in m.results}, {0}); self.assertGreater(len(m.results), 5)      # both lines low
@@ -461,29 +474,34 @@ class HostPort(unittest.TestCase):
             if kind == host.IN: self.assertEqual([x[1:-2] for x in f.results], want)
             else: self.assertEqual((f.results, d.writing), ([bytes([ACK])] * n, b"abc" * n))
             self.assertEqual(d.problems, []); self.assertGreaterEqual(d.turn, 2 * n - 1)
+            self.assertLessEqual(max(b - a for a, b in zip(d.keepalives, d.keepalives[1:])), MS)
 
     def test_extra_bits_after_a_reply(self):
-        """A handshake or data packet with four more bits is not a reply, although its first bytes are right."""
+        """A handshake or data packet with more bits or bytes is not a reply, although its first bytes are right."""
         class Long(host.Mouse):
             def reply(self, t, pid, body=None, damage=False):
                 self.count += 1; self.gap = lambda: 3
                 super().reply(t, pid, body)
                 if self.count > self.wrong_ones: return
-                self.states = usb.cells((usb.lsb(pid, 8) if body is None else usb.data(pid, body)) + [0, 1, 0, 1])
+                self.states = usb.cells((usb.lsb(pid, 8) if body is None else usb.data(pid, body)) + list(self.more))
                 self.edges = [self.start + 40 * (k + 1) for k in range(len(self.states))]
-        for work in (jobs(1), jobs(1, host.OUT, b"abc", first=DATA1, endpoint=0)):
-            for wrong_ones in (1, 3, 9):
-                d = Long(); d.configured, d.count, d.wrong_ones, d.reports = 1, 0, wrong_ones, [b"xyz"]
-                d.setup, d.toggle_out = bytes([0x21, 9, 0, 2, 0, 0, 255, 0]), DATA1
-                f = Feeder(work); desk = self.connect(f, d)
-                for _ in range(60000): desk.tick()
-                good = wrong_ones < 4
-                self.assertEqual(d.count, wrong_ones + 1 if good else 4)
-                self.assertEqual(f.results[0][:1], bytes([(DATA0 if d.sent else ACK) if good else 0])); self.assertEqual(d.problems, [])
-        # A NAK of this kind on the last try gives no NAK as a result.
-        d = Long(); d.configured, d.count, d.wrong_ones = 1, 0, 9; f = Feeder(jobs(1)); desk = self.connect(f, d)
-        for _ in range(60000): desk.tick()
-        self.assertEqual((d.count, f.results), (4, [b"\0"]))
+        out = jobs(1, host.OUT, b"abc", first=DATA1, endpoint=0)
+        # Bits, one byte of several kinds, and a second handshake or more behind the first one
+        for more in ([0, 1, 0, 1], [0] * 8, [1, 0] * 4, [1] * 8, usb.lsb(ACK, 8), usb.lsb(NAK, 8) * 3):
+            # Asked for data: it came, or a NAK or a STALL. Sent data: an ACK came, or a NAK.
+            for work, reports, halted, fault in ((jobs(1), [b"xyz"], False, None), (jobs(1), [], False, None),
+                                                 (jobs(1), [], True, None), (out, [], False, None), (out, [], False, "nak")):
+                for wrong_ones in (1, 3, 9) if reports or work is out and not fault else (9,):
+                    d = Long(fault=lambda kind: fault); d.more, d.count, d.wrong_ones = more, 0, wrong_ones
+                    d.configured, d.reports, d.halted = 1, list(reports), halted
+                    d.setup, d.toggle_out = bytes([0x21, 9, 0, 2, 0, 0, 255, 0]), DATA1
+                    f = Feeder(work); desk = self.connect(f, d)
+                    for _ in range(60000): desk.tick()
+                    good = wrong_ones < 4
+                    self.assertEqual(d.count, wrong_ones + 1 if good else 4, more)
+                    self.assertEqual([r[:1] for r in f.results], [bytes([(DATA0 if d.sent else ACK) if good else 0])], more)
+                    self.assertEqual(d.problems, [], more)
+                    self.assertLessEqual(max(b - a for a, b in zip(d.keepalives, d.keepalives[1:] + [desk.t])), MS)
 
     def test_slow_controller_loses_nothing(self):
         """Nobody reads for five milliseconds. The host stops asking when half the queue is full, and goes on later."""
@@ -513,7 +531,7 @@ class HostPort(unittest.TestCase):
             # A lost end of SET_ADDRESS needs a new reset. That has its own test.
             if rng.random() > chance or kind == "ack" and d.setup[:2] == b"\0\5": return None
             return rng.choice(("nak", "silent", "lost", "damage"))
-        m, d = host.Master(every=3000), host.Mouse(rng.uniform(.985, 1.015), fault, seed=seed)
+        m, d = quick(every=3000), host.Mouse(rng.uniform(.985, 1.015), fault, seed=seed)
         desk = self.connect(m, d)
         host.run(desk, lambda: m.found, 60 * MS)
         self.assertEqual((m.found["names"], m.found["report"]), (["Mouse"], d.REPORT))
@@ -531,12 +549,141 @@ class HostPort(unittest.TestCase):
 
         def fault(kind):
             if kind == "ack" and d.setup[:2] == b"\0\5" and not once: once.append(1); return "lost"
-        m, d = host.Master(), host.Mouse(fault=fault)
+        m, d = quick(), host.Mouse(fault=fault)
         host.run(self.connect(m, d), lambda: m.found, 40 * MS)
         self.assertEqual((m.failures, m.found["names"], d.problems), (1, ["Mouse"], []))
 
+    def test_a_device_that_needs_all_its_time(self):
+        """It hears nothing for 10 ms after a reset and for 2 ms after SET_ADDRESS, as USB 2.0 allows."""
+        self.assertEqual(host.Master().waits, (100 * MS, 10 * MS, 2 * MS))
+        slow, late = 10 * MS - 100, 2 * MS - 100
+        for waits, pauses, failures in ((host.Master().waits[1:], (slow, late), 0),
+                                        ((0, 2 * MS), (slow, 0), 3), ((0, 0), (0, late), 3)):      # both waits are needed
+            m, d = host.Master(waits=(0, *waits)), host.Mouse(pauses=pauses)
+            desk = self.connect(m, d)
+            host.run(desk, lambda: m.found or m.failures == 3, 60 * MS)
+            self.assertEqual((m.failures, bool(m.found)), (failures, not failures), pauses)
+            if m.found: self.assertEqual((m.found["names"], d.problems, len(d.resets)), (["Mouse"], [], 2))
+
+    def test_the_plug_has_time_to_settle(self):
+        """The first reset comes after the first wait, and only if the device is still there."""
+        class Watched(host.Master):
+            resets = 0
+
+            def line(self, reset=False):
+                self.resets += reset
+                return (yield from super().line(reset))
+        m, d = Watched(every=5000, waits=(5 * MS, 0, 0)), host.Mouse(); d.present = False
+        desk = self.connect(m, d)
+        # It bounces: gone for a short time at the end of the wait starts the wait again.
+        for present, time in ((False, 2 * MS), (True, 4 * MS), (False, 4 * MS), (True, 4 * MS), (False, MS // 5), (True, 3 * MS), (False, MS)):
+            d.present = present
+            for _ in range(time): desk.tick()
+        self.assertEqual(m.resets, 0)
+        d.present = True; self.assertTrue(5 * MS < host.run(desk, lambda: m.resets, 20 * MS) < 6 * MS)
+        d.present = False                              # gone during the reset: not found, and no crash
+        host.run(desk, lambda: m.failures, 5 * MS)
+        d.present = True; host.run(desk, lambda: m.found, 20 * MS)
+
+    def test_a_cut_packet_that_looks_good(self):
+        """Two zero bytes behind DATA0 are a good empty packet. The device still sends, so there is no ACK."""
+        class Cut(host.Mouse):
+            def __call__(self, t, drive):
+                level = super().__call__(t, drive)
+                if self.sending and self.sent == [] and not self.hit and self.cell >= 32: self.hit = t
+                return 0 if self.hit and t < self.hit + self.length else level
+        for zeros in (6, 8):
+            for length in (50, 70, 90):
+                d = Cut(gap=lambda: 3); d.hit, d.length, d.configured = 0, length, 1
+                d.reports = [bytes(zeros), b"next"]; f = Feeder(jobs(2))
+                host.run(self.connect(f, d), lambda: len(f.results) == 2, 5 * MS)
+                self.assertTrue(d.hit); self.assertEqual([x[1:-2] for x in f.results], [bytes(zeros), b"next"], length)
+
+    def test_time_after_a_damaged_packet(self):
+        """The device may still send, or wait for our ACK. USB 2.0 8.7.3: leave it 16 quiet bits."""
+        class Hurt(host.Mouse):
+            """The line is low, or has the other level, for `length` clocks from cell `at` of the first reply."""
+            hit = 0; next = None
+
+            def __call__(self, t, drive):
+                level = super().__call__(t, drive)
+                mine = self.sending and t >= self.start
+                if mine and not self.hit and self.cell >= self.at: self.hit = t
+                if self.hit and self.next is None:
+                    if drive[1] & 3: self.next = t
+                    elif mine: self.end = t
+                return level if not self.hit or t >= self.hit + self.length else 0 if self.low else level ^ 3
+        hurt = 0
+        for body in (bytes(8), bytes(range(1, 9)), b"\xff" * 8):
+            for low, length, places in ((1, 80, range(4, 100, 12)), (1, 40, range(4, 100, 12)), (0, 40, range(9, 96, 8))):
+                for at in places:
+                    asked = []; d = Hurt(.985, gap=lambda: 6, fault=lambda kind: asked.append(kind)); d.at, d.length, d.low, d.configured = at, length, low, 1
+                    d.reports = [body, b"next"]; f = Feeder(jobs(2)); case = (body, low, length, at)
+                    desk = self.connect(f, d); host.run(desk, lambda: len(f.results) == 2, 5 * MS); desk.board.close()
+                    self.assertEqual(([x[1:-2] for x in f.results], d.problems), ([body, b"next"], []), case)
+                    if asked.count("in") == 2: continue                       # all bits were still right
+                    hurt += 1; self.assertGreater(d.next - d.end, 16 * 40, case)
+        self.assertGreater(hurt, 60)
+        # The same for the handshake after our own data. The next token must not meet the rest of it.
+        for low, length, places in ((1, 80, range(1, 19, 2)), (1, 40, range(2, 19, 2)), (0, 40, range(1, 16, 2))):
+            for at in places:
+                d = Hurt(.985, gap=lambda: 7.5); d.at, d.length, d.low, d.configured = at, length, low, 1
+                d.setup, d.toggle_out = bytes([0x21, 9, 0, 2, 0, 0, 255, 0]), DATA1
+                f = Feeder(jobs(17, host.OUT, b"\xff" * 8, first=DATA1, endpoint=0)); case = (low, length, at)
+                desk = self.connect(f, d); host.run(desk, lambda: len(f.results) == 17, 5 * MS); desk.board.close()
+                self.assertEqual((f.results, d.writing, d.problems), ([bytes([ACK])] * 17, b"\xff" * 136, []), case)
+                self.assertGreater(d.next, d.end, case)
+                self.assertLessEqual(max(b - a for a, b in zip(d.keepalives, d.keepalives[1:])), MS)
+
+    def test_a_slow_device_has_five_seconds(self):
+        """NAK for 110 ms is allowed. After `patience` the host resets the bus and begins again."""
+        self.assertEqual(host.Master().patience, 5000 * MS)
+        late = lambda t: lambda kind: "nak" if desk.t < t else None
+        m, d = quick(), host.Mouse(fault=late(110 * MS)); desk = self.connect(m, d)
+        host.run(desk, lambda: m.found, 130 * MS); self.assertEqual((m.failures, len(d.resets), d.problems), (0, 2, []))
+        m, d = quick(patience=3 * MS), host.Mouse(fault=late(8 * MS)); desk = self.connect(m, d)
+        host.run(desk, lambda: m.found, 30 * MS); self.assertEqual((m.failures, len(d.resets), d.problems), (1, 3, []))
+
+    def test_a_mouse_may_refuse_set_idle(self):
+        m, d = quick(), host.Mouse(idle=False)
+        host.run(self.connect(m, d), lambda: m.found, 40 * MS)
+        self.assertEqual((m.found["names"], d.problems, m.failures), (["Mouse"], [], 0))
+        self.assertIn(b"\x21\x0a", [r[:2] for r in d.requests])
+
+    def test_a_device_it_cannot_use(self):
+        """Something that is no keyboard or mouse, or has broken descriptors, is left alone until it is unplugged."""
+        good = host.Mouse.CONFIG
+        for at, value in ((14, 8), (9, 0), (9, 200), (29, 2), (28, 4), (2, 20), (0, 8)):
+            m, d = quick(every=5000), host.Mouse(); desk = self.connect(m, d)
+            d.CONFIG = good[:at] + bytes([value]) + good[at + 1:]
+            host.run(desk, lambda: m.failures, 40 * MS); n = len(d.requests)
+            for _ in range(3 * MS): desk.tick()
+            self.assertEqual((m.found, m.failures, len(d.requests), d.problems), (None, 1, n, []), (at, value))
+            d.present = False
+            for _ in range(2 * MS): desk.tick()
+            d.CONFIG, d.present = good, True; d.power(); host.run(desk, lambda: m.found, 40 * MS)
+            self.assertEqual((m.failures, m.found["names"]), (1, ["Mouse"]))
+
+    def test_a_halted_endpoint(self):
+        """The host clears the halt. Both sides begin again with DATA0."""
+        m, d = quick(every=5000), host.Mouse(); desk = self.connect(m, d); d.reports = [b"one"]
+        host.run(desk, lambda: m.reports and not d.reports, 40 * MS); d.halted, d.reports = True, [b"two", b"three"]
+        host.run(desk, lambda: len(m.reports) == 3, 10 * MS)
+        self.assertEqual((m.reports, d.halted, d.problems, m.failures), ([b"one", b"two", b"three"], False, [], 0))
+
+    def test_unplugged_and_plugged_in_again(self):
+        """While it is polled, and during a request. The controller finds the next device by itself."""
+        m, d = quick(every=5000), host.Mouse(); desk = self.connect(m, d)
+        for leds in (None, 3):
+            host.run(desk, lambda: m.found, 40 * MS)
+            d.present, m.leds = False, leds; host.run(desk, lambda: not m.found, 10 * MS)
+            for _ in range(2 * MS): desk.tick()
+            self.assertIsNone(m.found); d.present = True; d.power(); d.problems.clear()
+        host.run(desk, lambda: m.found, 40 * MS); d.reports = [b"new"]
+        host.run(desk, lambda: m.reports, 5 * MS); self.assertEqual((m.reports, d.problems, m.failures), ([b"new"], [], 2))
+
     def test_two_hosts_in_one_chip(self):
-        masters, mice = [host.Master(5), host.Master(6)], [host.Mouse(.99, seed=1), host.Mouse(1.01, seed=2)]
+        masters, mice = [quick(5), quick(6)], [host.Mouse(.99, seed=1), host.Mouse(1.01, seed=2)]
         board = Board(*mice); self.addCleanup(board.close)
         for n in (0, 1): board.load(n, host.firmware(6000), usb.CFG)
         board.start()
@@ -559,7 +706,7 @@ class Itself(unittest.TestCase):
         self.assertEqual((letters(master.reports), keyboard.leds, wire.fights), ("Hello", 1, 0))
 
     def one_chip(self, side):
-        m, k = host.Master(), Keyboard(); desk, wire = host.itself(m, k, host=side)
+        m, k = quick(), Keyboard(); desk, wire = host.itself(m, k, host=side)
         self.addCleanup(desk.board.close); self.session(desk, wire, m, k)
         for _ in range(MS // 10): desk.tick()            # the last ACK
         return m, wire
@@ -568,7 +715,7 @@ class Itself(unittest.TestCase):
     def test_one_chip_the_other_way(self): self.one_chip(1)
 
     def two_chips(self, ratio):
-        m, k = host.Master(), Keyboard(); two = host.Two(m, k, ratio)
+        m, k = quick(), Keyboard(); two = host.Two(m, k, ratio)
         for d in (two.a, two.b): self.addCleanup(d.board.close)
         self.session(two, two.wire, m, k)
 
@@ -584,13 +731,13 @@ class Itself(unittest.TestCase):
                 hit.update(at=t + rng.randrange(*spacing), end=t + rng.randrange(5, 100), level=rng.randrange(3), n=hit["n"] + 1,
                            live=hit["live"] + any(oe & 3 for _, oe in wire.ends))
             return hit["level"] if t < hit["end"] else level
-        m, k = host.Master(every=6000), Keyboard(patience=2 * MS)
+        m, k = quick(every=6000), Keyboard(patience=2 * MS)
         desk, wire = host.itself(m, k, noise=noise); self.addCleanup(desk.board.close)
         host.run(desk, lambda: m.found, 90 * MS)
         self.assertEqual(m.found, FOUND)
         k.type("Noise"); host.run(desk, lambda: len(m.reports) >= 10, 60 * MS)
         for _ in range(MS): desk.tick()
-        self.assertEqual(letters(m.reports), "Noise"); self.assertEqual(len(m.reports), 10)
+        self.assertEqual(letters(m.reports), "Noise"); self.assertEqual((len(m.reports), wire.fights), (10, 0))
         self.assertGreater(hit["live"], 10)
 
     def test_noise_1(self): self.noisy(1)

@@ -13,6 +13,7 @@ from experiments.two_channel.chip import Asm, Board
 # First byte of each packet in the transmit queue. A packet that is only this byte is empty.
 FOR_0, FOR_1, FOR_1_RESTART = 0, 1, 3      # restart: this packet is DATA0, whatever came before
 FLIP = DATA0 ^ DATA1
+ONE_BYTE = 480               # a handshake ends after 8 bits. With one more byte it is not a handshake (USB 2.0, 8.4.5)
 
 
 def firmware():
@@ -53,7 +54,7 @@ def firmware():
         a.label(name + "_empty"); a.frame(send=True, head=pid, crc=1); a.goto("sent")
 
     a.label("sent"); a.event("tx_busy", 0, 4095, "sent")
-    a.event("in_frame", 1, 1200, "resend"); a.event("rx_done", 1, 1200, "resend")
+    a.event("in_frame", 1, 1200, "resend"); a.event("rx_done", 1, ONE_BYTE, "resend")
     a.event("rx_err", 0, 0, "resend"); a.match(0, ACK, "resend")
     a.match(3, 0, "sent1", 0x01)
     a.frame("drop", "ack", "tx_commit", flip=[0]); a.goto("idle")
@@ -224,6 +225,7 @@ class Keyboard:
         yield "push", 0, False, True
         while (yield "look", 10) >> 3: yield ("pop",)
         self.forget()
+        self.protocol, self.idle_rate = 1, 0
         # Event f3 stays until the next SETUP, so wait here for one.
         while (yield "look", 13) >> 7: yield "rest", 50
 
@@ -273,7 +275,8 @@ class Keyboard:
             self.address = None
         source = self.reply if self.reply else self.again if not self.stage else []
         if not self.stage and not source and self.configured and not self.halted:
-            if self.idle_rate and not self.reports and (yield ("time",)) - self.last_at > self.idle_rate * 4 * MS:
+            # A repeat only while no report waits in the chip, or a new key would wait behind old ones.
+            if self.idle_rate and not self.reports and not any(t & 1 for t, _ in self.inside) and (yield ("time",)) - self.last_at > self.idle_rate * 4 * MS:
                 self.reports.append(self.last)
             if self.reports:
                 self.last = self.reports.pop(0); self.last_at = yield ("time",)
@@ -346,6 +349,13 @@ def ask(kind, code, value=0, index=0, length=0):
     return bytes([kind, code, value & 255, value >> 8, index & 255, index >> 8, length & 255, length >> 8])
 
 
+class Unusable(Exception): """The device refuses what it must know, or it is no low-speed keyboard or mouse."""
+
+
+def need(good):
+    if not good: raise Unusable
+
+
 def plug_in(address):
     """What an operating system asks a new device, in its order.
 
@@ -355,27 +365,32 @@ def plug_in(address):
     yield "reset"
     first = yield 0, ask(0x80, 6, 0x100, 0, 64), b""
     yield "reset"
-    yield 0, ask(0, 5, address), b""
+    need((yield 0, ask(0, 5, address), b"") is not None)
     device = yield address, ask(0x80, 6, 0x100, 0, 18), b""
-    assert device == first[:18] and len(device) == device[0] == 18 and device[7] == 8
+    need(first and device == first[:18] and len(device) == device[0] == 18 and device[7] == 8)
     head = yield address, ask(0x80, 6, 0x200, 0, 9), b""
+    need(head and len(head) == 9)
     config = yield address, ask(0x80, 6, 0x200, 0, head[2] | head[3] << 8), b""
-    assert len(config) == head[2] | head[3] << 8 and config[:9] == head
+    need(config and len(config) == head[2] | head[3] << 8 and config[:9] == head)
     languages = yield address, ask(0x80, 6, 0x300, 0, 255), b""
     names = []
     for i in filter(None, device[14:17]):
+        need(languages and len(languages) >= 4)
         s = yield address, ask(0x80, 6, 0x300 | i, languages[2] | languages[3] << 8, 255), b""
-        assert s[0] == len(s) and s[1] == 3
-        names.append(s[2:].decode("utf-16-le"))
-    yield address, ask(0, 9, config[5]), b""
-    parts, at = [], 0
-    while at < len(config): parts.append(config[at:at + config[at]]); at += config[at]
-    assert at == len(config)
-    interface, hid, end = (next(p for p in parts if p[1] == k) for k in (4, 0x21, 5))
-    assert interface[5] == 3 and end[2] & 0x80 and end[3] == 3
-    assert (yield address, ask(0x21, 10, 0, interface[2]), b"") is not None
+        need(s and s[0] == len(s) and s[1] == 3)
+        names.append(s[2:].decode("utf-16-le", "replace"))
+    parts, at = {}, 0
+    while at < len(config):
+        need(2 <= config[at] <= len(config) - at)
+        parts.setdefault(config[at + 1], config[at:at + config[at]]); at += config[at]
+    interface, hid, end = (parts.get(k, b"") for k in (4, 0x21, 5))
+    need(len(interface) == 9 and len(hid) >= 9 and len(end) == 7)
+    need(interface[5] == 3 and end[2] & 0x80 and end[3] == 3)
+    need((yield address, ask(0, 9, config[5]), b"") is not None)
+    # Reports only when something changes. A mouse may refuse this, and then it just sends more of them.
+    yield address, ask(0x21, 10, 0, interface[2]), b""
     report = yield address, ask(0x81, 6, 0x2200, interface[2], hid[7] | hid[8] << 8), b""
-    assert len(report) == hid[7] | hid[8] << 8
+    need(report and len(report) == hid[7] | hid[8] << 8)
     return dict(device=device, config=config, names=names, report=report,
                 endpoint=end[2] & 15, size=end[4], interval=end[6])
 

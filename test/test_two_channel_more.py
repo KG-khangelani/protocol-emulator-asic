@@ -324,6 +324,8 @@ class OneWire(unittest.TestCase):
         host.reading = False; host.run(100000); host.reading = True         # DQ rests while the queue is full
         host.run(until=lambda: len(host.marks(q)) == 3)
         self.assertEqual(host.frames(q)[-1], b"\xff" * 200 + b"\0")
+        b.overdrive(); self.assertEqual(b.search(0xEC), [])                 # nobody in alarm is an answer, not a fault
+        lines[1].devices[0].alarm = True; self.assertEqual(b.search(0xEC), [lines[1].devices[0].rom])
         lines[1].devices[0].rom = lines[1].devices[0].rom[:7] + b"\0"
         with self.assertRaises(ValueError): b.search()
         self.assertEqual([l.faults for l in lines], [[], []])

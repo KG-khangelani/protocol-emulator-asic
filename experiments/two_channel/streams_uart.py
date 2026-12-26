@@ -21,7 +21,12 @@ TXD, RXD = 1, 2
 PARITY, FRAMING, BREAK, LOST = 1, 2, 3, 4
 
 
-def bit_clocks(baud): return round(CLOCK / baud)
+def bit_clocks(baud, levels=1):
+    """Clocks per bit, or per level. Raises ValueError for a rate that 60 MHz cannot make within 2 %, such as 8 Mbaud."""
+    n = max(1, round(CLOCK / baud / levels))
+    if abs(CLOCK / baud / levels / n - 1) > .02:
+        raise ValueError(f"{baud} baud: the nearest rate is {CLOCK / n / levels:.0f}")
+    return n
 
 
 def transmit(bit, parity=None, stops=1, breaks=True):
@@ -107,7 +112,7 @@ OVER = 4       # levels per bit
 
 def both(baud):
     """Send and record four levels per bit. Each queue byte is eight levels, first one low."""
-    p = round(CLOCK / baud / OVER)
+    p = bit_clocks(baud, OVER)
     a = Stream(); m = 1 << TXD
     a.set(m, m, m)
 

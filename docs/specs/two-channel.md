@@ -296,14 +296,30 @@ The chip owns the bits, the program the frame rules, and the host the counters:
 - The program gives one record for each error. HEARD_BAD also stands for another
   node's overload frame, which is not an error. Records are lost while the receive
   queue is full, and a LOST record says that frames were.
-- **Set the stall flag** after 16 HEARD_BAD in a row without a good frame, and clear
-  it after the next good one. The node is then passive: it sends no error flags. A
-  node with a wrong bit rate would block the bus otherwise. `Controller` in
-  [`can.py`](../../experiments/two_channel/can.py) does this.
-- After BUS_OFF, wait 128 times 11 bits before setting the host flag.
+- **Count the failed sends** as the standard does: 8 more for SENT_BAD, 8 more for NO_ACK
+  while the count is below 128, 1 less for each frame that left the queue. The exact
+  transmit count shows which frames did.
+- **Set the stall flag** from 128 on, and after 16 HEARD_BAD in a row without a good frame.
+  Clear it when neither holds any more. The node is then passive: it sends no error flags. A
+  node with a wrong bit rate would block the bus otherwise.
+- **Above 255 take the node off the bus** with command 13. That also empties both queues,
+  so keep a copy of the frames that still wait. The chip itself goes off after 16 failed sends in
+  a row, reports BUS_OFF, and keeps its queues.
+- A node may come back after 128 gaps of 11 high bits. On a busy bus that takes far longer than
+  128 times 11 bit times, and the program hands over no frames meanwhile. So wait 23,000 bit times,
+  enough for 128 of the longest frames. Then queue the frames again and give command 14, or, after
+  BUS_OFF, set the host flag. A host that polls event 1 can count the frames instead.
+- `Controller` in [`can.py`](../../experiments/two_channel/can.py) does all this.
+- A passive node does not wait 8 bits longer than the others after its own frame, as the
+  standard asks. No frame is damaged by that, but it can hold back frames with a lower priority.
 - Push no data bytes for a remote frame, and eight for a length above 8.
 - The program is tested from 125 kbit/s to 1 Mbit/s (*half* 240 to 30). It can be built
   down to *half* 18, which saw only a short trial, and not below.
+
+### What the host of an Ethernet program must do
+
+The host does the work of a MAC. It pads every frame to 60 bytes before the FCS, because
+Ethernet has no shorter ones. The chip sends what it gets, and starts once 8 bytes wait.
 
 ## What must hold
 

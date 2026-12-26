@@ -10,6 +10,12 @@ on:
       - '!experiments/two_channel/README.md'
       - '!experiments/two_channel/info.md'
       - '!experiments/two_channel/flow/**'
+      - 'experiments/dense_store/store.v'
+      - 'experiments/dense_store/rtl.py'
+      - 'experiments/timed_choice/rtl.py'
+      - 'experiments/frame_unit/*.v'
+      - 'experiments/frame_unit/*.py'
+      - 'src/**'
       - 'test/test_two_channel*.py'
 concurrency:
   group: two-checks

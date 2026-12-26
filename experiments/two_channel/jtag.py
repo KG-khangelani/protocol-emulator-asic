@@ -3,14 +3,15 @@
 Pins of a channel: 0 TCK, 1 TMS, 2 TDO (input), 3 TDI. TCK and TMS sit where SWCLK and
 SWDIO are in `swd.py`, as on the common debug connectors. The chip walks through the TAP
 states and shifts; the controller queues commands of any length and reads the answers.
-TCK rests high and simply waits whenever a queue is empty or full.
+TCK rests high and simply waits whenever a queue is empty or full, also inside a scan. Arm's
+probe rests high too, but IEEE 1149.1 only promises that a TAP keeps its state with TCK low.
 
 The last byte of a command carries the "last" mark. Bits go low first.
 
 | First byte | Then | Action |
 |---|---|---|
 | 0x00 RESET | | Eight clocks with TMS high, then to Run-Test/Idle |
-| 0x40 CLOCKS | One byte for each step | Set TMS to bit 0 and TDI to bit 1 and give one clock, or eight with bit 3. With bit 2 also return the pins, read while TCK is high: TDO is bit 2 |
+| 0x40 CLOCKS | One byte for each step, at least one | Set TMS to bit 0 and TDI to bit 1 and give one clock, or eight with bit 3. With bit 2 also return the pins, read while TCK is high: TDO is bit 2 |
 | 0x80 SCAN_DR + r-1 | TDI bytes | From Run-Test/Idle to Shift-DR, shift, and back through Update-DR |
 | 0xC0 SCAN_IR + r-1 | TDI bytes | The same for the instruction register |
 
@@ -128,9 +129,15 @@ def clocks(steps):
 
 class Master(Link):
     """Queued scans. results() gives one number for each scan that asked for TDO."""
+    longest = float("inf")       # the program takes the bytes as they come
+
     def __init__(self, port):
         super().__init__(port)
         self.sizes = []
+
+    def send(self, command):
+        if len(command) == 1 and command[0] != RESET: raise ValueError("only a RESET has no more bytes")
+        super().send(command)
 
     def reset(self): self.send(bytes([RESET])); self.sizes.append(0)
 
@@ -140,6 +147,8 @@ class Master(Link):
     def ir(self, n, word, capture=False): self.scan(SCAN_IR, n, word, capture)
 
     def dr(self, n, word=0, capture=True): self.scan(SCAN_DR, n, word, capture)
+
+    def give_up(self): super().give_up(); self.sizes = []
 
     def results(self):
         records, sizes, self.sizes = self.finish(), self.sizes, []

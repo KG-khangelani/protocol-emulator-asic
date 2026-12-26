@@ -371,6 +371,63 @@ class Swd(unittest.TestCase):
             p.read(DP, IDR); self.assertEqual(p.results(), [t.port.idcode])
         p.send([0x0C]); self.assertEqual(p.finish(), [bytes([SKIPPED])])       # an unknown command
 
+    def test_a_command_can_fill_the_queue(self):
+        """64 bytes are allowed, alone and behind other commands. The last place is only for an end."""
+        p, t = self.start()
+        for n in (63, 64):
+            for before in range(3):
+                for _ in range(before): p.read(DP, IDR)
+                p.send([RAW] + [0xFF] * (n - 1)); p.send([LINE_RESET]); p.read(DP, IDR)
+                self.assertEqual(p.results(), [t.port.idcode] * (before + 1), (n, before))
+        for wrong in ([], [RAW] * 65):
+            with self.assertRaises(ValueError): p.send(wrong)
+        self.assertFalse(p.open)
+
+    def test_a_long_batch_and_a_call_that_gives_up(self):
+        """The time limit counts from the last byte that moved. Records that nobody waits for any more are dropped."""
+        p, t = self.start(); p.power_up(); p.setup(BASE); p.results()
+        for k in range(60): p.read(DP, IDR)
+        start = p.port.t; self.assertEqual(len(p.finish(limit=5000)), 60); self.assertGreater(p.port.t - start, 15_000)
+        for steps in (1, 40, 400):
+            for k in range(20): p.write(AP, DRW, k); p.read(DP, CTRL)
+            for _ in range(steps): p.step()
+            with self.assertRaises(TimeoutError): p.finish(limit=-1)
+            self.assertEqual(p.connect(), t.port.idcode); p.store(BASE, [steps]); self.assertEqual(p.fetch(BASE, 1), [steps])
+
+    def test_idle_cycles_when_nobody_reads(self):
+        """A target may need eight clocks behind the data to carry out a write. It gets them, also if the
+        next command has to wait for room in the receive queue."""
+        class Lazy(DebugPort):
+            waiting = None
+
+            def write(self, *what): self.act(); self.waiting = len(t.rises) + 8, what
+
+            def act(self):
+                if self.waiting: what, self.waiting = self.waiting[1], None; DebugPort.write(self, *what)
+        t = Target(Lazy()); rise = t.rise
+
+        def late(bit, driven):
+            if t.port.waiting and len(t.rises) >= t.port.waiting[0]: t.port.act()
+            rise(bit, driven)
+        t.rise = late
+        p, _ = self.start(t); p.power_up(); p.setup(BASE); p.results(); before = len(t.starts)
+        for k in range(40): p.write(AP, DRW, k + 1)
+        while len(p.todo) > 1:                                    # the controller writes and does not read
+            if p.port.tx_count() < 63 + p.todo[0][1]: p.port.push(*p.todo.popleft())
+            elif p.port.rx_count() == 31: break
+            else: p.port.tick()
+        for _ in range(20_000): p.port.tick()
+        done = len(t.starts) - before; self.assertEqual(done, 32)
+        self.assertEqual(t.port.memory[:33], [*range(1, 33), 0])
+        p.results()
+        for _ in range(1000): p.port.tick()
+        self.assertEqual((t.port.memory[:40], t.faults), ([*range(1, 41)], []))
+
+    def test_slow_power_up(self):
+        p, t = self.start(Target(DebugPort(power_delay=90_000))); p.power_up(); p.setup(BASE); p.store(BASE, [1])
+        p, t = self.start(Target(DebugPort(power_delay=90_000)))
+        with self.assertRaises(TimeoutError): p.power_up(limit=30_000)
+
     # ---- Arm's own code
     PLAN = [(DP, 1, IDR, 0), (DP, 0, SELECT, 0), (DP, 0, CTRL, 0x50000000), (DP, 1, CTRL, 0), (AP, 0, 0, 0x23000012),
             (AP, 0, TAR, BASE), (AP, 0, DRW, 0x01234567), (AP, 0, DRW, 0xFFFFFFFE), (AP, 0, TAR, BASE), (AP, 1, DRW, 0),

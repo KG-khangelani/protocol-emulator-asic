@@ -14,9 +14,14 @@ transaction that has begun: the program takes the next bytes for its rest. To gi
 one up, queue its end, or use commands 13 and 14 and free the bus afterwards.
 
 Target: the receive queue holds marked events and unmarked data. Events: 1 write
-begins, 2 read begins, 3 it ended, 4 the clock stopped inside a byte. After event 2 the
-host queues the bytes to send. SCL stays low while there is none, and while the
-receive queue is full. After event 3 of a read the host empties the transmit queue.
+begins, 2 read begins, 3 it ended, 4 the clock stopped inside a byte. At event 2 the host
+empties the transmit queue, queues the first bytes to send and gives command 4. SCL stays
+low until then, later while there is no byte, and while the receive queue is full. So a
+host that is late never sends old bytes. What was queued in vain stays until the next read.
+
+Limits of the target. It sees a START or a STOP inside a byte only in the first bit. After
+any other it is deaf until the clock has stood still for 1.1 ms, and can disturb others until
+then. It has no filter against short pulses: Fast mode asks for one of 50 ns, outside the chip.
 
 Independent: `Bus`, `Device`, `Commander` and `Timing` below are written from the
 I2C specification (UM10204) and share no code with the programs.
@@ -38,6 +43,7 @@ def transaction(*parts):
     out = []
     for i, (address, what) in enumerate(parts):
         read = isinstance(what, int)
+        if read and what < 1: raise ValueError("a read needs one byte: only a refused byte frees SDA for the STOP")
         out.append(bytes([address << 1 | read]) + (bytes(what) if read else what) + bytes([i + 1 == len(parts)]))
     return out
 
@@ -81,6 +87,7 @@ def controller(rate):
 
     a.label("trailer"); a.match(3, 1, "again", 1); a.mark([5])       # f5: nothing is left in the queue
     a.label("stop"); a.w(hold); a.set(D, 0, D); a.w(low - hold - 1); rise(); a.w(setup - 1); a.set(D, 0, 0)
+    a.until(SDA, 1, "stuck")                         # no STOP if somebody still holds SDA
     a.label("report")
     a.event("f5", 0, 0, "code")
     a.label("rest"); a.take(0, "rest"); a.event("took_last", 1, 0, "rest"); a.match(3, 1, "rest", 1)
@@ -102,7 +109,9 @@ def target(address, rate=400_000):
     """rate: the fastest speed on the bus. Slower controllers work too, with one limit: in the first bit of a byte
     SCL may stay high for 23, 6 or 5 us at 100k, 400k and 1M. After that a controller which moves SDA less
     than 80 ns after SCL falls can be misread."""
-    hold, setup, look, blocks = {100_000: (18, 16, 200, 1), 400_000: (18, 7, 25, 2), 1_000_000: (3, 4, 9, 4)}[rate]
+    # hold: UM10204 asks every device for 300 ns up to 400k. setup: before SCL is let go after a stretch, for the
+    # slowest rise of SDA and the data setup: 1250, 400 and 170 ns.
+    hold, setup, look, blocks = {100_000: (18, 75, 200, 1), 400_000: (18, 24, 25, 2), 1_000_000: (3, 10, 9, 4)}[rate]
     a = Stream()
 
     def edge(level, to="broken"): a.until(SCL, level, to)
@@ -117,7 +126,7 @@ def target(address, rate=400_000):
 
     def acknowledge():
         """SCL is already held low. The controller may wait before its clock for as long as it likes."""
-        a.set(D, 0, D); a.w(setup); a.set(C, 0, 0); a.until(SCL, 1); a.until(SCL, 0)
+        a.w(hold); a.set(D, 0, D); a.w(setup); a.set(C, 0, 0); a.until(SCL, 1); a.until(SCL, 0); a.w(hold)
     a.set(C | D, 0, 0)
     a.label("idle"); a.until(SDA, 1); a.until(SDA, 0); a.test(SCL, 1, "idle")
     a.until(SCL, 0)
@@ -142,7 +151,7 @@ def target(address, rate=400_000):
     a.wait_pin(SCL, 0, look, "long"); a.label("fell"); a.loop(0, "seven")
     a.label("check"); a.test(SDA, 0, "stop")
     a.label("zero"); a.wait_pin(SCL, 0, 9, "check")
-    a.label("over"); a.set(D, 0, D); a.w(1)                          # sample a zero of our own
+    a.label("over"); a.w(hold); a.set(D, 0, D); a.w(1)               # sample a zero of our own
     a.drive(SPARE, SDA, od=True, reg=1); a.sample(SPARE, SDA)
     a.label("seven"); bits(7, "byte")
     a.set(C, 0, C)
@@ -152,7 +161,7 @@ def target(address, rate=400_000):
     a.label("stop"); a.test(SCL, 1, "over"); event(END); a.goto("idle")
 
     a.label("other"); a.match(3, address << 1 | 1, "idle"); a.set(C, 0, C)
-    event(READ); acknowledge()
+    a.frame("host_clear"); event(READ); a.label("fresh"); a.event("host", 1, 0, "fresh"); acknowledge()
     a.label("reply"); a.set(C, 0, C); a.w(hold)
     a.label("fetch"); a.take(0, "fetch")
     a.loop(8, "sent")
@@ -170,7 +179,7 @@ class Memory:
     def __init__(self, host, port, ahead=4):
         self.host, self.port, self.ahead = host, port, ahead      # ahead: bytes to queue before they are asked for
         self.cells, self.events = bytearray(range(256)), []
-        self.at, self.mode, self.first = 0, None, False
+        self.at, self.mode, self.first, self.told = 0, None, False, True
         host.service[port] = self
 
     def next_cell(self): self.at = self.at + 1 & 255
@@ -182,12 +191,13 @@ class Memory:
                 self.events.append(b)
                 if self.mode == READ:                # take back what was queued in vain
                     self.at = self.at - port.tx_count() & 255; port.command(6)
-                self.mode, self.first = b if b in (WRITE, READ) else None, b == WRITE
+                self.mode, self.first, self.told = b if b in (WRITE, READ) else None, b == WRITE, b != READ
             elif self.first: self.at, self.first = b, False
             else: self.cells[self.at] = b; self.next_cell()
         got.clear()
         if self.mode != READ or port.tx_count() >= self.ahead: return False
         port.push(self.cells[self.at]); self.next_cell()
+        if not self.told: port.command(4); self.told = True
         return True
 
 
@@ -232,14 +242,22 @@ class Timing:
 
 
 class Bus:
-    """Two wires with pull-ups. A line rises `rise` clocks later than at once when the last one lets go."""
+    """Two wires with pull-ups. A line rises `rise` clocks later than at once when the last one lets go.
+    `hold` and `setup`: the shortest time from a fall of SCL to a change of SDA by the chip, and from that to
+    the moment when the chip lets SCL go, in ns."""
     def __init__(self, *peers, rise=0):
         self.peers, self.rise, self.timing = peers, rise, Timing()
         self.low_until = [-99, -99]; self.pushed = 0
         self.levels = (1, 1)
+        self.hold = self.setup = 1e9; self.own, self.fell, self.moved = 0, -1e9, -1e9
 
     def __call__(self, t, drive):
         value, oe = drive
+        if (oe ^ self.own) & D:
+            self.moved = t
+            if not self.levels[0]: self.hold = min(self.hold, (t - self.fell) * NS)
+        if self.own & ~oe & C: self.setup = min(self.setup, (t - self.moved) * NS)
+        self.own, before = oe, self.levels[0]
         self.pushed |= value & oe & (C | D)            # nobody may drive a high level
         low = [oe >> SCL & 1, oe >> SDA & 1]
         for p in self.peers:
@@ -247,6 +265,7 @@ class Bus:
         for i in (0, 1):
             if low[i]: self.low_until[i] = t + self.rise
         self.levels = tuple(int(not low[i] and t > self.low_until[i]) for i in (0, 1))
+        if before and not self.levels[0]: self.fell = t
         self.timing(t, *self.levels)
         return 0xF3 | self.levels[0] << SCL | self.levels[1] << SDA
 
