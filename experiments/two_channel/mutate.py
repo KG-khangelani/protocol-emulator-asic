@@ -88,7 +88,7 @@ QUEUES = [
     ("end mark of a take from the receive queue lost", F, "        else if (ena && take_rx && take_rx_ok) took_last <= rx_front[8];\n", ""),
     ("a failed take changes the end mark", F, "else if (ena && take_tx && take_tx_ok) took_last", "else if (ena && take_tx) took_last"),
     ("given byte not visible", F, "if (rx_stream || put_give) rx_ok", "if (rx_stream) rx_ok"),
-    ("a give uses the last place", F, "(in_frame ? (rx_used < Depth - One) &&", "(in_frame ? (rx_used != Depth) &&"),
+    ("a give uses the last place", F, "!rx_part && (rx_used < Depth - One)", "!rx_part && (rx_used != Depth)"),
     ("a give hides a received byte", F, "assign give_ok = !rx_offer &&", "assign give_ok ="),
     ("given byte loses its mark", F, "{1'b0, give_last, give_byte}", "{1'b0, 1'b0, give_byte}"),
     ("given byte marked bad", F, "{1'b0, give_last, give_byte}", "{give_last, give_last, give_byte}"),
@@ -102,7 +102,7 @@ QUEUES = [
     ("a take leaves the received byte", F, "if ((host_pop || take_rx) && rx_any)", "if (host_pop && rx_any)"),
     ("bytes of an unfinished frame can be taken", F, "wire rx_any = rx_ok != rx_rd;", "wire rx_any = rx_wr != rx_rd;"),
     ("an empty queue shows an old byte", F, "assign rx_front = !rx_any ? 10'd0 :", "assign rx_front = 1'b0 ? 10'd0 :"),
-    ("eight bytes wait means nine", F, "(tx_count >= 8)", "(tx_count >= 9)"),
+    ("eight bytes wait means nine", F, "(tx_wait >= 8)", "(tx_wait >= 9)"),
 ]
 LEGACY = [
     ("partial byte accepted", F, "wire odd_bits = !manchester &&", "wire odd_bits = 1'b0 &&"),
@@ -206,9 +206,7 @@ BITS = [      # CAN: edges and wrong bits
     ("a gap is watched for one clock", F, "&& (guard || op_rx_ack);", "&& op_rx_ack;"),
     ("a disturbed gap is reported again and again", F, "guard <= !in_frame && !gap_bad &&", "guard <= !in_frame &&"),
     ("the gap is still watched after the next frame", F, "guard <= !in_frame && !gap_bad &&", "guard <= !gap_bad &&"),
-    ("a bus that stays low is a disturbed gap", F, "&& (quiet != 4'd0) && !bus_free;", "&& !bus_free;"),
-    ("a start bit is a disturbed gap", F, "&& (quiet != 4'd0) && !bus_free;", "&& (quiet != 4'd0);"),
-    ("a frame is a disturbed gap", F, "guard && !in_frame && !line_in[0]", "guard && !line_in[0]"),
+    ("a bus that stays low is a disturbed gap", F, "&& !line_in[0] && (quiet != 4'd0);", "&& !line_in[0];"),
     ("a low bit that reads high is no error", F, "wire bit_bad = bus_lost && (!cur_bit || (", "wire bit_bad = bus_lost && (1'b0 || ("),
     ("a wrong high bit after the header is no error", F, "(!cur_bit || (in_frame && (c_part != CHead)))", "!cur_bit"),
     ("a lost arbitration is an error", F, "(!cur_bit || (in_frame && (c_part != CHead)))", "1'b1"),
@@ -239,15 +237,35 @@ PLACES = [    # last places, lost bytes, resend, gives inside a frame
     ("a give that finds no place is reported to the host", F, "if (host_push && !host_room) tx_lost", "if ((host_push && !host_room) || (peer_give && !tx_room)) tx_lost"),
     ("emptying the queue keeps the report", F, "tx_lost <= 1'b0;\n        end else if (ena) begin", "tx_lost <= rst_n && run && tx_lost;\n        end else if (ena) begin"),
     ("a stopped channel keeps the report", F, "tx_lost <= 1'b0;\n        end else if (ena) begin", "tx_lost <= rst_n && !run && tx_lost;\n        end else if (ena) begin"),
-    ("a given byte splits a frame", F, " && (rx_wr == rx_end)", ""),
-    ("a give waits for the end of every frame", F, "(rx_used < Depth - One) && (rx_wr == rx_end)", "1'b0"),
-    ("a give inside a frame waits for the keep of the last one", F, " && (rx_wr == rx_end)", " && (rx_wr == rx_ok)"),
+    ("a given byte splits a frame", F, "!rx_part && (rx_used < Depth - One)", "(rx_used < Depth - One)"),
+    ("a give waits for the end of every frame", F, "!rx_part && (rx_used < Depth - One)", "1'b0"),
+    ("a give shows a frame that is not decided", F, "!rx_offer && (rx_wr == rx_ok) &&", "!rx_offer &&"),
+    ("a give waits after a drop until the frame ends", F, "if (ended || (op_rx_drop && !rx_stream)) rx_part", "if (ended) rx_part"),
+    ("a drop in stream mode forgets the stored part", F, "if (ended || (op_rx_drop && !rx_stream)) rx_part", "if (ended || op_rx_drop) rx_part"),
+    ("a give waits for ever after the first frame", F, "if (ended || (op_rx_drop && !rx_stream)) rx_part", "if (op_rx_drop && !rx_stream) rx_part"),
     ("a keep shows a part of a frame", F, "if (op_rx_commit && !rx_stream) rx_ok <= rx_end;", "if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;"),
     ("the end of a frame is not noted", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || put_give) rx_end"),
     ("a given byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (rx_stream || ended) rx_end"),
     ("a streamed byte is not noted as whole", F, "if (rx_stream || put_give || ended) rx_end", "if (put_give || ended) rx_end"),
     ("a drop leaves the end of what it took", F, "begin rx_wr <= rx_ok; rx_end <= rx_ok; end", "rx_wr <= rx_ok;"),
     ("a resend moves back while sending", F, "&& tx_hold && !tx_busy;", "&& tx_hold;"),
+]
+THIRD = [     # what the third attack found
+    ("a forget acts while sending", F, "op && op_word[19] && !tx_busy;", "op && op_word[19];"),
+    ("sent bytes that are kept still count as waiting", F, "(tx_wait >= 8)", "(tx_count >= 8)"),
+    ("CRC skip knows only the header byte", F, "!(crc_skip && tx_first)", "!(crc_skip && (tstate == THead))"),
+    ("CRC skip leaves out every byte", F, "!(crc_skip && tx_first)", "!crc_skip"),
+    ("CRC skip works only once", F, "level <= idle_level; tx_first <= 1'b1;", "level <= idle_level;"),
+    ("CRC skip also leaves out the byte after the header", F, "if ((tstate == THead) || (tstate == TPay)) tx_first", "if (tstate == TPay) tx_first"),
+    ("a last stuffed Manchester bit is sent as a level", F, "else if (manchester) begin cur_bit <= 1'b0; line_out <= 2'b01; end", ""),
+    ("a last stuffed Manchester bit has the wrong second half", F, "begin cur_bit <= 1'b0; line_out <= 2'b01; end", "begin line_out <= 2'b01; end"),
+    ("an own send leaves a covered frame good", F, "if (in_frame && muted) rx_err <= 1'b1;", ""),
+    ("a short frame matches with bytes of the last one", F, "rbit <= 3'd0; head <= 24'd0;", "rbit <= 3'd0;"),
+    ("a missed frame leaves no mark", F, "{ended ? rx_bad : rx_missed, ended, hold}", "{ended && rx_bad, ended, hold}"),
+    ("the mark stays for ever", F, "else if (rx_put && !ended) rx_missed <= 1'b0;", ""),
+    ("a last byte takes the mark away unseen", F, "else if (rx_put && !ended) rx_missed", "else if (rx_put) rx_missed"),
+    ("a missed frame leaves the mark also in keep mode", F, "rx_offer && rx_full && rx_stream) rx_missed", "rx_offer && rx_full) rx_missed"),
+    ("a lost byte is taken for a missed frame", F, "if (ended && rx_offer && rx_full && rx_stream) rx_missed", "if (rx_offer && rx_full && rx_stream) rx_missed"),
 ]
 LIVE = [      # loading through the commands, in the top
     ("the place does not move on", T, "else if (!live_address[5]) live_address[4:0] <= live_address[4:0] + 5'd1;", ""),
@@ -351,7 +369,7 @@ RESET = [
 ]
 # Every group with the proofs that may find its faults, the most likely one first, and the tests that may.
 GROUPS = [(CAN, None, "can"), (QUEUES, None, ""), (LEGACY, None, ""), (CHANNEL, None, ""), (TOP, None, ""), (ENGINE, None, ""),
-          (BITS, ["can"], "can"), (CUT, ["serial", "queues"], ""), (PLACES, ["queues"], ""), (LIVE, ["merge", "live"], ""),
+          (BITS, ["can"], "can"), (CUT, ["serial", "queues"], ""), (PLACES, ["queues"], ""), (THIRD, ["serial", "queues"], ""), (LIVE, ["merge", "live"], ""),
           (INSIDE, ["channel", "live"], ""), (STORE, None, ""), (WORDS, ["new", "engine"], ""), (RESET, None, "")]
 NEW = [m[0] for g, _, _ in GROUPS[6:] for m in g]        # faults of the second version's logic
 MUTANTS = [m for g, _, _ in GROUPS for m in g]
@@ -394,10 +412,11 @@ def tests(kind):
     import test_two_channel_moves as moves
     import test_two_channel_noise as noise
     import test_two_channel_start as start
+    import test_two_channel_third as third
     load = unittest.defaultTestLoader
-    groups = dict(extra=extra, noise=noise, start=start, unit=moves.CanUnit, moves=moves, live=additions.Live, words=additions.Words, queue=additions.Queue,
+    groups = dict(extra=extra, noise=noise, start=start, send=third.Send, receive=third.Receive, unit=moves.CanUnit, moves=moves, live=additions.Live, words=additions.Words, queue=additions.Queue,
                   can=test_two_channel, damage=core.Damage, cut=additions.CutOff, deep=legacy.DeepB, short=legacy.ShortA)
-    order = "unit extra noise can damage moves" if kind == "can" else "extra noise start words queue live moves deep short cut can"
+    order = "unit extra noise can damage moves" if kind == "can" else "extra noise send receive start words queue live moves deep short cut can"
     return [(load.loadTestsFromTestCase if isinstance(groups[n], type) else load.loadTestsFromModule)(groups[n]) for n in order.split()]
 
 

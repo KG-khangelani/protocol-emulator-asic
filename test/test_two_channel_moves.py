@@ -40,7 +40,7 @@ def state(port):
 
 
 # Events by number. The others belong to the serial unit and are false here.
-EVENTS = {6: lambda c: any(last for _, last in c.tx), 7: lambda c: c.waiting() >= 8, 8: lambda c: not c.rx,
+EVENTS = {6: lambda c: any(last for _, last in c.tx), 7: lambda c: len(c.tx) >= 8, 8: lambda c: not c.rx,
           9: lambda c: c.host, 11: lambda c: c.stall, 16: lambda c: c.quiet >= 7, 18: lambda c: bool(c.tx),
           19: lambda c: c.marked, 20: lambda c: len(c.rx) >= c.depth // 2, 21: lambda c: c.peer_flag,
           22: lambda c: c.peer_room and not c.push, 23: lambda c: c.host3, 28: lambda c: c.parity}
@@ -957,23 +957,18 @@ class Words(unittest.TestCase):
         self.on_both(check)
 
     def test_a_give_beside_a_received_byte(self):
-        """A give in the very clock in which the unit stores a byte jumps, and neither byte is lost.
-        A byte is stored every 48 clocks and given every 49, so every phase occurs."""
+        """A frame comes in stream mode, and one give waits for its turn from every clock around the first two
+        stored bytes on. It lands before the first byte or after the last one, and nothing is lost."""
         def check(n):
-            raw = ethernet.wire(bytes(range(28)))
-            self.assertNotIn(0xEE, raw)
-            for start in (1, 25):
-                line = ethernet.Line()
-                a = Asm(); a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(start)
-                for k in range(28): a.label(k); a.give(k, "value", 0xEE); a.wait(47)
-                a.halt()
-                port = self.one(n, a, ethernet.CFG + b"\0", line)
-                line.send(port.t * ethernet.NS + 500, raw)
-                for _ in range(2500): port.tick()
-                got = [port.pop()[0] for _ in range(60)]
-                self.assertEqual(port.rx_count(), 0)
-                self.assertEqual(bytes(b for b in got if b != 0xEE), raw[8:], start)
-                port.close()
+            raw = ethernet.wire(b"abc"); seen = set()
+            for start in range(60, 160):
+                line = ethernet.Line(); a = Asm(); a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(start)
+                a.give(None, "value", 0xEE, last=True); a.halt()
+                port = self.one(n, a, ethernet.CFG + b"\0", line); line.send(port.t * ethernet.NS + 500, raw)
+                for _ in range(900): port.tick()
+                got = bytes(port.pop()[0] for _ in range(port.rx_count())); port.close()
+                self.assertIn(got, (b"\xee" + raw[8:], raw[8:] + b"\xee"), start); seen.add(got[0])
+            self.assertEqual(len(seen), 2)
         self.on_both(check)
 
     def test_receiver_off(self):
@@ -1331,7 +1326,7 @@ class CanUnit(unittest.TestCase):
         def check(n):
             peer = can.Node(60.1); c = can.join(can.Bus([peer]), 1_000_000, (n,)); port = c.ports[0]
             out = [(0x100 + dlc, ext, False, dlc, bytes([dlc] * 8)) for dlc in range(8, 16) for ext in (False, True)]
-            back = [(f[0] ^ 1, *f[1:]) for f in out]
+            back = [(f[0] + 0x40, *f[1:]) for f in out]          # two nodes must not send the same identifier
             peer.queue += back
             for f in out: c.send(port, *can.as_sent(f))
             c.run(36 * 160 * 60)

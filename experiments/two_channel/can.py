@@ -26,13 +26,28 @@ def ones(a, name, count, bit, first=None):
         a.branch_at(2, 1, first or bit * 3 // 4 // 2 * 2, f"{name}{i}", "late"); a.label(f"{name}{i}"); first = bit
 
 
+def joining(a, bit):
+    """Wait for seven quiet bits, and for more than three after them."""
+    a.label("join"); a.event("quiet", 1, 4095, "join"); a.wait(3 * bit + bit // 2); a.event("quiet", 1, 0, "join")
+
+
+def end_of_frame(a, bit):
+    """Delimiter and six bits of the end. The unit samples the last of them a little later than the
+    program, so wait for its word too. Else a pulse there would let the chip accept a frame and also
+    destroy it, and the frame would come twice."""
+    ones(a, "r", 7, bit); a.event("quiet", 1, bit // 2 - 4, "late")
+
+
 def firmware(rate, accept=None):
     """accept: None for every frame, or (index, value, mask) checks on the first three bytes.
 
     host2 makes the node passive: it no longer drives error flags. Each failed frame gives
-    the host a one-byte record, so the host keeps the error counters. HEARD_BAD also stands
-    for a disturbed gap, which the node answers like the standard's overload condition. LOST:
-    frames went by because the host left the receive queue full. After 16 failed sends in a
+    the host a one-byte record, so the host keeps the error counters. It has to set host2 when
+    nothing but HEARD_BAD comes, for a node with a wrong bit rate would block the bus (see
+    `Controller`). HEARD_BAD also stands for a disturbed gap and for another node's overload
+    frame, which are no errors of this node. LOST: accepted frames went by because the host
+    left the receive queue full. A frame can arrive twice, as on every CAN bus, if another
+    node objects in the last bit of its end. After 16 failed sends in a
     row, not counting missing acknowledgements, the node sends BUS_OFF and stays silent until
     the host sets the host flag. f0: a send is open. f1: nobody acknowledged it. f3: LOST is
     due. f4 to f6 and f2 count the failed sends.
@@ -40,9 +55,9 @@ def firmware(rate, accept=None):
     bit = CLOCK // rate
     a = Asm()
     a.set(1, 1, 1)
-    # Seven quiet bits come only at the end of a frame. From an "ack" on, the unit reports a
-    # low bit before the tenth quiet one as a bad frame.
-    a.label("join"); a.event("quiet", 1, 4095, "join")
+    # A node takes part after ten quiet bits. From an "ack" on, the unit reports a low bit
+    # before the tenth quiet one as a bad frame, so an earlier "ack" would hit good frames.
+    joining(a, bit)
     a.label("next"); a.frame("drop", "ack")
     a.label("loop")
     a.event("rx_done", 1, 40, "poll")                  # almost all time is spent here
@@ -54,10 +69,10 @@ def firmware(rate, accept=None):
     a.label("other"); a.branch_at(2, 1, bit - 8, "delimiter", "late")
     a.label("delimiter"); a.wait(bit // 4 - 6); a.set(1, 0, 1)      # acknowledge for one bit
     a.wait(bit - 2); a.set(1, 1, 1)
-    ones(a, "r", 7, bit)                               # delimiter and six bits of the end
-    a.event("crc_a", 1, 0, "full")                     # bytes were lost: the queue was full
+    end_of_frame(a, bit)
     for index, value, mask in accept or ():
         a.match(index, value, "next", mask)
+    a.event("crc_a", 1, 0, "full")                     # bytes were lost: the queue was full
     a.frame("commit", "ack"); a.goto("loop")
 
     a.label("mine")
@@ -311,13 +326,18 @@ class Bus:
 
 # ------------------------------------------------------------------- scenarios
 class Controller:
-    """The host next to the chip, serving any number of channels in turn."""
+    """The host next to the chip, serving any number of channels in turn. It keeps the node from blocking the
+    bus: after 16 HEARD_BAD without a good frame between them it sets the stall flag, so that the node drives
+    no more error flags, and clears it after the next good frame."""
+    LIMIT = 16
+
     def __init__(self, ports):
         self.ports = ports
         self.todo = {p: [] for p in ports}
         self.got = {p: [] for p in ports}
         self.records = {p: [] for p in ports}
         self.part = {p: [] for p in ports}
+        self.bad = {p: 0 for p in ports}
 
     def send(self, port, *frame): self.todo[port].append((pack(*frame), 0))
 
@@ -327,9 +347,14 @@ class Controller:
         if port.rx_count():
             b, last = port.pop(); part = self.part[port]; part.append(b); moved = True
             if last:
-                if len(part) == 1: self.records[port].append(b)
-                else: self.got[port].append(unpack(bytes(part)))
                 self.part[port] = []
+                if len(part) == 1:
+                    self.records[port].append(b); self.bad[port] += b == HEARD_BAD
+                    if b == HEARD_BAD and self.bad[port] == self.LIMIT: port.command(7)
+                else:
+                    self.got[port].append(unpack(bytes(part)))
+                    if self.bad[port] >= self.LIMIT: port.command(8)
+                    self.bad[port] = 0
         if self.todo[port]:
             raw, at = self.todo[port][0]
             if at or port.tx_count() + len(raw) <= 64:

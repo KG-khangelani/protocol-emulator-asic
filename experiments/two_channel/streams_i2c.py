@@ -9,7 +9,9 @@ STOP, or 0 when the next frame begins with a repeated START. SCL stays low while
 the transmit queue is empty or the receive queue is full. The host gets the bytes
 that were read, then after the STOP one marked byte: 0 done, 1 no answer to the
 address, 2 a data byte was refused, 3 the bus was stuck for a millisecond. After
-an error the rest of the transaction is thrown away.
+an error the rest of the transaction is thrown away. Command 6 does not end a
+transaction that has begun: the program takes the next bytes for its rest. To give
+one up, queue its end, or use commands 13 and 14 and free the bus afterwards.
 
 Target: the receive queue holds marked events and unmarked data. Events: 1 write
 begins, 2 read begins, 3 it ended, 4 the clock stopped inside a byte. After event 2 the

@@ -32,14 +32,23 @@ class Keep(unittest.TestCase):
     """A keep takes the frames that have ended, and never a part of the next one."""
     ONE, TWO = b"\x11\x12\x13\x14", b"\x21\x22\x23\x24"
 
-    def test_a_given_byte_does_not_split_the_frame(self):
-        def write(a):
-            a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(2 * HALF * 18); a.frame("commit")
-            a.give(None, "value", 0xEE, last=True)                 # waits for the end of the frame
-            a.label("e"); a.event("rx_done", 1, 4095, "e"); a.frame("commit", "ack"); a.halt()
+    def test_a_given_byte_waits_for_the_frame(self):
+        """A give after a keep inside an arriving frame, and one in every clock around the end of the frame. It works
+        before the first byte or once the program has decided, and the frame shows only if it was kept."""
         for n in (0, 1):
-            port, _ = play(n, write, packet(self.ONE) + ["J"] * 20)
-            self.assertEqual(read(port), [(self.ONE, False), (b"\xee", False)]); port.close()
+            for then in ("commit", "drop"):
+                for at in (2, 2 * HALF * 18, *range(2 * HALF * 33 - 30, 2 * HALF * 33 + 40, 1 + 6 * n)):
+                    def write(a):
+                        a.label("w"); a.event("in_frame", 1, 4095, "w"); a.wait(at)
+                        if at < 2 * HALF * 30: a.frame("commit")      # inside the frame: takes nothing
+                        a.label("g"); a.give("busy", "value", 0xEE, last=True); a.set(0x10, 0x10, 0x10)
+                        a.label("e"); a.event("rx_done", 1, 4095, "e"); a.frame(then, "ack"); a.halt()
+                        a.label("busy"); a.event("rx_done", 1, 0, "g"); a.frame(then, "ack"); a.goto("g2")
+                        a.label("g2"); a.give("g2", "value", 0xEE, last=True); a.halt()
+                    port, _ = play(n, write, packet(self.ONE) + ["J"] * 20)
+                    early, got = port.drive[0] >> 4 & 1, read(port); port.close()
+                    whole = [(self.ONE, False)] * (then == "commit")
+                    self.assertEqual(got, [(b"\xee", False), *whole] if early else [*whole, (b"\xee", False)], (n, then, at))
 
     def test_the_next_frame_does_not_join(self):
         def write(a):

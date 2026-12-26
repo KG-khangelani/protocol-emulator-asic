@@ -79,7 +79,6 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     // Contradictory pairs are safe: drop beats keep, and forget beats resend.
     wire op_rx_commit = op && op_word[21] && !op_word[20];
     wire op_rx_drop   = op && op_word[20];
-    wire op_tx_commit = op && op_word[19];
     wire op_rx_ack    = op && op_word[17];
     wire op_host_clear = op && op_word[16];
 
@@ -103,7 +102,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                      TPay = 3'd4, TCrc = 3'd5, TEnd = 3'd6, TArm = 3'd7;
     reg [2:0] tstate;
     wire tx_busy = tstate != TIdle;
-    // The queue position of a frame that is being sent cannot move back.
+    // While a frame is being sent, its start in the queue cannot move.
+    wire op_tx_commit = op && op_word[19] && !tx_busy;
     wire op_tx_rewind = op && op_word[18] && !op_word[19] && tx_hold && !tx_busy;
 
     // ----------------------------------------------------------- tx queue
@@ -120,6 +120,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire tx_room = tx_count < Depth - One;
     wire host_room = tx_room || (host_last && (tx_count != Depth));
     wire tx_none = tx_wr == tx_rd;
+    wire [AW:0] tx_wait = tx_wr - tx_rd;
     wire [8:0] tx_front = tx_mem[tx_rd[AW-1:0]];
     wire unit_take;
     assign take_tx_ok = !tx_none && !tx_busy;
@@ -166,6 +167,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     reg [4:0] tbit;
     reg [2:0] tpre, tones, tend;
     reg tlast, has_head, has_pay;
+    reg tx_first;                    // no byte after the sync byte was sent yet
     reg [1:0] crc_sel;
     reg [31:0] tcrc_a;
     reg [15:0] tcrc_b;
@@ -203,14 +205,14 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     wire body_done = advance && byte_done &&
         (((tstate == TSync) && !has_head && !has_pay) || ((tstate == THead) && !has_pay) ||
          ((tstate == TPay) && tlast));
-    wire tx_covered = (tstate == TPay) || ((tstate == THead) && !crc_skip);
+    wire tx_covered = ((tstate == THead) || (tstate == TPay)) && !(crc_skip && tx_first);
 
     always @(posedge clk) begin
         if (!rst_n || !run) begin
             tstate <= TIdle; tcnt <= 8'd0; second_half <= 1'b0; tshift <= 8'd0;
             thead <= 8'd0; tbit <= 5'd0; tpre <= 3'd0; tones <= 3'd0; tend <= 3'd0;
             tlast <= 1'b0; has_head <= 1'b0; has_pay <= 1'b0; crc_sel <= 2'd0;
-            tcrc_a <= 32'd0; tcrc_b <= 16'd0; level <= 1'b0; tx_under <= 1'b0;
+            tcrc_a <= 32'd0; tcrc_b <= 16'd0; level <= 1'b0; tx_under <= 1'b0; tx_first <= 1'b0;
             cur_bit <= 1'b0; line_out <= 2'b00; line_drive <= 1'b0; tx_cut <= 1'b0; armed <= 1'b0;
         end else if (ena) begin
             tx_cut <= tx_busy && (tx_cut || host_flush);
@@ -224,7 +226,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                     thead <= op_word[7:0]; has_head <= op_header; has_pay <= op_payload;
                     crc_sel <= op_crc; tcrc_a <= init_a; tcrc_b <= init_b;
                     tbit <= 5'd0; tones <= 3'd0; tend <= 3'd0; tlast <= 1'b0;
-                    tx_under <= 1'b0; level <= idle_level;
+                    tx_under <= 1'b0; level <= idle_level; tx_first <= 1'b1;
                     tcnt <= half - 8'd2; second_half <= 1'b1;
                     if (can) begin
                         // One start bit after five filler bits. The line idles high.
@@ -272,6 +274,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                         tcrc_b <= step_b(tcrc_b, data_bit, poly_b);
                     end
                     if (byte_done) begin
+                        if ((tstate == THead) || (tstate == TPay)) tx_first <= 1'b0;
                         if (tstate == TPre) begin
                             tpre <= tpre - 3'd1;
                             if (tpre == 3'd1) begin tstate <= TSync; tshift <= sync; end
@@ -291,6 +294,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                     if (stuff_now) begin          // a final stuffed bit precedes the end
                         tones <= 3'd0; level <= !level; line_out <= {level, !level};
                         if (can) begin cur_bit <= !cur_bit; line_out <= {cur_bit, !cur_bit}; end
+                        else if (manchester) begin cur_bit <= 1'b0; line_out <= 2'b01; end
                     end else if (can) begin       // the rest of the frame is the idle level
                         tstate <= TIdle; line_drive <= 1'b0;
                     end else begin
@@ -380,7 +384,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     // After the program has dealt with a frame, a low bit before ten quiet ones is a
     // disturbed gap. The next start bit would not count, so the program must hear of it.
     reg guard;
-    wire gap_bad = c_sample && !rx_off && guard && !in_frame && !line_in[0] && (quiet != 4'd0) && !bus_free;
+    wire gap_bad = c_sample && !rx_off && guard && !line_in[0] && (quiet != 4'd0);
     wire both_low = line_in == 2'b00;
     wire n_bit = n_sample && !both_low;
     wire raw = (manchester || can) ? line_in[0] : (line_in[0] == last_level);
@@ -409,18 +413,21 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     // {bad, last, byte}. The last place is kept for the end of a frame, so
     // an overflow never joins two frames. After a loss only the end is stored,
     // and CRC A reads bad. CRC B stays, so short tokens work with a full queue.
+    // In stream mode a frame that found no place at all leaves a mark for the host:
+    // the bad bit on a byte of the next frame that is not its last one.
     reg [9:0] rx_mem [0:(1<<AW)-1];
-    reg rx_lost;
+    reg rx_lost, rx_missed;
+    reg rx_part;                     // the first part of the arriving frame is stored
     wire [AW:0] rx_used = rx_wr - rx_rd;
     wire rx_offer = hold_valid && (byte_in || ended);
     wire rx_full = ended ? (rx_used == Depth) : (rx_lost || (rx_used >= Depth - One));
     wire rx_put = rx_offer && !rx_full;
     wire rx_bad = rx_err || rx_lost || odd_bits || (rx_stream && !good_a_held);
-    // A byte from the program is visible at once, with everything before it. So it
-    // has to wait while the first part of a frame is stored, and it never takes the
-    // place kept for the end of a frame that is still arriving.
-    assign give_ok = !rx_offer && (in_frame ? (rx_used < Depth - One) && (rx_wr == rx_end)
-                                            : (rx_used != Depth));
+    // A byte from the program is visible at once, with everything before it. So it has to
+    // wait while the first part of a frame is stored, and while a frame waits for the
+    // program's keep or drop. It never takes the place kept for the end of an arriving frame.
+    assign give_ok = !rx_offer && (rx_wr == rx_ok) &&
+                     (in_frame ? !rx_part && (rx_used < Depth - One) : (rx_used != Depth));
     wire put_give = give && give_ok;
     // Zero when empty, so storage that was never written cannot reach a pin.
     assign rx_front = !rx_any ? 10'd0 : rx_mem[rx_rd[AW-1:0]];
@@ -428,13 +435,14 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
 
     always @(posedge clk) begin
         if ((rx_put || put_give) && ena)
-            rx_mem[rx_wr[AW-1:0]] <= put_give ? {1'b0, give_last, give_byte} : {ended && rx_bad, ended, hold};
+            rx_mem[rx_wr[AW-1:0]] <= put_give ? {1'b0, give_last, give_byte} :
+                                                    {ended ? rx_bad : rx_missed, ended, hold};
         if (!rst_n || !run) begin
             prev <= 1'b0; last_level <= 1'b0; rcnt <= 12'd0; rshift <= 8'hff;
             rbit <= 3'd0; rones <= 3'd7; in_frame <= 1'b0; rx_done <= 1'b0;
             rx_err <= 1'b0; hold_valid <= 1'b0; hold <= 8'd0; head_n <= 2'd0;
             rx_first <= 1'b0; rcrc_a <= 32'd0; rcrc_b <= 16'd0; head <= 24'd0;
-            rx_wr <= {(AW+1){1'b0}}; rx_ok <= {(AW+1){1'b0}}; rx_rd <= {(AW+1){1'b0}}; rx_lost <= 1'b0;
+            rx_wr <= {(AW+1){1'b0}}; rx_ok <= {(AW+1){1'b0}}; rx_rd <= {(AW+1){1'b0}}; rx_lost <= 1'b0; rx_missed <= 1'b0; rx_part <= 1'b0;
             rx_end <= {(AW+1){1'b0}}; guard <= 1'b0;
             byte_was <= 1'b0; good_a_held <= 1'b0; good_b_held <= 1'b0;
             synced <= 1'b0; quiet <= 4'd0; c_part <= CHead; c_left <= 4'd0; c_long <= 1'b0; c_end <= 2'd0;
@@ -469,6 +477,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                 rshift <= 8'hff; rones <= 3'd7;
             end else if (bit_strobe) rshift <= rnext;
             if (op_rx_ack) rx_done <= 1'b0;
+            if (in_frame && muted) rx_err <= 1'b1;       // our own send covers a part of it
             byte_was <= byte_in;
             if (sync_hit) begin
                 good_a_held <= 1'b0; good_b_held <= 1'b0; rx_lost <= 1'b0;
@@ -481,7 +490,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
             if (bit_bad || gap_bad) begin rx_err <= 1'b1; if (!in_frame) rx_done <= 1'b1; end
             guard <= !in_frame && !gap_bad && (guard || op_rx_ack);
             if (sync_hit) begin
-                in_frame <= 1'b1; rx_done <= 1'b0; rx_err <= 1'b0; rbit <= 3'd0;
+                in_frame <= 1'b1; rx_done <= 1'b0; rx_err <= 1'b0; rbit <= 3'd0; head <= 24'd0;
                 hold_valid <= 1'b0; head_n <= 2'd0; rx_first <= 1'b1;
                 rcrc_a <= init_a; rcrc_b <= init_b;
                 if (can) begin
@@ -525,6 +534,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                 in_frame <= 1'b0; rx_done <= 1'b1; hold_valid <= 1'b0; rshift <= 8'hff;
                 if (odd_bits) rx_err <= 1'b1;
             end
+            if (ended && rx_offer && rx_full && rx_stream) rx_missed <= 1'b1;
+            else if (rx_put && !ended) rx_missed <= 1'b0;
             // What is left of a frame after a drop is not a frame.
             if ((rx_offer && rx_full) || (op_rx_drop && !rx_stream && in_frame && !ended && hold_valid))
                 rx_lost <= 1'b1;
@@ -534,6 +545,8 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
                 if (rx_stream || put_give || ended) rx_end <= rx_wr + One;
                 if (rx_stream || put_give) rx_ok <= rx_wr + One;
             end
+            if (ended || (op_rx_drop && !rx_stream)) rx_part <= 1'b0;
+            else if (rx_put) rx_part <= 1'b1;
             // Only whole frames are kept. One that is still arriving stays as it is.
             if (op_rx_commit && !rx_stream) rx_ok <= rx_end;
             if ((host_pop || take_rx) && rx_any) rx_rd <= rx_rd + One;
@@ -541,7 +554,7 @@ module frame_unit #(parameter integer AW = 6) (   // queues hold 2**AW bytes
     end
 
     assign events = {flags, host_flag2, tx_under, host_flag, !rx_any,
-                     (tx_count >= 8), (tx_frames != tx_sent), tx_busy, rx_err,
+                     (tx_wait >= 8), (tx_frames != tx_sent), tx_busy, rx_err,
                      good_b_held, good_a_held && !rx_lost, in_frame, rx_done};
     // 16 seven quiet bits in a row (CAN, NRZI), 17 the line is being driven, 18 bytes wait to
     // be sent, 19 the last byte taken by the program ended a frame, 20 receive queue half full

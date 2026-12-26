@@ -71,7 +71,7 @@ def firmware(reset=600_000):
     a.set(3, 0, 3); whole = max(1, -(-reset // 60000))
     a.loop(whole, "end"); a.wait(reset // whole - 1)
     a.label("end"); a.set(3, 2, 0); a.wait(600)
-    a.label("show"); a.give("show", "pins", last=True); a.frame("tx_commit")
+    a.label("show"); a.frame("drop", "ack"); a.give("show", "pins", last=True); a.frame("tx_commit")
     a.match(3, 0, "frame", RESET); a.goto("rest")
     a.label("none"); a.frame(lower=[3]); a.mark(lower=[4, 5])
     a.label("rest"); a.wait(SLOT - 8); a.goto("next")
@@ -112,17 +112,21 @@ def firmware(reset=600_000):
     a.event("in_frame", 1, WINDOW, "bad"); a.event("rx_done", 1, 1200, "bad")
     a.event("rx_err", 0, 0, "bad"); a.wait(145)
 
+    def result(name, value):
+        """One marked byte. Whatever arrived is dropped just before it, so two answers never give two results."""
+        a.label(name); a.frame("drop", "ack"); a.give(name, "value", value, last=True)
+
     a.label("answer"); a.match(0, NAK, "not_nak")
-    a.match(3, 0, "final", ONCE)
+    a.match(3, 0, "refused", ONCE)
     a.frame(flip=[3]); a.event("f3", 0, 0, "pad"); a.goto("bad")
-    a.label("not_nak"); a.match(0, STALL, "not_stall"); a.goto("final")
-    a.label("not_stall"); a.match(0, ACK, "bad"); a.match(3, IN, "final", 3)   # an IN has no ACK
+    a.label("not_nak"); a.match(0, STALL, "not_stall"); result("stalled", STALL); a.goto("done")
+    a.label("not_stall"); a.match(0, ACK, "bad"); a.match(3, IN, "taken", 3)   # an IN has no ACK
     a.label("bad"); a.event("f4", 1, 0, "set4"); a.mark(lower=[4]); a.event("f5", 1, 0, "set5")
     # The last try. Was it a NAK, or no good answer?
     a.event("rx_done", 1, 0, "nothing"); a.event("rx_err", 0, 0, "nothing"); a.match(0, NAK, "nothing")
-    a.label("final"); a.frame("commit"); a.goto("done")
-    a.label("nothing"); a.frame("drop", "ack")
-    a.label("give"); a.give("give", "value", 0, last=True)
+    result("refused", NAK); a.goto("done")
+    result("taken", ACK); a.goto("done")
+    result("nothing", 0)
     a.label("done"); a.frame("drop", "ack", "tx_commit", lower=[3]); a.mark(lower=[4, 5])
     # A transaction that is not done starts again from its command byte. Fill the slot,
     # so that a busy frame is about as long as a quiet one.

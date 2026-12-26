@@ -17,6 +17,8 @@ The last byte of a command carries the "last" mark. Bits go low first.
 A scan sends r = 1 to 8 bits of its last byte, the upper ones. With 0x20 added it returns
 as many TDO bytes, the last one also filled from the top. Every command returns one record:
 the bytes asked for, then its last byte. That is a zero, or the last TDO byte of a scan.
+Command 6 does not end a command that has begun. To give one up, use commands 13 and 14
+and then RESET, for the TAP stays in the middle of its scan.
 
 From TCK falling at the chip's pin, TDO has low + high - 3 clocks to get back to it: 50 ns
 at 10 MHz, 150 ns at 5 MHz, and only 17 ns at 15 MHz.

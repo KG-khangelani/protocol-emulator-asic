@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['', _additions, _can_core, _debug, _faults, _legacy, _moves, _noise, _start, _streams, _usb, _wide]
+        module: ['', _additions, _can_core, _debug, _faults, _legacy, _more, _moves, _noise, _ps2, _start, _streams, _third, _usb, _wide]
     steps:
       - name: Check out workflow source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803

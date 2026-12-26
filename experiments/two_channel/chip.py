@@ -42,7 +42,20 @@ def build(channels=2, depth_bits=6, out="build/two_channel", shim="experiments/f
 
 
 class Asm(first.Asm):
-    """The frame family plus queue moves, more events, the timed branch and v1 shifts."""
+    """The frame family plus queue moves, more events, the timed branch and v1 shifts.
+
+    From the 0x23 assembler: set(mask, value, enables), wait(n) for n + 1 clocks, halt, goto(label),
+    loop(count, end) over the words up to the label `end`, wait_pin(pin, level, limit, label),
+    match(byte 0 to 2, or 3 for TX0, value or None for TX1, label if different, bits) and
+    frame(...): send with head, payload and crc, and "ack", "host_clear", "commit" (keep), "drop",
+    "tx_commit" (forget), "tx_rewind" (resend), raise_, lower and flip for f0 to f3.
+    Event names in the order of their numbers: 0 rx_done in_frame crc_a crc_b, 4 rx_err tx_busy
+    tx_ready tx_level, 8 rx_empty host under host2 (the stall flag), 12 f0 to f3, 16 quiet sending
+    tx_any took_last, 20 rx_half peer_flag peer_room host3, 24 f4 to f7, 28 parity."""
+    def wait_pin(self, pin, level, timeout, to):
+        assert 0 <= pin < 8 and 0 <= timeout < 65536
+        super().wait_pin(pin, level, timeout, to)
+
     def event(self, name, level, timeout, to):
         i = EV[name]
         assert 0 <= timeout < 4096
@@ -96,6 +109,9 @@ class Asm(first.Asm):
 
     def build(self):
         words = self.words
+        for pc, w in enumerate(words):
+            if isinstance(w, tuple) and w[0] == "loop":
+                assert 0 <= w[1] <= 255 and 1 <= self.labels[w[2]] - pc - 1 <= 31, f"loop to {w[2]} does not fit"
         self.words = [w[1] | self.labels[w[3]] << 16 | self.labels[w[2]] << 8
                       if isinstance(w, tuple) and w[0] == "branch" else w for w in words]
         try: return super().build()

@@ -9,7 +9,8 @@ break of 13 low bits instead. Characters follow each other without a gap.
 
 Receiver queue: a byte without the mark is a good character. A marked byte is an
 error code: 1 parity, 2 framing, 3 break, 4 characters were lost because the
-queue was full. After 1, 2 and 3 the next byte is the damaged character.
+queue was full. After 1, 2 and 3 the next byte is the damaged character, unless
+code 4 follows at once: then the damaged character was lost too.
 
 Independent: `Sender` and `hear` below know only the frame format of a UART.
 They have their own clock and share no code with the programs.
@@ -85,10 +86,12 @@ def receive(bit, parity=None):
 
 
 def characters(items):
-    """What the receiver's queue means: a value, or (code, value). LOST has no value."""
+    """What the receiver's queue means: a value, or (code, value). LOST has no value, and an
+    error just before it may have none."""
     out, code = [], None
     for b, last in items:
         if last:
+            if code is not None: out.append((code, None)); code = None
             if b == LOST: out.append((LOST, None))
             else: code = b
         elif code is not None: out.append((code, b)); code = None

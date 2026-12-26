@@ -10,7 +10,7 @@ store   the same SRAM traffic and state as the A1 store plus one rule: a valid b
 data    TX0 and TX1 change only by the loader, a live host write or a take, and the loader wins; the one
         clash left out is a take in the clock of a loader write, which `channel` shows cannot happen
 serial  with CAN off and no moves, the unit equals the 0x23 unit on every clock, for any fixed configuration,
-        after four rules of the contract are given to the 0x23 unit: see `serial`
+        after the rules that the contract added are given to the 0x23 unit: see `serial`
 queues  bounds, last places, end marks, contents, lost bytes and pin ownership of the unit under any program
         and host. Frames in both queues stay whole. See RULES in `queues` for what a program must not do
 cutoff  a stuffed NRZI frame on a line that stopped ends within seventeen bits, and what it stored is marked bad
@@ -298,7 +298,7 @@ NEW_CHAIN = """    always @(posedge clk)
 UNIT_STATE = """flags host_flag host_flag2 tstate tx_wr tx_rd tx_base tx_frames tx_sent tcnt second_half tshift thead tbit
 tpre tones tend tlast has_head has_pay crc_sel tcrc_a tcrc_b level cur_bit tx_under tx_cut prev last_level rcnt rshift
 rbit rones in_frame rx_done rx_err hold_valid hold head_n rx_first rcrc_a rcrc_b byte_was good_a_held good_b_held
-rx_lost rx_wr rx_end rx_ok rx_rd""".split()
+rx_lost rx_missed tx_first rx_wr rx_end rx_ok rx_rd""".split()
 
 
 def frame_unit(aw): return plain(source("frame_unit.v"), aw)
@@ -310,24 +310,47 @@ def fixed(text, chain, *new):
 
 
 def serial():
-    """The 0x23 unit gets five rules of the contract, written in its own terms. Two change what it is told:
-    a resend counts only while it is idle, and the last transmit place takes only a byte that ends a frame.
-    Three change what it does: the sixteenth sample in a row without a change ends a stuffed NRZI frame, a
-    drop after the first whole byte of an arriving frame spoils the rest, and a keep takes only whole frames.
-    Then both units are equal for ever."""
+    """The 0x23 unit gets the new rules of the contract, written in its own terms. Three change what it is told:
+    a resend and a forget count only while it is idle, and the last transmit place takes only a byte that ends a
+    frame. The others change what it does. Receive: the sixteenth sample in a row without a change ends a stuffed
+    NRZI frame; a drop after the first whole byte of an arriving frame spoils the rest; a keep takes only whole
+    frames; an own send on the same pins spoils the arriving frame; the frame's first three bytes are zero until
+    they arrive; a frame that found no place leaves a mark on the next one. Send: CRC skip leaves out the first
+    byte wherever it comes from; a last stuffed Manchester bit has a Manchester cell; event 7 counts only bytes
+    that still wait. Then both units are equal for ever."""
     old = (ROOT / "experiments/frame_unit/frame_unit.v").read_text()
     old = fixed(old, OLD_CHAIN, "    reg [143:0] cfg;\n", "    wire [143:0] cfg = setting;\n")
     old = edit(old, "(n_sample && both_low));", "(n_sample && (both_low || (stuff && raw && (&same)))));")
     old = edit(old, "            if (rx_offer && rx_full) rx_lost <= 1'b1;\n", "            if (rx_offer && rx_full) rx_lost <= 1'b1;\n"
                "            if (op_rx_drop && !rx_stream && in_frame && (head_n != 2'd0) && !ended) rx_lost <= 1'b1;\n")
     old = edit(old, "if (op_rx_commit && !rx_stream) rx_ok <= rx_wr;", "if (op_rx_commit && !rx_stream) rx_ok <= rx_end;")
-    old = edit(old, "    reg [4:0] rx_wr, rx_ok, rx_rd;\n", "    reg [4:0] rx_wr, rx_ok, rx_rd, rx_end;\n")
+    old = edit(old, "    reg [4:0] rx_wr, rx_ok, rx_rd;\n", "    reg [4:0] rx_wr, rx_ok, rx_rd, rx_end;\n    reg rx_missed;\n")
+    old = edit(old, "{ended && rx_bad, ended, hold}", "{(ended && rx_bad) || (!ended && rx_missed), ended, hold}")
+    old = edit(old, "            byte_was <= byte_in;\n", "            byte_was <= byte_in;\n            if (muted && in_frame) rx_err <= 1'b1;\n"
+                    "            if (sync_hit) head <= 24'd0;\n")
+    old = edit(old, "    reg tx_cut;\n", "    reg tx_cut, tx_first;\n")
+    old = edit(old, "(tstate == TPay) || ((tstate == THead) && !crc_skip);",
+               "((tstate == TPay) || (tstate == THead)) && (!tx_first || !crc_skip);")
+    old = edit(old, "tones <= 3'd0; level <= !level; line_out <= {level, !level};",
+               "tones <= 3'd0; level <= !level; line_out <= manchester ? 2'b01 : {level, !level};\n"
+               "                        if (manchester) cur_bit <= 1'b0;")
+    old = edit(old, "(tx_count >= 5'd8)", "(tx_wr - tx_rd >= 5'd8)")
     old = add(old, """
     // Where the last frame ended that has ended
     always @(posedge clk)
         if (!rst_n || !run) rx_end <= 5'd0;
         else if (ena && op_rx_drop && !rx_stream) rx_end <= rx_ok;
         else if (ena && rx_put && (ended || rx_stream)) rx_end <= rx_wr + 5'd1;
+    // No byte after the sync byte was sent yet
+    always @(posedge clk)
+        if (!rst_n || !run) tx_first <= 1'b0;
+        else if (ena && !tx_busy && op_send) tx_first <= 1'b1;
+        else if (ena && advance && byte_done && ((tstate == THead) || (tstate == TPay))) tx_first <= 1'b0;
+    // A frame found no place, and no other one was stored since
+    always @(posedge clk)
+        if (!rst_n || !run) rx_missed <= 1'b0;
+        else if (ena && rx_stream && ended && hold_valid && (rx_used == 5'd16)) rx_missed <= 1'b1;
+        else if (ena && rx_put && !ended) rx_missed <= 1'b0;
     // For each of the last fifteen samples: it brought no change
     reg [14:0] same = 15'd0;
     integer i;
@@ -358,7 +381,7 @@ def serial():
     top = miter(ports(out[0], "old_part"), ports(out[1], "new_part"), "top", extra=extra,
                 only_new=("one_wire", "more_events", "take_tx_ok", "take_rx_ok", "give_ok", "take_byte", "peer_ok", "tx_lost"))
     a, b = top.index("    old_part one"), top.index("    new_part two")
-    one = edit(top[a:b], ".op_word(op_word)", ".op_word({op_word[26:19], op_word[18] && !a_events[5], op_word[17:0]})")
+    one = edit(top[a:b], ".op_word(op_word)", ".op_word({op_word[26:20], op_word[19:18] & {2{!a_events[5]}}, op_word[17:0]})")
     one = edit(one, ".host_push(host_push)", ".host_push(host_push && ((a_tx_count < 5'd15) || host_last))")
     return {"old.v": out[0], "new.v": out[1], "top.sv": top[:a] + one + top[b:]}
 
@@ -376,7 +399,7 @@ STATIC = START + """
 
 def queues(aw=3):
     """RULE for whole frames in the transmit queue: one writer, the host or the other channel, since the queue
-    was emptied. Received frames stay whole whatever the program does, if bytes are not visible at once."""
+    was emptied. Received frames stay whole whatever the program does."""
     return {"frame_unit.v": add(alone(aw), (STATIC + """
     localparam [AW:0] Zero = 0;
     wire [AW:0] tx_used = tx_wr - tx_base;
@@ -406,11 +429,11 @@ def queues(aw=3):
     reg [9:0] kept_rx = 10'd0;
     reg have_tx = 1'b0, have_rx = 1'b0;
     wire [AW-1:0] tx_away = spot_tx - tx_base[AW-1:0], rx_away = spot_rx - rx_rd[AW-1:0];
-    reg wrote = 1'b0;                 // a byte of the arriving frame is stored and not visible
+    reg wrote = 1'b0;                 // a byte of the arriving frame is stored
+    reg missed = 1'b0;                // reference for the mark: a whole frame found no place
     wire [AW:0] rx_whole = rx_end - rx_rd;
     reg mark = 1'b0;                  // reference for event 19
     reg lost = 1'b0;                  // reference for selector 15: a host byte found no place
-    wire ruled = !rx_stream;
     always @(posedge clk) begin
         if (!rst_n || !run || host_flush && ena) begin have_tx <= 1'b0; lost <= 1'b0; end
         else begin
@@ -422,10 +445,12 @@ def queues(aw=3):
         if (!rst_n || !run) have_rx <= 1'b0;
         else if (rx_in && (rx_wr[AW-1:0] == spot_rx)) begin
             have_rx <= 1'b1;
-            kept_rx <= (give && give_ok) ? {1'b0, give_last, give_byte} : {ended && rx_bad, ended, hold};
+            kept_rx <= (give && give_ok) ? {1'b0, give_last, give_byte} : {ended ? rx_bad : missed, ended, hold};
         end
         if (!rst_n || !run) wrote <= 1'b0;
-        else if (ena) wrote <= (sync_hit || ended || dropping || rx_stream) ? 1'b0 : wrote || rx_put;
+        else if (ena) wrote <= (sync_hit || ended || dropping) ? 1'b0 : wrote || rx_put;
+        if (!rst_n || !run) missed <= 1'b0;
+        else if (ena && in_frame && hold_valid) missed <= ended ? missed || (rx_stream && !rx_put) : missed && !rx_put;
         if (!rst_n || !run) mark <= 1'b0;
         else if (ena && ((take_tx && take_tx_ok) || (take_rx && take_rx_ok)))
             mark <= take_tx ? tx_front[8] : rx_front[8];
@@ -436,8 +461,9 @@ def queues(aw=3):
         assert (rx_used <= N); assert (rx_count <= rx_used);
         assert (tx_frames == marks); assert (tx_sent == marks_sent);
         if (!tx_hold) assert (tx_read == Zero);
-        if (rx_stream) assert ((rx_ok == rx_wr) && (rx_end == rx_wr) && !wrote);
-        assert ((rx_count <= rx_whole) && (rx_whole <= rx_used) && (wrote == (rx_whole != rx_used)));
+        if (rx_stream) assert ((rx_ok == rx_wr) && (rx_end == rx_wr)); else assert (!missed);
+        assert ((rx_count <= rx_whole) && (rx_whole <= rx_used) && ((wrote && !rx_stream) == (rx_whole != rx_used)));
+        assert ((rx_part == wrote) && (rx_missed == missed));
         if (rx_count == Zero) assert (rx_front == 10'd0);
         if ({1'b0, tx_away} < tx_used) assert (have_tx && (tx_mem[spot_tx] == kept_tx));
         if ({1'b0, rx_away} < rx_used) assert (have_rx && (rx_mem[spot_rx] == kept_rx));
@@ -449,8 +475,9 @@ def queues(aw=3):
         if (take_tx_ok) assert ((tx_read < tx_used) && !events[5]);
         if (take_rx_ok) assert ((rx_count != Zero) && !host_pop);
         assert (peer_ok == (run && (tx_count < N - 1) && !host_push));
-        // A give waits for the unit, and inside a frame for its place and while a part of the frame is stored.
-        assert (give_ok == (!rx_offer && (in_frame ? (rx_used < N - 1) && !wrote : (rx_used < N))));
+        // A give waits for the unit and for a frame that is not decided, and inside a frame for its place and
+        // while a part of the frame is stored.
+        assert (give_ok == (!rx_offer && (rx_count == rx_used) && (in_frame ? (rx_used < N - 1) && !wrote : (rx_used < N))));
         assert (more_events[2] == (tx_read != tx_used));
         assert (more_events[3] == mark);
         assert (more_events[4] == (rx_used >= N / 2));
@@ -472,9 +499,10 @@ def queues(aw=3):
     always @(posedge clk) begin
         was_live <= live; was_run <= rst_n && run; was_ena <= ena; was_busy <= tx_busy;
         went_in <= tx_in; went_out <= tx_out; got_in <= rx_in; got_out <= rx_out;
-        // A resend counts only while nothing is sent, and forget wins over it.
+        // A resend and a forget count only while nothing is sent, and forget wins.
         flushed <= ena && host_flush; again <= op && op_word[18] && !op_word[19] && tx_hold && !events[5];
-        dropped <= dropping; shown <= rx_stream || (give && give_ok); kept <= op_rx_commit; all_out <= op_tx_commit;
+        dropped <= dropping; shown <= rx_stream || (give && give_ok); kept <= op_rx_commit;
+        all_out <= op && op_word[19] && !events[5];
         wr_was <= tx_wr; rd_was <= tx_rd; base_was <= tx_base; rxw_was <= rx_wr; rxr_was <= rx_rd; rxk_was <= rx_ok; rxe_was <= rx_end;
     end
     always @* if (started) begin
@@ -521,18 +549,20 @@ def queues(aw=3):
         rx_kept = rx_end[AW-1:0] - 1'b1;
     always @* begin
         for (j = 0; j < N; j = j + 1) begin mid_rx[j] = of_frame[j] && !rx_mem[j][8]; mid_tx[j] = !tx_mem[j][8]; end
-        if (started && ruled) begin
+        if (started) begin
             // The byte behind an unfinished one is the next stored byte of the same frame. A given byte is never there.
             for (j = 0; j < N; j = j + 1) if ({1'b0, j[AW-1:0] - rx_rd[AW-1:0]} + 1'b1 < rx_used)
                 assert (mid_rx[j] == (of_frame[(j + 1) % N] && !first_rx[(j + 1) % N]));
-            if (rx_used != Zero) assert (mid_rx[rx_new] == wrote); else assert (!wrote);
+            if (rx_used != Zero) assert (mid_rx[rx_new] == wrote); else assert (half_read == wrote);
             if (wrote) assert (in_frame);
             // All behind the last end is the arriving frame, so a keep never shows a part of it.
             for (j = 0; j < N; j = j + 1) if ({1'b0, j[AW-1:0] - rx_rd[AW-1:0]} < rx_used)
                 if ({1'b0, j[AW-1:0] - rx_rd[AW-1:0]} >= rx_whole) assert (mid_rx[j]);
-            if (rx_whole != Zero) assert (!mid_rx[rx_kept]); else assert (!half_read || !wrote);
-            // What a reader can see ends with the end of a frame or with a given byte.
-            if (rx_count != Zero) assert (!mid_rx[rx_shown]); else assert (!half_read);
+            if (!rx_stream) begin
+                if (rx_whole != Zero) assert (!mid_rx[rx_kept]);
+                // What a reader can see ends with the end of a frame or with a given byte.
+                if (rx_count != Zero) assert (!mid_rx[rx_shown]); else assert (!half_read);
+            end
             if (rx_used != Zero) assert (half_read == (of_frame[rx_rd[AW-1:0]] && !first_rx[rx_rd[AW-1:0]]));
         end
         if (started && !(by_host && by_peer)) begin
@@ -552,7 +582,6 @@ def cutoff():
     return {"frame_unit.v": add(alone(2), STATIC.replace("AW", "2") + """
     always @* assume (!can && !manchester && stuff && (half >= 8'd2) && (sync[7:1] != 7'h7f));
     wire live = rst_n && run && ena;
-    reg deaf = 1'b0;                  // the unit sent on these pins in the middle of the arriving frame
     reg [1:0] line_was = 2'd0;
     reg [4:0] bits = 5'd0;            // samples since then, at most 31
     reg [14:0] clocks = 15'd0;        // clocks since then
@@ -568,9 +597,9 @@ def cutoff():
         for (i = 0; i < 8; i = i + 1) if (&(rshift | (8'hff >> i + 1))) ones = i + 1;
     end
     always @(posedge clk)
-        if (!rst_n || !run) begin line_was <= 2'd0; deaf <= 1'b0; bits <= 5'd0; clocks <= 15'd0; end
+        if (!rst_n || !run) begin line_was <= 2'd0; bits <= 5'd0; clocks <= 15'd0; end
         else if (ena) begin
-            line_was <= line_in; deaf <= sync_hit ? 1'b0 : deaf || (in_frame && muted);
+            line_was <= line_in;
             if (muted) begin bits <= 5'd0; clocks <= 15'd0; end
             else begin
                 bits <= !n_sample ? bits_now : (bits_now == 5'd31) ? 5'd31 : bits_now + 5'd1;
@@ -592,8 +621,8 @@ def cutoff():
         if (in_frame) assert ((bits <= 5'd16) && (clocks <= full * 15'd17));
         // The claim: what such a frame stored is marked bad.
         if (!in_frame) assert ({1'b0, rones} <= ones);
-        if (in_frame && !rx_err && !deaf) assert ((rones != 3'd7) && ((quiet == {1'b0, rones}) || (!hold_valid && (rbit <= rones))));
-        if (live && ended && !both_low && rx_put && !deaf) assert (rx_bad && rx_err);
+        if (in_frame && !rx_err) assert ((rones != 3'd7) && ((quiet == {1'b0, rones}) || (!hold_valid && (rbit <= rones))));
+        if (live && ended && !both_low && rx_put) assert (rx_bad && rx_err);
     end
 """)}
 
@@ -658,7 +687,7 @@ def can():
             end
             // Errors: a wrong bit that is not a lost arbitration, or six equal bits in a row. A new frame forgets them.
             broken <= starts ? 1'b0 : broken || fault || gap || (sixth && (heard == high));
-            told <= !in_frame && !gap && (told || (op && op_word[17])); low_seen <= low_bit;
+            told <= !in_frame && !low_bit && (told || (op && op_word[17])); low_seen <= low_bit;
             since <= {since[1:0], fault}; if (fault) inside <= in_frame;
         end
     end
@@ -708,6 +737,8 @@ def can():
         // After an "ack" the first low bit starts a frame, or the program hears of an error at once.
         if (was && low_seen) assert (in_frame || (events[0] && events[4]));
         assert (guard == told);
+        // An "ack" in the clock of a start bit is forgotten in the next one.
+        if (told && in_frame) assert (rcnt == spot + 12'd1);
         // The end follows a sample at once, long before the next one.
         if (c_end[0]) assert (rcnt == spot + 12'd1);
         if (c_end[1]) assert ((rcnt == spot + 12'd2) || (rcnt <= 12'd1));

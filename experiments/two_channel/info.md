@@ -14,13 +14,14 @@ These protocols have programs and tests in `experiments/two_channel`:
 - **CAN 2.0 A and B** up to 1 Mbit/s, with arbitration, acknowledgement and error flags.
 - **SWD and JTAG** debug probes, up to 15 MHz.
 - **UART** to 15 Mbaud, **SPI** controller and target, **I2C** controller and target to 1 MHz, all as streams.
+- **PS/2** from the computer's and the keyboard's side, **I2S** audio out and in, and a **1-Wire** master.
 - **Quad SPI flash**, HD44780 and 8-bit display buses, WS2812 LEDs, infrared remote control, and an edge recorder.
 
 The clock is 60 MHz. Reset is active-low and has priority over `ena`. It releases the bidirectional pins at once, also while the clock stands still, and makes both programs invalid. The chip leaves reset at the second rising clock edge after `rst_n` went high.
 
 ## How to test
 
-1. Select the project, pulse `rst_n` low and give two clocks. Hold `ui_in=0x67`. `uo_out` reads `0x24`.
+1. Select the project. Hold `ui_in=0x67`, pulse `rst_n` low and give two clocks. `uo_out` reads `0x24`.
 2. In load mode, choose a channel with selector 14. Write the program and the 19 configuration bytes, read them back, then commit the length. Do the same for the other channel.
 3. Leave load mode. Both programs start in the same clock.
 4. While they run, `ui_in` carries live commands from a host controller: choose a channel, put a byte in its transmit queue, mark the end of a frame, read a received byte, set a flag, or load a new program.
