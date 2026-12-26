@@ -11,6 +11,15 @@ Reset is synchronous and active-low: hold `rst_n=0` through a rising edge. It ta
 
 Use `tools/workbench.ps1 Programs` (or `./tools/workbench.sh Programs` on Linux/WSL) to assemble the thirteen versioned examples under `programs/od128-sram-v1/`, and `ProgramTest` to load, read back, and verify them in both Icarus and Verilator against independent protocol oracles. `docs/programming.md` documents the full pin-level plan and the powered cold-load command for a continuously selected chip.
 
+**Reset the chip yourself after selecting it.** This chip needs a clock edge during reset, and the demo board does not give it one. Its MicroPython software pulses reset while the project clock is stopped. Its Commander app does not reset a project when it selects it. Without that edge the chip starts in an unknown state and can drive the shared pins (`uio[7:0]`) before you load a program.
+
+- Keep external hardware off `uio[7:0]` from power-up until the chip has been reset. Turn every input switch off.
+- **MicroPython:** use the [start-up listing](https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md#start-the-selected-chip-on-the-demo-board).
+- **Commander app:** select the project on the Config tab, then open the Interact tab and press **Reset (R)**, not **Reset to Bootloader**. It gives ten clocks during reset.
+- **Your own controller:** present `ui_in=0xE7` before selecting the project, so that the chip releases `uio[7:0]` in any state. Hold `rst_n=0` through at least one rising clock edge, then release it.
+
+A correct interface identity in step 1 does not show that the chip was reset, because the identity is a constant.
+
 During loading, the external protocol partner must release the shared bidirectional bus (`uio[7:0]`):
 
 1. Confirm `ui_in=0x67` returns `uo_out=0x22` (interface identity).

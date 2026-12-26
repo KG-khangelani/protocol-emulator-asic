@@ -1,5 +1,15 @@
 # Current state
 
+**2026-12-26 Demo board start-up.** Tiny Tapeout's board software gives this chip no clock
+edge during its automatic reset, and the Commander app gives no reset on selection. In
+simulation the unreset chip can drive the shared pins until it gets a clocked reset. The
+[programming guide](programming.md#start-the-selected-chip-on-the-demo-board) and the
+[project page](info.md#how-to-test) now say how to start it. The listing was
+[checked against the board's own software](../experiments/startup_order/README.md): from its
+`E7` line on, this chip's shared pins stayed released in 300 of 300 random power-up states.
+It has not run on a fabricated chip. The USB and Ethernet candidate (interface 0x23) uses the
+same kind of reset and needs the same instructions. No RTL, locked input or release change.
+
 **2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
 checks. The main one: the coverage parser dropped every point whose expression holds a
 Verilog literal, so expression coverage of the production RTL is 94.69% (214 of 226),
