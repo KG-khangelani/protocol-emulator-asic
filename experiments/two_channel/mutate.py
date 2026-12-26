@@ -453,6 +453,7 @@ def main():
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--one", help="the full name of a fault; used by the run itself")
     p.add_argument("--only", nargs="*", help="part of a fault's name")
+    p.add_argument("--part", nargs=2, type=int, metavar=("K", "N"), help="every Nth fault, from number K on")
     p.add_argument("--new", action="store_true", help="only the faults in the logic of the second version")
     p.add_argument("--proofs", action="store_true", help="no tests: faults that no proof finds stay open and are not recorded")
     p.add_argument("--tests", action="store_true", help="no proofs: for the faults that a run with --proofs into the same folder left open")
