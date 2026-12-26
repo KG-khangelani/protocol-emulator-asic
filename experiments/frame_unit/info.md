@@ -1,7 +1,7 @@
 <!-- Written to docs/info.md by experiments/frame_unit/official.py. Edit it in experiments/frame_unit/info.md. -->
 ## How it works
 
-A reloadable engine turns short programs into protocols. It runs up to one 32-bit instruction per clock from a 255-word program store in one IHP SRAM macro (`RM_IHPSG13_1P_256x32_c2_bm_bist`). The nine instruction families of the earlier 0x22 chip keep their encoding and exact timing, so its programs run unchanged: UART, SPI, I2C, 1-Wire, WS2812B, JTAG, PS/2, Manchester, I2S and DMX512-A.
+A reloadable engine turns short programs into protocols. It runs up to one 32-bit instruction per clock from a 255-word program store in one IHP SRAM macro (`RM_IHPSG13_1P_256x32_c2_bm_bist`). The nine instruction families of the earlier 0x22 chip keep their encoding and exact timing, counted in clock cycles, so its programs run unchanged: UART, SPI, I2C, 1-Wire, WS2812B, JTAG, PS/2, Manchester, I2S and DMX512-A. They were written for 50 MHz. At another clock their rates scale with it, so run them at 50 MHz or adjust their constants.
 
 This version (interface ID **0x23**) adds one configurable serial unit beside the engine. The unit does line coding (NRZI or Manchester), clock recovery, bit stuffing and two CRCs in hardware, with a 16-byte queue in each direction. Three new instructions let a program wait for an event, compare a received byte, and send or accept a frame. The unit moves bits; the program decides what a frame means. Two programs use it:
 

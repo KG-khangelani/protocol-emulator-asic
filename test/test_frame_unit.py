@@ -17,7 +17,8 @@ PROGRAMS = sorted((ROOT / "programs/od128-sram-v1").glob("*.asm")) + [
     ROOT / "experiments" / x for x in (
         "manchester/manchester_rx.asm", "manchester/manchester_tx.asm",
         "protocol_pack/jtag_tap_scan.asm", "protocol_pack/ps2_rx.asm", "protocol_pack/ws2812b_tx.asm",
-        "v1_protocols/dmx512_tx.asm", "v1_protocols/i2s_stereo_tx.asm")]
+        "v1_protocols/dmx512_tx.asm", "v1_protocols/i2s_stereo_tx.asm",
+        "spi_target/watchdog/target.asm")] + [ROOT / "evidence/E0061-onewire-board-controls/board.asm"]
 
 
 @unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")
@@ -29,6 +30,31 @@ class FrameUnit(unittest.TestCase):
                 with self.subTest(period=float(period), jitter=jitter):
                     h = usb.enumerate_device(usb.Host(seed=7, jitter=jitter, period=period), address=93)
                     self.assertEqual(h.bus.fights, 0)
+
+    def test_configuration(self):
+        """After the address: read a configuration descriptor, select it, and read the choice back."""
+        h = usb.enumerate_device(usb.Host(), address=9)
+        mcu = usb.Controller(h.chip)
+        descriptor = bytes([9, 2, 34, 0, 1, 1, 0, 0x80, 50, 9, 4, 0, 0, 1, 3, 1, 1, 0,
+                            9, 0x21, 0x11, 1, 0, 1, 0x22, 63, 0, 7, 5, 0x81, 3, 8, 0, 10])
+
+        def request(body):
+            self.assertEqual(h.setup(9, bytes(body)), usb.ACK)
+            self.assertEqual(mcu.take()[1:9], bytes(body))
+
+        def read(want):
+            got, pid = b"", usb.DATA1
+            for i in range(0, len(want), 8):
+                self.assertEqual(h.get(9), (usb.NAK, b""))
+                mcu.answer(want[i:i + 8])
+                self.assertEqual(h.get(9), (pid, want[i:i + 8]))
+                got += want[i:i + 8]; pid ^= usb.DATA0 ^ usb.DATA1
+            self.assertEqual(h.out(9, usb.DATA1, b""), usb.ACK)
+            self.assertEqual(mcu.take(), bytes([usb.DATA1, 0, 0]))
+        request([0x80, 6, 0, 2, 0, 0, 34, 0]); read(descriptor)
+        request([0, 9, 1, 0, 0, 0, 0, 0]); mcu.answer(b"")
+        self.assertEqual(h.get(9), (usb.DATA1, b""))
+        request([0x80, 8, 0, 0, 0, 0, 1, 0]); read(b"\x01")
 
     def test_damaged_token_gets_no_reply(self):
         h = usb.Host()
@@ -505,7 +531,7 @@ class FrameUnit(unittest.TestCase):
             c.close()
 
     def test_v1_programs_are_edge_identical(self):
-        self.assertEqual(len(PROGRAMS), 20)
+        self.assertEqual(len(PROGRAMS), 22)
         for path in PROGRAMS:
             image = assemble(path.read_text())
             words = [int(w, 16) if isinstance(w, str) else w for w in image["words"]]
@@ -527,4 +553,5 @@ class FrameUnit(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    if not shutil.which("verilator"): sys.exit("Verilator is not on PATH, so nothing was tested")
     unittest.main()

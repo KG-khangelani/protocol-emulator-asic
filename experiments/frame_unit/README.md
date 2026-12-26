@@ -6,7 +6,7 @@ chip files with `python -m experiments.frame_unit.official`.
 
 ```sh
 python test/test_frame_unit.py                     # needs Verilator, about 90 s
-python -m experiments.frame_unit.usb               # one full USB set-up
+python -m experiments.frame_unit.usb               # USB reset, descriptor and address
 python -m experiments.frame_unit.ethernet          # frames in both directions
 # A local layout needs Docker, the pinned PDK and the copy made by tools/use_0x22.py
 python -m experiments.frame_unit.route --out build/routed_pareto/frame-new
@@ -14,14 +14,14 @@ python -m experiments.frame_unit.route --out build/routed_pareto/frame-new
 
 ## Measured in simulation, 25 December 2026
 
-- **USB**: the first version, 77 program words, answered a full set-up: reset, descriptor in
+- **USB**: the first version, 77 program words, answered the first part of enumeration: reset, device descriptor in
   8-byte packets, NAKs, a lost ACK, SET_ADDRESS and the new address. Replies start 2.35…2.43
   bit times after a packet; USB allows 2…6.5. Passes at ±1.5% rate with
   ±3 clocks of edge jitter. A flipped cell at each tested position of a
   token or data packet never caused a reply or a delivery.
 - **Ethernet**: the first version, 12 program words, sent and received 60- and 1,514-byte
   frames at once, at ±100 ppm. Corrupted frames show a bad CRC.
-- **Existing programs**: 20 v1 programs match the v1 Python model on
+- **Existing programs**: 22 v1 programs match the v1 Python model on
   every clock, for 3 seeds of 15,000 clocks each.
 
 Ethernet runs that passed, each a 60- and a 1,514-byte frame at +100 or −100 ppm
@@ -61,7 +61,8 @@ an endpoint that stopped answering after some retries, stale replies after a
 new set-up, and gaps in the checks. The hardware, both programs and the
 checks were changed, and each finding has its own test.
 
-- 36 tests pass in Verilator. The USB program is now 123 words, the Ethernet program 22.
+- 37 tests pass in Verilator. The last one, added on 26 December, reads a configuration
+  descriptor and selects the configuration. The USB program is now 123 words, the Ethernet program 22.
 - Four recorded cases (223,243 clocks) give the same pins in Icarus with the vendor SRAM model.
 - Five proofs pass: v1 engine equivalence, store, data registers, frame
   unit rules and new instructions. They cover control and queue accounting.

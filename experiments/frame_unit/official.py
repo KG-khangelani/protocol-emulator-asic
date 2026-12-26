@@ -24,6 +24,8 @@ def metadata():
     t = t[:a] + names + "\n" + t[b:]
     t = rtl.edit(t, "# Modified 2026-11-13: D48 exact qualified SRAM production, 8x4 and 20 ns target",
                  "# Interface 0x23, written by experiments/frame_unit/official.py. The 0x22 version is in reference/0x22")
+    t = rtl.edit(t, "Don't forget to also update `PROJECT_SOURCES` in test/Makefile.",
+                 "The tests are test/test_frame_unit.py; test/Makefile is for the 0x22 chip.")
     t = rtl.edit(t, "Protocol Emulator ASIC - G2", "Protocol Emulator ASIC")
     t = rtl.edit(t, "clock_hz:     50000000 ", f"clock_hz:     {CLOCK_HZ} ")
     t = rtl.edit(t, "Programmable UART, four-mode SPI and I2C engine with qualified 8x4 SRAM design",

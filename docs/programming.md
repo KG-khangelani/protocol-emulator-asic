@@ -1,6 +1,6 @@
 # Assemble, load and inspect a program
 
-> **This page describes the earlier 0x22 chip.** The entry is now interface `0x23`. Programs from this guide run on it unchanged. Its identity reads `0x23`. [What 0x23 adds](specs/frame-unit.md) · [run the 0x22 checks](../reference/0x22/README.md)
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x23`. Programs from this guide run on it with the same timing in clock cycles; they were written for 50 MHz. Its identity reads `0x23`, so expect `0x23` where this guide or a generated load plan says `0x22`. The commands on this page need the 0x22 copy. The assembler here does not know the three new instructions: USB and Ethernet programs use `Asm` in [chip.py](../experiments/frame_unit/chip.py). [What 0x23 adds](specs/frame-unit.md) · [run the 0x22 checks](../reference/0x22/README.md)
 
 The chip runs a program loaded through its public pins. G3's small assembler
 turns readable instructions into the exact 32-bit words used by the qualified

@@ -67,7 +67,7 @@ formal:
 	$(PYTHON) -m experiments.frame_unit.prove --out build/proofs
 synth:
 	yosys -p "read_verilog -sv src/*.v experiments/frame_unit/sram.v; synth -top tt_um_khangelani_protocol_emulator; stat"
-lint test-rtl-icarus test-gl-harness test-waveform-provenance test-verilator evidence:
+lint test-rtl-icarus test-gl-harness test-waveform-provenance test-verilator evidence programs program-test:
 	@echo "This target checks the earlier 0x22 chip. Run it in a copy: python tools/use_0x22.py --out build/0x22"
 	@exit 1
 else
@@ -75,10 +75,12 @@ doctor check lint test test-rtl-icarus test-gl-harness test-waveform-provenance 
 	@echo "Unsupported source profile; declare and qualify this revision before verification."
 	@exit 1
 endif
+ifneq ($(SOURCE_PROFILE),frame)
 programs:
 	$(PYTHON) tools/run_program_examples.py --build-only
 program-test:
 	$(PYTHON) tools/run_program_examples.py
+endif
 learn-status:
 	$(PYTHON) tools/learning_status.py
 learn-m0:

@@ -73,17 +73,17 @@ member's name, status and affiliation, and the country for the demo board.
 
 **What does your chip do, and what makes it unique? (max 100 words)**
 
-> A small programmable timing engine with one configurable serial unit beside it. Programs set pins, count clock edges, wait for inputs, repeat blocks and shift bits. The serial unit does what software is too slow for: NRZI or Manchester coding, clock recovery, bit stuffing and CRC. It knows no protocol. A 123-word program makes it a low-speed USB device; a 22-word program sends and receives 10 Mbit/s Ethernet frames at the same time. Existing programs, such as UART, SPI and I2C, keep their exact timing. Up to 255 32-bit instructions sit in one SRAM macro and load through public pins.
+> A small programmable timing engine with one configurable serial unit beside it. Programs set pins, count clock edges, wait for inputs, repeat blocks and shift bits. The serial unit does what software is too slow for: NRZI or Manchester coding, clock recovery, bit stuffing and CRC. It knows no protocol. A 123-word program makes it a low-speed USB device; a 22-word program sends and receives 10 Mbit/s Ethernet frames at once. Existing programs, such as UART, SPI and I2C, keep their timing in clock cycles. Up to 255 32-bit instructions sit in one SRAM macro and load through public pins.
 
 **Which protocols have you demonstrated? (max 100 words)**
 
-> In simulation: low-speed USB device (endpoint 0, full set-up with retries), 10 Mbit/s Ethernet frames in both directions, UART, SPI host and target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S and DMX512. On two iCE40 boards at 12 MHz: USB at its real rate, Ethernet framing at one fifth of its rate, and UART (evidence/E0133-frame-board). A host controller loads programs and supplies USB descriptors or Ethernet data. To see USB and Ethernet run, use `python test/test_frame_unit.py` (needs Verilator). Register map and instructions: docs/specs/frame-unit.md.
+> In simulation: low-speed USB device (endpoint 0, enumeration with retries), 10 Mbit/s Ethernet frames in both directions, UART, SPI host and target, I2C controller, 1-Wire, WS2812B, JTAG, PS/2 receive, Manchester, I2S and DMX512. On two iCE40 boards at 12 MHz: USB at its real rate, Ethernet framing at one fifth of its rate, and UART (evidence/E0133-frame-board). A host controller loads programs and supplies USB descriptors or Ethernet data. To see USB and Ethernet run, use `python test/test_frame_unit.py` (needs Verilator). Register map and instructions: docs/specs/frame-unit.md.
 
 **Which 2-3 capabilities are you most proud of? (max 100 words)**
 
 > 1. One generic serial unit serves both USB and Ethernet; only the program and 18 configuration bytes differ (docs/specs/frame-unit.md).
 > 2. The Ethernet receiver works with ±15 ns of jitter on every edge; 10BASE-T asks for ±13.5 ns. It samples on both clock edges, so 60 MHz is enough (experiments/frame_unit/README.md).
-> 3. Old programs still run unchanged. The v1 instructions are proved equivalent to the earlier engine, and 20 programs match its model on every clock.
+> 3. Old programs still run unchanged. The v1 instructions are proved equivalent to the earlier engine, and 22 programs match its model on every clock.
 >
 > Untested: silicon, and real USB or Ethernet equipment.
 
@@ -95,7 +95,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 This one speaks for the owner. Edit it until it is true of what you did yourself.
 
-> AI tools wrote much of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The tests act as the USB host or Ethernet partner and build their signals separately from the chip's programs. Two simulators and the built netlist must give the same pins, and formal tools prove that the earlier instructions still behave the same. The chip also ran on FPGA boards. Injected faults must be caught. One limit remains: the tests and properties were also AI-assisted, so a shared wrong assumption could survive. Failed attempts are kept in evidence/.
+> AI tools wrote most of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The tests act as the USB host or Ethernet partner and build their signals separately from the chip's programs. Two simulators and the built netlist must give the same pins, and formal tools prove that the earlier instructions still behave the same. The chip also ran on FPGA boards. Injected faults must be caught. One limit remains: the tests and properties were also AI-assisted, so a shared wrong assumption could survive. Failed attempts are summarised in experiments/frame_unit/README.md.
 
 **Where can we read about your design?**
 
@@ -103,7 +103,8 @@ This one speaks for the owner. Edit it until it is true of what you did yourself
 > Results and limits: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/frame_unit/README.md
 > Earlier engine, kept inside this chip: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
 > Its instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
-> Programming guide and assembler: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
+> USB and Ethernet programs with their small assembler: https://github.com/KG-khangelani/protocol-emulator-asic/tree/main/experiments/frame_unit
+> Assembler and programming guide for the earlier engine: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
 > FPGA runs: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0133-frame-board/README.md
 > Unusual techniques: program SRAM with next-address prefetch (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0042-screen-synchronous-sram-with-prefetch.md) and custom SRAM power connections (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0043-qualify-sram-physical-integration.md).
 
@@ -131,7 +132,7 @@ The linked run includes both the November precheck and the 23 December version, 
 > - src/sram_pdn.tcl replaces the default power-grid script.
 > - sram_magicrc.tcl aligns two Magic contact rules with the KLayout rules that precheck uses. Magic DRC and LVS stay on. Reason: docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
 > - The build uses fixed versions: LibreLane 3.1.0.dev4 with a pinned container image, tt-gds-action 5e7361f and tt-support-tools 9d13ff3.
-> The build prints the SHA-256 of every changed input in its first step.
+> Before the layout, the build prints the SHA-256 of every input that differs from our earlier 0x22 chip and checks the shared ones against tools/production-profile.json.
 
 **Which open-source licenses cover your design and documentation?**
 

@@ -12,7 +12,13 @@ on:
       - '*.tcl'
       - 'experiments/frame_unit/**'
       - '!experiments/frame_unit/README.md'
+      - 'experiments/dense_store/store.v'
+      - 'reference/0x22/**'
+      - 'tools/use_0x22.py'
+      - 'tools/assembler.py'
+      - 'programs/**'
       - 'test/test_frame_unit.py'
+      - 'test/test_entry.py'
 permissions:
   contents: read
   actions: read
@@ -34,6 +40,11 @@ jobs:
           tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
           rm /tmp/oss.tgz
           echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Chip files and metadata
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet PyYAML==6.0.2
+          "$RUNNER_TEMP/venv/bin/python" test/test_entry.py
       - name: USB, Ethernet and existing programs
         run: python3 test/test_frame_unit.py
       - name: Proofs

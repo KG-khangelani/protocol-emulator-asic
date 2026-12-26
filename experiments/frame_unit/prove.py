@@ -8,6 +8,7 @@ new     what the new instructions do to the program counter
 """
 import argparse
 import re
+import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -204,6 +205,7 @@ def run(name, out, change=None):
     if change:
         files = change(files)
     folder = out / name
+    shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     for n, t in files.items(): (folder / n).write_text(t)
     (folder / "task.sby").write_text(f"""[options]
