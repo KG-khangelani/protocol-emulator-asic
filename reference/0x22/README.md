@@ -13,4 +13,5 @@ cd build/0x22
 ```
 
 There, `make check`, `make test` and `tools/verify_v1_release.py` work as before.
-`tools/production-profile.json` still locks these files.
+`tools/production-profile.json` still locks these files. The layout workflows for the
+earlier chips (`gds-g1`, `gds-g2`, `gds-sram`) must be started on the `v1.0.0` tag.

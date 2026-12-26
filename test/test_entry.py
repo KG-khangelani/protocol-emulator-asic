@@ -42,7 +42,8 @@ class Entry(unittest.TestCase):
         self.assertLess(config["CLOCK_PERIOD"], signoff)
 
     def test_workflows_for_the_0x22_chip_restore_it(self):
-        own = {"gds", "docs", "publish", "upstream-canary", "fpga"}
+        # The old manual layout runs need the exact released commit: start them on the v1.0.0 tag.
+        own = {"gds", "docs", "publish", "upstream-canary", "fpga", "gds-g1", "gds-g2", "gds-sram"}
         for path in (ROOT / ".github/workflows").glob("*.yaml"):
             t = path.read_text()
             want = 0 if path.stem in own else t.count("uses: actions/checkout@")

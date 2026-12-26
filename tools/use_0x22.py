@@ -3,7 +3,8 @@
 
     python tools/use_0x22.py --out build/0x22
 
-The copy is a clone of the last commit; uncommitted work is not in it.
+The copy is a clone of the last commit; uncommitted work is not in it. The change is
+committed in the copy only.
 CI uses --in-place in its throw-away checkout.
 """
 import argparse
@@ -35,6 +36,10 @@ def check_base(root=ROOT):
             raise SystemExit('0x22 input differs from its lock: ' + name)
 
 
+def tracked(root, name):
+    return bool(subprocess.check_output(['git', '-C', str(root), 'ls-files', '--', name]))
+
+
 def place(root):
     check_base(root)
     for name in base_files():
@@ -59,6 +64,10 @@ def main():
             raise SystemExit(f'{root} already exists')
         subprocess.run(['git', 'clone', '--quiet', '--no-hardlinks', str(ROOT), str(root)], check=True)
     place(root)
+    # Several checks require a clean tree, so the change is committed, in the copy only.
+    git = ['git', '-C', str(root), '-c', 'user.name=use_0x22', '-c', 'user.email=use_0x22@localhost', '-c', 'commit.gpgsign=false']
+    subprocess.run([*git, 'add', '--', *base_files(), *(n for n in ADDED if tracked(root, n))], check=True)
+    subprocess.run([*git, 'commit', '--quiet', '--message', 'Put the 0x22 chip back for its checks'], check=True)
     print('0x22 chip in place:', root)
 
 
