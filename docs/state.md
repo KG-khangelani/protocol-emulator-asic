@@ -3,7 +3,8 @@
 **2026-12-26 Entry switched to 0x23.** The owner chose the USB and Ethernet chip
 ([D135](decisions/0135-switch-the-entry-to-0x23.md)). It is now in `src/` and `info.yaml`,
 and the `gds` workflow builds it. The 0x22 files moved to [`reference/0x22`](../reference/0x22/README.md),
-where their checks still run. Next: record the passing build in the [form answers](submission.md#form-answers).
+where their checks still run. Commit `54b424a` passed its [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795),
+and the [form answers](submission.md#form-answers) name both. Next: the owner merges and sends the form.
 
 **2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
 adds a configurable serial unit and three instructions, so programs can act as a

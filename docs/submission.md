@@ -67,7 +67,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which commit SHA or release tag should we judge?**
 
-> Filled in once the build of the switch commit has passed.
+> 54b424a556da47c631181fb2f875ac5d86d43538
 
 ### Your chip
 
@@ -118,7 +118,7 @@ The linked run includes both the November precheck and the 23 December version, 
 
 **Link to the passing GitHub Actions run for the submitted version.**
 
-> Filled in with the commit above.
+> https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795
 
 ### Flow, licenses and shuttle
 
