@@ -5,10 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-20dnrc']
-    paths:
+    paths:     # the datasheet page info.md is staged too, but does not change the layout
       - 'experiments/two_channel/*.v'
       - 'experiments/two_channel/rtl.py'
-      - 'experiments/two_channel/info.md'
       - 'experiments/two_channel/flow/**'
 concurrency:
   # A build takes two hours, so a new push does not end the build of the one before.

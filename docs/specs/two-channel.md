@@ -35,8 +35,9 @@ both start together when it ends.
 | 14 | {B chosen, B has a program, B stopped, B has room, B has data, A stopped, A has room, A has data} | Bit 0 picks the channel: 0 is A |
 | 15 | {a pushed byte was lost, exact TX count} | Ignored |
 
-*Room* means at most 32 bytes wait to be sent. *Stopped* means halted, faulted
-or open for live loading. All other selectors act on the chosen channel. The
+*Room* means that the transmit queue holds at most 32 bytes. *Room* and the TX
+counts include sent bytes that are kept until the program forgets them. *Stopped*
+means halted, faulted or open for live loading. All other selectors act on the chosen channel. The
 choice survives load mode, and a reset picks A.
 
 **Reset** works without a clock. A low `rst_n` releases all pins at once, and the
@@ -49,7 +50,9 @@ After a reset all three toggles count as 0. So have `ui_in` at 0 or at a read
 (0x22 and 0x23 need a clock edge while `rst_n` is low. Without one they start in
 an unknown state and may drive the pins.)
 
-New live commands, `010t cccc`. They also work while no channel has a program.
+New live commands, `010t cccc`. Commands 9, 10 and 13 to 15 also work while no
+channel has a program. The flag commands (4, 5, 7, 8, 11, 12) do nothing on a channel
+that has no program or is open for loading, so set a flag after command 14 or 15.
 
 | Command | Effect |
 |---|---|
@@ -84,32 +87,41 @@ empty, its pins are released, and pushed bytes go to the loader:
   only the last bank, because each valid bank write forgets an earlier error. So
   read selector 9 before each bank write, or read the program back.
 
-Command 13 and then 14 restart the program that is already there, on a channel
-that is as good as new: command 13 also clears f0 to f7, the parity, both queues
-and the three host flags. A channel without a program drops pushed bytes and
-does not report them.
+Command 13 and then 14 restart the program that is already there. Command 13 also
+clears f0 to f7, the parity, both queues and the three host flags. TX0, TX1 and the
+last byte shifted in keep what the program left. If the program needs their first
+values, write TX0 and TX1 again before command 14. The USB device, for one, keeps its
+address in TX1. A channel without a program drops pushed bytes and does not report
+them.
 
 **Rules for the host.**
 
 - All pins of one value must change within one clock (16.7 ns), and every value
   must stay for four clocks. Read the effect of a push, a pop or a command five
   clocks after the last pin of the value has changed.
-- A read of selector 24…31 is also a pop if bit 3 differs from the last pop.
+- A read of any selector from 16 to 31 is a pop if its bit 3 differs from that of the
+  last pop. So look at the front byte with bit 3 as it was: selectors 16 to 23 after a
+  reset, a load or a pop at 16 to 23, and 24 to 31 after a pop at 24 to 31.
 - Queue a frame only while the exact count leaves room for it. A byte without a
   place is lost, and the frame goes out without it and with a good CRC. Selector
   15 says so until command 6.
 - Do not push into a queue that the other channel's program also feeds, for
   bytes of the two would mix.
-- **Command 6** empties the transmit queue and ends a running send, nothing else.
-  A program that is in the middle of a job takes later bytes for the rest of that
-  job. To start over, use commands 13 and 14. If the program only sends frames,
-  wait until event 5 is false and 20 clocks more before pushing again: a send that
-  starts on an empty queue takes bytes that arrive before its header is out.
+- **Command 6** empties the transmit queue, clears the lost bit of selector 15, and
+  forgets half a byte and both marks. It cuts a running send, unless the last byte of
+  that frame was already taken. Then the frame goes out whole. The underrun bit of
+  selector 10 says which of the two happened. The program does not notice the command: in the
+  middle of a job it takes later bytes for the rest of that job. To start over, use
+  commands 13 and 14.
+- If the program only sends frames, then after command 6 wait 20 clocks, and then until
+  event 5 is false, before pushing again. The program may just have decided to send, and a
+  send that starts on an empty queue takes bytes that arrive before its header is out.
 - **A channel that is fed by the other one**: stop the writer before you empty or
   restart either of them, or a sent frame could lack its start or join the next
   one, with a good CRC. To restart the writer or empty the queue: 13 on the
-  writer, 6 on the reader, 14 on the writer. To restart the reader: 13 on both,
-  then 15.
+  writer, 6 on the reader, wait 20 clocks and then until event 5 of the reader is false,
+  14 on the writer. To restart the reader, or if it can take longer than 20 clocks from
+  its look at the queue to its send: 13 on both, then 15.
 - **A host that lost track** of the toggles sends 0x49, 0x59, 0x20, 0x49, 0x30,
   0x59, 0x70, each for four clocks. Then channel A is chosen, no half byte and no
   mark is pending, the command and nibble toggles are 1 and the pop toggle is 0.
@@ -200,7 +212,9 @@ Events 29 to 31 fault.
   without a change. In 0x23 a packet that lost its end also swallowed the next.
 - *Keep* takes only frames that have ended. In 0x23 a keep inside an arriving
   frame showed its first part, and the next frame could join that part.
-- *Drop* inside an arriving frame makes the rest of that frame bad.
+- *Drop* inside an arriving frame makes the rest of that frame bad, once its first byte
+  is complete. Before that the frame can still arrive whole and good. To refuse a
+  frame, drop it after event 0.
 - *Forget* and *resend* do nothing while a send is armed or running.
 - Event 7 counts only bytes that still wait, not sent ones that are kept.
 - A frame that the unit's own send covers in part, on the same pins, is bad. In
@@ -219,13 +233,14 @@ Limits that the 0x23 page does not name, each measured:
 - Preamble and sync are stuffed too, so with stuffing a sync byte must not hold six
   one-bits in a row.
 - Manchester from a sender with another clock needs at least one preamble byte. It
-  holds with 0.5% clock error and 0.15 bit of jitter, and fails at 1%.
+  holds with 0.5% clock error and no jitter, or with 0.15 bit of jitter at an equal clock,
+  but not with both. It fails at 1%. Ethernet is tested with 100 ppm and ±15 ns together.
 - If bytes are visible at once, *bad* also means that CRC A was not good. If the
   program keeps or drops frames, a wrong CRC is its own business.
 - The sync byte of the next frame clears event 0 and the CRC events, so a program
   has about ten bit times to look at them.
-- Event 0 comes about 1.5 bit times before an NRZI sender has let go of the line.
-  Wait that long before a reply.
+- Event 0 comes about 2.5 bit times before an NRZI sender has let go of the line: 1.5 bits
+  with both pins low, then one bit of idle level. Wait that long before a reply.
 - An NRZI frame without stuffing that loses its end stays open until the next end.
 
 ## CAN bit rules
@@ -238,7 +253,7 @@ A bit has 2 × *half* clocks and is sampled at three quarters. A falling edge on
 an idle bus restarts the bit clock. Inside a frame it corrects the clock by up
 to a quarter bit, if the last sample was high. Only one edge counts between two
 samples. A sender ignores its own late edges. *Half* is a whole number of clocks up to 255,
-so rates below 118 kbit/s are out of reach at 60 MHz. Bits go out high bit
+so at 60 MHz a rate must divide 30 MHz and be 118 kbit/s or more. 800 kbit/s does not fit. Bits go out high bit
 first, with an inverse bit after five equal ones. CRC A must be 15 wide with
 reflected polynomial `0x4CD1`; both CRCs start at zero.
 
@@ -287,7 +302,8 @@ The chip owns the bits, the program the frame rules, and the host the counters:
   [`can.py`](../../experiments/two_channel/can.py) does this.
 - After BUS_OFF, wait 128 times 11 bits before setting the host flag.
 - Push no data bytes for a remote frame, and eight for a length above 8.
-- The program is tested from *half* 18 up, 1.67 Mbit/s, and does not fit at 8.
+- The program is tested from 125 kbit/s to 1 Mbit/s (*half* 240 to 30). It can be built
+  down to *half* 18, which saw only a short trial, and not below.
 
 ## What must hold
 
@@ -299,7 +315,10 @@ The chip owns the bits, the program the frame rules, and the host the counters:
    after one disturbance, also if one node alone hears it.
 5. No program and no host action can overflow a queue, split a received frame or
    join two of them. The same holds for sent frames if one writer feeds the queue
-   and the host restarts a writer only as the rules above say.
+   in time, and the host restarts a writer only as the rules above say. After an underrun
+   (event 10) the rest of that frame is still in the queue or on its way, and a new send
+   would put it on the line as a frame with a good CRC. So the program must not send again
+   before the host has emptied the queue, as in the Ethernet program.
 6. Loading one channel changes nothing on the other one, on any clock.
 7. A reset pulse without a clock is enough, whatever state the chip powered up in,
    and no pin is driven before that if `rst_n` is low at power-up, as it is on Tiny

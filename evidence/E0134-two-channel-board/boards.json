@@ -43,5 +43,45 @@
    "times_idle": 0,
    "designs_seen": 1
   }
+ },
+ "after_the_final_image": {
+  "first_utc": "13:42:42",
+  "last_utc": "15:33:49",
+  "checks": 61,
+  "runs": 0,
+  "boards": {
+   "fpga-1": {
+    "connected": [
+     0,
+     1
+    ],
+    "times_idle": 0,
+    "designs_seen": 2
+   },
+   "fpga-2": {
+    "connected": [
+     1,
+     2
+    ],
+    "times_idle": 0,
+    "designs_seen": 2
+   },
+   "fpga-3": {
+    "connected": [
+     0,
+     0
+    ],
+    "times_idle": 0,
+    "designs_seen": 1
+   },
+   "fpga-4": {
+    "connected": [
+     0,
+     0
+    ],
+    "times_idle": 0,
+    "designs_seen": 1
+   }
+  }
  }
 }

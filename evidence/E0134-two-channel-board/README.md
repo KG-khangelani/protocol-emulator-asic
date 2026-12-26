@@ -25,10 +25,10 @@ and the boards would run it at 12 MHz. A second build gave the same file.
 ## Why no board ran
 
 The bench uses a board only if nobody is connected and its idle display is on. The status page was
-read 39 times between 12:01 and 13:12 UTC. In every check fpga-2 had a visitor connected. The
-other three had no visitor, but still held designs that other visitors had left running. The site
-keeps such a design until somebody replaces it. The bench does not replace other people's designs, so
-nothing was sent to any board.
+read 39 times between 12:01 and 13:12 UTC, and 61 times between 13:42 and 15:33 UTC, after the
+final image was built. No check found an idle board. Some had visitors connected. The others still held
+designs that visitors had left running. The site keeps such a design until somebody replaces it. The
+bench does not replace other people's designs, so nothing was sent to any board.
 
 ## What the suite covers
 
@@ -57,23 +57,26 @@ nothing was sent to any board.
 |---|---|
 | USB reply gap, all host rates and after live loading (2 to 6.5 bit times allowed) | 2.875 to 3.875 |
 | Chip's CAN edges against a software node in its place (a quarter bit allowed) | 0.18 bit early to 0.02 late |
-| Queue program | 29 clocks per byte |
+| Queue test, one byte in and one byte out. The simulated controller's polling loop sets this, not the chip | 29 chip clocks per byte |
 
 ## What failed on the way
 
 All of these were faults of the bench, found in simulation.
 
-- The simulated USB host drove the line again after some packets, because their last word was filled
-  with zeros. The 0x23 suite never sent such a packet.
+- The simulated USB host drove the line again after a packet whose last word was filled with three
+  zero bytes. The 0x23 suite sent one such packet, a SETUP whose data was cut off. It changed no
+  result there, because nobody had to answer.
 - Four expectations were wrong: two register values, the length of a break and the bit chosen for a
   damaged frame.
-- sigrok misreads remote frames that name a length. Two CAN recordings hold such frames, and only the
-  project's own decoder judges them.
+- sigrok does not read error flags, and it misreads remote frames that name a length. So it checked 8
+  of the 54 CAN recordings. The 44 with a bus error, which include all 42 damaged-bit tests, and two with
+  such remote frames are judged only by the project's own decoder.
 
 ## Limits
 
-- **Nothing here ran on hardware.** The new controller code compiles for the RP2350, and its logic ran
-  in MicroPython with the pins replaced by stand-ins. Its PIO program for the CAN bus and its pull
+- **Nothing here ran on hardware.** The new controller code compiles for the RP2350. Its step
+  runner also ran once in MicroPython with every pin function replaced by a stub, which shows only that
+  the code runs. Neither check is kept in the repository. Its PIO program for the CAN bus and its pull
   resistor checks have never touched a real pin.
 - The simulation of the image has no delays. Timing rests on the report of the place and route tool.
 - Only the build with one channel fits this bench. Two channels at once are not covered.

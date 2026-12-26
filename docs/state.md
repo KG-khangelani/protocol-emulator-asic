@@ -1,5 +1,15 @@
 # Current state
 
+**2026-12-26 Two-channel candidate, ID 0x24.** A [further candidate](../experiments/two_channel/README.md)
+holds two complete channels, so two protocols run at the same time, such as USB and full-duplex
+Ethernet. Every program has 64-byte queues, and one channel can be loaded while the other runs. New
+programs: CAN, SWD, JTAG, a USB keyboard and host port, PS/2, I²S and more. 481 tests, 15 proofs and
+310 planted faults check it. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834)
+passes: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
+replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)
+passes 374 of 374 tests in simulation; no public board was idle. It becomes the
+entry only if the owner chooses it; [draft form answers](submission-0x24.md) are ready. No RTL, locked input or release change.
+
 **2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
 adds a configurable serial unit and three instructions, so programs can act as a
 low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
