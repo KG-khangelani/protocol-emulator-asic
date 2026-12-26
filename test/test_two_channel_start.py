@@ -64,28 +64,36 @@ def use(b, rng):
 
 class DemoBoard:
     """What the listing on the project page uses of the board's MicroPython object `tt`, around a chip with random state.
-    Two drivers on one pin are an error. A pin that nobody drives has a random level."""
-    def __init__(self, seed):
-        self.chip, self.rng, self.t = PowerUp(seed), random.Random(seed), 0
-        self.ui, self.level, self.oe, self.running, self.seen = 0, 0, 0, False, []
+    Two drivers on one pin are an error. A pin that nobody drives has a random level, except ui_in, which then
+    follows the board's switches, all off. After the Commander app was used, enable() gives no clock. With settings
+    that the app saved, enable() sets the mode in which the switches drive ui_in."""
+    HOW = "plain", "after the app", "saved settings"
+
+    def __init__(self, seed, how="plain"):
+        self.chip, self.rng, self.t, self.how = PowerUp(seed), random.Random(seed), 0, how
+        self.ui, self.level, self.oe, self.running, self.seen, self.rst, self.mode = 0, 0, 0, False, [], 1, "switches"
         def port(get, put=None): return type("Port", (), {"value": property(get, put)})()
         def put(name): return lambda _, v: (setattr(self, name, v), self.look())
         self.ui_in = port(None, put("ui")); self.uio_in = port(None, put("level")); self.uio_oe_pico = port(None, put("oe"))
         self.uo_out = port(lambda _: self.look() & 255); self.uio_out = port(lambda _: self.look() >> 8 & 255)
         self.shuttle = types.SimpleNamespace(tt_um_khangelani_protocol_emulator=self)
 
-    def look(self, tick=False, rst=1):
-        chip, uio = self.chip, self.level & self.oe | self.rng.getrandbits(8) & ~self.oe
-        r = chip.lib.chip_still(chip.p, self.ui, uio, rst)
+    def look(self, tick=False):
+        chip, rst, ui, uio = self.chip, self.rst, self.ui * (self.mode == "board"), self.level & self.oe | self.rng.getrandbits(8) & ~self.oe
+        r = chip.lib.chip_still(chip.p, ui, uio, rst)
         out, oe = r >> 8 & 255, r >> 16
         assert not oe & self.oe, "the board and the chip drive the same pin"
         uio = uio & ~oe | out & oe
-        r = chip.lib.chip_tick(chip.p, self.ui, uio, uio, rst) if tick else chip.lib.chip_still(chip.p, self.ui, uio, rst)
+        r = chip.lib.chip_tick(chip.p, ui, uio, uio, rst) if tick else chip.lib.chip_still(chip.p, ui, uio, rst)
         self.t += tick
         return r
 
     def enable(self):
-        self.look(rst=0); self.look(); self.clock_project_PWM(60_000_000, 50)
+        self.reset_project(True); self.reset_project(False)
+        if self.how != "after the app": self.clock_project_PWM(60_000_000, 50)
+        if self.how == "saved settings": self.mode = "switches"
+
+    def reset_project(self, on): self.rst = int(not on); self.look()
 
     def clock_project_stop(self): self.running = False
 
@@ -163,8 +171,8 @@ class Start(unittest.TestCase):
     def test_the_listing_on_the_project_page(self):
         """Run it as it is printed, then measure both pins."""
         listing = re.search(r"```python\n(.*?)```", (ROOT / "experiments/two_channel/info.md").read_text(), re.S)[1]
-        for seed in (1, 2, 3):
-            tt, printed = DemoBoard(seed), []
+        for seed, how in enumerate(2 * DemoBoard.HOW):
+            tt, printed = DemoBoard(seed + 1, how), []
             mode = types.SimpleNamespace(RPMode=types.SimpleNamespace(ASIC_RP_CONTROL="board"))
             with mock.patch.dict(sys.modules, {"ttboard": types.ModuleType("ttboard"), "ttboard.mode": mode}):
                 exec(listing, {"tt": tt, "print": printed.append})

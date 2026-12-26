@@ -70,7 +70,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which protocols have you demonstrated? (max 100 words)**
 
-> In simulation: low-speed USB as device, keyboard and host port; 10 Mbit/s Ethernet frames both ways at once; CAN 2.0 A and B at 1 Mbit/s; SWD, JTAG, PS/2 from both sides, UART, SPI and I2C as controller and target, 1-Wire, I2S out and in, WS2812, quad SPI flash, two display buses, infrared, and an edge recorder. Any two fit together unless they need the same pins (by proof; about 30 pairs simulated). USB beside Ethernet: `python -m experiments.two_channel.both`. One channel also passes as a finished iCE40 image. Register map and instructions: docs/specs/two-channel.md with docs/specs/frame-unit.md and docs/isa.md. Programs: experiments/two_channel/README.md.
+> In simulation: low-speed USB as device, keyboard and host port; 10 Mbit/s Ethernet frames both ways at once; CAN 2.0 A and B at 1 Mbit/s; SWD, JTAG, PS/2 from both sides, UART, SPI and I2C as controller and target, 1-Wire, I2S out and in, WS2812, quad SPI flash, two display buses, infrared, and an edge recorder. Any two fit together unless they need the same pins (by proof; about 30 pairs simulated). USB beside Ethernet: `python -m experiments.two_channel.both`. A one-channel iCE40 image also passes in simulation. Register map and instructions: docs/specs/two-channel.md with docs/specs/frame-unit.md and docs/isa.md. Programs: experiments/two_channel/README.md.
 
 **Which 2-3 capabilities are you most proud of? (max 100 words)**
 

@@ -2,8 +2,9 @@
 
 26 December 2026 · [Script](run.py) · [Results](results/result.json) · [Decks and raw ngspice logs](results/)
 
-- **USB:** 82 ohm in series with each line meets the low-speed limits at all three corners, for the
-  350 to 600 pF that a device must drive. It does **not** meet them at 200 pF, where the edges are too fast.
+- **USB:** 82 ohm in series with each line meets the low-speed limits at all three corners from 350 to
+  600 pF. It does **not** meet them at 200 pF, where the edges are too fast. A light cable can give a
+  device as little as 250 pF.
 - **Ethernet:** one pad per wire puts 1.83 V across 100 ohm in the typical corner, 1.26 V in the slow
   one and 2.37 V in the fast one. 10BASE-T asks for a peak of 2.2 to 2.8 V.
 
@@ -39,9 +40,12 @@ Each cell gives rise / fall in ns:
 | **82 ohm** | slow | **64 / 61** | 113 / 106 | 193 / 182 |
 | **82 ohm** | fast | **48 / 45** | 83 / 79 | 143 / 136 |
 
-USB 2.0 section 7.1.2.1 sets the load. A device drives its own cable plus 150 pF, which is 350 to
-600 pF. A host port with a socket must cover 200 to 600 pF. So 82 ohm fits a device with its own
-cable. As a host, the edges are too fast when the attached cable and device are light.
+USB 2.0 section 7.1.2.1 sets the load. A device drives its own cable, 200 to 450 pF with the device
+(section 7.1.1.2), plus the port at the other end. The text gives that port 150 pF, and figure 7-10 gives it 50 to
+150 pF, so a device can see 250 to 600 pF. A host port with a socket must cover 200 to 600 pF.
+82 ohm fits from 350 pF up. Below that the edges can be too fast. The times grow in a straight line
+with the load, so the 75 ns limit is met from about 300 pF in the typical corner, 331 pF in the fast
+one and 250 pF in the slow one. These three are calculated from the cases in the table, not simulated.
 
 ## USB levels and crossover (`usb-levels`, `usb-crossover-82ohm`)
 

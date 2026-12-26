@@ -127,8 +127,8 @@ has the record. The 0x23 chip, which shares the serial unit's older form, [ran o
 
 - Not run on silicon.
 - The pins are not USB or Ethernet drivers. In a [circuit simulation of the pads](../../evidence/E0135-pad-drive/README.md)
-  82 Ω in series meets the low-speed limits for a USB device, but not for a host with a light cable. Ethernet needs
-  an outside line driver.
+  82 Ω in series meets the low-speed USB limits from 350 to 600 pF, but not with a light cable. Ethernet needs
+  an outside line driver, and a pull-down on each transmit pin, because the chip lets go of them between frames.
 - Program size and one instruction per clock still bound what fits. CAN needs 118 kbit/s or
   more and a rate that divides 30 MHz, so 800 kbit/s does not work. CAN FD does not fit, USB is low speed only, and Ethernet has no collision detection.
 - If both programs drive one pin, channel A wins.

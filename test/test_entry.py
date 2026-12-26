@@ -82,7 +82,7 @@ class Entry(unittest.TestCase):
         made = official.files()
         seen |= {m.__file__ for n, m in list(sys.modules.items()) if n.split(".")[-1] in ("rtl", "official", "route")}
         print(" ".join(made))
-        print(*(os.path.relpath(p) for p in seen if p.startswith(os.getcwd() + "/")))"""
+        print(*(os.path.relpath(p).replace(os.sep, "/") for p in seen if p.startswith(os.getcwd() + os.sep)))"""
 
     def test_a_changed_input_starts_them(self):
         """The checks start on a change of every source of the chip, the official build on a change of every file

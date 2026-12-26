@@ -25,7 +25,8 @@ AI-generated explanations are not proofs. Failed or unavailable tools are not pa
 
 - `make setup`: install Python verification dependencies into `.venv`.
 - `make doctor`: report tools without installing anything.
-- `make check`: validate metadata, source list, clocks and Python syntax.
+- `make check`: the chip files equal their sources, and the metadata, source list, clocks and workflow filters fit
+  together. No simulator.
 - `make test`: the 514 tests of the 0x24 chip. Needs Verilator, and a network on the first run for the
   designs of others that judge it.
 - `make formal`: its 15 proofs. Needs SymbiYosys and Bitwuzla.
