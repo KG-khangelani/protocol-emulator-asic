@@ -3,7 +3,28 @@
 
 **What is the smallest computational substrate that can efficiently express useful digital communication protocols under hard temporal constraints?**
 
-An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). One 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`) implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). The chip in `src/` is interface `0x23`: a small temporal engine with one configurable serial unit. Its programs make it a **low-speed USB device** or exchange **10 Mbit/s Ethernet frames**, and all earlier programs keep their exact timing in clock cycles. The earlier version, one 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`), implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+
+## The chip: interface 0x23
+
+| | |
+|---|---|
+| What it adds | [Serial unit](docs/specs/frame-unit.md): NRZI or Manchester coding, clock recovery, bit stuffing, two CRCs, 16-byte queues; 255 program words; three instructions |
+| Programs | [USB device](experiments/frame_unit/usb.py) in 123 words, [Ethernet frames both ways](experiments/frame_unit/ethernet.py) in 22 |
+| Layout at 60 MHz | +2.424 ns setup, +0.071 ns hold, no electrical or layout violations ([results](experiments/frame_unit/README.md)) |
+| Verified | 37 tests, five proofs, 57 injected faults, a second simulator and the gate-level netlist |
+| On FPGA | [Two public boards at 12 MHz](evidence/E0133-frame-board/README.md), 263 of 263 tests on each: USB at its real rate, Ethernet at one fifth |
+| Not done | Silicon, real USB or Ethernet equipment, compliance testing |
+
+```sh
+python -m pip install PyYAML
+python test/test_entry.py        # chip files are complete and match their sources
+python test/test_frame_unit.py   # USB, Ethernet and 22 earlier programs; needs Verilator
+```
+
+**The rest of this page describes the earlier 0x22 chip**, its evidence and its website. Its files are in
+[`reference/0x22`](reference/0x22/README.md). Its commands need the copy made by
+`python tools/use_0x22.py --out build/0x22`.
 
 **Start here (reviewers & judges):**
 - **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
@@ -22,6 +43,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
+python3 tools/use_0x22.py --out build/0x22 && cd build/0x22   # the chip this audit checks
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-judge.txt   # pytest, PyYAML and the Z3 solver
 npm --prefix web ci --ignore-scripts                        # locked website dependencies
@@ -39,8 +61,8 @@ Build your own input-dependent firmware with the [event program compiler and exa
 
 | Property | Measured value | Source |
 |---|---|---|
-| Production RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`src/`](src/) |
-| Program storage | 128 logical 32-bit words in one `RM_IHPSG13_1P_256x32_c2_bm_bist` IHP SRAM macro + 353 register bits | [`m1_program_store.v`](src/m1_program_store.v), [E0045](evidence/E0045-g2-sram-qualification/README.md) |
+| Production RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`reference/0x22/src/`](reference/0x22/src/) |
+| Program storage | 128 logical 32-bit words in one `RM_IHPSG13_1P_256x32_c2_bm_bist` IHP SRAM macro + 353 register bits | [`m1_program_store.v`](reference/0x22/src/m1_program_store.v), [E0045](evidence/E0045-g2-sram-qualification/README.md) |
 | Physical footprint (IHP CMOS5L 8×4) | 61,294.1 µm² routed stdcells (4,679 cells) + 49,488.5 µm² SRAM = **110,782.6 µm²** (~9.17% of core) | [E0047](evidence/E0047-g4-submission-candidate/README.md) |
 | Static timing & 3-corner OpenSTA (`6.28 MB` SPEF) | **+5.596 ns** slow setup / **+0.121 ns** fast hold @ 50 MHz; modeled `Fmax` **69.42 MHz** slow / **89.98 MHz** typ / **98.94 MHz** fast; typ 50 MHz power **1.652 mW** | [E0047](evidence/E0047-g4-submission-candidate/README.md), [E0074](evidence/E0074-postroute-silicon-characterization/README.md) |
 | Formal equivalence & physical signoff (`E0077`–`E0081`) | **3/3 routed chips formally proven** (`Yosys` `532/532` + mutant caught); **265,850 MOSFETs** (`560.39 mm` gate width); **0 KLayout DRC** across 327 rules on 3/3 chips; **1.499 mV** (`0.139%`) 100%-surge IR sag (`+24.7%` if 75% of 144 SRAM bridges severed); OCV cliffs **±13.08% Hold** / **±42.24% Setup**; adversarial `_7498_/D` SDF `12.20 ns` slow | [E0077](evidence/E0077-formal-rtl-to-routed-eqy/README.md)–[E0081](evidence/E0081-cmp-density-critpath-sdf-drc/README.md) |
@@ -143,7 +165,7 @@ npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 
 | Path | Contents |
 |---|---|
-| [`src/`](src/) | Qualified production Verilog (5 files, 817 lines), `config.json`, SRAM PDN/macro declarations |
+| [`src/`](src/) | The 0x23 chip: Verilog (6 files), `config.json`, timing and SRAM power files. The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
 | [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | Versioned assembly sources and catalog for UART, 4-mode SPI, and I²C |
 | [`tools/`](tools/) | Assembler (`assembler.py`), consistency/production lock audits, workbench wrappers |
 | [`test/`](test/) & [`formal/`](formal/) | cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |

@@ -1,0 +1,62 @@
+{
+ "status": "FAILED",
+ "board": "fpga-3",
+ "suite": "smoke",
+ "started": "2026-12-26T05:09:21+00:00",
+ "commit": "4fabb8707726068d1a09de70aad08af74432b52d",
+ "image": {
+  "name": "tt_um_frame_bench_b848d0e4",
+  "file": "shared.bin",
+  "sha256": "b848d0e4f2792720c9b08cd385f4789236f23049f516713a6d11051da936428b",
+  "bytes": 104090,
+  "seed": 2,
+  "fmax_mhz": {
+   "clk$SB_IO_IN_$glb_clk": 16.54
+  },
+  "screen_mhz": 13.2,
+  "utilization": {
+   "ICESTORM_LC": {
+    "available": 5280,
+    "used": 2857
+   },
+   "ICESTORM_RAM": {
+    "available": 30,
+    "used": 6
+   },
+   "SB_GB": {
+    "available": 8,
+    "used": 6
+   },
+   "SB_IO": {
+    "available": 39,
+    "used": 26
+   }
+  }
+ },
+ "payload_sha256": [
+  "1d263ef06a351ee0e1939559ce7db5d9cae164df5227532b466155b025057152",
+  "71904252d8c79d77cc6c1901fbd945deb1f4efde0c8c890dbf8031915554f4d8",
+  "4cdbc01c844ed079f51a75c309aa666908a5945452f370234e32b6014e0d29b8"
+ ],
+ "payload_bytes": [
+  14725,
+  8769,
+  1809
+ ],
+ "board_identity_sha256": "9e225e7a33a34699060f88b48894501eebae1d4bb01e16087aa8b42f26511a06",
+ "before": {
+  "clients": 0,
+  "enabled": "idle_display",
+  "uploads": 0,
+  "version": "0.1.0"
+ },
+ "upload": {
+  "name": "tt_um_frame_bench_b848d0e4",
+  "size": 104090,
+  "evicted": []
+ },
+ "payload_started": "2026-12-26T05:09:33+00:00",
+ "payload_ended": "2026-12-26T05:09:40+00:00",
+ "error": "<HTTPError 404: 'Not Found'>",
+ "ended": "2026-12-26T05:09:42+00:00"
+}

@@ -1,6 +1,6 @@
 {
   "BOTTOM_MARGIN_MULT": 1,
-  "CLOCK_PERIOD": 20,
+  "CLOCK_PERIOD": 15.0,
   "CLOCK_PORT": "clk",
   "CTS_DISTANCE_BETWEEN_BUFFERS": 100,
   "CTS_SINK_CLUSTERING_SIZE": 8,
@@ -83,6 +83,8 @@
   "SRAM_POWER_MANIFEST": "dir::sram-preparation.json",
   "TOP_MARGIN_MULT": 1,
   "meta": {
-    "flow": "SramPortsClassic"
-  }
+    "flow": "ReliefFlow"
+  },
+  "SIGNOFF_SDC_FILE": "dir::signoff.sdc",
+  "GRT_ANTENNA_REPAIR_JUMPER_ONLY": true
 }

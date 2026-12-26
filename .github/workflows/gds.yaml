@@ -1,100 +1,146 @@
 name: gds
-run-name: Qualified production SRAM complete-chip 8x4 verification
+run-name: Protocol emulator chip (0x23), official 8x4 build and checks
 on:
   workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/gds.yaml'
+      - 'src/**'
+      - 'info.yaml'
+      - '*.py'
+      - '*.tcl'
+      - 'experiments/frame_unit/**'
+      - '!experiments/frame_unit/README.md'
+      - 'experiments/dense_store/store.v'
+      - 'reference/0x22/**'
+      - 'tools/use_0x22.py'
+      - 'tools/assembler.py'
+      - 'programs/**'
+      - 'test/test_frame_unit.py'
+      - 'test/test_entry.py'
 permissions:
   contents: read
+  actions: read
 env:
+  OSS_CAD_URL: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-07-29/oss-cad-suite-linux-x64-20260729.tgz
+  OSS_CAD_SHA256: 89ea1152ea84bc600f18cc685f721d534d1f018e09831662787865a3d79ce4aa
   LIBRELANE_IMAGE_OVERRIDE: ghcr.io/librelane/librelane@sha256:b4f7c1e0f99a5d5b419571277a3e93bac37ea22eb7e4af3787d59927b73067c5
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Chip files and metadata
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet PyYAML==6.0.2
+          "$RUNNER_TEMP/venv/bin/python" test/test_entry.py
+      - name: USB, Ethernet and existing programs
+        run: python3 test/test_frame_unit.py
+      - name: Proofs
+        run: python3 -m experiments.frame_unit.prove --out build/proofs
+      - name: Second simulator with the vendor SRAM model
+        run: |
+          for c in usb usb_damage ethernet v1; do
+            python3 -m experiments.frame_unit.replay $c --out build/replay-$c
+          done
   gds:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - name: Check out workflow source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          submodules: recursive
-      - name: Verify and stage the actual qualified production files
-        run: python3 tools/physical_sram.py prepare --output build/sram-physical --stage-ci --guarded --align-magic --power-ports --production
-      - name: Build GDS with every original acceptance check
+      - name: Require the chip inputs to match their sources
+        shell: bash # stops on a failed check; the default shell ignores it before a pipe
+        run: python3 -m experiments.frame_unit.official --check | tee frame-inputs.json
+      - name: Build the official chip layout
         uses: TinyTapeout/tt-gds-action@5e7361fdc445649261c0725dc15f38242dfad330
         with:
           pdk: ihp-sg13cmos5l
           tools-repo: TinyTapeout/tt-support-tools
           tools-ref: 9d13ff3e3e6202090740110438c6a10c1d62ca0f
           librelane-version: 3.1.0.dev4
-      - name: Verify source, macro views, actual connections and routed metrics
-        run: python3 tools/physical_sram.py check-run --output build/sram-physical/resolved-inputs.json
-      - name: Retain exact qualification inputs
+      - name: Require clean timing, electrical and layout checks
+        run: python3 -m experiments.frame_unit.route --check runs/wokwi/final/metrics.json
+      - name: Collect the final netlist and its cell models
+        run: |
+          mkdir -p gates
+          cp runs/wokwi/final/nl/*.v gates/netlist.v
+          root=$(python3 -c "import json;r=json.load(open('runs/wokwi/resolved.json'));print(r['PDK_ROOT']+'/'+r['PDK'])")
+          cp "$root"/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_{stdcell,udp}.v gates/
+      - name: Keep the final netlist
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: frame-gates
+          path: gates
+          if-no-files-found: error
+          retention-days: 90
+      - name: Keep the chip inputs
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: sram-physical-candidate
+          name: frame-inputs
           path: |
-            build/sram-physical
+            frame-inputs.json
+            info.yaml
+            docs/info.md
             src
-            librelane_plugin_sram.py
-            sram_power_step.py
-            connect_sram_power.py
-            check_sram_power.tcl
-            sram_input_buffers.tcl
-            audit_sram_input_buffers.py
-            audit_sram_pin_power.py
-            align_sram_magic.py
-            sram_magicrc.tcl
-            select_sram_power_ports.py
-            sram_power_ports_step.py
+            runs/wokwi/final/metrics.json
           if-no-files-found: error
           retention-days: 90
-          include-hidden-files: true
-  precheck:
+  gates:
     needs: gds
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [usb, usb_damage, ethernet, v1]
     steps:
-      - name: Run the complete official precheck on the submitted GDS
+      - name: Check out workflow source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned simulators and provers
+        run: |
+          curl -fsSL --retry 3 -o /tmp/oss.tgz "$OSS_CAD_URL"
+          echo "$OSS_CAD_SHA256  /tmp/oss.tgz" | sha256sum -c
+          tar -xzf /tmp/oss.tgz -C "$RUNNER_TEMP"
+          rm /tmp/oss.tgz
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Fetch the final netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.run_id }} --name frame-gates --dir gates
+      - name: Replay pin traffic on the built netlist
+        run: >-
+          python3 -m experiments.frame_unit.replay ${{ matrix.case }} --out build/replay
+          --netlist gates/netlist.v --cells gates/sg13cmos5l_udp.v gates/sg13cmos5l_stdcell.v
+  precheck-pinned:
+    needs: gds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Precheck pinned with the build
         uses: TinyTapeout/tt-gds-action/precheck@5e7361fdc445649261c0725dc15f38242dfad330
         with:
           tools-repo: TinyTapeout/tt-support-tools
           tools-ref: 9d13ff3e3e6202090740110438c6a10c1d62ca0f
-  gl_test:
+  precheck-hosted:
     needs: gds
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    env:
-      G2_PHYSICAL: 'yes'
-      G2_SRAM: 'yes'
-      SRAM_MODEL_DIR: ${{ github.workspace }}/build/sram-physical/candidate/models
-      I2C_GENERAL_VARIANT: od128
-      I2C_GENERAL_RECORD_DIR: ${{ github.workspace }}/test/output/i2c
-      I2C_GENERAL_SMOKE: '0'
-      TIMED_GPIO_VARIANT: compact10
-      TIMED_GPIO_RECORD_DIR: ${{ github.workspace }}/test/output/spi
-      TIMED_GPIO_SMOKE: '0'
-      COCOTB_PLUSARGS: '+NO_DUMP'
-      COCOTB_RANDOM_SEED: '20261112'
+    timeout-minutes: 90
     steps:
-      - name: Check out workflow source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Current hosted ttihp27a precheck
+        uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a, 2026-12-23
         with:
-          submodules: recursive
-      - name: Verify production files and stage matching vendor simulation models
-        run: python3 tools/physical_sram.py prepare --output build/sram-physical --stage-ci --guarded --align-magic --power-ports --production
-      - name: Run all eighteen public groups on the actual submitted netlist
-        uses: TinyTapeout/tt-gds-action/gl_test@5e7361fdc445649261c0725dc15f38242dfad330
-      - name: Check complete coverage and unchanged observations
-        run: >-
-          python3 tools/physical_sram.py check-tests --junit test/results.xml
-          --records test/output --output test/output/physical-result.json --require-netlist
-      - name: Retain public-test and source identities
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: sram-netlist-check
-          path: |
-            test/output/physical-result.json
-            build/sram-physical/inputs.json
-            build/sram-physical/candidate/manifest.json
-          if-no-files-found: warn
-          retention-days: 90
+          tools-repo: TinyTapeout/tt-support-tools
+          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7 # main, 2026-12-23

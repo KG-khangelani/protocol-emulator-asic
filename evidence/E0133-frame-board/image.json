@@ -1,0 +1,44 @@
+{
+ "shared": {
+  "file": "shared.bin",
+  "sha256": "b848d0e4f2792720c9b08cd385f4789236f23049f516713a6d11051da936428b",
+  "bytes": 104090,
+  "seed": 2,
+  "fmax_mhz": {
+   "clk$SB_IO_IN_$glb_clk": 16.54
+  },
+  "screen_mhz": 13.2,
+  "utilization": {
+   "ICESTORM_LC": {
+    "available": 5280,
+    "used": 2857
+   },
+   "ICESTORM_RAM": {
+    "available": 30,
+    "used": 6
+   },
+   "SB_GB": {
+    "available": 8,
+    "used": 6
+   },
+   "SB_IO": {
+    "available": 39,
+    "used": 26
+   }
+  },
+  "sources": {
+   "project.v": "7960df1bdede5156242995d2536175a87fe62b0c57d8306e1dcc8e6797f6c51a",
+   "m1_engine.v": "5e0aa3dc577daef04d87e963220bad78cc0280a08fe799fb4284bb55c53a9c36",
+   "m1_data_store.v": "6d719185a0ee06d963d257b62a381bc72b226353a4d1b0bff04924cf358a8766",
+   "m1_program_store.v": "d0109ff2c002ff44c473eeaf50d40fc69cda3c6f127d186a59c63b09707fe0ae",
+   "m1_input_sync.v": "d7dd1e42cdc5ceb37c9b1a48696a79f6604cb2ae3cca970bfa2961813bbd75eb",
+   "frame_unit.v": "434d9b0d4cd5c8ef727b15e8fb215707e778c71fbe06523107c1794fd82c09b0",
+   "program_ram.v": "18aeccd29b8618a8389320fb6a7a06b1cbb3ba6326a9d3155df5e2efe6c94666",
+   "bench_top.v": "8663294e54be01bb6e2b9b1fe183a192e740f2843c106ba4a77249583d00e043"
+  }
+ },
+ "tools": {
+  "yosys": "Yosys 0.67+111 (git sha1 4821ed17b-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "nextpnr": "\"nextpnr-ice40\" -- Next Generation Place and Route (Version nextpnr-0.10-106-g00376b6b)"
+ }
+}

@@ -1,5 +1,19 @@
 # Current state
 
+**2026-12-26 Entry switched to 0x23.** The owner chose the USB and Ethernet chip
+([D135](decisions/0135-switch-the-entry-to-0x23.md)). It is now in `src/` and `info.yaml`,
+and the `gds` workflow builds it. The 0x22 files moved to [`reference/0x22`](../reference/0x22/README.md),
+where their checks still run. Commit `54b424a` passed its [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795),
+and the [form answers](submission.md#form-answers) name both. Next: the owner merges and sends the form.
+
+**2026-12-25 USB and Ethernet candidate, ID 0x23.** A [frame unit experiment](../experiments/frame_unit/README.md)
+adds a configurable serial unit and three instructions, so programs can act as a
+low-speed USB device or exchange 10 Mbit/s Ethernet frames. The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51836779007)
+passes: 60 MHz with +2.424 ns setup slack, no electrical or layout violations, both
+prechecks, and four gate-level replays. It [ran on two FPGA boards](../evidence/E0133-frame-board/README.md)
+on 26 December, 263 of 263 tests on each, with Ethernet at one fifth of its rate. At that time the entry
+stayed 0x22.
+
 **2026-12-25 Repository audit fixes.** A read-only audit listed 20 weaknesses in the
 checks. The main one: the coverage parser dropped every point whose expression holds a
 Verilog literal, so expression coverage of the production RTL is 94.69% (214 of 226),
