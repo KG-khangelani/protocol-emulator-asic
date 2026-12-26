@@ -178,9 +178,9 @@ class Arbitration(Base):
             pairs.append(((i, False, False, 1, b"a"), (i ^ 1 << k, False, False, 2, b"bc")))
         self.both_ways(pairs)
 
-    def test_every_other_bit_of_an_extended_identifier(self):
+    def test_every_bit_of_an_extended_identifier(self):
         rng, pairs = random.Random(12), []
-        for k in range(0, 18, 2):
+        for k in range(29):
             i = rng.getrandbits(29)
             pairs.append(((i, True, False, 1, b"a"), (i ^ 1 << k, True, False, 0, b"")))
         self.both_ways(pairs)

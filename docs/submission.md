@@ -16,7 +16,7 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | Public, open-source repository with RTL and tests | Met | [Repository](https://github.com/KG-khangelani/protocol-emulator-asic) is public under [Apache-2.0](../LICENSE); [RTL](../src/), [tests](../test/) |
 | IHP CMOS5L through Tiny Tapeout, at most 8x4 tiles | Met | [`info.yaml`](../info.yaml) sets `8x4`; the design fills 61.9% of the core |
 | Passing GDS and precheck from the Tiny Tapeout flow | Met | The [run named in the answers](#tiny-tapeout) builds the commit to judge and puts its layout through two versions of the precheck, November's and the current one of 23 December |
-| Gate-level simulation (strongly recommended) | Met | Seven recorded cases, 1,061,134 clocks, give the same pins on the built netlist, in the same run |
+| Gate-level simulation (strongly recommended) | Met | Seven recorded cases, 1,061,144 clocks, give the same pins on the built netlist, in the same run |
 | Reprogrammable after fabrication | Met | Programs load through the public pins, also into one channel while the other runs ([two channels](specs/two-channel.md)) |
 | UART, SPI and I2C as the starting protocols | Met | UART both ways, and both sides of SPI and I2C, as streams ([programs](../experiments/two_channel/README.md#programs)) |
 | Architecture and instruction-set documentation | Met | [Two channels](specs/two-channel.md), [serial unit](specs/frame-unit.md), [engine](architecture.md), [older instructions](isa.md) |
@@ -60,7 +60,7 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which commit SHA or release tag should we judge?**
 
-> COMMIT_TO_JUDGE
+> (Not named yet. A commit cannot name itself, so a later version of this page does it.)
 
 ### Your chip
 
@@ -70,19 +70,19 @@ member's name, status and affiliation, and the country for the demo board.
 
 **Which protocols have you demonstrated? (max 100 words)**
 
-> In simulation: low-speed USB as device, keyboard and host port; 10 Mbit/s Ethernet frames both ways at once; CAN 2.0 A and B at 1 Mbit/s; SWD, JTAG, PS/2 from both sides, UART, SPI and I2C as controller and target, 1-Wire, I2S out and in, WS2812, quad SPI flash, two display buses, infrared, and an edge recorder. Any two run together unless they need the same pins. To see USB beside Ethernet: `python -m experiments.two_channel.both` (needs Verilator). One channel also passes as a finished iCE40 image, in simulation. Register map and instructions: docs/specs/two-channel.md with docs/specs/frame-unit.md and docs/isa.md. Programs: experiments/two_channel/README.md.
+> In simulation: low-speed USB as device, keyboard and host port; 10 Mbit/s Ethernet frames both ways at once; CAN 2.0 A and B at 1 Mbit/s; SWD, JTAG, PS/2 from both sides, UART, SPI and I2C as controller and target, 1-Wire, I2S out and in, WS2812, quad SPI flash, two display buses, infrared, and an edge recorder. Any two fit together unless they need the same pins (by proof; about 30 pairs simulated). USB beside Ethernet: `python -m experiments.two_channel.both`. One channel also passes as a finished iCE40 image. Register map and instructions: docs/specs/two-channel.md with docs/specs/frame-unit.md and docs/isa.md. Programs: experiments/two_channel/README.md.
 
 **Which 2-3 capabilities are you most proud of? (max 100 words)**
 
 > 1. USB on one channel and full-duplex Ethernet on the other, in one chip, with no effect on each other: a proof covers every live host action and every program that does not use the links between the channels (experiments/two_channel/prove.py).
-> 2. The CAN node passes every arbitration case against the OpenCores controller. With one bug of that controller repaired, error flags match too, and noise lets no wrong frame through (test/test_two_channel_can_core.py).
+> 2. The CAN node passes every arbitration test against the OpenCores controller. With one bug of that controller repaired, a receiver's error flags match too, and noise lets no wrong frame through (test/test_two_channel_can_core.py).
 > 3. All programs of our first chip still give the same pins on every clock, on both channels.
 >
 > Untested: silicon, and real USB or Ethernet equipment.
 
 **How did you verify your design? (max 100 words)**
 
-> 513 tests judge the chip at its public pins. Partners are written from the standards; outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols: OpenCores designs, usb_hid_host, CMSIS-DAP and sigrok. 15 proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The checks and gds workflows repeat everything.
+> Nearly all of 514 tests judge the chip's public pins. Partners are written from the standards; outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols: OpenCores designs, usb_hid_host, CMSIS-DAP and sigrok. 15 proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The checks and gds workflows repeat everything.
 
 **If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)**
 
@@ -112,7 +112,7 @@ The linked run includes both the November precheck and the 23 December version, 
 
 **Link to the passing GitHub Actions run for the submitted version.**
 
-> BUILD_OF_THAT_COMMIT
+> (The `gds` run of that commit.)
 
 ### Flow, licenses and shuttle
 

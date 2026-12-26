@@ -6,9 +6,12 @@ Then the first clocks after the pulse have to reset the chip, and no pin may be 
 import ctypes
 import json
 import random
+import re
 import shutil
 import sys
+import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +62,42 @@ def use(b, rng):
     return seen
 
 
+class DemoBoard:
+    """What the listing on the project page uses of the board's MicroPython object `tt`, around a chip with random state.
+    Two drivers on one pin are an error. A pin that nobody drives has a random level."""
+    def __init__(self, seed):
+        self.chip, self.rng, self.t = PowerUp(seed), random.Random(seed), 0
+        self.ui, self.level, self.oe, self.running, self.seen = 0, 0, 0, False, []
+        def port(get, put=None): return type("Port", (), {"value": property(get, put)})()
+        def put(name): return lambda _, v: (setattr(self, name, v), self.look())
+        self.ui_in = port(None, put("ui")); self.uio_in = port(None, put("level")); self.uio_oe_pico = port(None, put("oe"))
+        self.uo_out = port(lambda _: self.look() & 255); self.uio_out = port(lambda _: self.look() >> 8 & 255)
+        self.shuttle = types.SimpleNamespace(tt_um_khangelani_protocol_emulator=self)
+
+    def look(self, tick=False, rst=1):
+        chip, uio = self.chip, self.level & self.oe | self.rng.getrandbits(8) & ~self.oe
+        r = chip.lib.chip_still(chip.p, self.ui, uio, rst)
+        out, oe = r >> 8 & 255, r >> 16
+        assert not oe & self.oe, "the board and the chip drive the same pin"
+        uio = uio & ~oe | out & oe
+        r = chip.lib.chip_tick(chip.p, self.ui, uio, uio, rst) if tick else chip.lib.chip_still(chip.p, self.ui, uio, rst)
+        self.t += tick
+        return r
+
+    def enable(self):
+        self.look(rst=0); self.look(); self.clock_project_PWM(60_000_000, 50)
+
+    def clock_project_stop(self): self.running = False
+
+    def clock_project_once(self):
+        assert not self.running
+        self.look(tick=True)
+
+    def clock_project_PWM(self, hertz, clocks=400_000):
+        assert hertz == 60_000_000
+        self.running = True; self.seen = [self.look(tick=True) >> 8 for _ in range(clocks)]
+
+
 @unittest.skipUnless(shutil.which("verilator"), "Verilator is not installed")
 class Start(unittest.TestCase):
     def after(self, b, seed):
@@ -94,13 +133,14 @@ class Start(unittest.TestCase):
             b.pins = (0, 0); b.toggle = {"n": 0, "c": 0, "p": 0}; self.after(b, seed)
 
     def test_the_demo_board_software(self):
-        """Every way in which Tiny Tapeout's software selects the chip, from 75 random states each, with its real pin order.
+        """Four ways in which Tiny Tapeout's software selects the chip, from 75 random states of its own each, with the
+        real pin order. Every one of the 300 then runs like a clean chip.
 
         While another project is selected, the multiplexer holds all inputs of this one low."""
         starts = json.loads(RECORD.read_text())["starts"]
         self.assertEqual(set(starts), set(STARTS))
-        for name, events in starts.items():
-            for seed in range(1, 76):
+        for i, (name, events) in enumerate(starts.items()):
+            for seed in range(75 * i + 1, 75 * i + 76):
                 b, pin, clocks = PowerUp(seed), {"ui_in": 0, "rst_n": 1, "clk": 0, "selected": 0, "board_oe": 0}, 0
 
                 def look(kind=None):
@@ -112,14 +152,30 @@ class Start(unittest.TestCase):
                 for kind, value in ((k, int(v)) for k, v in map(str.split, events)):
                     rise = kind == "clk" and value and not pin["clk"]
                     if kind != "run": pin[kind] = value; look()
-                    for _ in range(min(value, 40) if kind == "run" else rise):
+                    for _ in range(value if kind == "run" else rise):
                         if pin["selected"]: look("tick"); clocks += 1
                 self.assertTrue(pin["selected"] and pin["rst_n"] and clocks >= 40, name)
                 self.assertEqual(b.lib.chip_still(b.p, 0x67, 0, 1) & 255, 0x24)
-                if seed % 5: b.close(); continue
                 clean = Board()
                 self.assertEqual(use(b, random.Random(seed)), use(clean, random.Random(seed)), (name, seed))
                 clean.close(); b.close()
+
+    def test_the_listing_on_the_project_page(self):
+        """Run it as it is printed, then measure both pins."""
+        listing = re.search(r"```python\n(.*?)```", (ROOT / "experiments/two_channel/info.md").read_text(), re.S)[1]
+        for seed in (1, 2, 3):
+            tt, printed = DemoBoard(seed), []
+            mode = types.SimpleNamespace(RPMode=types.SimpleNamespace(ASIC_RP_CONTROL="board"))
+            with mock.patch.dict(sys.modules, {"ttboard": types.ModuleType("ttboard"), "ttboard.mode": mode}):
+                exec(listing, {"tt": tt, "print": printed.append})
+            self.assertEqual((tt.mode, printed), ("board", ["0x24"]))
+            for pin, hertz in ((0, 500), (4, 1000)):
+                self.assertTrue(all(x >> 8 + pin & 1 for x in tt.seen))
+                rises = [i for i, (a, b) in enumerate(zip(tt.seen, tt.seen[1:])) if ~a & b & 1 << pin]
+                self.assertGreater(len(rises), 2)
+                self.assertEqual({b - a for a, b in zip(rises, rises[1:])}, {60_000_000 // hertz})
+            self.assertTrue(all(x >> 8 == 0x11 for x in tt.seen))
+            tt.chip.close()
 
 
 if __name__ == "__main__":

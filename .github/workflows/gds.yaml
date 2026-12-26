@@ -1,13 +1,13 @@
 name: gds
-run-name: Protocol emulator chip (0x24), official 8x4 build and checks
 on:
   workflow_dispatch:
   push:
     branches: ['**']
-    paths:     # everything that the layout is made from. docs/info.md is not part of it
+    paths:     # everything in the chip's submission. docs/info.md becomes its datasheet
       - '.github/workflows/gds.yaml'
       - 'src/**'
       - 'info.yaml'
+      - 'docs/info.md'
       - '*.py'
       - '*.tcl'
       - 'librelane_plugin_two_channel/**'

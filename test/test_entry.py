@@ -4,7 +4,6 @@ import re
 import subprocess
 import sys
 import unittest
-from fnmatch import fnmatch
 from pathlib import Path
 
 import yaml
@@ -68,6 +67,11 @@ class Entry(unittest.TestCase):
         r = subprocess.run([sys.executable, str(ROOT / "tools/use_0x22.py"), "--in-place"], env=env, capture_output=True)
         self.assertNotEqual(r.returncode, 0)
 
+    @staticmethod
+    def starts(name, pattern):
+        """As GitHub reads a path filter: * stays inside one folder, ** does not."""
+        return re.fullmatch(re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*"), name)
+
     INPUTS = """if 1:
         import os, sys
         seen = set()
@@ -81,17 +85,17 @@ class Entry(unittest.TestCase):
         print(*(os.path.relpath(p) for p in seen if p.startswith(os.getcwd() + "/")))"""
 
     def test_a_changed_input_starts_them(self):
-        """The checks start on a change of every source of the chip, the layout on a change of every file it reads."""
+        """The checks start on a change of every source of the chip, the official build on a change of every file
+        that official.py writes."""
         run = subprocess.run([sys.executable, "-c", self.INPUTS], cwd=ROOT, check=True, capture_output=True, text=True)
         made, seen = map(str.split, run.stdout.splitlines())
         sources = [f for f in seen if f.endswith((".v", ".vh", ".sdc", ".tcl", ".json", ".yaml", ".md", "rtl.py", "official.py", "route.py"))
                    and not f.startswith("experiments/routed_pareto/")]         # local layouts only
-        made.remove("docs/info.md")
         self.assertGreater(len(sources), 20)
         for name, files in (("checks", sources + made), ("gds", made)):
             text = (ROOT / f".github/workflows/{name}.yaml").read_text().split("permissions:")[0]
             filters = re.findall(r"- '([^'!]\S*)'", text)
-            self.assertEqual([f for f in files if not any(fnmatch(f, x) for x in filters)], [], name)
+            self.assertEqual([f for f in files if not any(self.starts(f, x) for x in filters)], [], name)
 
 
 if __name__ == "__main__":

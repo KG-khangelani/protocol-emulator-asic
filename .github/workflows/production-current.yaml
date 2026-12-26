@@ -1,5 +1,5 @@
 name: production-current
-run-name: Actual production source and normal-command verification
+run-name: Earlier 0x22 chip, production source and normal-command verification
 on:
   workflow_dispatch:
 permissions:

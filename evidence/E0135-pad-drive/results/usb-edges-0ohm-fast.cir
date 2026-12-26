@@ -1,0 +1,33 @@
+* usb-edges-0ohm-fast
+.lib models/cornerMOShv.lib mos_ff
+.lib models/cornerMOSlv.lib mos_ff
+.lib models/cornerRES.lib res_bcs
+.lib models/cornerDIO.lib dio_tt
+.include pads.spice
+.global sub!
+.temp -40
+vsub sub! 0 0
+viovdd iovdd 0 3.6
+vvdd vdd 0 1.32
+vin a 0 pulse(0 1.32 20n 0.2n 0.2n 900n 2000n)
+xp200 p200 a qp200 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+r200 p200 o200 0.001
+c200 o200 0 200p
+xp350 p350 a qp350 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+r350 p350 o350 0.001
+c350 o350 0 350p
+xp600 p600 a qp600 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+r600 p600 o600 0.001
+c600 o600 0 600p
+.control
+set numdgt=7
+tran 1n 1900n 0 2n
+meas tran rise_200pF trig v(o200) val=0.36 rise=1 targ v(o200) val=3.24 rise=1
+meas tran fall_200pF trig v(o200) val=3.24 fall=1 targ v(o200) val=0.36 fall=1
+meas tran rise_350pF trig v(o350) val=0.36 rise=1 targ v(o350) val=3.24 rise=1
+meas tran fall_350pF trig v(o350) val=3.24 fall=1 targ v(o350) val=0.36 fall=1
+meas tran rise_600pF trig v(o600) val=0.36 rise=1 targ v(o600) val=3.24 rise=1
+meas tran fall_600pF trig v(o600) val=3.24 fall=1 targ v(o600) val=0.36 fall=1
+quit
+.endc
+.end

@@ -4,6 +4,10 @@ Independent: the whole host is third-party, fetched and compiled as it is. It ha
 `full` (48 MHz) is a USB stack in C on a RISC-V processor. `small` (12 MHz) is a microcoded
 sequencer that knows only what a keyboard, mouse or gamepad needs. Ours are the clock around it
 (usb_core.cpp) and `Socket`, the two wires with the pull-up of the device.
+
+What it does not judge: both engines take DATA0 and DATA1 alike, and treat STALL like NAK while they poll for
+keys. `small` also ignores the answer to a SETUP and most descriptor fields. The computer model in
+usb_keyboard.py checks these.
 """
 import ctypes
 import hashlib

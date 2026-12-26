@@ -1,0 +1,30 @@
+* usb-crossover-82ohm-typical
+.lib models/cornerMOShv.lib mos_tt
+.lib models/cornerMOSlv.lib mos_tt
+.lib models/cornerRES.lib res_typ
+.lib models/cornerDIO.lib dio_tt
+.include pads.spice
+.global sub!
+.temp 25
+vsub sub! 0 0
+viovdd iovdd 0 3.3
+vvdd vdd 0 1.2
+va a 0 pulse(0 1.2 20n 0.2n 0.2n 660n 1330n)
+vb b 0 pulse(1.2 0 20n 0.2n 0.2n 660n 1330n)
+xpa pa a qpa vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+ra pa da 82
+ca da 0 350p
+rda da 0 15k
+xpb pb b qpb vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rb pb db 82
+cb db 0 350p
+rdb db 0 15k
+ru db iovdd 1.5k
+.control
+set numdgt=7
+tran 1n 1330n 0 1n
+meas tran cross1 find v(da) when v(da)=v(db) cross=1
+meas tran cross2 find v(da) when v(da)=v(db) cross=2
+quit
+.endc
+.end

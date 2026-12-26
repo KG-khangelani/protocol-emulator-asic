@@ -79,7 +79,7 @@ def can_two_nodes():
 
 
 def old_programs():
-    """Every program of the submitted chip, on A and B in turn, while its twin runs on the other channel."""
+    """Every program of the 0x22 chip, on A and B in turn, while its twin runs on the other channel."""
     folder = ROOT / "programs/od128-sram-v1"
     for k, path in enumerate(sorted(folder.glob("*.asm"))):
         rng = random.Random(path.name); pins = [rng.getrandbits(8)]

@@ -5,7 +5,7 @@
 [`gds`](../.github/workflows/gds.yaml) workflow builds it. The chip has two complete channels, so two protocols run at
 the same time, such as USB and full-duplex Ethernet. Every program has 64-byte queues, and one channel can be
 loaded while the other runs. [Programs and results](../experiments/two_channel/README.md): CAN, SWD, JTAG, a USB
-keyboard and host port, PS/2, I²S and more. 513 tests, 15 proofs and 310 planted faults check it. The
+keyboard and host port, PS/2, I²S and more. 514 tests, 15 proofs and 310 planted faults check it. The
 [staged build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files
 passed: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
 replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)

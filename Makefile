@@ -62,8 +62,10 @@ doctor:
 check:
 	$(PYTHON) test/test_entry.py
 test:
-	cd test && for t in test_two_channel*.py; do $(PYTHON) $$t || exit 1; done
+	@command -v verilator >/dev/null || { echo "Verilator is not on PATH, so nothing was tested"; exit 1; }
+	for t in test/test_two_channel*.py; do $(PYTHON) $$t || exit 1; done
 formal:
+	rm -rf build/proofs
 	$(PYTHON) -m experiments.two_channel.prove --out build/proofs
 synth:
 	yosys -p "read_verilog -sv src/*.v experiments/frame_unit/sram.v; synth -top tt_um_khangelani_protocol_emulator; stat"

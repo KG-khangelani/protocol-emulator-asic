@@ -13,8 +13,8 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 | Serial unit | NRZI, Manchester or CAN bit rules, clock recovery, bit stuffing, two CRCs, arbitration. The program decides what a frame means |
 | Programs | [More than twenty](experiments/two_channel/README.md#programs): USB device, keyboard and host port, Ethernet, CAN, SWD, JTAG, UART, SPI and I²C as controller and target, PS/2, I²S, 1-Wire, quad SPI flash, displays, LEDs, infrared |
 | Layout at 60 MHz | +0.837 ns setup, +0.064 ns hold, no electrical or layout violations ([results](experiments/two_channel/README.md#official-build-26-december-2026)) |
-| Verified | 513 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, usb_hid_host, Arm's CMSIS-DAP and sigrok also judge CAN, the USB keyboard, SWD, JTAG and the serial programs |
-| On FPGA | The one-channel version 0x23 [ran on two public boards](evidence/E0133-frame-board/README.md), 263 of 263 tests on each. The 0x24 image is ready but [has run in simulation only](evidence/E0134-two-channel-board/README.md) |
+| Verified | 514 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, usb_hid_host, Arm's CMSIS-DAP and sigrok also judge CAN, the USB keyboard, SWD, JTAG and the serial programs |
+| On FPGA | The one-channel version 0x23 [ran on two public boards](evidence/E0133-frame-board/README.md), 263 of 263 tests on each. An image with one of the two 0x24 channels is ready but [has run in simulation only](evidence/E0134-two-channel-board/README.md) |
 | Not done | Silicon, real USB, Ethernet or CAN equipment, compliance testing |
 
 ```sh
@@ -167,13 +167,13 @@ npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 
 | Path | Contents |
 |---|---|
-| [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,730 lines), `config.json`, timing and SRAM power files, written by [`official.py`](experiments/two_channel/flow/official.py). The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
+| [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,678 lines without blank ones), `config.json` and `signoff.sdc`, written by [`official.py`](experiments/two_channel/flow/official.py). Unchanged from 0x22: the SRAM header `.vh` and `sram-preparation.json` (SRAM power geometry), both still used, and `sram_pdn.tcl`, which 0x24 does not use. The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
 | [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | Versioned assembly sources and catalog for UART, 4-mode SPI, and I²C |
 | [`tools/`](tools/) | Assembler (`assembler.py`), consistency/production lock audits, workbench wrappers |
-| [`test/`](test/) & [`formal/`](formal/) | cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
+| [`test/`](test/) & [`formal/`](formal/) | Tests of the 0x24 chip (`test_two_channel*.py`); for 0x22: cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
 | [`docs/`](docs/) | Specs, [submission packet](docs/submission.md), [architecture](docs/architecture.md), [ISA](docs/isa.md), [decisions](docs/decisions/), [state](docs/state.md), [backlog](docs/backlog.md), [research ledger](docs/research-ledger.md) |
-| [`experiments/`](experiments/) | Historical architecture comparisons, SRAM physical staging, FabricFox & local FPGA harnesses |
-| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0083`, `UI0001`–`UI0002`) and retained CI archives |
+| [`experiments/`](experiments/) | Sources, programs, proofs and planted faults of the 0x24 chip ([`two_channel/`](experiments/two_channel/README.md)), the 0x23 version (`frame_unit/`), and earlier architecture comparisons, SRAM staging and FPGA harnesses |
+| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0135`, `UI0001`–`UI0002`) and retained CI archives |
 | [`site/`](site/) & [`web/`](web/) | Static GitHub Pages project overview (`site/`), source-backed interactive Protocol Atlas (`web/`, `/atlas/`), and 5-tab React 19 + TS 7 Silicon Studio (`web/src/studio/` → `site/studio/`, `/studio/`) |
 | [`.github/workflows/`](.github/workflows/) | Tests, proofs and planted faults of the chip (`checks.yaml`), its layout, prechecks and netlist runs (`gds.yaml`), checks of the 0x22 chip (`test.yaml` and others), docs, atlas, GitHub Pages (`pages.yaml`), releases |
 

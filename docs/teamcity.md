@@ -1,5 +1,8 @@
 # Monitor the ASIC pipeline
 
+> These jobs check the earlier 0x22 chip. [`teamcity-python.sh`](../tools/ci/teamcity-python.sh), which every job
+> runs first, puts it back in the job's checkout. The entry, 0x24, is checked on GitHub by `checks` and `gds`.
+
 One push to main starts one TeamCity run. Open its graph to see twelve named, independently reusable jobs (`allow-reuse: true`). Select a job for its tests, log, agent and artifacts. TeamCity may display two additional batch builds under the firmware tests. Independent jobs can queue behind each other when only one compatible agent is online.
 
 G10 and G11 check each transferred receipt against the SHA-256 published by its successful dependency through a [TeamCity job parameter](https://www.jetbrains.com/help/teamcity/pipelines-yaml-syntax.html). Missing or mismatched values fail the job. Rerun producers if a reused build predates this parameter. This trusts TeamCity, the producer code and its agent. A downloaded receipt alone cannot establish provenance.

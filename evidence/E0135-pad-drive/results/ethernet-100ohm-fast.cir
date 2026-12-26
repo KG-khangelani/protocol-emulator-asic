@@ -1,0 +1,35 @@
+* ethernet-100ohm-fast
+.lib models/cornerMOShv.lib mos_ff
+.lib models/cornerMOSlv.lib mos_ff
+.lib models/cornerRES.lib res_bcs
+.lib models/cornerDIO.lib dio_tt
+.include pads.spice
+.global sub!
+.temp -40
+vsub sub! 0 0
+viovdd iovdd 0 3.6
+vvdd vdd 0 1.32
+xp10 t1 vdd y10 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn10 b1 0 z10 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rload1 t1 b1 100
+xp20 t2 vdd y20 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn20 b2 0 z20 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xp21 t2 vdd y21 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn21 b2 0 z21 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rload2 t2 b2 100
+xp30 t3 vdd y30 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn30 b3 0 z30 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xp31 t3 vdd y31 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn31 b3 0 z31 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xp32 t3 vdd y32 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+xn32 b3 0 z32 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rload3 t3 b3 100
+.control
+set numdgt=7
+op
+print v(t1,b1)
+print v(t2,b2)
+print v(t3,b3)
+quit
+.endc
+.end

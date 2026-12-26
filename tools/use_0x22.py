@@ -68,7 +68,10 @@ def main():
     # Several checks require a clean tree, so the change is committed, in the copy only.
     git = ['git', '-C', str(root), '-c', 'user.name=use_0x22', '-c', 'user.email=use_0x22@localhost', '-c', 'commit.gpgsign=false']
     subprocess.run([*git, 'add', '--', *base_files(), *(n for n in ADDED if tracked(root, n))], check=True)
-    subprocess.run([*git, 'commit', '--quiet', '--message', 'Put the 0x22 chip back for its checks'], check=True)
+    # With its parent's date, the same source always gives the same commit id. The checks record that id.
+    parent, when = subprocess.check_output(['git', '-C', str(root), 'log', '-1', '--format=%H %cI'], text=True).split()
+    subprocess.run([*git, 'commit', '--quiet', '--message', 'Put the 0x22 chip back for its checks\n\nMade from ' + parent],
+                   check=True, env=os.environ | {'GIT_AUTHOR_DATE': when, 'GIT_COMMITTER_DATE': when})
     print('0x22 chip in place:', root)
 
 

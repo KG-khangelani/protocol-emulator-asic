@@ -36,7 +36,7 @@ program that uses the free pins, and the 8-bit bus writer uses all eight. Sizes 
 | CAN monitor | 66 + 24 | CAN on one channel, every frame as raw bytes on a serial line on the other, with a break after each frame. No host. Turns silent if its bit rate is wrong | Own nodes and serial receiver |
 | SWD host | 223 to 250 | To 15 MHz, retries, parity, nRESET | Arm's CMSIS-DAP code, sigrok, own target |
 | JTAG host | 175 | To 15 MHz, scans of any length | OpenCores TAP to 10 MHz, sigrok, own TAPs. Arm's CMSIS-DAP code checks the own debug port model |
-| UART | 15 out, 27 in, 19 both; with parity up to 26 and 40 | Out to 15 Mbaud, or to 20 Mbaud without break and parity. In to 15 Mbaud. Both in one program to 1 Mbaud. Only rates that 60 MHz makes within 2%, so not 7, 8, 9, 11 or 13 Mbaud | Own peer, sigrok for the transmitter |
+| UART | 16 out, 27 in, 19 both; with parity up to 26 and 40 | Out to 15 Mbaud, or to 20 Mbaud without break and parity. In to 15 Mbaud. Both in one program to 1 Mbaud. Only rates that 60 MHz makes within 2%, so not 7, 8, 9, 11 or 13 Mbaud | Own peer, sigrok for the transmitter |
 | SPI controller | 86, fast one 48 | Four modes, 15 MHz, fast one 20 MHz | Own target, sigrok for the fast one |
 | SPI target | 92 | To 10 MHz. CS has to fall 133 ns before the first clock edge | Own controller |
 | I²C controller, target | 102; 121, 151 and 211 | 100 kHz, 400 kHz, 1 MHz, clock stretching | Own bus with timing checks, sigrok |
@@ -58,15 +58,16 @@ third-party. They are downloaded by hash and not copied here. The OpenCores CAN 
 unchanged in the tests without damage. For the tests with a damaged bus one line of it is repaired
 ([`can_core.py`](can_core.py)): after a broken frame it mixes up the next data bytes, also without our chip.
 
-All programs of the submitted 0x22 chip give the same pins on every clock as before. All
+All programs of the earlier 0x22 chip give the same pins on every clock as before. All
 0x23 tests pass on both channels. Four of them needed a new expectation, because they name
 a queue limit or a pin that no channel drives.
 
 ## Checks
 
-- **Tests**: 513 tests in sixteen files. Some of them compare all pins on every clock with a
+- **Tests**: 514 tests in sixteen files. Some of them compare all pins on every clock with a
   model written from the specification, on random programs and random hosts. That model covers
-  everything but the serial unit, which stays silent there.
+  everything but the serial unit, which stays silent there. 148 of the tests are the 37 tests of 0x23, run
+  on both channels with queues of 16 and of 64 bytes.
 - **Proofs**: 15 proofs by induction, for inputs of any length. Among them: as long as
   the programs do not use the byte and flag links between the channels, no program and no live
   host action on one channel changes a register of the other one or a pin that it drives alone; a received frame is
@@ -76,7 +77,7 @@ a queue limit or a pin that no channel drives.
   all of them. The run before it missed eight. Seven now have a test, and the eighth could not change a pin,
   so it left the list. A fault counts as found
   only if a proof gives a counterexample from reset or a test fails.
-- **Second simulator**: seven recorded cases, 1,061,134 clocks, give the same pins in Icarus with
+- **Second simulator**: seven recorded cases, 1,061,144 clocks, give the same pins in Icarus with
   the vendor's SRAM model. Every register starts unknown there.
 
 Proofs use queues of 4 to 16 places in place of 64. Clock recovery with a drifting peer,
@@ -97,7 +98,8 @@ Three rounds of attacks, a look at start-up and a check of the programs against 
 ## Official build, 26 December 2026
 
 [Run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of commit `cefbf9a`, with the pinned Tiny Tapeout flow. The commits after it change no chip
-source or layout file. They change some programs and host classes, none of which is part of a replay case. Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
+source or layout file. They change some programs and host classes. Of these only the CAN host class is part of a replay case; its new
+recording gives the same pins on this netlist too. Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
 
 | Check | Result |
 |---|---|
@@ -124,6 +126,9 @@ has the record. The 0x23 chip, which shares the serial unit's older form, [ran o
 ## Limits
 
 - Not run on silicon.
+- The pins are not USB or Ethernet drivers. In a [circuit simulation of the pads](../../evidence/E0135-pad-drive/README.md)
+  82 Ω in series meets the low-speed limits for a USB device, but not for a host with a light cable. Ethernet needs
+  an outside line driver.
 - Program size and one instruction per clock still bound what fits. CAN needs 118 kbit/s or
   more and a rate that divides 30 MHz, so 800 kbit/s does not work. CAN FD does not fit, USB is low speed only, and Ethernet has no collision detection.
 - If both programs drive one pin, channel A wins.
@@ -135,5 +140,8 @@ has the record. The 0x23 chip, which shares the serial unit's older form, [ran o
 - The 123-word USB device from 0x23 takes an acknowledgement with a whole extra byte for a good one. It also
   answers after 3 bits, which the standard allows (2 to 6.5), but the smaller engine of usb_hid_host listens too
   late for that. The keyboard program has neither limit: it answers after 5 bits.
+- usb_hid_host judges less than its name promises. It takes DATA0 and DATA1 alike, and while it polls for keys it
+  treats STALL like NAK. Its small engine also ignores the answer to a SETUP and most descriptor fields. Only our
+  own computer model in `usb_keyboard.py` checks the data toggles.
 - A host sends a byte in two changes of `ui_in` and reads one with one change and one read of
   `uo_out`. Ethernet at full rate in both directions needs 3.75 million changes a second.

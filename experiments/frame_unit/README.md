@@ -47,7 +47,7 @@ This layout has the first receiver. One run of `route.py` with the pinned flow, 
 | Slew limit, slow corner | **9 violations**, up to 23 ps, all at SRAM inputs |
 | Capacitance limit | **4 violations**, up to 21 fF, all at SRAM outputs |
 | Fanout guideline | 10 over |
-| Area | 159,518 µm² cells + 49,489 µm² SRAM, 17.3% of the core (the submitted chip uses 9.17%) |
+| Area | 159,518 µm² cells + 49,489 µm² SRAM, 17.3% of the core (the 0x22 chip uses 9.17%) |
 
 This is a trial, not signoff: the electrical violations are open and the
 setup margin is thin. The slowest path runs from the SRAM output through

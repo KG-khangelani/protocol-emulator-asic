@@ -4,7 +4,7 @@
 
 This guide describes the unchanged production engine, interface **0x22**.
 It consolidates the historical instruction contracts for the current 128-word
-SRAM profile. The implementation is [m1_engine.v](../src/m1_engine.v), and the
+SRAM profile. The implementation is [m1_engine.v](../reference/0x22/src/m1_engine.v), and the
 versioned encoder is [assembler.py](../tools/assembler.py). The
 [programming guide](programming.md) explains source syntax and loading.
 

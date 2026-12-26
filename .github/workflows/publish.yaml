@@ -39,6 +39,10 @@ jobs:
             [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
             git merge-base --is-ancestor "$GITHUB_SHA" origin/main
             test -s "docs/releases/$GITHUB_REF_NAME.md"
+            if test -f src/frame_unit.v; then
+              echo "::error::This job checks only the 0x22 chip, so it cannot release 0x24."
+              exit 1
+            fi
             # Published versions are immutable. A failed run can be retried before release.
             if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
               echo "::error::This version already has a release; use a new version."
@@ -147,6 +151,7 @@ jobs:
           manifest = {
               "schema": "protocol-emulator-publication-v1",
               "source_commit": os.environ["GITHUB_SHA"],
+              "checked_chip": "0x22, from reference/0x22. The chip in src/ of source_commit is not checked here.",
               "ref": os.environ["GITHUB_REF"],
               "image": os.environ["PUBLISHED_IMAGE"],
               "platform": "linux/amd64",
