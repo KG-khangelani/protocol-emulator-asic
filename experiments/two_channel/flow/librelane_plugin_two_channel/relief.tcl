@@ -19,6 +19,15 @@ proc relieve {iterms x y size} {
     puts "RELIEF $count $size [llength $pins] [[lindex $iterms 0] getName]"
     incr count
 }
+# All loads of a net with a port move to the buffer. The port keeps its net, so its name stays.
+proc relieve_port {net x y size} {
+    global count
+    set name [$net getName]
+    insert_buffer -net [get_nets [list $name]] -buffer_cell sg13cmos5l_buf_$size -location [list $x $y] \
+        -buffer_name relief_$count -net_name relieved_$count
+    puts "RELIEF_PORT $count $size $name"
+    incr count
+}
 proc loads {net} {
     set out {}
     foreach i [$net getITerms] {if {[$i isInputSignal]} {lappend out $i}}
@@ -57,11 +66,13 @@ foreach m [srams] {
 }
 
 # A smallest-size gate is too weak for a long wire. Buffer it next to its output.
+# This includes the wires to the output pads, which are up to 1 mm long and may have no other load.
 foreach net [$block getNets] {
     if {[$net getSigType] ne "SIGNAL"} {continue}
     set drv [$net getFirstOutput]
     set sinks [loads $net]
-    if {$drv eq "NULL" || ![llength $sinks]} {continue}
+    set ports [$net getBTerms]
+    if {$drv eq "NULL" || !([llength $sinks] + [llength $ports])} {continue}
     set b [$net getTermBBox]
     set span [expr {([$b xMax] - [$b xMin] + [$b yMax] - [$b yMin]) / 1000.0}]
     set cell [[[$drv getInst] getMaster] getName]
@@ -69,7 +80,7 @@ foreach net [$block getNets] {
     # Gates with stacked transistors are about half as strong.
     set stacked [regexp {_(x?nor|a[0-9]+oi|o[0-9]+ai|nand[34])[0-9]*b?_1$} $cell]
     if {$span < ($stacked ? 150 : 300)} {continue}
-    relieve $sinks {*}[centre $drv] 4
+    if {[llength $ports]} {relieve_port $net {*}[centre $drv] 4} else {relieve $sinks {*}[centre $drv] 4}
 }
 
 # {distance from the driver, pin, x, y} of every load, farthest first
