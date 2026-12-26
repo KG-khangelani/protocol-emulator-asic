@@ -36,7 +36,7 @@ writing each byte that was read, 18 times.
 | Byte | Meaning |
 |---|---|
 | 0 | Clocks per half bit. Manchester receive supports 3…20 |
-| 1 | Bit 0 Manchester, else NRZI. 1 bit stuffing after six ones. 2 receive on UIO2, else UIO0/1. 3 idle level. 4 leave the first byte out of the CRC. 5 keep a sent frame until the program commits it. 6 make received bytes visible at once |
+| 1 | Bit 0 Manchester, else NRZI. 1 bit stuffing after six ones. 2 receive on UIO2, else UIO0/1. 3 idle level. 4 leave the first byte out of the CRC; when sending, only a header byte is left out, so with this bit send the first byte as the header. 5 keep a sent frame until the program commits it. 6 make received bytes visible at once |
 | 2, 3 | Preamble byte, sync byte |
 | 4 | {CRC B width − 1, preamble count[2:0]} |
 | 5 | CRC A width − 1 |
