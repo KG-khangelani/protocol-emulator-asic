@@ -1,5 +1,8 @@
 # Protocol atlas design and implementation contract
 
+> **The source section describes the 8-word design of October 2026 (`155e130`).** The Atlas now shows the 0x22 chip.
+> The entry, 0x24, is specified in [two-channel.md](two-channel.md).
+
 Date: 2026-10-05. Status: **direction APPROVED; first working app candidate**.
 The initial documentation checkpoint contained no application. The owner approved the revised direction with
 dark mode, softer surface contrast and substantially fewer borders. Publishing
@@ -83,7 +86,7 @@ preserving the same meaning. Verify text, focus and trace contrast in BOTH theme
 
 The initial named source snapshot is main
 `155e130ea402f78a86558fb3c2b094c536be41a4`. Inspect the actual
-[top-level routing](../../src/project.v), not text or arrows in generated art.
+[top-level routing](https://github.com/KG-khangelani/protocol-emulator-asic/blob/155e130ea402f78a86558fb3c2b094c536be41a4/src/project.v), not text or arrows in generated art.
 If source changes, rebuild/validate the dataset and label old results historical;
 never carry current PASS forward solely because a screenshot looks unchanged.
 
@@ -103,12 +106,12 @@ be depicted as passing through program storage. `uo_out` is status or runtime
 register readback, not an unconditional GPIO output bank. Loader ownership and
 runtime ownership must be named separately.
 
-The [program store](../../src/m1_program_store.v) is writable through public
-pins, not ROM. The current source declares eight 32-bit words plus four length
-bits and one ready bit. The [engine](../../src/m1_engine.v) declares 108
+The [program store](https://github.com/KG-khangelani/protocol-emulator-asic/blob/155e130ea402f78a86558fb3c2b094c536be41a4/src/m1_program_store.v) is writable through public
+pins, not ROM. That snapshot declares eight 32-bit words plus four length
+bits and one ready bit. The [engine](https://github.com/KG-khangelani/protocol-emulator-asic/blob/155e130ea402f78a86558fb3c2b094c536be41a4/src/m1_engine.v) declares 108
 sequential state bits: PC/state 7, WAIT/input-wait 22, LOOP 19, SHIFT 44 and
-GPIO value/direction 16. The [data store](../../src/m1_data_store.v) declares
-25 bits; the [two-stage synchronizer](../../src/m1_input_sync.v) declares 16.
+GPIO value/direction 16. The [data store](https://github.com/KG-khangelani/protocol-emulator-asic/blob/155e130ea402f78a86558fb3c2b094c536be41a4/src/m1_data_store.v) declares
+25 bits; the [two-stage synchronizer](https://github.com/KG-khangelani/protocol-emulator-asic/blob/155e130ea402f78a86558fb3c2b094c536be41a4/src/m1_input_sync.v) declares 16.
 The derived sum is 261 + 108 + 25 + 16 = 410 declared state bits. This is
 CHIP_COMPLETE state attribution, not mapped area or a final memory-depth choice.
 

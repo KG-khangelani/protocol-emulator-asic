@@ -10,7 +10,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 **Start here (reviewers and judges):**
 
 - **What it does:** [programs, results and limits](experiments/two_channel/README.md) · [the two channels, registers and new instructions](docs/specs/two-channel.md) · [the serial unit](docs/specs/frame-unit.md) · [Tiny Tapeout project page](docs/info.md)
-- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810): layout, tests, proofs, netlist runs and both Tiny Tapeout prechecks passed. The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
+- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810): layout, netlist runs and both Tiny Tapeout prechecks passed. The tests, proofs and planted faults of the same version passed in [run 51992275828](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275828). The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
 - **Competition:** [each requirement and where it is met](docs/submission.md#requirement-check) · [how AI was used](docs/ai-use.md) · [current state](docs/state.md)
 
 | | |
@@ -31,29 +31,31 @@ python test/test_two_channel_usb.py             # one of the 16 test files; "mak
 ```
 
 `make test` runs all 16 test files and `make formal` runs the 15 proofs. They need Verilator, and
-Yosys with SymbiYosys.
+Yosys with SymbiYosys and Bitwuzla. [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) has all of them.
 
 ### Download less
 
 A full checkout is about 1 GB, because `evidence/` holds original build archives (about 918 MB). The part you
-need to read, test and program the chip is about 13 MB:
+need to read, test and program the chip is about 14 MB:
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/KG-khangelani/protocol-emulator-asic
 cd protocol-emulator-asic
-git sparse-checkout set src test tools experiments reference programs docs formal librelane_plugin_two_channel .github
+git sparse-checkout set src test tools experiments reference programs docs formal librelane_plugin_two_channel .github evidence/E0042-sram-prefetch-screen/feasibility/verilog evidence/E0061-onewire-board-controls
 ```
+
+The 0x22 copy and the judge audit below need the full checkout.
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
 | [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,678 lines without blank ones), `config.json` and `signoff.sdc`, written by [`official.py`](experiments/two_channel/flow/official.py). Unchanged from 0x22: the SRAM header `.vh` and `sram-preparation.json` (SRAM power geometry), both still used, and `sram_pdn.tcl`, which 0x24 does not use. The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
-| [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | For 0x22: versioned assembly sources and catalog for UART, 4-mode SPI, and I²C. The 0x24 programs are in `experiments/two_channel/` |
+| [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | For 0x22: versioned assembly sources and catalog for UART, 4-mode SPI, and I²C. The 0x24 programs are in `experiments/two_channel/`, and its USB device and Ethernet programs in `experiments/frame_unit/` (`usb.py`, `ethernet.py`) |
 | [`tools/`](tools/) | `use_0x22.py`, which makes the 0x22 copy. For 0x22: text assembler (`assembler.py`), consistency and lock audits, workbench wrappers. New 0x24 programs use the assembler in [`chip.py`](experiments/two_channel/chip.py) |
 | [`test/`](test/) & [`formal/`](formal/) | Tests of the 0x24 chip (`test_two_channel*.py`); for 0x22: cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
 | [`docs/`](docs/) | Specs, [submission packet](docs/submission.md), [architecture](docs/architecture.md), [ISA](docs/isa.md), [decisions](docs/decisions/), [state](docs/state.md), [backlog](docs/backlog.md), [research ledger](docs/research-ledger.md) |
-| [`experiments/`](experiments/) | Sources, programs, proofs and planted faults of the 0x24 chip ([`two_channel/`](experiments/two_channel/README.md)), the 0x23 version (`frame_unit/`), and earlier architecture comparisons, SRAM staging and FPGA harnesses |
+| [`experiments/`](experiments/) | Sources, programs, proofs and planted faults of the 0x24 chip ([`two_channel/`](experiments/two_channel/README.md)), the 0x23 version, whose USB device and Ethernet programs 0x24 also runs (`frame_unit/`), and earlier architecture comparisons, SRAM staging and FPGA harnesses |
 | [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0135`, `UI0001`–`UI0002`) and retained CI archives |
 | [`site/`](site/) & [`web/`](web/) | The [website](https://kg-khangelani.github.io/protocol-emulator-asic/): project overview (`site/`), and two tools that show the 0x22 chip, the Protocol Atlas (`web/`, `/atlas/`) and the Silicon Studio (`web/src/studio/` → `site/studio/`, `/studio/`) |
 | [`.github/workflows/`](.github/workflows/) | Tests, proofs and planted faults of the chip (`checks.yaml`), its layout, prechecks and netlist runs (`gds.yaml`), checks of the 0x22 chip (`test.yaml` and others), docs, atlas, GitHub Pages (`pages.yaml`), releases |
@@ -74,7 +76,7 @@ repository and work in the copy made by `python tools/use_0x22.py --out build/0x
 
 ### Run the judge audit
 
-This audit checks the 0x22 release, v1.0.0. The entry has its own checks [above](#the-chip-interface-0x24). You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
+This audit checks the 0x22 release, v1.0.0. The entry has its own checks [above](#the-chip-interface-0x24). You need a full checkout (about 1 GB), Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
 python3 tools/use_0x22.py --out build/0x22 && cd build/0x22   # the chip this audit checks

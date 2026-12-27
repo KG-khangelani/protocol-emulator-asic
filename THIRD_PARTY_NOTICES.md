@@ -8,7 +8,7 @@ relicensed by this repository.
 |---|---|---|
 | Tiny Tapeout templates/actions | Project interface and physical workflow | [Apache-2.0](https://github.com/TinyTapeout/tt-gds-action/blob/main/LICENSE) |
 | IHP Open PDK | CMOS5L process and library data | [Apache-2.0](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/main/LICENSE) |
-| LibreLane | Physical-flow orchestration | [Apache-2.0](https://github.com/librelane/librelane/blob/main/LICENSE) |
+| LibreLane | Physical-flow orchestration | [Apache-2.0](https://github.com/librelane/librelane/blob/main/License) |
 | OpenROAD | Physical implementation engine | [BSD-3-Clause](https://github.com/The-OpenROAD-Project/OpenROAD/blob/master/LICENSE) |
 | Yosys and SBY | Synthesis and formal orchestration | [Yosys ISC](https://github.com/YosysHQ/yosys/blob/main/COPYING), [SBY ISC](https://github.com/YosysHQ/sby/blob/main/COPYING) |
 | Icarus Verilog | RTL and gate-level simulation | [GPL-2.0-or-later](https://github.com/steveicarus/iverilog/blob/master/COPYING) |

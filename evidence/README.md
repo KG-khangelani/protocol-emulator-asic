@@ -113,7 +113,7 @@ the [file checksums](resident-research.sha256) and the [offline verifier](../too
 
 Intermediate hardware, FPGA-surrogate, protocol-pack, formal-EQY, and post-route signoff manifests (`E0050`–`E0083`) are cryptographically indexed in [`E0084-v1-capability-inventory/README.md`](E0084-v1-capability-inventory/README.md) and [`docs/research/v1-capability-inventory.md`](../docs/research/v1-capability-inventory.md).
 
-For new local observations of the 0x22 chip, run `make evidence` in the copy. It creates an isolated run
-directory under `build/evidence/` and returns nonzero if any stage fails or is
-blocked. Promote small, relevant records here; keep large artifacts externally
+For new local observations of the 0x22 chip, run `make evidence` in the copy. It writes
+`build/current/evidence.json`, with receipts and stage runs beside it, and returns
+nonzero if any stage fails. Promote small, relevant records here; keep large artifacts externally
 with source revision, artifact ID and SHA-256. Preserve previous failures.

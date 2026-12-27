@@ -23,7 +23,9 @@ first deferred learning checkpoint is G6's M0 teach-back under D8. The
 [technical review council](reports/2026-11-24-technical-review-council.md)
 prioritized the continuously selected cold-start host transport. Its digital
 qualification is complete in [E0050](../evidence/E0050-powered-cold-loader/README.md).
-Next come a calibrated physical measurement when equipped and the competition filing.
+These goals and the review were about the earlier 0x22 chip. The entry is now the
+two-channel chip, 0x24. What remains is to send the competition form
+([current state](state.md)).
 
 ## Working contract
 

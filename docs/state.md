@@ -48,7 +48,7 @@ verdict changed. Not changed: `tools/compare_gds_records.py` stays because the E
 imports it, and the duplicated SRAM flow files wait for the next requalification. No RTL,
 locked input or release change.
 
-**2026-12-24 submission form.** Jane Street's form is open. The hosted `ttihp27a` precheck changed after the qualified November runs, so `precheck-hosted` tests the 23 December version on the unchanged GDS. All 10 checks pass in [run 51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078). The version to be judged is `99596a8`; its [chip build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) passes and matches the qualified layout except for timestamps. Still open: the owner sends the entry. No RTL or physical input change.
+**2026-12-24 submission form.** Jane Street's form is open. The hosted `ttihp27a` precheck changed after the qualified November runs, so `precheck-hosted` tests the 23 December version on the unchanged GDS. All 10 checks pass in [run 51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078). The version to be judged was then the 0x22 chip, `99596a8` (now a fallback); its [chip build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) passes and matches the qualified layout except for timestamps. No RTL or physical input change.
 
 **2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the
 B1 exchange bound now have complete records, using gate runs the 20 December session

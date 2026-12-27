@@ -152,7 +152,7 @@
           <aside class="atlas-launcher" aria-label="Programs tested side by side">
             <span class="eyebrow">Channel A + channel B</span>
             <h2>Tested side by side</h2>
-            <p>Each pair runs in one chip, in simulation, with independent models at the pins.</p>
+            <p>Each pair runs in one chip, in simulation. Independent models are at the pins. In the second pair the two channels are wired to each other, and sigrok reads the recording.</p>
             <ul class="atlas-views">
               <li>
                 <a href="https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/two_channel/both.py" target="_blank" rel="noreferrer">
@@ -358,17 +358,17 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">USB device, keyboard</th><td class="num">123, 141</td><td>Low speed. The keyboard is set up in full by a computer</td><td>usb_hid_host, sigrok, own computer model</td></tr>
+              <tr><th scope="row">USB device, keyboard</th><td class="num">123, 141</td><td>Low speed. The keyboard is set up in full by a computer</td><td>Keyboard: usb_hid_host, sigrok, own computer model. Device: own computer model</td></tr>
               <tr><th scope="row">USB host port</th><td class="num">154</td><td>Keep-alive, tokens, toggles, retries</td><td>Own mouse model, sigrok, the keyboard on the other channel</td></tr>
               <tr><th scope="row">Ethernet frames</th><td class="num">22</td><td>10 Mbit/s, both directions at once</td><td>Own peer</td></tr>
-              <tr><th scope="row">CAN node</th><td class="num">99</td><td>CAN 2.0 A and B, 125 kbit/s to 1 Mbit/s, arbitration, error flags</td><td>OpenCores CAN controller, sigrok, own nodes</td></tr>
+              <tr><th scope="row">CAN node</th><td class="num">99</td><td>CAN 2.0 A and B, 125 kbit/s to 1 Mbit/s but not 800 kbit/s, arbitration, error flags</td><td>OpenCores CAN controller, sigrok, own nodes</td></tr>
               <tr><th scope="row">SWD host</th><td class="num">223 to 250</td><td>Debug probe to 15 MHz</td><td>Arm CMSIS-DAP code, sigrok, own target</td></tr>
               <tr><th scope="row">JTAG host</th><td class="num">175</td><td>To 15 MHz, scans of any length</td><td>OpenCores TAP to 10 MHz, sigrok, own TAPs</td></tr>
               <tr><th scope="row">UART</th><td class="num">16 out, 27 in</td><td>To 15 Mbaud each way</td><td>Own peer, sigrok for the transmitter</td></tr>
               <tr><th scope="row">SPI controller, target</th><td class="num">86, 92</td><td>Four modes at 15 MHz, target to 10 MHz</td><td>Own target and controller</td></tr>
               <tr><th scope="row">I²C controller, target</th><td class="num">102, from 121</td><td>100 kHz, 400 kHz, 1 MHz, clock stretching</td><td>Own bus with timing checks, sigrok</td></tr>
               <tr><th scope="row">PS/2, both sides</th><td class="num">157, 97</td><td>Computer port or keyboard, with repeats</td><td>Own keyboard and computer, sigrok</td></tr>
-              <tr><th scope="row">I²S out, in</th><td class="num">from 78, from 59</td><td>16 or 24 bits, 8 to 96 kHz out, to 192 kHz in</td><td>Own checker and source, sigrok</td></tr>
+              <tr><th scope="row">I²S out, in</th><td class="num">from 78, from 59</td><td>16 or 24 bits, 8 to 96 kHz out, to 192 kHz in with 16 bits</td><td>Own checker and source, sigrok</td></tr>
               <tr><th scope="row">1-Wire master</th><td class="num">177</td><td>Standard and overdrive speed, ROM search</td><td>Own devices from the data sheets, sigrok</td></tr>
               <tr><th scope="row">Quad SPI flash</th><td class="num">66</td><td>Writes up to 10 MB/s, long reads about 4 MB/s</td><td>Own flash model, sigrok</td></tr>
             </tbody>
@@ -393,8 +393,8 @@
           <div class="panel-surface">
             <h3>Checks</h3>
             <dl class="facts-dl">
-              <div><dt>Official build</dt><dd><a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810" target="_blank" rel="noreferrer">Run 51992275810</a>: layout, tests, proofs, netlist replay and two versions of the Tiny Tapeout precheck. The chip files have not changed since.</dd></div>
-              <div><dt>Separation</dt><dd>By proof, no program and no live host action on one channel changes the other channel, as long as the programs do not use the links between them.</dd></div>
+              <div><dt>Official build</dt><dd><a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810" target="_blank" rel="noreferrer">Run 51992275810</a>: layout, netlist replay and two versions of the Tiny Tapeout precheck. <a href="https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275828" target="_blank" rel="noreferrer">Run 51992275828</a>: tests, proofs and planted faults of the same version. The chip files have not changed since.</dd></div>
+              <div><dt>Separation</dt><dd>By proof, no program and no live host action on one channel changes the other channel, as long as the programs do not use the links between them. The proofs use queues of 4 to 16 places in place of 64.</dd></div>
               <div><dt>Outside judges</dt><dd>The CAN node passes every arbitration test against the OpenCores controller. Arm’s debug probe code, usb_hid_host and sigrok judge other programs.</dd></div>
               <div><dt>Second simulator</dt><dd>Verilator and Icarus give the same pins, also with the vendor’s SRAM model.</dd></div>
               <div><dt>Earlier programs</dt><dd>All programs of the earlier 0x22 chip give the same pins on every clock.</dd></div>
@@ -419,7 +419,7 @@
         <div class="section-header">
           <div>
             <h2 id="start-title">Read it and try it</h2>
-            <p>This download is about 13 MB. A full checkout is about 1 GB, because it holds the original build archives.</p>
+            <p>This download is about 14 MB. A full checkout is about 1 GB, because it holds the original build archives.</p>
           </div>
         </div>
         <div class="docs-grid">
@@ -461,7 +461,7 @@
           </div>
           <pre class="code-block"><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/KG-khangelani/protocol-emulator-asic
 cd protocol-emulator-asic
-git sparse-checkout set src test tools experiments reference programs docs formal librelane_plugin_two_channel .github
+git sparse-checkout set src test tools experiments reference programs docs formal librelane_plugin_two_channel .github evidence/E0042-sram-prefetch-screen/feasibility/verilog evidence/E0061-onewire-board-controls
 python -m pip install PyYAML
 python test/test_entry.py                # chip files are complete; no simulator needed
 python -m experiments.two_channel.both   # USB and Ethernet at once; needs Verilator
