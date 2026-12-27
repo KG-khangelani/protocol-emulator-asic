@@ -183,6 +183,14 @@ export function StudioApp() {
         </div>
       </header>
 
+      <p className="entry-note">
+        <strong>This studio shows the earlier chip, interface 0x22.</strong> The competition entry is{' '}
+        <a href="https://github.com/KG-khangelani/protocol-emulator-asic#readme" target="_blank" rel="noreferrer">
+          the two-channel chip, 0x24
+        </a>
+        .
+      </p>
+
       <main className="shell">
         {tab === 'atlas' && <AtlasEmbeddedView />}
 
@@ -212,14 +220,14 @@ export function StudioApp() {
 
         <footer className="honest-footer">
           <span>
-            <strong>Qualification Boundary:</strong> Live simulator cross-verified 0-mismatch against production RTL (
-            <code>src/*.v</code>), Verilator 5.051 (282,271 edges, E0090), and <code>v0.1.0</code> submitted netlist (E0073).
+            <strong>Qualification Boundary:</strong> Live simulator cross-verified 0-mismatch against the 0x22 RTL (
+            <code>reference/0x22/src/*.v</code>), Verilator 5.051 (282,271 edges, E0090), and the <code>v0.1.0</code> netlist (E0073).
             3-layer RTL mutation matrix kills 30/30 mutants (E0089); formal EQY proves RTL↔routed-netlist
             equivalence (blackbox SRAM, E0077). OpenSTA <code>Fmax</code>/OCV (E0074/E0080), PDNSim static IR/EM (E0079),
             KLayout DRC/CMP (E0081), and SDF IOPATH timed sim (E0078/E0081) are post-route signoff models — not measured fabricated silicon.
           </span>
           <span>
-            Fabricated silicon: <strong>NOT EVALUATED</strong> · Production lock (<code>v0.1.0</code>):{' '}
+            Fabricated silicon: <strong>NOT EVALUATED</strong> · 0x22 lock (<code>v0.1.0</code>):{' '}
             <strong>UNCHANGED</strong>
           </span>
         </footer>

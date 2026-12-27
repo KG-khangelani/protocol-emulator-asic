@@ -415,7 +415,7 @@ def build_dv_verification(eqy_data: dict[str, Any]) -> dict[str, Any]:
 
 
 DIE_LABELS = {
-    "v0.1.0-submitted": ("Submitted v0.1.0 (9-op Frozen · E0047/E0074)", "v0.1.0 (9-op)"),
+    "v0.1.0-submitted": ("v0.1.0, the 0x22 chip (9-op Frozen · E0047/E0074)", "v0.1.0 (9-op)"),
     "minimal_complete_7op": ("Routed od128-min (7-op · No SHIFT_BURST/STEP · E0075)", "od128-min (7-op)"),
     "council_non_abort_waitpin": ("Routed Council 2'b11 (Non-Abort WAIT_PIN · E0075)", "Council 2'b11"),
 }

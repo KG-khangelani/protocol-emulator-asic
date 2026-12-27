@@ -789,7 +789,7 @@ export function VerificationDVView({ data, themeKey }: Props) {
                     {faultId === 'NONE' ? (
                       <>
                         <strong style={{ color: 'var(--ok)' }}>0 diverging cycles across all pins.</strong> Golden
-                        browser simulation matches frozen <code>v1.0.0</code> RTL (<code>src/*.v</code>) cycle-for-cycle.
+                        browser simulation matches the frozen <code>v1.0.0</code> RTL of the 0x22 chip (<code>reference/0x22/src/*.v</code>) cycle-for-cycle.
                         Select any of the 6 real <code>E0089</code> RTL mutants above to inject a hardware bug live.
                       </>
                     ) : (
@@ -1098,7 +1098,7 @@ export function VerificationDVView({ data, themeKey }: Props) {
       <div className="card" style={{ marginBottom: 14 }} id="dv-verilator-coverage">
         <div className="card-head">
           <span className="card-title">
-            {vc.experiment_id} · Verilator 5.051 Production RTL Coverage Heatmap (<code>src/*.v</code> · Zero Exclusions)
+            {vc.experiment_id} · Verilator 5.051 0x22 RTL Coverage Heatmap (<code>reference/0x22/src/*.v</code> · Zero Exclusions)
           </span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <span className="badge badge-ok">{vc.unexplained_gap_count} Unexplained Gaps</span>
@@ -1136,7 +1136,7 @@ export function VerificationDVView({ data, themeKey }: Props) {
                 })}
                 <tr style={{ background: 'var(--region)' }}>
                   <td className="mono">
-                    <strong>Aggregate (src/*.v)</strong>
+                    <strong>Aggregate (0x22, src/*.v)</strong>
                   </td>
                   <td><CovBarCell stat={vc.aggregate.line} /></td>
                   <td><CovBarCell stat={vc.aggregate.branch} /></td>

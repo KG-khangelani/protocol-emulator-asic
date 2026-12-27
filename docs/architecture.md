@@ -1,4 +1,4 @@
-# Architecture of the submission candidate
+# Architecture of the 0x22 chip, and of the engine in each 0x24 channel
 
 > **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. It has two channels, each with this engine, a serial unit, a 255-word store, queues and live host commands. [The serial unit](specs/frame-unit.md) · [the two channels](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
 
@@ -74,7 +74,7 @@ program-byte write invalidates ready; committing a length of 1..128 restores
 ready and bank zero. Program-byte readback requires a rising edge and works
 with either enable value. Data/control reads are combinational. Writes require
 reset released and enable high. See [the loading procedure](programming.md)
-and [Tiny Tapeout datasheet](info.md).
+and [Tiny Tapeout datasheet](../reference/0x22/docs/info.md).
 
 Entering loader mode resets the engine on a rising edge, including its GPIO
 state, but does not by itself erase stored programs, payloads or completed

@@ -1,5 +1,9 @@
 # Firmware protocol versatility pack (`ws2812b_tx`, `jtag_tap_scan`, `ps2_rx`)
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Run the commands of this page in the
+> copy made by `python tools/use_0x22.py --out build/0x22`. For 0x24, the [programs](../experiments/two_channel/README.md#programs)
+> include WS2812, JTAG and both sides of PS/2 with longer data. [Run the 0x22 checks](../reference/0x22/README.md)
+
 Beyond the three baseline protocols (UART, four-mode SPI, Standard-mode I²C), the triggered waveform fault injector (G5), the 126-word externally clocked SPI target (`E0056`), and the 85-word 1-Wire power query (`E0061`–`E0062`), **three additional protocol families** run on the **exact unchanged frozen `v0.1.0` silicon candidate** (`od128-sram-v1`, interface `0x22`) — verified in [E0068](../evidence/E0068-protocol-versatility-pack/README.md) across Icarus RTL, Verilator RTL, and the submitted `v0.1.0` CMOS5L gate-level netlist.
 
 Together, these demonstrate **eight distinct protocol and modulation paradigms** on one 817-line programmable core with zero protocol-specific RTL blocks.

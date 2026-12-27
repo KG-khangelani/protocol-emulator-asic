@@ -405,6 +405,23 @@ main {
   color: var(--muted);
 }
 
+.section-earlier {
+  margin-top: 28px;
+  border-top: 2px solid var(--line);
+}
+
+.earlier-title {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.table-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 90ch;
+}
+
 /* Hero */
 .hero-grid {
   display: grid;
@@ -609,6 +626,12 @@ main {
   fill: var(--region);
 }
 
+.svg-frame {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
 .svg-box-accent {
   fill: var(--region);
   stroke: var(--selection);
@@ -672,6 +695,10 @@ main {
   padding: 12px 0;
   border-top: 1px solid var(--rule);
   font-size: 13px;
+}
+
+.bullet-list-plain li {
+  display: block;
 }
 
 .bullet-list li:first-child {

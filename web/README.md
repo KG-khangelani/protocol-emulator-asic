@@ -1,7 +1,12 @@
 # Protocol atlas
 
-Local React/TypeScript inspection app. No chip/device control, API key, backend,
-telemetry or deployment. Source geometry is schematic, not a physical floorplan.
+> **The atlas shows the earlier 0x22 chip, not the entry, 0x24.** Its data come from the 0x22 sources, so the
+> commands on this page, and `tools/atlas.ps1`, stop here with "Missing state field". Run them in the copy:
+> `python tools/use_0x22.py --out build/0x22`, then `cd build/0x22/web`.
+
+React/TypeScript inspection app. No chip/device control, API key, backend
+or telemetry. It is published at
+<https://kg-khangelani.github.io/protocol-emulator-asic/atlas/>. Source geometry is schematic, not a physical floorplan.
 
 Node 24 is required (native TypeScript stripping for model tests); 24.18.0 is
 the tested version. Python 3 runs the independent reference oracle. Exact dependency versions and
@@ -26,7 +31,7 @@ execution policy, start Docker or kill any existing server.
 changes before committing. State counts are derived from declared nonblocking
 register assignments; wiring is checked against actual top-level named ports.
 This is a deliberately bounded extractor, not a general Verilog parser. Changed
-chip source or missing E0018 evidence never retains current-source PASS.
+chip source or missing E0045 evidence never retains current-source PASS.
 
 ## Browser checks
 
@@ -65,8 +70,14 @@ executable; absence is a failed check, never a skipped pass.
 This is a versioned snapshot, not live CI or branch polling. The export records
 whether the E0019 host-service report is present and hashes its text; this is
 not a qualification check. Host service and its external cache are not modeled
-by the visualizer, whose chip evidence remains scoped to E0018 bounded last-byte
-RX. M1 physical results and owner fluency are not promoted.
+by the visualizer. Its chip evidence is E0045, the 0x22 qualification. Owner fluency is
+not promoted.
+
+## Silicon Studio
+
+This folder also holds the [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
+(`src/studio/`), which also shows the 0x22 chip. `npm run build:studio` writes it to `../site/studio/`.
+It reads a data file, not the sources, so it builds here as well as in the copy.
 
 See [UI0001](../evidence/UI0001-protocol-atlas/README.md) for actual checks and
 the [approved contract](../docs/specs/protocol-atlas.md) for pending obligations.

@@ -6,7 +6,11 @@ page contains versioned research snapshots. The linked
 contains the pinned Linux amd64 verification tools. A release is not a tapeout,
 silicon result, new physical qualification or owner fluency sign-off.
 
-Current published release: [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0). See the [release notes](releases/v1.0.0.md) and [current research programme report](reports/programmability-research-v0.2-report.md).
+**The entry, interface 0x24, has no release yet.** Its official build is
+[run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`.
+The releases from v0.1.0-alpha.6 to v1.0.0 hold the earlier 0x22 chip. Those before alpha.6 hold earlier designs.
+
+Newest release: [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0). See the [release notes](releases/v1.0.0.md) and the [research report about the 0x22 chip](reports/programmability-research-v0.2-report.md).
 
 ## Historical release record
 
@@ -57,6 +61,9 @@ use a new version. Alpha/beta/rc tags are marked as prereleases. Ordinary source
 or documentation commits do not create a milestone release.
 
 ## Publish the next milestone
+
+These steps publish the 0x22 chip. The workflow refuses every `v*` tag while `src/frame_unit.v` exists, because its
+checks know only the 0x22 chip. A release of 0x24 needs another tag name, or new checks in the workflow first.
 
 1. Update the evidence and current-state documentation.
 2. Write `docs/releases/vX.Y.Z-alpha.N.md` with verified results and remaining

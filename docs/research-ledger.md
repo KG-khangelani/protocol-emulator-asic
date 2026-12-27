@@ -1,5 +1,19 @@
 # Research ledger
 
+## 26 December 2026 · Protocol hardware in the entry
+
+[Specification](specs/two-channel.md) · [Results](../experiments/two_channel/README.md) · [D136](decisions/0136-switch-the-entry-to-0x24.md)
+
+- **Decided.** The entry is no longer the smallest engine. Low-speed USB and 10 Mbit/s Ethernet were out of reach of
+  the 0x22 programs, so each channel has a configurable serial unit beside the timing engine. It does the bit rules,
+  clock recovery, stuffing and CRC. Programs still decide what a frame means.
+- **Supported in simulation.** One chip runs a USB device and full-duplex Ethernet at the same time, and a CAN node at
+  1 Mbit/s. All 0x22 programs keep their timing in clock cycles, by proof.
+- **Not tested.** Silicon, 0x24 on a board, and real USB, Ethernet or CAN equipment.
+- **Naming.** The `v2` in the notes below is an earlier proposal. It was not built. The chips after 0x22 are 0x23, with one
+  serial unit, and 0x24, with two channels.
+
+
 ## 20 December 2026 · Resident firmware and its limits
 
 [Report and executable examples](reports/resident-io-frontier.md) · [Goals](goals.md) · [Evidence index](../evidence/README.md)
@@ -689,7 +703,7 @@ successful remote physical runs and Linux replays.
 |---|---|---|---|
 | H1 | A temporal VM covers UART, SPI and I2C compactly | Requires protocol-specific RTL escape paths or misses timing/fit | E0045–E0047 cover nine workloads on the shared core. [E0104](../evidence/E0104-serial-spi/README.md) composes two serial interfaces in 126 words. E0049 supplies a second implementation for two tasks. Broad comparative compactness remains open. |
 | H2 | Explicit timing instructions simplify verification | A program plus timing table cannot predict every required edge/response, or hidden latency prevents bounded properties | E0046, E0048 and E0049 support trace prediction. [E0103](../evidence/E0103-spi-deadline/README.md) combines an exclusion argument with induction and a public counterexample. Relative verification effort remains unmeasured. |
-| H3 | The candidate instruction set is near minimal | Removing/merging an instruction preserves coverage at acceptable cost | Falsified for the named subsets. The repaired [seven-operation route](../evidence/E0096-repaired-routes/README.md) uses 5.69% fewer standard cells by area than the submission. [E0100](../evidence/E0100-spi-aperture/README.md) proves four or five classes minimal for specific SPI contracts. [E0108](../evidence/E0108-constant-state/README.md) measures both. These results do not establish a universal minimum. |
+| H3 | The candidate instruction set is near minimal | Removing/merging an instruction preserves coverage at acceptable cost | Falsified for the named subsets. The repaired [seven-operation route](../evidence/E0096-repaired-routes/README.md) uses 5.69% fewer standard cells by area than the 0x22 chip (v0.1.0). [E0100](../evidence/E0100-spi-aperture/README.md) proves four or five classes minimal for specific SPI contracts. [E0108](../evidence/E0108-constant-state/README.md) measures both. These results do not establish a universal minimum. |
 | H4 | Interpretation overhead fits useful bit timing | Measured execution/post-route timing misses required sample/edge windows | Supported for the specified digital workloads. E0076's five-clock Manchester half applies to its particular sequence. [E0095](../evidence/E0095-manchester-pipeline/README.md) achieves three for an arbitrary byte with feedback and two for a precomputed packet. [E0112](../evidence/E0112-spi-window/README.md) separates exact SPI transitions from the clock range at the requester. E0049 and E0057 retain their host and bus-load counterexamples. Pad timing, link operation and fabricated behavior remain open. |
 
 ## Design decisions

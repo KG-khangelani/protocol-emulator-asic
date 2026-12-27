@@ -11,8 +11,9 @@ allocation and says the template's main branch targets CMOS5L. The deadline
 remains **18 January 2027**. This supersedes the November 3 observation of 6x4
 with a possible expansion. D33 records the reviewed current
 template/action/support/PDK identities; D35/E0031 qualifies compact10 under D34.
-G1-G5 are complete, with historical physical conditions preserved. The final
-submission form is still forthcoming; E0047 retains the original rule mapping.
+G1-G5 are complete, with historical physical conditions preserved. The
+submission form opened on 24 December 2026; E0047 retains the original rule mapping, and the
+[requirement check](submission.md#requirement-check) has the current one.
 S13 was rechecked
 on 2026-11-12 for D36's I2C digital contract, including data/ACK-valid maxima.
 
@@ -39,7 +40,7 @@ on 2026-11-12 for D36's I2C digital contract, including data/ACK-valid maxima.
 Current rule summary: a public reprogrammable design, CMOS5L, 8x4 tiles,
 passing Tiny Tapeout GDS/precheck, architecture/ISA documentation, programming
 tools, examples and a verification write-up. There is no prescribed clock
-frequency; our 50 MHz target is a project comparison condition. The remaining
+frequency; 50 MHz was the project comparison condition of the 0x22 chip, and 0x24 is built for 60 MHz. The remaining
 execution priorities and completion checks are project decisions in [D32](decisions/0032-goals-to-submission-readiness.md).
 
 The template's old inline tile-size comment is not used as a physical-area

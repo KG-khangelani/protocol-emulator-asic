@@ -2,6 +2,9 @@
 
 **Resident programs for protocol emulation · 20 December 2026**
 
+> **This report is about the earlier 0x22 chip (v1), which was the entry on 20 December 2026.** The entry is now
+> interface `0x24` ([D136](../decisions/0136-switch-the-entry-to-0x24.md)). [Its specification](../specs/two-channel.md)
+
 [Goals from G15](../goals.md) · [Evidence from E0091](../../evidence/README.md) · [Replay](#run-the-experiments) · [Limits of earlier claims](#which-earlier-conclusions-change)
 
 **Keep the qualified 0x22 unchanged.** A 126-word program accepts
@@ -637,6 +640,8 @@ the [manifest](../../evidence/resident-research.sha256), the digital
 source and production locks, compressed pin observations, the physical captures and the two
 exhaustive timing receipts. The second also runs all 20 software
 campaigns and an independent token cross-check.
+
+These commands need the 0x22 files. Run them in the [0x22 copy](../../reference/0x22/README.md).
 
 ```sh
 python -B tools/verify_resident_research.py

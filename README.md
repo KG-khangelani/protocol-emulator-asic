@@ -3,9 +3,15 @@
 
 **What is the smallest computational substrate that can efficiently express useful digital communication protocols under hard temporal constraints?**
 
-An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). The chip in `src/` is interface `0x24`: **two equal programmable channels that run two protocols at the same time**. Each has a timing engine, a program memory, a configurable serial unit and 64-byte queues. Programs make them a **USB device beside full-duplex 10 Mbit/s Ethernet**, a **CAN** node, a debug probe for **SWD** and **JTAG**, and more, and all earlier programs keep their exact timing in clock cycles. The earlier version, one 817-line Verilog temporal engine (`od128-sram-v1`, interface `0x22`), implements **12 distinct protocol and modulation families** purely through publicly loaded programs — UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting — with zero dedicated protocol controllers in RTL.
+An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) (**deadline: 18 January 2027**). The chip in `src/` is interface `0x24`: **two equal programmable channels that run two protocols at the same time**. Each has a timing engine, a program memory, a configurable serial unit and 64-byte queues. Programs make them a **USB device beside full-duplex 10 Mbit/s Ethernet**, a **CAN** node, a debug probe for **SWD** and **JTAG**, and more, and all earlier programs keep their exact timing in clock cycles. The earlier chip, interface `0x22`, ran 12 protocol families on one small timing engine. It is kept [below](#the-earlier-chip-interface-0x22) with its evidence.
 
 ## The chip: interface 0x24
+
+**Start here (reviewers and judges):**
+
+- **What it does:** [programs, results and limits](experiments/two_channel/README.md) · [the two channels, registers and new instructions](docs/specs/two-channel.md) · [the serial unit](docs/specs/frame-unit.md) · [Tiny Tapeout project page](docs/info.md)
+- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810): layout, netlist runs and both Tiny Tapeout prechecks passed. The tests, proofs and planted faults of the same version passed in [run 51992275828](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275828). The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
+- **Competition:** [each requirement and where it is met](docs/submission.md#requirement-check) · [how AI was used](docs/ai-use.md) · [current state](docs/state.md)
 
 | | |
 |---|---|
@@ -24,25 +30,53 @@ python -m experiments.two_channel.both          # USB and Ethernet at once; need
 python test/test_two_channel_usb.py             # one of the 16 test files; "make test" runs all
 ```
 
-**The rest of this page describes the earlier 0x22 chip**, its evidence and its website. Its files are in
-[`reference/0x22`](reference/0x22/README.md). Its commands need the copy made by
-`python tools/use_0x22.py --out build/0x22`.
+`make test` runs all 16 test files and `make formal` runs the 15 proofs. They need Verilator, and
+Yosys with SymbiYosys and Bitwuzla. [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) has all of them.
 
-**Start here (reviewers & judges):**
-- **Live project site:** [Project overview](https://kg-khangelani.github.io/protocol-emulator-asic/) | [Interactive Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
-- **One-command judge audit:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md)); on a fresh clone, run the [setup commands](#run-the-judge-audit) first
-- [Submission packet](docs/submission.md) · [`v1.0.0` release notes](docs/releases/v1.0.0.md) · [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md)
-- [Verification account](docs/verification.md) · [AI-use disclosure](docs/ai-use.md) · [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough (`od128-sram-v1`)](docs/learning/od128-sram-defense.md)
-- **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) (published release) | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1).
-- **Research programme v0.2:** [Research report](docs/reports/programmability-research-v0.2-report.md) | [Programme overview](docs/programme/README.md) | [Current state](docs/state.md) | [TeamCity job graph](docs/teamcity.md).
+### Download less
 
-> **Lightweight download note:** This repository commits original CI verification archives under `evidence/` (~918 MB in full Git history) for offline auditability. To inspect or run the assembler and examples without cloning ~1 GB, download the standalone **14.9 MB** [v0.1.0 submission bundle](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0) or **245 KB** [v0.1.1 starter](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), or use `git clone --depth 1 --filter=blob:none --sparse`.
+A full checkout is about 1 GB, because `evidence/` holds original build archives (about 918 MB). The part you
+need to read, test and program the chip is about 20 MB:
 
----
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/KG-khangelani/protocol-emulator-asic
+cd protocol-emulator-asic
+git sparse-checkout set src test tools experiments reference programs docs formal librelane_plugin_two_channel .github evidence/E0042-sram-prefetch-screen/feasibility/verilog evidence/E0061-onewire-board-controls
+```
 
-## Run the judge audit
+The 0x22 copy and the judge audit below need the full checkout.
 
-You need Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
+## Repository map
+
+| Path | Contents |
+|---|---|
+| [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,678 lines without blank ones), `config.json` and `signoff.sdc`, written by [`official.py`](experiments/two_channel/flow/official.py). Unchanged from 0x22: the SRAM header `.vh` and `sram-preparation.json` (SRAM power geometry), both still used, and `sram_pdn.tcl`, which 0x24 does not use. The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
+| [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | For 0x22: versioned assembly sources and catalog for UART, 4-mode SPI, and I²C. The 0x24 programs are in `experiments/two_channel/`, and its USB device and Ethernet programs in `experiments/frame_unit/` (`usb.py`, `ethernet.py`) |
+| [`tools/`](tools/) | `use_0x22.py`, which makes the 0x22 copy. For 0x22: text assembler (`assembler.py`), consistency and lock audits, workbench wrappers. New 0x24 programs use the assembler in [`chip.py`](experiments/two_channel/chip.py) |
+| [`test/`](test/) & [`formal/`](formal/) | Tests of the 0x24 chip (`test_two_channel*.py`); for 0x22: cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
+| [`docs/`](docs/) | Specs, [submission packet](docs/submission.md), [architecture](docs/architecture.md), [ISA](docs/isa.md), [decisions](docs/decisions/), [state](docs/state.md), [backlog](docs/backlog.md), [research ledger](docs/research-ledger.md) |
+| [`experiments/`](experiments/) | Sources, programs, proofs and planted faults of the 0x24 chip ([`two_channel/`](experiments/two_channel/README.md)), the 0x23 version, whose USB device and Ethernet programs 0x24 also runs (`frame_unit/`), and earlier architecture comparisons, SRAM staging and FPGA harnesses |
+| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0135`, `UI0001`–`UI0002`) and retained CI archives |
+| [`site/`](site/) & [`web/`](web/) | The [website](https://kg-khangelani.github.io/protocol-emulator-asic/): project overview (`site/`), and two tools that show the 0x22 chip, the Protocol Atlas (`web/`, `/atlas/`) and the Silicon Studio (`web/src/studio/` → `site/studio/`, `/studio/`) |
+| [`.github/workflows/`](.github/workflows/) | Tests, proofs and planted faults of the chip (`checks.yaml`), its layout, prechecks and netlist runs (`gds.yaml`), checks of the 0x22 chip (`test.yaml` and others), docs, atlas, GitHub Pages (`pages.yaml`), releases |
+
+## The earlier chip: interface 0x22
+
+**This section describes the 0x22 chip (`od128-sram-v1`), not the entry.** It is one 817-line Verilog timing
+engine that runs **12 distinct protocol and modulation families** purely through publicly loaded programs, with zero dedicated protocol controllers in RTL: UART, four-mode SPI host, externally clocked SPI target, Standard-mode I²C, 1-Wire, triggered fault-injection waveforms, WS2812B pulse-width NZR, IEEE 1149.1 JTAG TAP, PS/2 open-drain RX, self-clocking Manchester TX & per-bit CDR RX, Philips I²S stereo digital audio, and ANSI E1.11 DMX512-A stage lighting.
+
+Its files are in [`reference/0x22`](reference/0x22/README.md). Its commands stop on this version of the
+repository and work in the copy made by `python tools/use_0x22.py --out build/0x22`.
+
+- **Explore it in the browser:** [Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
+- **One-command audit of its release:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md)), after the [setup commands](#run-the-judge-audit)
+- **Guides:** [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md) · [Verification account](docs/verification.md)
+- **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) ([notes](docs/releases/v1.0.0.md)) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), a **245 KB** starter | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), a **14.9 MB** bundle. All of them hold the 0x22 chip. The 0x24 chip has no release yet
+- **Background:** [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough](docs/learning/od128-sram-defense.md) · [Research report v0.2](docs/reports/programmability-research-v0.2-report.md) · [Research programme](docs/programme/README.md) · [TeamCity job graph](docs/teamcity.md)
+
+### Run the judge audit
+
+This audit checks the 0x22 release, v1.0.0. The entry has its own checks [above](#the-chip-interface-0x24). You need a full checkout (about 1 GB), Python 3.10 or newer and Node.js 24 with npm. Docker is not needed. From the repository root, on Linux or macOS:
 
 ```sh
 python3 tools/use_0x22.py --out build/0x22 && cd build/0x22   # the chip this audit checks
@@ -59,11 +93,11 @@ Monitor firmware checks and downloads in the [TeamCity job graph and artifact gu
 
 Build your own input-dependent firmware with the [event program compiler and examples](experiments/event_program/README.md). The detector and redundant-feed fixtures exercise deadlines, pulse generation and recovery on the same chip.
 
-## Physical baseline and subsequent verification evidence
+### Physical baseline and subsequent verification evidence
 
 | Property | Measured value | Source |
 |---|---|---|
-| Production RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`reference/0x22/src/`](reference/0x22/src/) |
+| 0x22 RTL | 817 lines across 5 Verilog files (`tt_um_khangelani_protocol_emulator`) | [`reference/0x22/src/`](reference/0x22/src/) |
 | Program storage | 128 logical 32-bit words in one `RM_IHPSG13_1P_256x32_c2_bm_bist` IHP SRAM macro + 353 register bits | [`m1_program_store.v`](reference/0x22/src/m1_program_store.v), [E0045](evidence/E0045-g2-sram-qualification/README.md) |
 | Physical footprint (IHP CMOS5L 8×4) | 61,294.1 µm² routed stdcells (4,679 cells) + 49,488.5 µm² SRAM = **110,782.6 µm²** (~9.17% of core) | [E0047](evidence/E0047-g4-submission-candidate/README.md) |
 | Static timing & 3-corner OpenSTA (`6.28 MB` SPEF) | **+5.596 ns** slow setup / **+0.121 ns** fast hold @ 50 MHz; modeled `Fmax` **69.42 MHz** slow / **89.98 MHz** typ / **98.94 MHz** fast; typ 50 MHz power **1.652 mW** | [E0047](evidence/E0047-g4-submission-candidate/README.md), [E0074](evidence/E0074-postroute-silicon-characterization/README.md) |
@@ -72,9 +106,7 @@ Build your own input-dependent firmware with the [event program compiler and exa
 | Physical closure & reproduction | Two clean official GDS runs with **identical layout geometry** (995,697 records; only timestamps differ), 10/10 prechecks (0 KLayout CMOS5L DRC violations), 18/18 public gate-level netlist groups | [E0047](evidence/E0047-g4-submission-candidate/README.md), [Shuttle audit](docs/research/shuttle-policy-audit-2026-12-02.md) |
 | Physical FPGA surrogates | UART (shared & independent oscillators), 126-word SPI target recovery, I²C controller + target clock stretch, and 1-Wire 17-slot exchanges exercised on public Welland FabricFox iCE40UP5K + RP2350 boards (12.5 MHz) | [E0052](evidence/E0052-remote-uart/README.md)–[E0066](evidence/E0066-pico-sensor-reference/README.md) |
 
----
-
-## Architecture at a glance
+### Architecture at a glance
 
 ```mermaid
 flowchart LR
@@ -96,11 +128,9 @@ flowchart LR
 - **Zero-bubble synchronous SRAM fetch:** Combinational next-PC prefetch clocks the single-port IHP SRAM a cycle ahead while a 32-bit `word_zero` shadow avoids startup bubbles and a 128-bit `word_valid` mask handles reset semantics for the non-resettable macro.
 - **Public load & verification:** Programs load over `ui_in` + `uio_in` in 16 eight-word banks and read back synchronously before length commit; runtime status and `TX0`/`TX1`/`RX`/`PC`/`0x22` read out on `uo_out` without disturbing GPIO ownership.
 
----
+### Demonstrated workloads
 
-## Demonstrated workloads
-
-Every workload below runs on the **exact same unchanged `v0.1.0` RTL**:
+Every workload below runs on the **exact same unchanged `v0.1.0` RTL** of the 0x22 chip:
 
 | Workload | Program size | 50 MHz digital & gate-level netlist | 12.5 MHz physical FPGA (FabricFox) | Key boundaries |
 |---|---:|---|---|---|
@@ -117,20 +147,25 @@ Every workload below runs on the **exact same unchanged `v0.1.0` RTL**:
 | **Philips I²S stereo digital audio TX** (1 MHz BCLK) | 30 words | 8 cases (5 arbitrary Left `TX0` / Right `TX1` PCM pairs + 3 negative controls); exact `25/25`-clk BCLK (`0` jitter) & Philips 1-BCLK WS offset on Icarus, Verilator & `v0.1.0` netlist ([E0082](evidence/E0082-v1-audio-lighting-protocols/README.md)) | Digital + submitted netlist | Single stereo frame (8-bit L + 8-bit R) per run; continuous streaming needs FIFO/reload |
 | **ANSI E1.11 DMX512-A stage lighting** (250 kbaud) | 18 words | 8 cases (5 arbitrary dimmer pairs + short-BREAK / 8N1 / corrupt-load faults); exact `92.0 µs` BREAK, `12.0 µs` MAB, `250.0 kbaud` `8N2`, Null Start Code `0x00` on Icarus, Verilator & `v0.1.0` netlist ([E0082](evidence/E0082-v1-audio-lighting-protocols/README.md)) | Digital + submitted netlist | Slot 0 + 2 arbitrary dimmer channels (`TX0`/`TX1`) per run; external RS-485 transceiver required |
 
----
+### Honest boundaries and tradeoffs
 
-## Honest boundaries and tradeoffs
+These are the limits of the 0x22 chip. The entry's limits are listed [with its results](experiments/two_channel/README.md#limits).
 
 - **Single-stream deterministic sequencer, not a general CPU:** `od128-sram-v1` has no arithmetic registers, subroutines, data-dependent branches, or streaming FIFOs (`TX0`/`TX1` are two bytes; `RX` is one byte). Complex protocols unroll inline (96 words for combined I²C write+read; 126 words for two-command SPI target), and only 128 of the SRAM macro's 256 physical words are exposed. Freezing `v0.1.0` prioritized verified, twice-reproduced physical closure over expanding the ISA or adding queues.
 - **What timing and FPGA evidence do (and do not) prove:** 50 MHz (20 ns) is the closed CMOS5L STA flow target, not measured silicon Fmax. Gate-level netlist tests are zero-delay functional checks paired with separate three-corner STA. FabricFox trials validate real-world clocked hardware execution on an iCE40UP5K surrogate, not IHP 130 nm ASIC pad electricals.
 - **Engineering vs. owner fluency:** Milestones **G1–G5** are complete; **G6** (independent owner teach-back checkpoints in [`docs/learning/checkpoints.md`](docs/learning/checkpoints.md)) is tracked separately and remains pending — green CI never promotes human fluency.
 - **Rejected designs stay visible:** Earlier register-backed stores (failed placement/GRT-0228 routing) and G1's lower-area timed-GPIO `P` candidate (failed fanout) remain archived in `evidence/` alongside the passing SRAM flow ([D35](docs/decisions/0035-select-compact10-physical-pilot.md), [E0036](evidence/E0036-g2-store-and-ci/README.md), [E0042](evidence/E0042-sram-prefetch-screen/README.md)).
 
----
+### Quickstart
 
-## Quickstart
+Make the 0x22 copy first and work in it:
 
-### 1. Assemble and verify all 13 protocol examples (Docker workbench)
+```sh
+python tools/use_0x22.py --out build/0x22
+cd build/0x22
+```
+
+#### 1. Assemble and verify all 13 protocol examples (Docker workbench)
 
 The locked Linux/amd64 workbench (`ghcr.io/kg-khangelani/protocol-emulator-asic-workbench`) runs Icarus, Verilator, Yosys, SymbiYosys, Verible, and cocotb identically on Windows and Linux:
 
@@ -144,7 +179,7 @@ The locked Linux/amd64 workbench (`ghcr.io/kg-khangelani/protocol-emulator-asic-
 
 To run the powered cold-load sequence on a continuously selected chip in simulation, see [Cold-load in simulation](docs/programming.md#cold-load-the-selected-chip-in-simulation).
 
-### 2. Inspect the interactive Protocol Atlas locally (no Docker needed)
+#### 2. Inspect the interactive Protocol Atlas locally (no Docker needed)
 
 ```powershell
 cd web
@@ -154,28 +189,12 @@ npm run build
 npm run dev   # serves http://127.0.0.1:5179 (loopback only)
 ```
 
-### 3. Read-only owner learning status (host Python, no Docker needed)
+#### 3. Read-only owner learning status (host Python, no Docker needed)
 
 ```powershell
 .\tools\workbench.ps1 LearnStatus
 .\tools\workbench.ps1 LearnM0
 ```
-
----
-
-## Repository map
-
-| Path | Contents |
-|---|---|
-| [`src/`](src/) | The 0x24 chip: Verilog (8 files, 1,678 lines without blank ones), `config.json` and `signoff.sdc`, written by [`official.py`](experiments/two_channel/flow/official.py). Unchanged from 0x22: the SRAM header `.vh` and `sram-preparation.json` (SRAM power geometry), both still used, and `sram_pdn.tcl`, which 0x24 does not use. The 0x22 chip (5 files, 817 lines) is in [`reference/0x22/`](reference/0x22/README.md) |
-| [`programs/od128-sram-v1/`](programs/od128-sram-v1/) | Versioned assembly sources and catalog for UART, 4-mode SPI, and I²C |
-| [`tools/`](tools/) | Assembler (`assembler.py`), consistency/production lock audits, workbench wrappers |
-| [`test/`](test/) & [`formal/`](formal/) | Tests of the 0x24 chip (`test_two_channel*.py`); for 0x22: cocotb RTL/gate-level testbenches, independent protocol oracles, SymbiYosys properties |
-| [`docs/`](docs/) | Specs, [submission packet](docs/submission.md), [architecture](docs/architecture.md), [ISA](docs/isa.md), [decisions](docs/decisions/), [state](docs/state.md), [backlog](docs/backlog.md), [research ledger](docs/research-ledger.md) |
-| [`experiments/`](experiments/) | Sources, programs, proofs and planted faults of the 0x24 chip ([`two_channel/`](experiments/two_channel/README.md)), the 0x23 version (`frame_unit/`), and earlier architecture comparisons, SRAM staging and FPGA harnesses |
-| [`evidence/`](evidence/) | Curated experiment records (`E0001`–`E0135`, `UI0001`–`UI0002`) and retained CI archives |
-| [`site/`](site/) & [`web/`](web/) | Static GitHub Pages project overview (`site/`), source-backed interactive Protocol Atlas (`web/`, `/atlas/`), and 5-tab React 19 + TS 7 Silicon Studio (`web/src/studio/` → `site/studio/`, `/studio/`) |
-| [`.github/workflows/`](.github/workflows/) | Tests, proofs and planted faults of the chip (`checks.yaml`), its layout, prechecks and netlist runs (`gds.yaml`), checks of the 0x22 chip (`test.yaml` and others), docs, atlas, GitHub Pages (`pages.yaml`), releases |
 
 ## Provenance and license
 

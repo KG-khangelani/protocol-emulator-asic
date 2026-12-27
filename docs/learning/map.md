@@ -24,7 +24,12 @@ flowchart LR
     GL --> EVID
 ```
 
-## The current M0 example
+## The M0 example
+
+> M0 is archived. Its results are in [E0007](../../evidence/E0007-locked-fast-ci/README.md) and
+> [E0010](../../evidence/E0010-pinned-cmos5l-run/README.md). Of the commands below, only `LearnM0`, `LearnStatus` and
+> `LearnWaveform` still run on it. `make test`, `make formal`, `make synth` and the `gds` workflow now act on the
+> entry, 0x24.
 
 The M0 design is intentionally an eight-bit counter, not yet a protocol
 machine. It is small enough that we can learn the complete flow without
@@ -32,12 +37,12 @@ confusing toolchain failures with architectural complexity.
 
 | Stage | Concrete object | Command or service | Visible result |
 |---|---|---|---|
-| RTL | `src/project.v` | Read the source | Counter state transition |
+| RTL | [`source-project.v`](../../evidence/E0010-pinned-cmos5l-run/source-project.v) | Read the source | Counter state transition |
 | Specification | `docs/specs/m0-gpio.md` | Compare source with table | Expected pin value per edge |
 | Simulation | `test/test.py` | `make test` in the tool container | JUnit result and FST waveform |
 | Readable waveform lab | Same Icarus simulation emitted as text VCD | `workbench.ps1 LearnWaveform` | Checked clock-edge table plus `build/m0-learning.vcd` |
 | Formal | `formal/m0_gpio_formal.sv` | `make formal` | Proof status, wrap witness, and rejected mutant trace |
-| Generic synthesis | `src/project.v` | `make synth` | Yosys log and structural JSON |
+| Generic synthesis | [`source-project.v`](../../evidence/E0010-pinned-cmos5l-run/source-project.v) | `make synth` | Yosys log and structural JSON |
 | Physical flow | `src/config.json` plus RTL | GitHub `gds` workflow | Reports, netlist, GDS and render |
 | Gate-level test | Mapped netlist plus the same test | `make GATES=yes` in the official action | JUnit result and waveform |
 | Evidence | `evidence/` | Evidence collector and review | Claim, limitations and hashes |

@@ -58,7 +58,7 @@ export function AtlasEmbeddedView() {
           <span className="atlas-context-meta">
             Snapshot <code>{short(atlas.source.mainSnapshot)}</code> ·{' '}
             {atlas.source.allSourceMatches
-              ? 'qualified RTL'
+              ? 'qualified 0x22 RTL'
               : atlas.source.evidenceIntegrity
                 ? 'retained reference'
                 : 'unverified record'}{' '}

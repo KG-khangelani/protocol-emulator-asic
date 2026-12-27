@@ -91,7 +91,7 @@ It took six layouts. The step in `relief.tcl` adds 675 buffers on the
 SRAM pins and long wires. GDS SHA-256 starts `41ba5dd1`. A local run of the same
 commit gave the same numbers; its GDS (`d59c3eb7`) differs only in timestamps.
 
-The [build of the entry commit](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795) `54b424a` on 26 December gave the same numbers and the same layout
+The [build of the 0x23 fallback commit](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795) `54b424a` on 26 December gave the same numbers and the same layout
 apart from timestamps. Its GDS SHA-256 starts `4f79bd71`.
 
 ## Not done

@@ -128,5 +128,6 @@ with both the end and the bad mark, so two frames never join.
   as both lines high in a data cell, or a missing stuffed zero just before the
   end of a packet. A hub may add such a sixth one-bit (USB 2.0, 7.1.9), so
   only a seventh one is an error.
-- **Not covered**: USB endpoints other than 0, USB suspend, USB host mode, hubs, full-speed USB, collision detection,
-  back-off, address filtering and auto-negotiation.
+- **Not covered** by the 0x23 programs: USB endpoints other than 0, USB suspend, USB host mode, hubs, full-speed USB, collision detection,
+  back-off, address filtering and auto-negotiation. In 0x24, the keyboard program adds endpoint 1 and the host
+  program adds a USB host port ([programs](../../experiments/two_channel/README.md#programs)).

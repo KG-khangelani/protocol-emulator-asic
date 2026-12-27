@@ -35,26 +35,30 @@ Open point for the owner:
   deadline. The form asks the entrant to agree to the
   [Tiny Tapeout terms](https://tinytapeout.com/terms/), last updated 14 December 2026.
 
+## The earlier 0x22 chip
+
+> Everything below was written for the earlier 0x22 chip and is kept as a record. The entry is 0x24.
+
 ## Release status on 7 December 2026
 
 **G1–G5, `v0.1.0`/`v0.1.1`, `v1.0.0` release-readiness audit (`E0083`), 12 zero-RTL protocol/waveform families (`E0068`, `E0071`, `E0082`), formal RTL↔routed-netlist EQY (`E0077`), full-flow routed 130 nm Pareto ablations (`E0075`), Z3 SMT compiler (`E0076`), and tape-out physical signoff (`E0074`, `E0078`–`E0081`) are verified on the unchanged frozen `v0.1.0` (`45c55f7`, `0x22`) hardware.** Post-release FabricFox FPGA trials (`E0052`–`E0066`) add live physical-hardware demonstrations at 12.5 MHz without altering the 20 SHA-256 locked silicon inputs (`PASS_PRODUCTION_MATCHES_QUALIFIED_SRAM`). One-command audit: `python tools/verify_v1_release.py` (after the [README setup](../README.md#run-the-judge-audit)).
 
 <!-- G4 physical qualification from retained E0047 records -->
-This packet collects the design, software and evidence for the Jane Street
+This part collects the design, software and evidence of the 0x22 chip, prepared for the Jane Street
 Protocol Emulator ASIC competition. No competition entry has been submitted.
 The completion decision belongs to [E0047](../evidence/E0047-g4-submission-candidate/README.md)
 and the five checks in [G4](goals.md#g4---close-and-publish-the-final-design).
 
-## Entry information
+## The 0x22 release
 
 | Field | Prepared material |
 |---|---|
 | Project | Protocol Emulator ASIC |
 | Public repository | [KG-khangelani/protocol-emulator-asic](https://github.com/KG-khangelani/protocol-emulator-asic) |
-| Current production interface | `od128-sram-v1`, runtime identity `0x22` |
+| Interface | `od128-sram-v1`, runtime identity `0x22` |
 | Physical allocation | IHP CMOS5L, 8x4 Tiny Tapeout tiles, 20 ns clock target |
 | Frozen G4 physical source | [`45c55f7cd95db2a883b0ffb5e864decd62d53601`](https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601) |
-| Competition release | [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0), tag commit `9ed293edfa8f4121d50b93b861c76d496788db1b`, published 2026-12-07; same frozen physical inputs as v0.1.0 |
+| Last 0x22 release | [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0), tag commit `9ed293edfa8f4121d50b93b861c76d496788db1b`, published 2026-12-07; same frozen physical inputs as v0.1.0 |
 | Physical release | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`; [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) |
 | Additional firmware example | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), source `022834146efcb5f388a4d6ec23b3b705a0df7ef8`; [G5 publication audit](../evidence/E0048-waveform-replay/publication/README.md). The v0.1.0 physical reference is unchanged. |
 | Workbench package | [Public container package](https://github.com/KG-khangelani/protocol-emulator-asic/pkgs/container/protocol-emulator-asic-workbench); `ghcr.io/kg-khangelani/protocol-emulator-asic-workbench@sha256:a22fc6626bc4f61b52cd6a32793cec86f718f0943d078ad03cfbf8dc7932af88` |
@@ -64,7 +68,7 @@ revision. E0047 verifies all twenty frozen physical inputs and the reviewed prog
 bytes against the release commit; the publication audit binds those
 identities to the actual public downloads.
 
-## Design description
+## Design description of the 0x22 chip
 
 One reloadable temporal engine expresses UART, SPI and I2C through ordinary
 programs. The same datapath sets GPIO values and directions, counts accepted
@@ -135,9 +139,8 @@ additionally checked our frozen physical flow against `TinyTapeout/ttihp-cmos5l-
 Root-level LibreLane plugins, custom `PDN_CFG`, full-height Metal4 power-port trimming, and
 KLayout-as-authority DRC match Tiny Tapeout's own CMOS5L SRAM pattern; upstream `ttihp27a`
 changes since our qualified pin affected only `docs`, `custom_gds`, and `viewer` actions.
-Shuttle intake confirmation (artifact vs. re-hardening, D46 `MAGICRC` disclosure, and whether
-to refresh the locked `info.yaml` title `"Protocol Emulator ASIC - G2"`) is queued for the
-final submission form.
+Shuttle intake confirmation (artifact vs. re-hardening, and D46 `MAGICRC` disclosure) was
+queued for the submission form. The title question is settled: the entry's `info.yaml` has its own title.
 
 The judging guidance emphasizes reprogrammability, verification and a clear
 write-up. Our review path is the shared engine and its protocol examples,
@@ -146,9 +149,9 @@ below. This is our presentation choice, not a new competition requirement.
 
 | Published requirement | Repository material | G4 closure condition |
 |---|---|---|
-| Public source, RTL and tests | [RTL](../src/), [tests](../test/), [license](../LICENSE), [programming tools](programming.md) | Verify the final public source and download identities. |
-| Tiny Tapeout GDS and precheck | [Production workflow](../.github/workflows/gds.yaml), [fresh G4 qualification](../evidence/E0047-g4-submission-candidate/README.md) | Both runs pass every required physical, precheck and public-netlist gate; original archives and frozen replays are retained. |
-| Architecture and instruction set | [Architecture](architecture.md), [ISA](isa.md), [Tiny Tapeout datasheet](info.md) | Check the guides against the frozen implementation. |
+| Public source, RTL and tests | [RTL](../reference/0x22/src/), [tests](../test/), [license](../LICENSE), [programming tools](programming.md) | Verify the final public source and download identities. |
+| Tiny Tapeout GDS and precheck | [Production workflow](https://github.com/KG-khangelani/protocol-emulator-asic/blob/v1.0.0/.github/workflows/gds.yaml), [fresh G4 qualification](../evidence/E0047-g4-submission-candidate/README.md) | Both runs pass every required physical, precheck and public-netlist gate; original archives and frozen replays are retained. |
+| Architecture and instruction set | [Architecture](architecture.md), [ISA](isa.md), [Tiny Tapeout datasheet](../reference/0x22/docs/info.md) | Check the guides against the frozen implementation. |
 | Programming tools and examples | [Assembler](../tools/assembler.py), [programming guide](programming.md), [thirteen examples](../programs/od128-sram-v1/README.md) | Verify clean CI, standalone distribution and deterministic packaging. |
 | Verification approach | [Verification guide](verification.md), [research ledger](research-ledger.md), [evidence index](../evidence/README.md) | Retain original archives, frozen replay and failed controls. |
 | Description of AI use | [AI-use account](ai-use.md) | Preserve a candid account of assistance and independent-check limits. |
@@ -222,7 +225,7 @@ autonomous UART service remain open.
 
 ## Reproduce and finish the packet
 
-From the selected release checkout, with Docker running, use the locked
+From the v1.0.0 checkout, or in the [0x22 copy](../reference/0x22/README.md), with Docker running, use the locked
 workbench commands described in the [verification](verification.md) and
 [programming](programming.md) guides:
 
@@ -241,8 +244,8 @@ reference after those retained audits have run.
 <!-- G4 publication closure from retained evidence -->
 Publication is verified for stable `v0.1.0` at release source `5bdc0e6b6449a829a5da1f8f9a8060257e974843`. All 35 public assets, 435 bundle members and the matching workbench image/source identities pass; all nine tag workflows / 22 jobs pass. Windows and Linux produce 17 byte-identical assets, and the standalone bundle rebuilds all thirteen examples into 52 identical files. See the [publication audit](../evidence/E0047-g4-submission-candidate/publication/README.md) and [completion audit](../evidence/E0047-g4-submission-candidate/completion-audit.json).
 
-The official page was last read on **2026-12-23** and had no final form. Read it
-again at the package review and before entry.
+The official page had no final form on **2026-12-23**. The form opened on 24 December.
+Read the page again at the package review and before entry.
 The January 11 package review and January 18, 2027 filing deadline are tracked
 in the [backlog](backlog.md). The original G4 packet and its
 completion record remain preserved at the v0.1.0 release.

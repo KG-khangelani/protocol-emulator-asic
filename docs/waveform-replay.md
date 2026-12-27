@@ -1,5 +1,9 @@
 # Reproduce a digital timing fault with two small programs
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Run the commands of this page in the
+> copy made by `python tools/use_0x22.py --out build/0x22`. [The two channels](specs/two-channel.md) ·
+> [run the 0x22 checks](../reference/0x22/README.md)
+
 The G5 example uses the same qualified chip as a triggered source of digital
 stimulus. A host loads one program, verifies the bytes, then lets the chip
 maintain the spacing between output changes. Reloading a second program moves
