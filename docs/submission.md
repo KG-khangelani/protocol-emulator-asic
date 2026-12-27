@@ -13,7 +13,7 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 |---|---|---|
 | Public, open-source repository with RTL and tests | Met | [Repository](https://github.com/KG-khangelani/protocol-emulator-asic) is public under [Apache-2.0](../LICENSE); [RTL](../src/), [tests](../test/) |
 | IHP CMOS5L through Tiny Tapeout, at most 8x4 tiles | Met | [`info.yaml`](../info.yaml) sets `8x4`; the design fills 61.9% of the core |
-| Passing GDS and precheck from the Tiny Tapeout flow | Met | The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050` puts the layout through two versions of the precheck, November's and the current one of 23 December |
+| Passing GDS and precheck from the Tiny Tapeout flow | Met | The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369) of commit `f3eec70` puts the layout through two versions of the precheck, November's and the current one of 23 December |
 | Gate-level simulation (strongly recommended) | Met | Seven recorded cases, 1,061,144 clocks, give the same pins on the built netlist, in the same run |
 | Reprogrammable after fabrication | Met | Programs load through the public pins, also into one channel while the other runs ([two channels](specs/two-channel.md)) |
 | UART, SPI and I2C as the starting protocols | Met | UART both ways, and both sides of SPI and I2C, as streams ([programs](../experiments/two_channel/README.md#programs)) |
