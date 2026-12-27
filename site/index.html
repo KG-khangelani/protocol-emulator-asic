@@ -281,7 +281,7 @@
               <text x="28" y="50" class="svg-sub">Loads programs, fills and empties the queues, sets flags. Works on one channel while the other runs</text>
               <rect x="14" y="94" width="368" height="190" rx="3" class="svg-frame" />
               <text x="28" y="116" class="svg-title">Channel A</text>
-              <text x="368" y="116" text-anchor="end" class="svg-sub">for example: USB device</text>
+              <text x="120" y="116" class="svg-sub">for example a USB device</text>
               <rect x="28" y="130" width="160" height="56" rx="3" class="svg-box" />
               <text x="40" y="154" class="svg-title">Program memory</text>
               <text x="40" y="171" class="svg-sub">255 words, one SRAM macro</text>
@@ -303,7 +303,7 @@
               <path d="M 288 272 L 288 316" class="svg-wire-key" marker-start="url(#ch-arrow)" marker-end="url(#ch-arrow)" />
               <rect x="398" y="94" width="368" height="190" rx="3" class="svg-frame" />
               <text x="412" y="116" class="svg-title">Channel B</text>
-              <text x="752" y="116" text-anchor="end" class="svg-sub">for example: Ethernet</text>
+              <text x="504" y="116" class="svg-sub">for example Ethernet</text>
               <rect x="412" y="130" width="160" height="56" rx="3" class="svg-box" />
               <text x="424" y="154" class="svg-title">Program memory</text>
               <text x="424" y="171" class="svg-sub">255 words, one SRAM macro</text>
@@ -328,12 +328,12 @@
               <text x="752" y="343" text-anchor="end" class="svg-sub">If both channels drive one pin, channel A wins</text>
             </svg>
           </div>
-          <ul class="bullet-list">
-            <li><strong>Program memory:</strong> 255 instructions of 32 bits in one SRAM macro. A host can load one channel while the other one keeps running.</li>
-            <li><strong>Timing engine:</strong> one instruction per clock, so a program knows on which clock each pin changes.</li>
-            <li><strong>Serial unit:</strong> does what software is too slow for. NRZI, Manchester or CAN bits, clock recovery, bit stuffing, two CRCs and CAN arbitration. The program decides what a frame means.</li>
-            <li><strong>Queues:</strong> 64 bytes in each direction between the program and the host controller.</li>
-            <li><strong>Pins:</strong> eight shared pins. Most programs use four or fewer, which leaves room for a second one.</li>
+          <ul class="bullet-list bullet-list-plain">
+            <li><strong>Program memory</strong>255 instructions of 32 bits in one SRAM macro. A host can load one channel while the other one keeps running.</li>
+            <li><strong>Timing engine</strong>One instruction per clock, so a program knows on which clock each pin changes.</li>
+            <li><strong>Serial unit</strong>Does what software is too slow for. NRZI, Manchester or CAN bits, clock recovery, bit stuffing, two CRCs and CAN arbitration. The program decides what a frame means.</li>
+            <li><strong>Queues</strong>64 bytes in each direction between the program and the host controller.</li>
+            <li><strong>Pins</strong>Eight shared pins. Most programs use four or fewer, which leaves room for a second one.</li>
           </ul>
         </div>
       </section>

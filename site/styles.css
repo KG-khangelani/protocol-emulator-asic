@@ -697,6 +697,10 @@ main {
   font-size: 13px;
 }
 
+.bullet-list-plain li {
+  display: block;
+}
+
 .bullet-list li:first-child {
   border-top: 0;
   padding-top: 0;
