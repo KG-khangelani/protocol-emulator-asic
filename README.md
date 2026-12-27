@@ -10,7 +10,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 **Start here (reviewers and judges):**
 
 - **What it does:** [programs, results and limits](experiments/two_channel/README.md) · [the two channels, registers and new instructions](docs/specs/two-channel.md) · [the serial unit](docs/specs/frame-unit.md) · [Tiny Tapeout project page](docs/info.md)
-- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit [`17ed050`](https://github.com/KG-khangelani/protocol-emulator-asic/tree/17ed050885f4b8cd2c00b3af3109763d0af9b492): layout, tests, proofs, netlist runs and both Tiny Tapeout prechecks. The chip files have not changed since
+- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810): layout, tests, proofs, netlist runs and both Tiny Tapeout prechecks passed. The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
 - **Competition:** [each requirement and where it is met](docs/submission.md#requirement-check) · [how AI was used](docs/ai-use.md) · [current state](docs/state.md)
 
 | | |

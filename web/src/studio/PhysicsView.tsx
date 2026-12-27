@@ -66,7 +66,7 @@ export function PhysicsView({ data, themeKey, onOpenPresetInLab }: Props) {
               </div>
             </div>
             <div className="reg-cell">
-              <div className="reg-label">Z3 Theorem 2 · Manchester Max Rate @ 50 MHz</div>
+              <div className="reg-label">Z3 Theorem 2 · 0x22, one-pin program · Manchester Max Rate @ 50 MHz</div>
               <div className="reg-val" style={{ color: 'var(--accent)' }}>
                 {mb['50_00_MHz_tt_target'].max_0skew_manchester_mbps.toFixed(2)} Mbit/s (H_min ={' '}
                 {mb['50_00_MHz_tt_target'].z3_proved_h_min_clks} clks)
@@ -76,10 +76,11 @@ export function PhysicsView({ data, themeKey, onOpenPresetInLab }: Props) {
               </div>
             </div>
             <div className="reg-cell">
-              <div className="reg-label">Z3 Theorem 3 · 10BASE-T Ethernet Bound</div>
+              <div className="reg-label">Z3 Theorem 3 · 0x22, one-pin program · 10BASE-T Bound</div>
               <div className="reg-val" style={{ color: 'var(--err)' }}>UNSAT @ 50 / 69.42 / 89.98 MHz</div>
               <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
-                Requires ≥ {mb['50_00_MHz_tt_target'].min_silicon_clock_for_10baset_mhz.toFixed(0)} MHz clock (integer quantization gap @ 112 MHz)
+                Requires ≥ {mb['50_00_MHz_tt_target'].min_silicon_clock_for_10baset_mhz.toFixed(0)} MHz clock (integer quantization gap @ 112 MHz).
+                The entry, 0x24, sends and receives 10 Mbit/s at 60 MHz with its serial unit.
               </div>
             </div>
           </div>

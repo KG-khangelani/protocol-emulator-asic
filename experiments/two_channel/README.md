@@ -97,7 +97,7 @@ Three rounds of attacks, a look at start-up and a check of the programs against 
 
 ## Official build, 26 December 2026
 
-[Run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`, the one to judge, with the pinned Tiny Tapeout flow. Its layout is the same
+[Run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`, with the pinned Tiny Tapeout flow. Its layout is the same
 as that of the earlier [run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files, apart from the time stamps in the file.
 Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
 
