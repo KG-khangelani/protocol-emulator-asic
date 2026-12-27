@@ -10,7 +10,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 **Start here (reviewers and judges):**
 
 - **What it does:** [programs, results and limits](experiments/two_channel/README.md) · [the two channels, registers and new instructions](docs/specs/two-channel.md) · [the serial unit](docs/specs/frame-unit.md) · [Tiny Tapeout project page](docs/info.md)
-- **Official build:** [run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810): layout, netlist runs and both Tiny Tapeout prechecks passed. The tests, proofs and planted faults of the same version passed in [run 51992275828](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275828). The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
+- **Official build:** [run 52106984369](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369): layout, netlist runs and both Tiny Tapeout prechecks passed. The tests, proofs and planted faults of the same version passed in [run 52106960737](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106960737). The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
 - **Competition:** [each requirement and where it is met](docs/submission.md#requirement-check) · [how AI was used](docs/ai-use.md) · [current state](docs/state.md)
 
 | | |
@@ -18,7 +18,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 | Two channels | Each has 255 program words, one instruction per clock, a [serial unit](docs/specs/frame-unit.md) and a 64-byte queue in each direction. A host can load one while the other runs ([what is new](docs/specs/two-channel.md)) |
 | Serial unit | NRZI, Manchester or CAN bit rules, clock recovery, bit stuffing, two CRCs, arbitration. The program decides what a frame means |
 | Programs | [More than twenty](experiments/two_channel/README.md#programs): USB device, keyboard and host port, Ethernet, CAN, SWD, JTAG, UART, SPI and I²C as controller and target, PS/2, I²S, 1-Wire, quad SPI flash, displays, LEDs, infrared |
-| Layout at 60 MHz | +0.837 ns setup, +0.064 ns hold, no electrical or layout violations ([results](experiments/two_channel/README.md#official-build-26-december-2026)) |
+| Layout at 60 MHz | +0.837 ns setup, +0.064 ns hold, no electrical or layout violations ([results](experiments/two_channel/README.md#official-build)) |
 | Verified | 514 tests, 15 proofs, 310 planted faults, a second simulator and the gate-level netlist. OpenCores designs, usb_hid_host, Arm's CMSIS-DAP and sigrok also judge CAN, the USB keyboard, SWD, JTAG and the serial programs |
 | On FPGA | The one-channel version 0x23 [ran on two public boards](evidence/E0133-frame-board/README.md), 263 of 263 tests on each. An image with one of the two 0x24 channels is ready but [has run in simulation only](evidence/E0134-two-channel-board/README.md) |
 | Not done | Silicon, real USB, Ethernet or CAN equipment, compliance testing |

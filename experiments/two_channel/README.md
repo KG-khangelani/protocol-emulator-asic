@@ -95,10 +95,10 @@ Three rounds of attacks, a look at start-up and a check of the programs against 
 | Third attack | 21, most of them small. In the hardware: a program's byte could make an unfinished or undecided frame visible, *forget* during a send could lose the frame, a frame that the chip's own send covered could read as good, a frame that found no place in a full queue left no trace, and four older faults of 0x23 in rare settings. In the CAN program: a pulse in the last bits could make a frame come twice, a node that started between two frames destroyed the next one, and frames for others could cost a wanted one. A CAN monitor with a wrong bit rate blocked the bus. The USB host program could give two results for two answers in a row, or take an empty answer for the one before. The rest were missing rules for the host, now in the [specification](../../docs/specs/two-channel.md) |
 | Review of the pull request, then every program and its host class against its standard | None in the hardware. Our own partner models had been more patient than the standards allow. USB host: it gave devices too little time after plugging in, a reset, SET_ADDRESS and NAK, sent again while a damaged packet was still on its way, and took some cut or lengthened packets for good ones. A device that refused a request, or was unplugged, ended its host class. CAN: the host class did not count failed sends, so a bad node stayed on the bus, and it came back too early. SWD: a command of exactly 64 bytes never started. I²C target: a late host could send old bytes, and two edges were too early for slow buses. The rest are limits that nobody had written down, and sizes such as an empty frame that no class refused |
 
-## Official build, 26 December 2026
+## Official build
 
-[Run 51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050`, with the pinned Tiny Tapeout flow. Its layout is the same
-as that of the earlier [run 51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834) of the same chip files, apart from the time stamps in the file.
+[Run 52106984369](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369) of commit `f3eec70` on 27 December, with the pinned Tiny Tapeout flow. Its layout is the same
+as that of the runs of 26 December from the same chip files, [51992275810](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) and [51955533834](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51955533834), apart from the time stamps in the file.
 Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (16.666 ns).
 
 | Check | Result |
@@ -114,7 +114,7 @@ Placement and routing aim at 15 ns; the numbers are for the real 60 MHz clock (1
 The slowest paths are the read-back of the loaded program, from an SRAM to the output pins. An allowance of
 3.33 ns for the outside world is part of that number. Two changes made the layout close: both memories
 moved to the lower edge, and every weak gate that drives a long wire to an output pin got a buffer
-beside it. The step in `relief.tcl` adds 2,239 buffers in all. GDS SHA-256 starts `bb39ddeb`.
+beside it. The step in `relief.tcl` adds 2,239 buffers in all. GDS SHA-256 starts `5ae05782`.
 
 ## FPGA image
 
