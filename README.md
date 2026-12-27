@@ -36,7 +36,7 @@ Yosys with SymbiYosys and Bitwuzla. [OSS CAD Suite](https://github.com/YosysHQ/o
 ### Download less
 
 A full checkout is about 1 GB, because `evidence/` holds original build archives (about 918 MB). The part you
-need to read, test and program the chip is about 14 MB:
+need to read, test and program the chip is about 20 MB:
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/KG-khangelani/protocol-emulator-asic
