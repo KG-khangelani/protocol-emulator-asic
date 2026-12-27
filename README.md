@@ -11,6 +11,7 @@ An open-source, reprogrammable protocol emulator ASIC for the [Jane Street Proto
 
 - **What it does:** [programs, results and limits](experiments/two_channel/README.md) · [the two channels, registers and new instructions](docs/specs/two-channel.md) · [the serial unit](docs/specs/frame-unit.md) · [Tiny Tapeout project page](docs/info.md)
 - **Official build:** [run 52106984369](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369): layout, netlist runs and both Tiny Tapeout prechecks passed. The tests, proofs and planted faults of the same version passed in [run 52106960737](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106960737). The chip files have not changed since ([all builds of `main`](https://github.com/KG-khangelani/protocol-emulator-asic/actions/workflows/gds.yaml?query=branch%3Amain))
+- **Release:** [2.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/2.0.0) holds the layout files of that build and the reports of both prechecks
 - **Competition:** [each requirement and where it is met](docs/submission.md#requirement-check) · [how AI was used](docs/ai-use.md) · [current state](docs/state.md)
 
 | | |
@@ -71,7 +72,7 @@ repository and work in the copy made by `python tools/use_0x22.py --out build/0x
 - **Explore it in the browser:** [Protocol Atlas](https://kg-khangelani.github.io/protocol-emulator-asic/atlas/) | [Silicon Studio](https://kg-khangelani.github.io/protocol-emulator-asic/studio/)
 - **One-command audit of its release:** `python tools/verify_v1_release.py` ([E0083](evidence/E0083-v1-release-readiness-audit/README.md)), after the [setup commands](#run-the-judge-audit)
 - **Guides:** [Architecture](docs/architecture.md) · [Instruction set (`od128-sram-v1`)](docs/isa.md) · [Programming guide](docs/programming.md) · [Protocol versatility pack (`WS2812B`/`JTAG`/`PS/2`)](docs/protocol-pack.md) · [Verification account](docs/verification.md)
-- **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) ([notes](docs/releases/v1.0.0.md)) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), a **245 KB** starter | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), a **14.9 MB** bundle. All of them hold the 0x22 chip. The 0x24 chip has no release yet
+- **Releases:** [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0) ([notes](docs/releases/v1.0.0.md)) | [v0.1.1](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.1), a **245 KB** starter | [v0.1.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v0.1.0), a **14.9 MB** bundle. All of them hold the 0x22 chip. The 0x24 chip is in [2.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/2.0.0)
 - **Background:** [Tiny Tapeout CMOS5L shuttle-policy audit](docs/research/shuttle-policy-audit-2026-12-02.md) · [Owner defense walkthrough](docs/learning/od128-sram-defense.md) · [Research report v0.2](docs/reports/programmability-research-v0.2-report.md) · [Research programme](docs/programme/README.md) · [TeamCity job graph](docs/teamcity.md)
 
 ### Run the judge audit
