@@ -36,7 +36,7 @@ loads several in parallel.
    `ui_in=0x66` to read the full PC on `uo_out`. The ordinary status
    exposes only five PC bits and can alias different intervals. Read
    the count from the driven GPIO levels with bit 2 as the low bit.
-   The [v1 top level](../../src/project.v) implements these selectors.
+   The [v1 top level](../../reference/0x22/src/project.v) implements these selectors.
    A fault, missing HALT or inconsistent code invalidates the reading.
 
 START and STOP each pass through two synchronizer stages. The first

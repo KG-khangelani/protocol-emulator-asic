@@ -1,0 +1,3899 @@
+{
+ "status": "PASS",
+ "board": "fpga-4",
+ "suite": "full",
+ "started": "2026-12-26T05:29:35+00:00",
+ "commit": "320a1d783c69e4068c9b9c175e36facaddb765bd",
+ "image": {
+  "name": "tt_um_frame_bench_b848d0e4",
+  "file": "shared.bin",
+  "sha256": "b848d0e4f2792720c9b08cd385f4789236f23049f516713a6d11051da936428b",
+  "bytes": 104090,
+  "seed": 2,
+  "fmax_mhz": {
+   "clk$SB_IO_IN_$glb_clk": 16.54
+  },
+  "screen_mhz": 13.2,
+  "utilization": {
+   "ICESTORM_LC": {
+    "available": 5280,
+    "used": 2857
+   },
+   "ICESTORM_RAM": {
+    "available": 30,
+    "used": 6
+   },
+   "SB_GB": {
+    "available": 8,
+    "used": 6
+   },
+   "SB_IO": {
+    "available": 39,
+    "used": 26
+   }
+  }
+ },
+ "payload_sha256": [
+  "50820517cd82e036958ddc1e130470d4a1165bbab78badf5e4e57b5ace51cc59",
+  "bab3fbf6c09d14a893a1b604b106dad4c65f169c0d0493872e3d8ebe2b48b9be",
+  "2348bc4cc90f52ab2958ee811be765d4626c9623a1de848dd0888a55a285ba9f"
+ ],
+ "payload_bytes": [
+  15791,
+  8984,
+  21263
+ ],
+ "board_identity_sha256": "e5a3a5e33ca38df28cf1b6b33b83c86b42d98d82b759352876e3e5364f24f741",
+ "before": {
+  "clients": 0,
+  "enabled": "idle_display",
+  "uploads": 1,
+  "version": "0.1.0"
+ },
+ "payload_started": "2026-12-26T05:29:44+00:00",
+ "payload_ended": "2026-12-26T05:30:15+00:00",
+ "after": {
+  "enabled": "idle_display",
+  "idle_display": "waiting",
+  "clients": 1,
+  "at": "2026-12-26T05:31:28+00:00"
+ },
+ "ended": "2026-12-26T05:31:28+00:00",
+ "result": {
+  "status": "PASS",
+  "suite": "full",
+  "start": {
+   "machine": "TinyTapeout RP2350B Core with RP2350",
+   "chip_id": 805325095,
+   "version": [
+    1,
+    30,
+    0,
+    "preview"
+   ],
+   "mode": "ASIC_MANUAL_INPUTS",
+   "pio": [
+    [
+     58369,
+     58368
+    ],
+    [
+     24609,
+     43,
+     41155,
+     16386,
+     40998,
+     66,
+     49091,
+     16386,
+     40998,
+     66,
+     8353,
+     24655,
+     140,
+     24624,
+     57475,
+     24578,
+     32582,
+     145,
+     2127,
+     57472
+    ],
+    [
+     24577,
+     24647,
+     130
+    ],
+    [
+     16642
+    ],
+    [
+     17668
+    ]
+   ],
+   "event": "start",
+   "cpu_hz": 133000000
+  },
+  "end": {
+   "cpu_hz": 133000000,
+   "event": "end",
+   "host_uio_oe": 0,
+   "mode": "ASIC_MANUAL_INPUTS",
+   "active": []
+  },
+  "failures": [],
+  "numbers": {
+   "usb nominal": {
+    "transactions": 26,
+    "passed": 26,
+    "replies": 25,
+    "silent": 1,
+    "reply_gap_bits": [
+     2.975,
+     3.7
+    ],
+    "host_ack_gap_bits": [
+     2.425,
+     6.625
+    ],
+    "device_bit_clocks": [
+     80.0,
+     80.0
+    ],
+    "pin_skew_clocks": 2
+   },
+   "usb fast": {
+    "transactions": 26,
+    "passed": 26,
+    "replies": 25,
+    "silent": 1,
+    "reply_gap_bits": [
+     2.95,
+     3.7
+    ],
+    "host_ack_gap_bits": [
+     3.425,
+     5.55
+    ],
+    "device_bit_clocks": [
+     80.0,
+     80.0
+    ],
+    "pin_skew_clocks": 2
+   },
+   "usb slow": {
+    "transactions": 26,
+    "passed": 26,
+    "replies": 25,
+    "silent": 1,
+    "reply_gap_bits": [
+     2.925,
+     3.675
+    ],
+    "host_ack_gap_bits": [
+     2.875,
+     6.65
+    ],
+    "device_bit_clocks": [
+     80.0,
+     80.0
+    ],
+    "pin_skew_clocks": 2
+   },
+   "usb damage": {
+    "transactions": 131,
+    "passed": 131,
+    "replies": 10,
+    "silent": 121,
+    "reply_gap_bits": [
+     3.275,
+     3.65
+    ],
+    "host_ack_gap_bits": null,
+    "device_bit_clocks": [
+     80.0,
+     80.0
+    ],
+    "pin_skew_clocks": 2
+   },
+   "ethernet": {
+    "tests": 6,
+    "passed": 6,
+    "frames_sent": 6,
+    "frames_received": 7,
+    "body_bytes": 4234,
+    "both_us": 5772.9,
+    "most_waiting": 3
+   }
+  },
+  "tests": [
+   {
+    "kind": "load",
+    "test": "load with one damaged byte",
+    "ok": true,
+    "words": 123,
+    "wrong": [
+     [
+      5,
+      243,
+      247
+     ]
+    ]
+   },
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 123,
+    "wrong": []
+   },
+   {
+    "kind": "reset",
+    "test": "bus reset seen",
+    "ok": true,
+    "ms": 10,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/000 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.9
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 37.825
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/001 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/001 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 142.825
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/002 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ],
+     [
+      "host after device",
+      3.8
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 39.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/003 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 59.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/004 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ],
+     [
+      "host after device",
+      4.5
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 39.6
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/005 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ],
+     [
+      "host after device",
+      2.425
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 88.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/006 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.3
+     ],
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 100.425
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/007 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/007 SETUP set address",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.4
+     ],
+     [
+      "device",
+      3.25
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 36.6
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/008 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/008 IN status",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.7
+     ],
+     [
+      "host after device",
+      5.875
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 100.25
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/009 IN at the old address",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 161.15
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/010 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.1
+     ],
+     [
+      "device",
+      3.2
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.675
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/011 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/011 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 142.3
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/012 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ],
+     [
+      "host after device",
+      5.65
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.1
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/013 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 60.425
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/014 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ],
+     [
+      "host after device",
+      6.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 35.325
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/015 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ],
+     [
+      "host after device",
+      2.95
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 87.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/016 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.35
+     ],
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 100.525
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/017 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/017 SETUP set report",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.525
+     ],
+     [
+      "device",
+      3.175
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 40.2
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/018 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/018 OUT 1",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.55
+     ],
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 41.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/019 OUT 2 while the first waits",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.1
+     ],
+     [
+      "device",
+      2.975
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 28.925
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/020 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/020 OUT 1 repeated",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.9
+     ],
+     [
+      "device",
+      3.425
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 40.625
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/021 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/021 OUT 2, six stuffed runs",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.3
+     ],
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 23.025
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/022 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/022 IN, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.3
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 143.25
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/023 OUT, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.725
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 36.6
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/024 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/024 SETUP after STALL",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.425
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 41.4
+   },
+   {
+    "kind": "take",
+    "test": "usb nominal/025 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb nominal/025 IN after SETUP",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 141.325
+   },
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 123,
+    "wrong": []
+   },
+   {
+    "kind": "reset",
+    "test": "bus reset seen",
+    "ok": true,
+    "ms": 10,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/000 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.625
+     ],
+     [
+      "device",
+      3.15
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 41.325
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/001 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/001 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 140.525
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/002 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.65
+     ],
+     [
+      "host after device",
+      3.675
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.6
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/003 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.675
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 61.9
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/004 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ],
+     [
+      "host after device",
+      4.7
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 37.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/005 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.675
+     ],
+     [
+      "host after device",
+      5.025
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 84.925
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/006 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.8
+     ],
+     [
+      "device",
+      3.65
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 103.75
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/007 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/007 SETUP set address",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.05
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 40.075
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/008 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/008 IN status",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.7
+     ],
+     [
+      "host after device",
+      5.55
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 101.525
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/009 IN at the old address",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.3
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/010 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.125
+     ],
+     [
+      "device",
+      3.3
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 40.7
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/011 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/011 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 141.0
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/012 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.65
+     ],
+     [
+      "host after device",
+      3.425
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.15
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/013 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.675
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 62.725
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/014 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ],
+     [
+      "host after device",
+      5.2
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.65
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/015 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ],
+     [
+      "host after device",
+      4.45
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 83.775
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/016 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.075
+     ],
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 102.7
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/017 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/017 SETUP set report",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.175
+     ],
+     [
+      "device",
+      3.275
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 43.425
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/018 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/018 OUT 1",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.575
+     ],
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 36.725
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/019 OUT 2 while the first waits",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.325
+     ],
+     [
+      "device",
+      2.95
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 31.95
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/020 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/020 OUT 1 repeated",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.7
+     ],
+     [
+      "device",
+      3.5
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 40.45
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/021 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/021 OUT 2, six stuffed runs",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.375
+     ],
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 25.7
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/022 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/022 IN, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.4
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 139.15
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/023 OUT, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.75
+     ],
+     [
+      "device",
+      3.35
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.725
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/024 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/024 SETUP after STALL",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.45
+     ],
+     [
+      "device",
+      3.275
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 36.175
+   },
+   {
+    "kind": "take",
+    "test": "usb fast/025 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb fast/025 IN after SETUP",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 140.35
+   },
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 123,
+    "wrong": []
+   },
+   {
+    "kind": "reset",
+    "test": "bus reset seen",
+    "ok": true,
+    "ms": 10,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/000 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.05
+     ],
+     [
+      "device",
+      3.25
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.425
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/001 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/001 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 138.325
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/002 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.55
+     ],
+     [
+      "host after device",
+      3.55
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 37.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/003 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 62.4
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/004 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.55
+     ],
+     [
+      "host after device",
+      5.85
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 34.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/005 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.55
+     ],
+     [
+      "host after device",
+      3.375
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 83.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/006 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.3
+     ],
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 100.175
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/007 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/007 SETUP set address",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.65
+     ],
+     [
+      "device",
+      3.2
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 35.7
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/008 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/008 IN status",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.675
+     ],
+     [
+      "host after device",
+      4.825
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 100.35
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/009 IN at the old address",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/010 SETUP get descriptor",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.5
+     ],
+     [
+      "device",
+      3.175
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 33.15
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/011 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/011 IN before the controller answered",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.55
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 141.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/012 IN descriptor 0",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ],
+     [
+      "host after device",
+      2.875
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 37.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/013 IN, host ACK lost",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.525
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 60.325
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/014 IN descriptor 8",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ],
+     [
+      "host after device",
+      6.65
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 33.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/015 IN descriptor 16",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.5
+     ],
+     [
+      "host after device",
+      5.5
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 83.025
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/016 OUT status",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.45
+     ],
+     [
+      "device",
+      3.525
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 104.475
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/017 controller",
+    "ok": true,
+    "bytes": 3
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/017 SETUP set report",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.55
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 33.775
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/018 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/018 OUT 1",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.8
+     ],
+     [
+      "device",
+      3.475
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 38.35
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/019 OUT 2 while the first waits",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.175
+     ],
+     [
+      "device",
+      2.925
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 25.025
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/020 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/020 OUT 1 repeated",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.875
+     ],
+     [
+      "device",
+      3.45
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 37.775
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/021 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/021 OUT 2, six stuffed runs",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.475
+     ],
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 25.85
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/022 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/022 IN, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.35
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 140.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/023 OUT, controller refuses",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.075
+     ],
+     [
+      "device",
+      3.225
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 35.325
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/024 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/024 SETUP after STALL",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.05
+     ],
+     [
+      "device",
+      3.15
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 39.85
+   },
+   {
+    "kind": "take",
+    "test": "usb slow/025 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb slow/025 IN after SETUP",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.475
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 141.45
+   },
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 123,
+    "wrong": []
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/000 IN, cell 8 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 162.725
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/001 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 138.425
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/002 IN, cell 9 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 161.775
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/003 IN, cell 10 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 160.525
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/004 IN, cell 11 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.725
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/005 IN, cell 12 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 162.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/006 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 142.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/007 IN, cell 13 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.75
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/008 IN, cell 14 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 162.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/009 IN, cell 15 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 163.85
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/010 IN, cell 16 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/011 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 140.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/012 IN, cell 17 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.1
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/013 IN, cell 18 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.575
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/014 IN, cell 19 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/015 IN, cell 20 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.825
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/016 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.65
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 142.775
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/017 IN, cell 21 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/018 IN, cell 22 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 162.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/019 IN, cell 23 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 160.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/020 IN, cell 24 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 162.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/021 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 142.05
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/022 IN, cell 25 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 164.35
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/023 IN, cell 26 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 160.775
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/024 IN, cell 27 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 161.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/025 IN, cell 28 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 162.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/026 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.55
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 142.25
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/027 IN, cell 29 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 162.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/028 IN, cell 30 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/029 IN, cell 31 wrong",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.425
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/030 SETUP data, cell 8 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.675
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.2
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/031 SETUP data, cell 9 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.1
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.325
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/032 SETUP data, cell 10 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.95
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.575
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/033 SETUP data, cell 11 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.075
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 60.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/034 SETUP data, cell 12 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.725
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/035 SETUP data, cell 13 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.35
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 61.25
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/036 SETUP data, cell 14 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.475
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.3
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/037 SETUP data, cell 15 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.0
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.85
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/038 SETUP data, cell 16 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.125
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 60.65
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/039 SETUP data, cell 17 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.475
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.65
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/040 SETUP data, cell 18 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.225
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 54.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/041 SETUP data, cell 19 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.4
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.425
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/042 SETUP data, cell 20 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.525
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/043 SETUP data, cell 21 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.35
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 56.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/044 SETUP data, cell 22 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.15
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/045 SETUP data, cell 23 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.3
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/046 SETUP data, cell 24 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.0
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.05
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/047 SETUP data, cell 25 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.6
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/048 SETUP data, cell 26 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.7
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 57.85
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/049 SETUP data, cell 27 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.575
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 56.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/050 SETUP data, cell 28 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.275
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/051 SETUP data, cell 29 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.775
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.725
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/052 SETUP data, cell 30 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.325
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.75
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/053 SETUP data, cell 31 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.425
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 60.375
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/054 SETUP data, cell 32 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.2
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 55.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/055 SETUP data, cell 33 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.725
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.625
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/056 SETUP data, cell 34 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.175
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/057 SETUP data, cell 35 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.4
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.175
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/058 SETUP data, cell 36 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.975
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 59.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/059 SETUP data, cell 37 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.65
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/060 SETUP data, cell 38 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.275
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/061 SETUP data, cell 39 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.675
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/062 SETUP data, cell 40 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.1
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/063 SETUP data, cell 41 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.6
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/064 SETUP data, cell 42 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.5
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.075
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/065 SETUP data, cell 43 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.9
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 54.525
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/066 SETUP data, cell 44 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.85
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.1
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/067 SETUP data, cell 45 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.35
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.5
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/068 SETUP data, cell 46 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.75
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 57.45
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/069 SETUP data, cell 47 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.675
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 61.3
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/070 SETUP data, cell 48 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.55
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 60.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/071 SETUP data, cell 49 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.975
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 54.5
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/072 SETUP data, cell 50 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.875
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/073 SETUP data, cell 51 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.825
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/074 SETUP data, cell 52 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.8
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/075 SETUP data, cell 53 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.975
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.4
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/076 SETUP data, cell 54 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.075
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/077 SETUP data, cell 55 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.825
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.9
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/078 SETUP data, cell 56 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.725
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.4
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/079 SETUP data, cell 57 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.4
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.75
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/080 SETUP data, cell 58 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.675
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.175
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/081 SETUP data, cell 59 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.475
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 61.15
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/082 SETUP data, cell 60 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.425
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 60.125
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/083 SETUP data, cell 61 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.0
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/084 SETUP data, cell 62 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.25
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.625
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/085 SETUP data, cell 63 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.825
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 60.25
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/086 SETUP data, cell 64 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.65
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.95
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/087 SETUP data, cell 65 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.1
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.125
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/088 SETUP data, cell 66 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.3
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/089 SETUP data, cell 67 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.15
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.125
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/090 SETUP data, cell 68 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.6
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.7
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/091 SETUP data, cell 69 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.3
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/092 SETUP data, cell 70 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.7
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 53.275
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/093 SETUP data, cell 71 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      7.0
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 53.7
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/094 SETUP data, cell 72 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.725
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.6
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/095 SETUP data, cell 73 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.725
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 55.175
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/096 SETUP data, cell 74 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.8
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/097 SETUP data, cell 75 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.125
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.4
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/098 SETUP data, cell 76 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.525
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 58.0
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/099 SETUP data, cell 77 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.8
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.6
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/100 SETUP data, cell 78 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.65
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.75
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/101 SETUP data, cell 79 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.55
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.65
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/102 SETUP data, cell 80 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.775
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/103 SETUP data, cell 81 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.475
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.75
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/104 SETUP data, cell 82 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.325
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.35
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/105 SETUP data, cell 83 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.05
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 54.025
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/106 SETUP data, cell 84 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.55
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 59.3
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/107 SETUP data, cell 85 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.6
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/108 SETUP data, cell 86 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.575
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 59.025
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/109 SETUP data, cell 87 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.85
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 55.2
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/110 SETUP data, cell 88 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.85
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/111 SETUP data, cell 89 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.925
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 57.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/112 SETUP data, cell 90 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.6
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 58.1
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/113 SETUP data, cell 91 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.025
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 55.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/114 SETUP data, cell 92 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.7
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.8
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/115 SETUP data, cell 93 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.6
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 56.975
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/116 SETUP data, cell 94 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      2.9
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 61.675
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/117 SETUP data, cell 95 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.425
+     ]
+    ],
+    "rates": [],
+    "skew": 0,
+    "quiet": 59.775
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/118 SETUP data, cell 96 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.475
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.9
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/119 SETUP data, cell 97 wrong",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      3.675
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 59.35
+   },
+   {
+    "kind": "take",
+    "test": "usb damage/120 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/120 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.6
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 139.85
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/121 SETUP with 4 extra bits and a right CRC",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.4
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 54.2
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/122 SETUP with 4 bits after the CRC",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      6.25
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 55.875
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/123 IN for another address",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 164.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/124 IN for endpoint 1",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 2,
+    "quiet": 163.225
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/125 SETUP for another address",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.25
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 58.9
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/126 SETUP data cut off",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      4.75
+     ]
+    ],
+    "rates": [],
+    "skew": 2,
+    "quiet": 116.475
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/127 IN right after the cut-off packet",
+    "ok": true,
+    "gaps": [],
+    "rates": [],
+    "skew": 0,
+    "quiet": 160.55
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/128 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.625
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 0,
+    "quiet": 141.05
+   },
+   {
+    "kind": "take",
+    "test": "usb damage/129 controller",
+    "ok": true,
+    "bytes": 0
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/129 SETUP, good again",
+    "ok": true,
+    "gaps": [
+     [
+      "host after host",
+      5.625
+     ],
+     [
+      "device",
+      3.275
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 34.225
+   },
+   {
+    "kind": "take",
+    "test": "usb damage/130 controller",
+    "ok": true,
+    "bytes": 11
+   },
+   {
+    "kind": "usb",
+    "test": "usb damage/130 IN, nothing queued",
+    "ok": true,
+    "gaps": [
+     [
+      "device",
+      3.575
+     ]
+    ],
+    "rates": [
+     80.0
+    ],
+    "skew": 2,
+    "quiet": 139.4
+   },
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 22,
+    "wrong": []
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes in",
+    "ok": true,
+    "sent": [],
+    "received": [
+     60
+    ],
+    "both_us": 0.0,
+    "most_waiting": 3,
+    "least_queued": 99,
+    "loop_clocks": 66.0,
+    "bit_clocks": [],
+    "peer_bit_clocks": [
+     60.0
+    ],
+    "end_mark": [],
+    "link_pulses": []
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes out",
+    "ok": true,
+    "sent": [
+     60
+    ],
+    "received": [],
+    "both_us": 0.0,
+    "most_waiting": 0,
+    "least_queued": 8,
+    "loop_clocks": 63.2,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [],
+    "end_mark": [
+     192
+    ],
+    "link_pulses": []
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes both ways",
+    "ok": true,
+    "sent": [
+     60
+    ],
+    "received": [
+     60
+    ],
+    "both_us": 93.7,
+    "most_waiting": 2,
+    "least_queued": 8,
+    "loop_clocks": 97.4,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [
+     60.0313
+    ],
+    "end_mark": [
+     192
+    ],
+    "link_pulses": []
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes in, one bit wrong",
+    "ok": true,
+    "sent": [],
+    "received": [
+     60
+    ],
+    "both_us": 0.0,
+    "most_waiting": 2,
+    "least_queued": 99,
+    "loop_clocks": 64.0,
+    "bit_clocks": [],
+    "peer_bit_clocks": [
+     60.0
+    ],
+    "end_mark": [],
+    "link_pulses": []
+   },
+   {
+    "kind": "frames",
+    "test": "1514 bytes both ways, +100 ppm",
+    "ok": true,
+    "sent": [
+     1514
+    ],
+    "received": [
+     1514
+    ],
+    "both_us": 5772.9,
+    "most_waiting": 1,
+    "least_queued": 8,
+    "loop_clocks": 108.9,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [
+     60.0064
+    ],
+    "end_mark": [
+     192
+    ],
+    "link_pulses": []
+   },
+   {
+    "kind": "frames",
+    "test": "60, 333 and 60 both ways, -100 ppm",
+    "ok": true,
+    "sent": [
+     60,
+     333,
+     60
+    ],
+    "received": [
+     60,
+     333,
+     60
+    ],
+    "both_us": 1602.9,
+    "most_waiting": 1,
+    "least_queued": 8,
+    "loop_clocks": 96.9,
+    "bit_clocks": [
+     60.0,
+     60.0,
+     60.0
+    ],
+    "peer_bit_clocks": [
+     60.0209,
+     59.9935,
+     59.9896
+    ],
+    "end_mark": [
+     192,
+     192,
+     192
+    ],
+    "link_pulses": []
+   },
+   {
+    "kind": "serial",
+    "test": "UART receive",
+    "ok": true,
+    "line": [
+     "0x96",
+     "0x69"
+    ],
+    "status": "0xa7",
+    "registers": [
+     [
+      101,
+      1,
+      150
+     ],
+     [
+      167,
+      1,
+      105
+     ]
+    ]
+   },
+   {
+    "kind": "serial",
+    "test": "UART receive, second stop bit wrong",
+    "ok": true,
+    "line": [
+     "0x3c",
+     "0xa5"
+    ],
+    "status": "0xe6",
+    "registers": [
+     [
+      101,
+      1,
+      60
+     ],
+     [
+      230,
+      1,
+      165
+     ]
+    ]
+   },
+   {
+    "kind": "serial",
+    "test": "UART transmit",
+    "ok": true,
+    "line": [
+     "0x3c",
+     "0xa6"
+    ],
+    "status": "0xa7",
+    "registers": [
+     [
+      102,
+      1,
+      255
+     ],
+     [
+      100,
+      1,
+      255
+     ],
+     [
+      167,
+      1,
+      255
+     ]
+    ]
+   }
+  ]
+ }
+}

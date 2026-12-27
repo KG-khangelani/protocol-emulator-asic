@@ -1,8 +1,10 @@
 # Instruction set: od128-sram-v1
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Every instruction here keeps its encoding and timing there, in both channels. PC range and length limit are 255 words. New are [three instructions for the serial unit](specs/frame-unit.md) and [the queue moves, more events and a choice at an exact clock](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 This guide describes the unchanged production engine, interface **0x22**.
 It consolidates the historical instruction contracts for the current 128-word
-SRAM profile. The implementation is [m1_engine.v](../src/m1_engine.v), and the
+SRAM profile. The implementation is [m1_engine.v](../reference/0x22/src/m1_engine.v), and the
 versioned encoder is [assembler.py](../tools/assembler.py). The
 [programming guide](programming.md) explains source syntax and loading.
 

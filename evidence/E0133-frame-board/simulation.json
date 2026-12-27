@@ -1,0 +1,90 @@
+{
+ "status": "PASS",
+ "suite": "full",
+ "tests": 263,
+ "passed": 263,
+ "numbers": {
+  "usb nominal": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.925,
+    3.675
+   ],
+   "host_ack_gap_bits": [
+    2.425,
+    6.625
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb fast": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.95,
+    3.675
+   ],
+   "host_ack_gap_bits": [
+    3.45,
+    5.575
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb slow": {
+   "transactions": 26,
+   "passed": 26,
+   "replies": 25,
+   "silent": 1,
+   "reply_gap_bits": [
+    2.875,
+    3.65
+   ],
+   "host_ack_gap_bits": [
+    2.875,
+    6.675
+   ],
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "usb damage": {
+   "transactions": 131,
+   "passed": 131,
+   "replies": 10,
+   "silent": 121,
+   "reply_gap_bits": [
+    3.175,
+    3.6
+   ],
+   "host_ack_gap_bits": null,
+   "device_bit_clocks": [
+    80.0,
+    80.0
+   ],
+   "pin_skew_clocks": 0
+  },
+  "ethernet": {
+   "tests": 6,
+   "passed": 6,
+   "frames_sent": 6,
+   "frames_received": 7,
+   "body_bytes": 4234,
+   "both_us": 6033.6,
+   "most_waiting": 2
+  }
+ }
+}

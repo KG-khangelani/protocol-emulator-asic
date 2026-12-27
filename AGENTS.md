@@ -25,14 +25,23 @@ AI-generated explanations are not proofs. Failed or unavailable tools are not pa
 
 - `make setup`: install Python verification dependencies into `.venv`.
 - `make doctor`: report tools without installing anything.
-- `make check`: validate metadata, source list, clocks and Python syntax.
-- `make test`: cycle-level RTL regression using Icarus and cocotb.
+- `make check`: the chip files equal their sources, and the metadata, source list, clocks and workflow filters fit
+  together. No simulator.
+- `make test`: the 514 tests of the 0x24 chip. Needs Verilator, and a network on the first run for the
+  designs of others that judge it.
+- `make formal`: its 15 proofs. Needs SymbiYosys and Bitwuzla.
 - `make synth`: generic Yosys sanity synthesis; NOT IHP area or timing evidence.
-- `make evidence`: execute checks and record versions, source hashes and results.
+- `make lint`, `make test-verilator`, `make evidence`, `make programs`, `make program-test`: for 0x22 only,
+  in the copy made by `tools/use_0x22.py`.
 - `.github/workflows/gds.yaml`: official CMOS5L hardening, precheck and gate-level test.
 
 ## Implementation constraints
 
+- `src/`, `info.yaml`, `docs/info.md` and `librelane_plugin_two_channel/` are the **0x24** chip (D136).
+  Edit it in `experiments/two_channel/`, then run `python -m experiments.two_channel.flow.official`.
+  `make check`, `make test` and `make formal` check it. The earlier 0x22 chip is locked in
+  `reference/0x22`; its checks run in the copy made by `tools/use_0x22.py`. The
+  qualification rules below apply to 0x22.
 - Preserve the official Tiny Tapeout interface and `src/config.json` unless a
   documented, evidence-backed change is needed. `info.yaml` targets **8x4**
   under D33. D48 adopts the exact E0045-qualified SRAM production files after

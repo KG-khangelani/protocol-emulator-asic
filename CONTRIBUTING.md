@@ -21,13 +21,15 @@ result, and only then converging on a decision.
 ## Before a commit
 
 Run the checks supported by the current environment. The quick Windows-safe
-structural command is:
+structural command needs PyYAML:
 
 ```powershell
-& .\.venv\Scripts\python.exe tools\check_project.py
+& .\.venv\Scripts\python.exe test\test_entry.py
 ```
 
-Use `.\tools\workbench.ps1 Evidence` for the full locked fast gate.
+`make test` and `make formal` run the tests and proofs of the chip in `src/`. For work
+on the earlier 0x22 chip, run `tools/check_project.py` and `workbench.ps1 Evidence` in the
+copy made by `python tools/use_0x22.py --out build/0x22`.
 Report missing tools as `BLOCKED`; do not reinterpret them as a pass.
 
 For the optional Python type check, install Pyrefly and run it from the

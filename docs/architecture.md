@@ -1,5 +1,7 @@
 # Architecture of the submission candidate
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. It has two channels, each with this engine, a serial unit, a 255-word store, queues and live host commands. [The serial unit](specs/frame-unit.md) · [the two channels](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 The production design is a small programmable timing engine. Programs combine
 GPIO updates, counted delays, bounded input waits, loops and byte shifting to
 implement UART, SPI and I2C on the same hardware. Protocol framing and cleanup

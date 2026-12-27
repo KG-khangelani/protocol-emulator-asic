@@ -1,0 +1,220 @@
+{
+  "schema": "pad-simulation-v1",
+  "units": "rise and fall in ns, everything else in V",
+  "corners": {
+    "typical": {
+      "transistors": "mos_tt",
+      "resistors": "res_typ",
+      "celsius": 25,
+      "pad_supply": 3.3,
+      "core_supply": 1.2
+    },
+    "slow": {
+      "transistors": "mos_ss",
+      "resistors": "res_wcs",
+      "celsius": 125,
+      "pad_supply": 3.0,
+      "core_supply": 1.08
+    },
+    "fast": {
+      "transistors": "mos_ff",
+      "resistors": "res_bcs",
+      "celsius": -40,
+      "pad_supply": 3.6,
+      "core_supply": 1.32
+    }
+  },
+  "results": {
+    "usb-edges-0ohm": {
+      "typical": {
+        "rise_200pf": 23.996,
+        "fall_200pf": 22.174,
+        "rise_350pf": 41.862,
+        "fall_350pf": 38.66,
+        "rise_600pf": 71.637,
+        "fall_600pf": 66.223
+      },
+      "slow": {
+        "rise_200pf": 37.054,
+        "fall_200pf": 34.88,
+        "rise_350pf": 64.683,
+        "fall_350pf": 60.888,
+        "rise_600pf": 110.739,
+        "fall_600pf": 104.254
+      },
+      "fast": {
+        "rise_200pf": 16.786,
+        "fall_200pf": 15.667,
+        "rise_350pf": 29.248,
+        "fall_350pf": 27.366,
+        "rise_600pf": 50.006,
+        "fall_600pf": 46.844
+      }
+    },
+    "usb-edges-68ohm": {
+      "typical": {
+        "rise_200pf": 47.483,
+        "fall_200pf": 44.341,
+        "rise_350pf": 83.053,
+        "fall_350pf": 77.59,
+        "rise_600pf": 142.35,
+        "fall_600pf": 132.994
+      },
+      "slow": {
+        "rise_200pf": 58.999,
+        "fall_200pf": 55.327,
+        "rise_350pf": 103.154,
+        "fall_350pf": 96.782,
+        "rise_600pf": 176.769,
+        "fall_600pf": 165.86
+      },
+      "fast": {
+        "rise_200pf": 41.704,
+        "fall_200pf": 39.322,
+        "rise_350pf": 72.974,
+        "fall_350pf": 68.853,
+        "rise_600pf": 125.1,
+        "fall_600pf": 118.029
+      }
+    },
+    "usb-edges-82ohm": {
+      "typical": {
+        "rise_200pf": 53.242,
+        "fall_200pf": 50.053,
+        "rise_350pf": 93.147,
+        "fall_350pf": 87.579,
+        "rise_600pf": 159.657,
+        "fall_600pf": 150.127
+      },
+      "slow": {
+        "rise_200pf": 64.376,
+        "fall_200pf": 60.564,
+        "rise_350pf": 112.612,
+        "fall_350pf": 105.946,
+        "rise_600pf": 192.979,
+        "fall_600pf": 181.578
+      },
+      "fast": {
+        "rise_200pf": 47.657,
+        "fall_200pf": 45.29,
+        "rise_350pf": 83.415,
+        "fall_350pf": 79.256,
+        "rise_600pf": 142.984,
+        "fall_600pf": 135.885
+      }
+    },
+    "usb-levels": {
+      "typical": {
+        "v(low0)": 0.068,
+        "v(high0)": 3.292,
+        "v(low68)": 0.218,
+        "v(high68)": 3.277,
+        "v(low82)": 0.247,
+        "v(high82)": 3.274,
+        "v(low100)": 0.285,
+        "v(high100)": 3.271,
+        "v(low150)": 0.383,
+        "v(high150)": 3.26
+      },
+      "slow": {
+        "v(low0)": 0.109,
+        "v(high0)": 2.989,
+        "v(low68)": 0.256,
+        "v(high68)": 2.976,
+        "v(low82)": 0.285,
+        "v(high82)": 2.973,
+        "v(low100)": 0.321,
+        "v(high100)": 2.969,
+        "v(low150)": 0.418,
+        "v(high150)": 2.959
+      },
+      "fast": {
+        "v(low0)": 0.047,
+        "v(high0)": 3.594,
+        "v(low68)": 0.199,
+        "v(high68)": 3.578,
+        "v(low82)": 0.229,
+        "v(high82)": 3.575,
+        "v(low100)": 0.266,
+        "v(high100)": 3.57,
+        "v(low150)": 0.366,
+        "v(high150)": 3.559
+      }
+    },
+    "usb-crossover-82ohm": {
+      "typical": {
+        "cross1": 1.62,
+        "cross2": 1.711
+      },
+      "slow": {
+        "cross1": 1.485,
+        "cross2": 1.591
+      },
+      "fast": {
+        "cross1": 1.77,
+        "cross2": 1.855
+      }
+    },
+    "ethernet-100ohm": {
+      "typical": {
+        "v(t1,b1)": 1.833,
+        "v(t2,b2)": 2.434,
+        "v(t3,b3)": 2.688
+      },
+      "slow": {
+        "v(t1,b1)": 1.255,
+        "v(t2,b2)": 1.872,
+        "v(t3,b3)": 2.176
+      },
+      "fast": {
+        "v(t1,b1)": 2.368,
+        "v(t2,b2)": 2.907,
+        "v(t3,b3)": 3.118
+      }
+    }
+  },
+  "pdk_commit": "e73adb4045731ddec21634146d536380057f6a26",
+  "ngspice": "ngspice-42",
+  "openvaf": "openvaf 23.5.0",
+  "sha256": {
+    "pad netlist": "1b07a9ee943fa0d9ed49c16f677f9b22d2098ac557e23477fe373ec279bafcf5",
+    "cap_cmomf.lib": "4704625f619ad55a0728ccd0b7c902155a974805833d1874901bd2262c642a5e",
+    "cap_cmomi.lib": "ea8e1e2b2efcb072c0b516138f4ef1900691d217b7f1d8a7e810efe2de5d5e9a",
+    "cornerCAP.lib": "6813c423f6669bf03f0e7fddda5f032ba6ec7e94b6ed1c4bf117311ed0cdb1d1",
+    "cornerDIO.lib": "52556bd7acaf9c004540747b6e2bcd94c4bb2fb54ad59d2a42953902412eda5e",
+    "cornerMOSCAP.lib": "68f3fc5450d6185cc45360662a0ca9d2640a31db3a082bc2af7ec589d2bfd807",
+    "cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "cornerPNP.lib": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4",
+    "cornerRES.lib": "e0432415be26b0e530ea1acea44000c42d65904b406955464e4a7f97e95bfa2c",
+    "diodes.lib": "1674bd548fb948f066b9ee16d524e67e132ecaa2a6ad070859880b3b17068d54",
+    "resistors_mod.lib": "b79812f31c7b757013a872fe419ad8c1cea3416f77f82826ac3ba34a4506e60d",
+    "resistors_stat.lib": "15b87c1af76d3a010ec28bf56f9a6f2f0c2874f95bc8f42dafba91f580380b02",
+    "sg13cmos5l_pnpMPA_mod.lib": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa",
+    "sg13cmos5l_pnpMPA_stat.lib": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad",
+    "sg13g2_bondpad.lib": "19b3edd62d507bfaf03633b3dc3e89b4ab4d43187a309e8fc665cc5af28a0a4f",
+    "sg13g2_esd.lib": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925",
+    "sg13g2_moscap_mismatch.lib": "347786491f820dc1b74720f543dea2ec2d84ee0c3c8bafd8bb334563bd4487da",
+    "sg13g2_moscap_mod.lib": "4873c91eb09fbd167d3239683535d7cb72c6a66ff7419a08ef2817e80c4d2f8d",
+    "sg13g2_moscap_mod_mismatch.lib": "a8f5c79bb5327569e6fb7fdc3c4e64995f817fbdbc00931f4e3b19151d0cf112",
+    "sg13g2_moscap_parm.lib": "52e62c52e7097b3da032ba44127dd478821ee5263b065621f5cf45fc7ffc0490",
+    "sg13g2_moscap_stat.lib": "38bb882ac751c3e33da6deeb55d00a7526f2057ad3baab9b4f91945361dff817",
+    "sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+    "sg13g2_moshv_mod.lib": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328",
+    "sg13g2_moshv_mod_mismatch.lib": "75c30f6975aad4cfe95af7c80fcea142ab0df6c9d7667c09120c7d0c9b814801",
+    "sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+    "sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+    "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+    "sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+    "sg13g2_moslv_mod_mismatch.lib": "fac66b4344da4e31dece9a95c32d7af5aac7b40a60b4e029201e1904fb4e8acd",
+    "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+    "sg13g2_moslv_stat.lib": "8d807e0ae41be381e655bf51f0eecf72269c8eaa022a2da59a1c90b0772e229a",
+    "sg13g2_svaricaphv_mod.lib": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb",
+    "sg13g2_svaricaphv_mod_mismatch.lib": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe",
+    "psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50",
+    "psp103/psp103_nqs.va": "084ca6b4932a7db2717e7143345c9a9ff1bd62a1fb0db9af3100f7428aba91dd",
+    "r3_cmc/r3_cmc.va": "398746f45048a9e075913e85a982258b929c9042257339bf1fc47d7e25303551",
+    "mosvar/mosvar.va": "146eec0c2a9c3c437c53109f8ec42af68f75bd9d341e79797d2feda0340a19f6",
+    "run.py": "64c2b5d4a2d94ee1be4327711da4c53e2a0610c50951fc74318665e0aa6b8c8a"
+  }
+}

@@ -1,6 +1,6 @@
 # K-SHIFT-8 programmed-kernel acceptance
 
-> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+> Superseded: this describes the frozen 8-word baseline. The entry, 0x24, is specified in [two-channel.md](two-channel.md), the earlier 0x22 chip in [docs/isa.md](../isa.md).
 
 Status: qualified RTL/formal kernel; implementation head `d1ddc8a` passed
 exact-head CI and independent re-review, and PR 4 merged at `081a8b1`.

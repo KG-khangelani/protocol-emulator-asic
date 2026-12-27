@@ -1,6 +1,6 @@
 # M1 nonintrusive public register readback
 
-> Superseded: this describes the frozen 8-word baseline. The current chip is specified in [docs/isa.md](../isa.md).
+> Superseded: this describes the frozen 8-word baseline. The entry, 0x24, is specified in [two-channel.md](two-channel.md), the earlier 0x22 chip in [docs/isa.md](../isa.md).
 
 Status: RTL/formal and clean-CI verified candidate, D18/E0018 at `181cfa1`.
 Official top-level ports and loader

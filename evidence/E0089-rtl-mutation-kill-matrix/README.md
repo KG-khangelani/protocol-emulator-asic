@@ -19,11 +19,11 @@ Executed **2026-12-07** inside the locked workbench container (`protocol-emulato
 
 | Module | Mutants | Layer 1 (Directed) | Layer 2 (40-Seed Fuzz) | Layer 3 (SymbiYosys + Z3) | Combined (`L1 ∪ L2 ∪ L3`) |
 |---|---:|---:|---:|---:|---:|
-| [`src/m1_engine.v`](../../src/m1_engine.v) | 16 | 16 / 16 (100.00%) | 16 / 16 (100.00%) | 10 / 16 (62.50%) | **16 / 16 (100.00%)** |
-| [`src/m1_program_store.v`](../../src/m1_program_store.v) | 6 | 6 / 6 (100.00%) | 5 / 6 (83.33%) | 6 / 6 (100.00%) | **6 / 6 (100.00%)** |
-| [`src/m1_data_store.v`](../../src/m1_data_store.v) | 3 | 3 / 3 (100.00%) | 3 / 3 (100.00%) | 3 / 3 (100.00%) | **3 / 3 (100.00%)** |
-| [`src/m1_input_sync.v`](../../src/m1_input_sync.v) | 2 | 1 / 2 (50.00%) | 1 / 2 (50.00%) | 2 / 2 (100.00%) | **2 / 2 (100.00%)** |
-| [`src/project.v`](../../src/project.v) | 3 | 3 / 3 (100.00%) | 3 / 3 (100.00%) | 3 / 3 (100.00%) | **3 / 3 (100.00%)** |
+| [`src/m1_engine.v`](../../reference/0x22/src/m1_engine.v) | 16 | 16 / 16 (100.00%) | 16 / 16 (100.00%) | 10 / 16 (62.50%) | **16 / 16 (100.00%)** |
+| [`src/m1_program_store.v`](../../reference/0x22/src/m1_program_store.v) | 6 | 6 / 6 (100.00%) | 5 / 6 (83.33%) | 6 / 6 (100.00%) | **6 / 6 (100.00%)** |
+| [`src/m1_data_store.v`](../../reference/0x22/src/m1_data_store.v) | 3 | 3 / 3 (100.00%) | 3 / 3 (100.00%) | 3 / 3 (100.00%) | **3 / 3 (100.00%)** |
+| [`src/m1_input_sync.v`](../../reference/0x22/src/m1_input_sync.v) | 2 | 1 / 2 (50.00%) | 1 / 2 (50.00%) | 2 / 2 (100.00%) | **2 / 2 (100.00%)** |
+| [`src/project.v`](../../reference/0x22/src/project.v) | 3 | 3 / 3 (100.00%) | 3 / 3 (100.00%) | 3 / 3 (100.00%) | **3 / 3 (100.00%)** |
 | **Total (all 5 modules)** | **30** | **29 / 30 (96.67%)** | **28 / 30 (93.33%)** | **24 / 30 (80.00%)** | **30 / 30 (100.00%)** |
 
 - **Overall survivors:** **`0 / 30`** (`100.00%` combined kill rate).

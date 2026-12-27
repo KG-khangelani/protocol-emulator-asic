@@ -16,3 +16,11 @@ if [ ! -f "$cache/$archive" ] || ! valid "$cache/$archive"; then
 fi
 tar -xzf "$cache/$archive" -C "$TMPDIR/asic"
 "$TMPDIR/asic/python/bin/python3" --version
+# These jobs check the earlier 0x22 chip. If src/ holds a later one, put 0x22 back in this checkout.
+"$TMPDIR/asic/python/bin/python3" -B -c '
+import sys
+sys.path.insert(0, ".")
+from tools.use_0x22 import ROOT, place
+if (ROOT / "src/frame_unit.v").is_file():
+    place(ROOT)
+    print("0x22 chip in place")'

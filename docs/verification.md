@@ -1,5 +1,7 @@
 # Verification of the production candidate (`od128-sram-v1`, `v1.0.0`)
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Its own checks are in the [experiment README](../experiments/two_channel/README.md#checks). [What it adds](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
+
 Updated **2026-12-07**. The production target is the frozen **od128-sram-v1** core (interface **`0x22`**, physical source [`45c55f7`](https://github.com/KG-khangelani/protocol-emulator-asic/tree/45c55f7cd95db2a883b0ffb5e864decd62d53601), `8x4` IHP 130 nm `SG13CMOS5L`). [The production guard](../tools/production_sram.py) cryptographically locks all twenty physical inputs to [G2's qualification](../evidence/E0045-g2-sram-qualification/README.md) and [G4's twice-reproduced official builds](../evidence/E0047-g4-submission-candidate/README.md).
 
 Rather than relying on green test counts alone, verification is structured across **six complementary, falsification-first layers** — **formal verification**, **constrained-random differential fuzzing & coverage closure**, **automated 3-layer RTL mutation testing**, **multi-backend protocol oracles & 3-corner timed SDF / physical signoff**, **live physical FPGA surrogates**, and **AI-assisted audit controls & one-command replay**. Interactive results and live RTL bug injection are inspectable in the [React 19 Silicon Studio (Verification & DV tab)](https://kg-khangelani.github.io/protocol-emulator-asic/studio/).

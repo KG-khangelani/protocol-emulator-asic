@@ -1,8 +1,11 @@
 # AI use and responsibility
 
 This project was developed with substantial AI assistance through OpenAI
-Codex and Google Antigravity (Gemini). Anthropic's Claude helped prepare the
-competition entry text in December 2026. The owner sets the project direction, priorities and authorization,
+Codex, Google Antigravity (Gemini) and Anthropic's Claude. Codex and Antigravity
+were used for the earlier 0x22 chip. Claude wrote the additions that make the current
+0x24 chip in December 2026: the serial unit, the second channel, the queues and new instructions, the
+programs from USB to CAN, their tests, proofs and fault runs, the layout settings, the FPGA benches and the
+competition entry text. The review and attack rounds were also done by AI agents. The owner sets the project direction, priorities and authorization,
 including the emphasis on a programmable shared core, retained evidence,
 small commits and learning the RTL-to-chip workflow. AI assistance extends
 beyond editing prose: it has contributed research and architecture proposals,

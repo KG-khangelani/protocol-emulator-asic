@@ -1,0 +1,53 @@
+* usb-levels-slow
+.lib models/cornerMOShv.lib mos_ss
+.lib models/cornerMOSlv.lib mos_ss
+.lib models/cornerRES.lib res_wcs
+.lib models/cornerDIO.lib dio_tt
+.include pads.spice
+.global sub!
+.temp 125
+vsub sub! 0 0
+viovdd iovdd 0 3.0
+vvdd vdd 0 1.08
+vt vt 0 3.6
+xl0 l0 0 ql0 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rl0 l0 low0 0.001
+ru0 low0 vt 1.5k
+xh0 h0 vdd qh0 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rh0 h0 high0 0.001
+rd0 high0 0 15k
+xl68 l68 0 ql68 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rl68 l68 low68 68
+ru68 low68 vt 1.5k
+xh68 h68 vdd qh68 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rh68 h68 high68 68
+rd68 high68 0 15k
+xl82 l82 0 ql82 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rl82 l82 low82 82
+ru82 low82 vt 1.5k
+xh82 h82 vdd qh82 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rh82 h82 high82 82
+rd82 high82 0 15k
+xl100 l100 0 ql100 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rl100 l100 low100 100
+ru100 low100 vt 1.5k
+xh100 h100 vdd qh100 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rh100 h100 high100 100
+rd100 high100 0 15k
+xl150 l150 0 ql150 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rl150 l150 low150 150
+ru150 low150 vt 1.5k
+xh150 h150 vdd qh150 vdd vdd 0 iovdd 0 sg13cmos5l_IOPadInOut30mA
+rh150 h150 high150 150
+rd150 high150 0 15k
+.control
+set numdgt=7
+op
+print v(low0) v(high0)
+print v(low68) v(high68)
+print v(low82) v(high82)
+print v(low100) v(high100)
+print v(low150) v(high150)
+quit
+.endc
+.end

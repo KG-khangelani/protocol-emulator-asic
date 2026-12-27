@@ -1,0 +1,383 @@
+{
+ "status": "FAIL",
+ "board": "fpga-4",
+ "suite": "other",
+ "started": "2026-12-26T05:21:33+00:00",
+ "commit": "320a1d783c69e4068c9b9c175e36facaddb765bd",
+ "image": {
+  "name": "tt_um_frame_bench_b848d0e4",
+  "file": "shared.bin",
+  "sha256": "b848d0e4f2792720c9b08cd385f4789236f23049f516713a6d11051da936428b",
+  "bytes": 104090,
+  "seed": 2,
+  "fmax_mhz": {
+   "clk$SB_IO_IN_$glb_clk": 16.54
+  },
+  "screen_mhz": 13.2,
+  "utilization": {
+   "ICESTORM_LC": {
+    "available": 5280,
+    "used": 2857
+   },
+   "ICESTORM_RAM": {
+    "available": 30,
+    "used": 6
+   },
+   "SB_GB": {
+    "available": 8,
+    "used": 6
+   },
+   "SB_IO": {
+    "available": 39,
+    "used": 26
+   }
+  }
+ },
+ "payload_sha256": [
+  "20651ed71a538fa2f50bc8bac9164b327fd6614720222dd597874abeafd1f36d",
+  "0cd36523aa49586120ed76d49d62a313b44b549f2cb124d678ed1ca1c8d835b6",
+  "c494ee76c0dc5ecadd14d2a40147fc37143fb97e3150007fd1f128b21a5c2226"
+ ],
+ "payload_bytes": [
+  15379,
+  8857,
+  6821
+ ],
+ "board_identity_sha256": "e5a3a5e33ca38df28cf1b6b33b83c86b42d98d82b759352876e3e5364f24f741",
+ "before": {
+  "clients": 0,
+  "enabled": "idle_display",
+  "uploads": 0,
+  "version": "0.1.0"
+ },
+ "upload": {
+  "name": "tt_um_frame_bench_b848d0e4",
+  "size": 104090,
+  "evicted": []
+ },
+ "payload_started": "2026-12-26T05:21:45+00:00",
+ "payload_ended": "2026-12-26T05:22:00+00:00",
+ "after": {
+  "enabled": "idle_display",
+  "idle_display": "loaded",
+  "clients": 0,
+  "at": "2026-12-26T05:23:19+00:00"
+ },
+ "ended": "2026-12-26T05:23:20+00:00",
+ "result": {
+  "status": "FAIL",
+  "suite": "other",
+  "start": {
+   "machine": "TinyTapeout RP2350B Core with RP2350",
+   "chip_id": 805325095,
+   "version": [
+    1,
+    30,
+    0,
+    "preview"
+   ],
+   "mode": "ASIC_MANUAL_INPUTS",
+   "pio": [
+    [
+     58369,
+     58368
+    ],
+    [
+     24609,
+     43,
+     41155,
+     16386,
+     40998,
+     66,
+     49091,
+     16386,
+     40998,
+     66,
+     8353,
+     24655,
+     140,
+     24624,
+     57475,
+     24578,
+     32582,
+     145,
+     2127,
+     57472
+    ],
+    [
+     24577,
+     24647,
+     130
+    ],
+    [
+     16642
+    ],
+    [
+     17668
+    ]
+   ],
+   "event": "start",
+   "cpu_hz": 133000000
+  },
+  "end": {
+   "cpu_hz": 133000000,
+   "event": "end",
+   "host_uio_oe": 0,
+   "mode": "ASIC_MANUAL_INPUTS",
+   "active": []
+  },
+  "failures": [
+   {
+    "test": "1514 bytes both ways, +100 ppm",
+    "problems": [
+     "chip sent [94] bytes, not the planned frames",
+     "a sent frame has a wrong check sequence",
+     "chip delivered 143 bytes, not the frames on the line",
+     "end marks [[142, 3]], expected [[1517, 1]]",
+     "host queued -204 bytes",
+     "transmit underrun"
+    ]
+   },
+   {
+    "test": "60, 333 and 60 both ways, -100 ppm",
+    "problems": [
+     "chip sent [] bytes, not the planned frames",
+     "host queued 0 bytes",
+     "transmit underrun"
+    ]
+   }
+  ],
+  "numbers": {
+   "ethernet": {
+    "tests": 6,
+    "passed": 4,
+    "frames_sent": 6,
+    "frames_received": 7,
+    "body_bytes": 4234,
+    "both_us": 376.0,
+    "most_waiting": 15
+   }
+  },
+  "tests": [
+   {
+    "kind": "load",
+    "test": "load",
+    "ok": true,
+    "words": 22,
+    "wrong": []
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes in",
+    "ok": true,
+    "sent": [],
+    "received": [
+     60
+    ],
+    "both_us": 0.0,
+    "most_waiting": 2,
+    "least_queued": 99,
+    "loop_clocks": 176.5,
+    "bit_clocks": [],
+    "peer_bit_clocks": [
+     60.0
+    ],
+    "idle_tail": [],
+    "link_pulses": 33
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes out",
+    "ok": true,
+    "sent": [
+     60
+    ],
+    "received": [],
+    "both_us": 0.0,
+    "most_waiting": 0,
+    "least_queued": 9,
+    "loop_clocks": 199.0,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [],
+    "idle_tail": [
+     1206
+    ],
+    "link_pulses": 0
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes both ways",
+    "ok": true,
+    "sent": [
+     60
+    ],
+    "received": [
+     60
+    ],
+    "both_us": 90.2,
+    "most_waiting": 4,
+    "least_queued": 9,
+    "loop_clocks": 379.8,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [
+     60.0313
+    ],
+    "idle_tail": [
+     30
+    ],
+    "link_pulses": 26
+   },
+   {
+    "kind": "frames",
+    "test": "60 bytes in, one bit wrong",
+    "ok": true,
+    "sent": [],
+    "received": [
+     60
+    ],
+    "both_us": 0.0,
+    "most_waiting": 1,
+    "least_queued": 99,
+    "loop_clocks": 177.4,
+    "bit_clocks": [],
+    "peer_bit_clocks": [
+     60.0
+    ],
+    "idle_tail": [],
+    "link_pulses": 32
+   },
+   {
+    "kind": "frames",
+    "test": "1514 bytes both ways, +100 ppm",
+    "ok": false,
+    "sent": [
+     1514
+    ],
+    "received": [
+     1514
+    ],
+    "both_us": 376.0,
+    "most_waiting": 15,
+    "least_queued": 0,
+    "loop_clocks": 225.4,
+    "bit_clocks": [
+     60.0
+    ],
+    "peer_bit_clocks": [
+     60.0064
+    ],
+    "idle_tail": [
+     30
+    ],
+    "link_pulses": 35
+   },
+   {
+    "kind": "frames",
+    "test": "60, 333 and 60 both ways, -100 ppm",
+    "ok": false,
+    "sent": [
+     60,
+     333,
+     60
+    ],
+    "received": [
+     60,
+     333,
+     60
+    ],
+    "both_us": 0.0,
+    "most_waiting": 2,
+    "least_queued": 99,
+    "loop_clocks": 151.6,
+    "bit_clocks": [],
+    "peer_bit_clocks": [
+     60.0209,
+     59.9935,
+     59.9896
+    ],
+    "idle_tail": [],
+    "link_pulses": 135
+   },
+   {
+    "kind": "serial",
+    "test": "UART receive",
+    "ok": true,
+    "line": [
+     "0x96",
+     "0x69"
+    ],
+    "status": "0xa7",
+    "registers": [
+     [
+      101,
+      1,
+      150
+     ],
+     [
+      167,
+      1,
+      105
+     ]
+    ]
+   },
+   {
+    "kind": "serial",
+    "test": "UART receive, second stop bit wrong",
+    "ok": true,
+    "line": [
+     "0x3c",
+     "0xa5"
+    ],
+    "status": "0xe6",
+    "registers": [
+     [
+      101,
+      1,
+      60
+     ],
+     [
+      101,
+      1,
+      165
+     ],
+     [
+      230,
+      1,
+      165
+     ]
+    ]
+   },
+   {
+    "kind": "serial",
+    "test": "UART transmit",
+    "ok": true,
+    "line": [
+     "0x3c",
+     "0xa6"
+    ],
+    "status": "0xa7",
+    "registers": [
+     [
+      102,
+      1,
+      255
+     ],
+     [
+      100,
+      1,
+      255
+     ],
+     [
+      167,
+      1,
+      255
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "day": "2026-12-26",
+ "first_utc": "12:01:42",
+ "last_utc": "13:12:18",
+ "checks": 39,
+ "what": "status page read only; nothing was uploaded, enabled or typed",
+ "rule": "nobody connected and the idle display enabled",
+ "runs": 0,
+ "boards": {
+  "fpga-1": {
+   "connected": [
+    0,
+    0
+   ],
+   "enabled": "a design left by another visitor",
+   "times_idle": 0,
+   "designs_seen": 1
+  },
+  "fpga-2": {
+   "connected": [
+    1,
+    1
+   ],
+   "enabled": "the bundled factory test, in use",
+   "times_idle": 0,
+   "designs_seen": 1
+  },
+  "fpga-3": {
+   "connected": [
+    0,
+    0
+   ],
+   "enabled": "a design left by another visitor",
+   "times_idle": 0,
+   "designs_seen": 1
+  },
+  "fpga-4": {
+   "connected": [
+    0,
+    0
+   ],
+   "enabled": "a design left by another visitor",
+   "times_idle": 0,
+   "designs_seen": 1
+  }
+ },
+ "after_the_final_image": {
+  "first_utc": "13:42:42",
+  "last_utc": "15:33:49",
+  "checks": 61,
+  "runs": 0,
+  "boards": {
+   "fpga-1": {
+    "connected": [
+     0,
+     1
+    ],
+    "times_idle": 0,
+    "designs_seen": 2
+   },
+   "fpga-2": {
+    "connected": [
+     1,
+     2
+    ],
+    "times_idle": 0,
+    "designs_seen": 2
+   },
+   "fpga-3": {
+    "connected": [
+     0,
+     0
+    ],
+    "times_idle": 0,
+    "designs_seen": 1
+   },
+   "fpga-4": {
+    "connected": [
+     0,
+     0
+    ],
+    "times_idle": 0,
+    "designs_seen": 1
+   }
+  }
+ }
+}
