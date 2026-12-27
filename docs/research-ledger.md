@@ -1,5 +1,19 @@
 # Research ledger
 
+## 26 December 2026 · Protocol hardware in the entry
+
+[Specification](specs/two-channel.md) · [Results](../experiments/two_channel/README.md) · [D136](decisions/0136-switch-the-entry-to-0x24.md)
+
+- **Decided.** The entry is no longer the smallest engine. Low-speed USB and 10 Mbit/s Ethernet were out of reach of
+  the 0x22 programs, so each channel has a configurable serial unit beside the timing engine. It does the bit rules,
+  clock recovery, stuffing and CRC. Programs still decide what a frame means.
+- **Supported in simulation.** One chip runs a USB device and full-duplex Ethernet at the same time, and a CAN node at
+  1 Mbit/s. All 0x22 programs keep their timing in clock cycles, by proof.
+- **Not tested.** Silicon, 0x24 on a board, and real USB, Ethernet or CAN equipment.
+- **Naming.** The `v2` in the notes below is an earlier proposal. It was not built. The chips after 0x22 are 0x23, with one
+  serial unit, and 0x24, with two channels.
+
+
 ## 20 December 2026 · Resident firmware and its limits
 
 [Report and executable examples](reports/resident-io-frontier.md) · [Goals](goals.md) · [Evidence index](../evidence/README.md)

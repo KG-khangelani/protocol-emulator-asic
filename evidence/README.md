@@ -1,6 +1,7 @@
 # Evidence index
 
 Records before E0133 describe earlier chips. Where they link `src/`, read [`reference/0x22/src/`](../reference/0x22/src/).
+Run their commands in the copy made by `python tools/use_0x22.py --out build/0x22`.
 
 | ID | Question | Result | Record |
 |---|---|---|---|
@@ -103,8 +104,8 @@ Records before E0133 describe earlier chips. Where they link `src/`, read [`refe
 | E0130 | G57 · Two-way exchange bound | No fixed B1 image can keep both live bytes past the SPI turnaround: 65,536 histories, at most 64,768 states | [Record](E0130-payload-bound/README.md) |
 | E0131 | G58 · B2 simultaneous transfer | Old scratch to TX0 while capturing new input. Three proofs, all 65,536 field patterns and five negative controls over the public pins | [Record](E0131-staged-rows/README.md) |
 | E0132 | G58 · Two-way exchange on B2 | All 65,536 byte pairs at two UART rates in 102 rows, 1,501,484 further public edges per simulator, three broken programs | [Record](E0132-payload-exchange/README.md) |
-| E0133 | Candidate 0x23 on FPGA boards | One channel with USB at the real rate and Ethernet framing at one fifth. 263 of 263 tests on each of two public iCE40 boards | [Record](E0133-frame-board/README.md) |
-| E0134 | Candidate 0x24, one channel, FPGA image | 374 of 374 tests on the sources and on the finished image, in simulation only. No public board was idle | [Record](E0134-two-channel-board/README.md) |
+| E0133 | The one-channel version, 0x23, on FPGA boards | One channel with USB at the real rate and Ethernet framing at one fifth. 263 of 263 tests on each of two public iCE40 boards | [Record](E0133-frame-board/README.md) |
+| E0134 | The entry, 0x24, built with one channel: FPGA image | 374 of 374 tests on the sources and on the finished image, in simulation only. No public board was idle | [Record](E0134-two-channel-board/README.md) |
 | E0135 | Can the chip's pads drive low-speed USB and 10BASE-T? | Circuit simulation only. 82 Ω in series meets the USB limits from 350 to 600 pF, not with a light cable (down to 250 pF for a device, 200 pF for a host). One pad per wire gives 1.3 to 2.4 V on Ethernet, under the 2.2 V minimum in most conditions | [Record](E0135-pad-drive/README.md) |
 
 For records from E0091, see the [research report](../docs/reports/resident-io-frontier.md),
@@ -112,7 +113,7 @@ the [file checksums](resident-research.sha256) and the [offline verifier](../too
 
 Intermediate hardware, FPGA-surrogate, protocol-pack, formal-EQY, and post-route signoff manifests (`E0050`–`E0083`) are cryptographically indexed in [`E0084-v1-capability-inventory/README.md`](E0084-v1-capability-inventory/README.md) and [`docs/research/v1-capability-inventory.md`](../docs/research/v1-capability-inventory.md).
 
-Run `make evidence` for new local observations. It creates an isolated run
+For new local observations of the 0x22 chip, run `make evidence` in the copy. It creates an isolated run
 directory under `build/evidence/` and returns nonzero if any stage fails or is
 blocked. Promote small, relevant records here; keep large artifacts externally
 with source revision, artifact ID and SHA-256. Preserve previous failures.

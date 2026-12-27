@@ -1,5 +1,8 @@
 # Programmability Research Programme (`v0.2`) — Parallel & Chained Execution Runbook
 
+> **Finished in December 2026.** All five goals are done. The programme studied the earlier 0x22 chip (v1.0.0), not
+> the entry, 0x24. Its commands need the copy made by `python tools/use_0x22.py --out build/0x22`.
+
 Adopting decision: [D86](../decisions/0086-adopt-programmability-research-programme-v0.2.md) · Machine-readable DAG: [`goal-graph.json`](goal-graph.json) · Coordinator CLI: [`tools/programme_goals.py`](../../tools/programme_goals.py) · Specification: [Research specification v0.2 (Google Doc)](https://docs.google.com/document/d/1s6fgl5HiN8o1RkjdIvv0A8agxz9ShSYYFK5fIGMyyNg/edit?tab=t.0).
 
 ## Goal DAG (3 Waves, Zero Overlap in Wave 1)

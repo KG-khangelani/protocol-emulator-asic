@@ -1,5 +1,10 @@
 # Pinned verification workbench
 
+> **This page describes the workbench of the earlier 0x22 chip.** Run its commands in the copy made by
+> `python tools/use_0x22.py --out build/0x22`. Outside the copy, `Doctor`, `Check`, `Test`, `Formal` and `Synth`
+> act on the entry, 0x24. `Lint`, `TestVerilator`, `Evidence` and `All` stop with a message. For the entry, see its
+> [checks](../../experiments/two_channel/README.md#checks).
+
 This container is the project's fast Linux development environment. It gives a
 Windows, Linux or CI user the same dated OSS CAD Suite and hashed Python
 packages. It runs lint/simulation/formal/synthesis tools; it is **not** a local

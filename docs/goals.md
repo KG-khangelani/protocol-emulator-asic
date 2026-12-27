@@ -1,6 +1,10 @@
 
 # Goals to submission readiness
 
+> **The entry is the two-channel chip, 0x24** ([D136](decisions/0136-switch-the-entry-to-0x24.md)), merged on
+> 27 December 2026. What remains for it is to send the competition form ([ENTRY-T01](backlog.md)). The goals below are
+> about the earlier chips and experiments. [Current state](state.md)
+
 ## Codex research goals, 20 December 2026
 
 How much of the proposed extra hardware can a different program avoid?
@@ -83,7 +87,7 @@ The submission packet is ready; no competition entry has been sent.
 The council's matched SPI target comparison now has 736 digital schedules
 per implementation. A 120-word VM program passed all 384 abort/reselect
 trials but failed all 32 selected-clock pauses. The hardware candidate
-remains v0.1.0. [D57](decisions/0057-compare-spi-target-firmware.md) · [E0055](../evidence/E0055-spi-target-comparison/README.md)
+remained v0.1.0 at that time. [D57](decisions/0057-compare-spi-target-firmware.md) · [E0055](../evidence/E0055-spi-target-comparison/README.md)
 The 126-word successor met both gates on the existing VM and left two
 instruction words free. All 384 fresh replies and all 32 selected-clock timeouts
 passed. The wider sweep measured a worst digital release of 140 ns. The SPI

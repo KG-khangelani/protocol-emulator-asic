@@ -4,12 +4,14 @@ Research question: **What is the smallest computational substrate that can
 efficiently express useful digital communication protocols under hard temporal constraints?**
 
 Hard deadline: **18 January 2027**. Work toward an open-source, reprogrammable
-ASIC for Jane Street's competition. Start with UART, SPI and I2C; USB low-speed
-and 10 Mbit Ethernet are stretch goals. The temporal VM is a hypothesis.
+ASIC for Jane Street's competition. UART, SPI and I2C were the starting protocols. The
+entry, interface 0x24, also runs the two stretch goals, USB low-speed and 10 Mbit/s Ethernet
+frames, in simulation. The temporal VM is a hypothesis.
 
 ## Start every session
 
-1. Read `docs/state.md`, the active goal in `docs/goals.md`, then its task in `docs/backlog.md`.
+1. Read `docs/state.md` and the requirement check in `docs/submission.md`, then the open tasks in
+   `docs/backlog.md`. `docs/goals.md` holds the goals of the earlier chips.
 2. Read the relevant specification under `docs/specs/` before changing RTL.
 3. Inspect `git status`; preserve unrelated work.
 4. Run `make doctor` and the checks needed for the change.

@@ -1,4 +1,4 @@
-# Verification of the production candidate (`od128-sram-v1`, `v1.0.0`)
+# Verification of the 0x22 chip (`od128-sram-v1`, `v1.0.0`)
 
 > **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. Its own checks are in the [experiment README](../experiments/two_channel/README.md#checks). [What it adds](specs/two-channel.md) · [run the 0x22 checks](../reference/0x22/README.md)
 

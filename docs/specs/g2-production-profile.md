@@ -1,5 +1,9 @@
 # Qualified G2 production profile
 
+> **This page describes the earlier 0x22 chip.** The entry is now interface `0x24`. `tools/production_sram.py` passes only in
+> the copy made by `python tools/use_0x22.py --out build/0x22`. [The two channels](two-channel.md) ·
+> [run the 0x22 checks](../../reference/0x22/README.md)
+
 D48 selects `od128-sram`, identified by runtime register 7 as **0x22**.
 `tools/production-profile.json` binds the actual five RTL files, all twenty
 physical input files, two vendor digital models and the complete qualification

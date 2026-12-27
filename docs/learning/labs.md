@@ -1,5 +1,10 @@
 # Learning labs
 
+> The labs use M0, the first test chip of this project: an archived GPIO counter
+> ([source](../../evidence/E0010-pinned-cmos5l-run/source-project.v), E0007 and E0010). `LearnM0`, `LearnStatus` and
+> `LearnWaveform` run on this version. Labs that use `Lint`, `TestVerilator` or `Evidence` need the
+> [0x22 copy](../../reference/0x22/README.md).
+
 Each lab follows **explain → predict → run → inspect → restate → record**.
 The prediction is important: it turns command execution into model building.
 

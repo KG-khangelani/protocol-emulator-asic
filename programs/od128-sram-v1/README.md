@@ -1,5 +1,8 @@
 # Programs for interface 0x22
 
+> These programs were written for the earlier 0x22 chip. They run on the entry, 0x24, with the same timing in
+> clock cycles. The programs for 0x24 are in [`experiments/two_channel/`](../../experiments/two_channel/README.md#programs).
+
 These thirteen readable sources target the unchanged G2-qualified SRAM core.
 The catalog pins their original hand-encoded words and binary hashes. Changing
 an example's bytes requires an explicit version/migration decision; rebuilding

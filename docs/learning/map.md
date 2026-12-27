@@ -32,7 +32,7 @@ confusing toolchain failures with architectural complexity.
 
 | Stage | Concrete object | Command or service | Visible result |
 |---|---|---|---|
-| RTL | `src/project.v` | Read the source | Counter state transition |
+| RTL | [`source-project.v`](../../evidence/E0010-pinned-cmos5l-run/source-project.v) | Read the source | Counter state transition |
 | Specification | `docs/specs/m0-gpio.md` | Compare source with table | Expected pin value per edge |
 | Simulation | `test/test.py` | `make test` in the tool container | JUnit result and FST waveform |
 | Readable waveform lab | Same Icarus simulation emitted as text VCD | `workbench.ps1 LearnWaveform` | Checked clock-edge table plus `build/m0-learning.vcd` |

@@ -86,7 +86,9 @@ Windows. [Programming](programming.md) covers the standalone toolchain.
 
 ## Rebuild the physical candidate
 
-The manual [.github/workflows/gds.yaml](../.github/workflows/gds.yaml) verifies
+The `gds` workflow on `main` now builds the entry, 0x24. To rebuild the 0x22 chip, use the
+[workflow at v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/blob/v1.0.0/.github/workflows/gds.yaml)
+from a branch made at that tag. This section describes that version. It verifies
 the production guard before staging, then requires regenerated physical inputs
 to match the adopted files. It builds the actual SRAM production profile; it
 has no P/compact10 selection. Those experiments have separate workflows.
@@ -152,6 +154,8 @@ The [source registry](sources.md), original [template inventory](upstream-templa
 and per-experiment records preserve these different conditions.
 
 FPGA and optional devcontainer workflows remain available but do not establish
-board compatibility. No FPGA bring-up or fabricated-silicon observation is
-claimed. Engineering checks and the owner's pending M0 fluency gate remain
+board compatibility. The 0x22 chip ran on public FPGA boards at 12.5 MHz
+([E0052](../evidence/E0052-remote-uart/README.md) to [E0066](../evidence/E0066-pico-sensor-reference/README.md)), and
+0x23 ran in [E0133](../evidence/E0133-frame-board/README.md). 0x24 has not run on a board. No fabricated-silicon
+observation is claimed. Engineering checks and the owner's pending M0 fluency gate remain
 separate.

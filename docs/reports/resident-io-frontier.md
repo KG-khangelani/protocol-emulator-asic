@@ -638,6 +638,8 @@ source and production locks, compressed pin observations, the physical captures 
 exhaustive timing receipts. The second also runs all 20 software
 campaigns and an independent token cross-check.
 
+These commands need the 0x22 files. Run them in the [0x22 copy](../../reference/0x22/README.md).
+
 ```sh
 python -B tools/verify_resident_research.py
 python -B tools/verify_resident_research.py --replay build/new-replays

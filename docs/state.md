@@ -167,7 +167,7 @@ record or locked input changed.
   copies respectively need eight, two and zero fixed count pins under
   the terminal readout rules. Physical synchronization remains untested.
 
-Run `python -B tools/verify_resident_research.py` to check the records.
+In the [0x22 copy](../reference/0x22/README.md), run `python -B tools/verify_resident_research.py` to check the records.
 Try the [offline lab](../experiments/spi_window/LAB.md) with
 `python -B tools/spi_window.py --widths 15 23 --out build/first-retry`.
 On a configured board, the next measurement is the same interrupted
@@ -1182,6 +1182,8 @@ efficiently express useful digital communication protocols under hard temporal c
   [PR8](https://github.com/KG-khangelani/protocol-emulator-asic/pull/8) tracks final-record
   exact-head CI and integration. No production RTL/state/interface
   change occurs, and external two-byte host storage is outside CHIP_COMPLETE.
+
+> The sections from here to the end were written for the earlier 0x22 chip.
 
 ## Blocked or unverified
 
