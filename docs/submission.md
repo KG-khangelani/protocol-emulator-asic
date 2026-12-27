@@ -1,10 +1,8 @@
 # Submission packet
 
-Updated 2026-12-26: the entry is now the two-channel chip, interface 0x24.
-The requirement check and the [form answers](#form-answers) are for 0x24. Everything after the
-answers was written for the earlier 0x22 chip. **No entry has been sent.** The [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform)
-opened on 24 December. Answers for each of its questions are under
-[Form answers](#form-answers), and the open items are under [Requirement check](#requirement-check).
+Updated 2026-12-27: the entry is now the two-channel chip, interface 0x24. The
+requirement check is for 0x24. Everything after it was written for the earlier 0x22 chip.
+**No entry has been sent.** The owner sends the competition form.
 
 ## Requirement check
 
@@ -15,7 +13,7 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 |---|---|---|
 | Public, open-source repository with RTL and tests | Met | [Repository](https://github.com/KG-khangelani/protocol-emulator-asic) is public under [Apache-2.0](../LICENSE); [RTL](../src/), [tests](../test/) |
 | IHP CMOS5L through Tiny Tapeout, at most 8x4 tiles | Met | [`info.yaml`](../info.yaml) sets `8x4`; the design fills 61.9% of the core |
-| Passing GDS and precheck from the Tiny Tapeout flow | Met | The [run named in the answers](#tiny-tapeout) builds the commit to judge and puts its layout through two versions of the precheck, November's and the current one of 23 December |
+| Passing GDS and precheck from the Tiny Tapeout flow | Met | The [official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810) of commit `17ed050` puts the layout through two versions of the precheck, November's and the current one of 23 December |
 | Gate-level simulation (strongly recommended) | Met | Seven recorded cases, 1,061,144 clocks, give the same pins on the built netlist, in the same run |
 | Reprogrammable after fabrication | Met | Programs load through the public pins, also into one channel while the other runs ([two channels](specs/two-channel.md)) |
 | UART, SPI and I2C as the starting protocols | Met | UART both ways, and both sides of SPI and I2C, as streams ([programs](../experiments/two_channel/README.md#programs)) |
@@ -25,8 +23,8 @@ The deadline is 18 January 2027, 11:59pm Anywhere on Earth, which is 19 January 
 | Description of AI use in the write-up | Met | [AI-use account](ai-use.md) |
 | External parts documented | Met | [Project page](info.md), "External hardware" |
 | One entry per team | Owner to observe | The form can be sent again to update the entry; only the latest version before the deadline is judged |
-| Final submission form | Open since 2026-12-24 | [Form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform); every question was read without sending anything |
-| Entry sent | Missing: owner action | Paste the [form answers](#form-answers) into the form |
+| Final submission form | Open since 2026-12-24 | The organizers sent the link by email |
+| Entry sent | Missing: owner action | The owner sends the form |
 
 USB low-speed and 10 Mbit Ethernet are stretch goals on the page. The 0x24 chip runs
 both at the same time; the 0x22 chip supported neither. A video or demo is not required.
@@ -36,116 +34,6 @@ Open point for the owner:
 - Selected designs must be submitted to the March 2027 shuttle by Tiny Tapeout's
   deadline. The form asks the entrant to agree to the
   [Tiny Tapeout terms](https://tinytapeout.com/terms/), last updated 14 December 2026.
-
-## Form answers
-
-Read from the form on 2026-12-24. Rewritten on 2026-12-26 for the 0x24 chip
-([D136](decisions/0136-switch-the-entry-to-0x24.md)). Five answers have a 100-word limit; these fit it.
-File paths are in the repository at the judged commit.
-
-### Team info (owner fills in)
-
-Team name (your own name if working alone), main contact, email address, each
-member's name, status and affiliation, and the country for the demo board.
-
-### Tapeout details
-
-**What's your project called?**
-
-> Protocol Emulator ASIC
-
-**What's the URL of your public GitHub repo?**
-
-> https://github.com/KG-khangelani/protocol-emulator-asic
-
-**Which commit SHA or release tag should we judge?**
-
-> 17ed050885f4b8cd2c00b3af3109763d0af9b492
-
-### Your chip
-
-**What does your chip do, and what makes it unique? (max 100 words)**
-
-> Two protocols at the same time. Two equal channels each hold a 255-instruction program in one SRAM macro, a timing engine that runs one instruction per clock, a serial unit and two 64-byte queues. The serial unit does what software is too slow for: NRZI, Manchester or CAN bit rules, clock recovery, stuffing, CRC and arbitration. The program decides what a frame means. So one chip can be a USB device and an Ethernet port, or watch a CAN bus and repeat its frames over a UART. A host can load one channel while the other one keeps running.
-
-**Which protocols have you demonstrated? (max 100 words)**
-
-> In simulation: low-speed USB as device, keyboard and host port; 10 Mbit/s Ethernet frames both ways at once; CAN 2.0 A and B at 1 Mbit/s; SWD, JTAG, PS/2 from both sides, UART, SPI and I2C as controller and target, 1-Wire, I2S out and in, WS2812, quad SPI flash, two display buses, infrared, and an edge recorder. Any two fit together unless they need the same pins (by proof; about 30 pairs simulated). USB beside Ethernet: `python -m experiments.two_channel.both`. A one-channel iCE40 image also passes in simulation. Register map and instructions: docs/specs/two-channel.md with docs/specs/frame-unit.md and docs/isa.md. Programs: experiments/two_channel/README.md.
-
-**Which 2-3 capabilities are you most proud of? (max 100 words)**
-
-> 1. USB on one channel and full-duplex Ethernet on the other, in one chip, with no effect on each other: a proof covers every live host action and every program that does not use the links between the channels (experiments/two_channel/prove.py).
-> 2. The CAN node passes every arbitration test against the OpenCores controller. With one bug of that controller repaired, a receiver's error flags match too, and noise lets no wrong frame through (test/test_two_channel_can_core.py).
-> 3. All programs of our first chip still give the same pins on every clock, on both channels.
->
-> Untested: silicon, and real USB or Ethernet equipment.
-
-**How did you verify your design? (max 100 words)**
-
-> Nearly all of 514 tests judge the chip's public pins. Partners are written from the standards; outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols: OpenCores designs, usb_hid_host, CMSIS-DAP and sigrok. 15 proofs cover the old instructions, the queues, the CAN bit rules and the separation of the channels. The checks were checked: 310 planted hardware faults are all found. A second simulator and the gate-level netlist give the same pins. Three rounds of AI attacks found real faults, 21 in the last one, all fixed or documented. The checks and gds workflows repeat everything.
-
-**If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)**
-
-This one speaks for the owner. Edit it until it is true of what you did yourself.
-
-> AI tools wrote most of the RTL, tests and documentation (docs/ai-use.md), so I relied on checks rather than AI explanations. The test partners read only the pins. Outside code also judges CAN, the USB keyboard, SWD, JTAG and the serial protocols. A second simulator and the built netlist must give the same pins, and proofs show that the earlier instructions still behave the same. Every planted fault must be caught. The one-channel version before this ran on FPGA boards; this one has not yet. One limit: tests and properties were also AI-assisted, so a shared wrong assumption could survive.
-
-**Where can we read about your design?**
-
-> Programs, results and limits: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/experiments/two_channel/README.md
-> The two channels, registers and new instructions: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/specs/two-channel.md
-> The serial unit in each channel: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/specs/frame-unit.md
-> The timing engine in each channel: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/architecture.md
-> Its instruction set: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/isa.md
-> All programs with their small assembler (chip.py): https://github.com/KG-khangelani/protocol-emulator-asic/tree/main/experiments/two_channel
-> Assembler and programming guide for the older instructions: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/programming.md
-> FPGA runs of the one-channel version: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/evidence/E0133-frame-board/README.md
-> Unusual techniques: program SRAM with next-address prefetch (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0042-screen-synchronous-sram-with-prefetch.md) and custom SRAM power connections (https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/docs/decisions/0043-qualify-sram-physical-integration.md).
-
-### Tiny Tapeout
-
-**Did the Tiny Tapeout flow and the hosted ttihp27a precheck pass on the exact GDS you're submitting?**
-
-> Yes, built on GitHub Actions
-
-The linked run includes both the November precheck and the 23 December version, on the same GDS.
-
-**Link to the passing GitHub Actions run for the submitted version.**
-
-> https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51992275810
-
-### Flow, licenses and shuttle
-
-**Did you change anything in the flow that we or Tiny Tapeout should know about?**
-
-> Yes. The programs sit in two IHP SRAM macros (RM_IHPSG13_1P_256x32_c2_bm_bist), so the flow changes:
-> - librelane_plugin_two_channel adds seven steps to LibreLane's Classic flow. All original steps stay. The additions connect and check the SRAM power pins, put buffers on SRAM pins, weak gates and long wires, and export only the full-height power stripes.
-> - pdn.tcl replaces the default power-grid script.
-> - src/signoff.sdc sets the final timing check to 60 MHz. Placement and routing aim at 15 ns.
-> - The first antenna repair uses metal jumpers only. The router keeps 15% of the tracks in reserve, and the placement density is 55%.
-> - sram_magicrc.tcl aligns two Magic contact rules with the KLayout rules that precheck uses. Magic DRC and LVS stay on. Reason: docs/decisions/0046-align-magic-contact-rules-with-pinned-references.md
-> - The build uses fixed versions, listed in .github/workflows/gds.yaml.
-
-**Which open-source licenses cover your design and documentation?**
-
-> Apache-2.0 covers both the design and the documentation: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/LICENSE
-> The SRAM macro comes from the IHP Open PDK, also Apache-2.0. Third-party notices: https://github.com/KG-khangelani/protocol-emulator-asic/blob/main/THIRD_PARTY_NOTICES.md
-
-**If selected, could you help with any small, non-functional fixes needed for the March 2027 shuttle?**
-
-Owner chooses Yes, No or Not sure.
-
-**Any timing constraints we should know about?** (optional)
-
-The question can mean chip timing or your availability. This covers the chip; add any
-dates in February or March 2027 when you are away.
-
-> The chip needs a 60 MHz clock for USB, Ethernet and CAN at 1 Mbit/s. Worst slack at 60 MHz is +0.837 ns setup at the slow corner and +0.064 ns hold at the fast corner. The slowest paths are the read-back of a loaded program to the output pins. Placement and routing aim at 15 ns.
-
-### Featuring your work (owner fills in)
-
-Whether Jane Street may feature the project, how to be credited, who wants to hear
-about jobs there, any comments, and agreement to the Tiny Tapeout terms.
 
 ## Release status on 7 December 2026
 

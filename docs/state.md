@@ -10,12 +10,12 @@ keyboard and host port, PS/2, I²S and more. 514 tests, 15 proofs and 310 plante
 passed: 60 MHz with +0.837 ns setup slack, no electrical or layout violations, seven gate-level
 replays and both prechecks. The [single-channel FPGA image](../evidence/E0134-two-channel-board/README.md)
 passes 374 of 374 tests in simulation; no public board was idle.
-Next: the owner merges and sends the [form](submission.md#form-answers).
+Merged to main on 27 December 2026 (PR 37). Next: the owner sends the competition form.
 
 **2026-12-26 0x23 was ready as the entry, and stays as a fallback.** The owner first chose the USB and Ethernet chip
 ([D135](decisions/0135-switch-the-entry-to-0x23.md)). Commit `54b424a` holds it in `src/` and passed its
-[official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795). Commit `6b8b77f` has its
-form answers. It was not merged on its own. The 0x22 files moved to
+[official build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51965859795). It was not merged
+on its own. The 0x22 files moved to
 [`reference/0x22`](../reference/0x22/README.md), where their checks still run.
 
 **2026-12-26 Demo board start-up.** Tiny Tapeout's board software gives a chip no clock
@@ -48,7 +48,7 @@ verdict changed. Not changed: `tools/compare_gds_records.py` stays because the E
 imports it, and the duplicated SRAM flow files wait for the next requalification. No RTL,
 locked input or release change.
 
-**2026-12-24 submission form.** Jane Street's form is open. [The submission packet](submission.md) now has an answer for each question. The hosted `ttihp27a` precheck changed after the qualified November runs, so `precheck-hosted` tests the 23 December version on the unchanged GDS. All 10 checks pass in [run 51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078). The version to be judged is `99596a8`; its [chip build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) passes and matches the qualified layout except for timestamps. Still open: the owner sends the entry. No RTL or physical input change.
+**2026-12-24 submission form.** Jane Street's form is open. The hosted `ttihp27a` precheck changed after the qualified November runs, so `precheck-hosted` tests the 23 December version on the unchanged GDS. All 10 checks pass in [run 51655032078](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51655032078). The version to be judged is `99596a8`; its [chip build](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/51664181313) passes and matches the qualified layout except for timestamps. Still open: the owner sends the entry. No RTL or physical input change.
 
 **2026-12-24 Research G43–G58 closed.** The routed B1 engine, two I²C programs and the
 B1 exchange bound now have complete records, using gate runs the 20 December session
@@ -75,7 +75,7 @@ The README now gives the setup, `requirements-judge.txt` pins the Python side, a
 the audit names each missing prerequisite while still failing. No check, evidence
 record or locked input changed.
 
-**2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing and holds the entry text. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
+**2026-12-23 competition entry check.** Reread the competition page: the final form is not published. [The submission packet](submission.md) now lists every requirement as met or missing. A scratch trial showed that changing the `info.yaml` title breaks the production lock and the G7/G11 audits until they are resealed; the title was not changed. Two overstated claims were narrowed: the comparison layouts are not signed off, and the 100 MHz floor for 10 Mbit/s Manchester applies only to the modeled one-pin program. The published v1.0.0 notes and E0075/E0076 records keep their original wording. The host release audit passes with `z3` on the path and the web app built. No RTL, physical flow or release change. Next: reread the page by 11 January and before filing.
 
 **Resident-firmware research G15–G58 complete.**
 [Report and runnable examples](reports/resident-io-frontier.md) ·
