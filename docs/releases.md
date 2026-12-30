@@ -6,11 +6,11 @@ page contains versioned research snapshots. The linked
 contains the pinned Linux amd64 verification tools. A release is not a tapeout,
 silicon result, new physical qualification or owner fluency sign-off.
 
-**The entry, interface 0x24, has no release yet.** Its official build is
-[run 52106984369](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369) of commit `f3eec70`.
+**The entry, interface 0x24, is release [2.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/2.0.0).** It is commit `f3eec70` with the files of its official build,
+[run 52106984369](https://github.com/KG-khangelani/protocol-emulator-asic/actions/runs/52106984369).
 The releases from v0.1.0-alpha.6 to v1.0.0 hold the earlier 0x22 chip. Those before alpha.6 hold earlier designs.
 
-Newest release: [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0). See the [release notes](releases/v1.0.0.md) and the [research report about the 0x22 chip](reports/programmability-research-v0.2-report.md).
+Newest release of the 0x22 chip: [v1.0.0](https://github.com/KG-khangelani/protocol-emulator-asic/releases/tag/v1.0.0). See the [release notes](releases/v1.0.0.md) and the [research report about the 0x22 chip](reports/programmability-research-v0.2-report.md).
 
 ## Historical release record
 
